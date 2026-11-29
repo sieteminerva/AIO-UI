@@ -77,3 +77,65 @@ describe("DropdownBuilder document listeners", () => {
     expect(docListeners(addSpy, "mousedown").length).toBeLessThanOrEqual(1);
   });
 });
+
+/**
+ * `iBasicSelectOption.icon` used to stop at the schema: the menu item printed the label and
+ * dropped the glyph. These read the built DOM, so a change that stops drawing the `<i>` fails
+ * here instead of being noticed by eye in the demo.
+ */
+describe("DropdownBuilder option icon + placeholder", () => {
+  const build = (content: any) =>
+    new DropdownBuilder({}).create({ content }) as HTMLElement;
+
+  it("draws `<i class=\"icon …\">` before the label when an option declares an icon", () => {
+    const root = build({
+      options: [{ id: "a", label: "CSS", icon: "css file icon" }],
+      config: { style: "select" },
+    });
+
+    const item = root.querySelector(".menu > .item") as HTMLElement;
+    const icon = item.querySelector("i.icon") as HTMLElement;
+    expect(icon).not.toBeNull();
+    // The channel matches by class set, so `"css file icon"` and `"icon css file"` both hit
+    // `i.icon.css.file`; the element must carry every word plus `icon`.
+    for (const cls of ["css", "file", "icon"]) expect(icon.classList.contains(cls)).toBe(true);
+    expect(item.querySelector(".text")?.textContent).toBe("CSS");
+  });
+
+  it("keeps a plain label untouched when the option has no icon", () => {
+    const root = build({
+      options: [{ id: "a", label: "CSS" }],
+      config: { style: "select" },
+    });
+
+    const item = root.querySelector(".menu > .item") as HTMLElement;
+    expect(item.querySelector("i.icon")).toBeNull();
+    expect(item.textContent).toBe("CSS");
+  });
+
+  it("defaults an undeclared placeholder to \"Select Options\"", () => {
+    const root = build({ options: [], config: { style: "select" } });
+    const input = root.querySelector("input[type='text']") as HTMLInputElement;
+    expect(input.getAttribute("placeholder")).toBe("Select Options");
+  });
+
+  it("carries the icon onto the picked badge in multiple mode", () => {
+    const root = build({
+      multiple: true,
+      options: [{ id: "a", label: "CSS", icon: "css file icon" }],
+      config: { style: "select" },
+    });
+
+    const item = root.querySelector(".menu > .item") as HTMLElement;
+    item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    const badge = root.querySelector(".tags .badge") as HTMLElement;
+    expect(badge).not.toBeNull();
+    const icon = badge.querySelector("i.icon") as HTMLElement;
+    expect(icon.classList.contains("css")).toBe(true);
+    expect(icon.classList.contains("file")).toBe(true);
+    expect(badge.querySelector(".text")?.textContent).toBe("CSS");
+    // The remove button survives the rewrite (it used to come from one innerHTML string).
+    expect(badge.querySelector("button.remove")).not.toBeNull();
+  });
+});

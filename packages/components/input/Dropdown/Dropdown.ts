@@ -29,6 +29,14 @@ export type DropdownElementType =
 export interface iDropdownOption {
   id: string | number;
   label: string;
+  /**
+   * Icon class list for the menu item (e.g. `"css file icon"`).
+   *
+   * Rendered as `<i class="icon …"></i>` before the label, so one option can show a glyph
+   * the label cannot say. `icon` is appended when the string does not already carry it,
+   * which keeps both `"trash"` and `"file pdf icon"` working. Absent → label only.
+   */
+  icon?: string;
 }
 
 export interface iDropdownConfig extends iBuilderConfig<DropdownElementType> {
@@ -140,7 +148,8 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
 
       case "@dropdown>input":
         if (payload?.id) el.id = String(payload.id);
-        if (payload?.placeholder) el.setAttribute("placeholder", String(payload.placeholder));
+        // One default wording for every dropdown that declares no placeholder.
+        el.setAttribute("placeholder", payload?.placeholder ? String(payload.placeholder) : "Select Options");
         if (payload?.value != null) (el as HTMLInputElement).value = String(payload.value);
         el.ariaReadOnly = "true";
         // el.setAttribute("readonly", "true");
@@ -174,10 +183,13 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         break;
 
       case "@dropdown>list>option":
-        // Payload berformat iDropdownOption: { id: "1", label: "Jakarta" }
+        // Payload berformat iDropdownOption: { id: "1", label: "Jakarta", icon?: "…" }
         if (payload) {
           el.setAttribute("value", payload.label);
           el.setAttribute("data-id", String(payload.id));
+          // The badge (`@dropdown>tags>item`) reads this back on pick — a datalist has no
+          // row of its own to hang a glyph on, so the icon travels as data.
+          if (payload.icon) el.setAttribute("data-icon", payload.icon);
         }
         break;
 
@@ -212,12 +224,26 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         break;
 
       case "@dropdown>menu>item":
-        // Payload berformat iDropdownOption: { id: "1", label: "Jakarta" }
+        // Payload berformat iDropdownOption: { id: "1", label: "Jakarta", icon?: "…" }
         if (payload) {
           el.setAttribute("role", "option");
           el.setAttribute("data-id", String(payload.id));
           el.setAttribute("data-label", String(payload.label));
-          el.textContent = payload.label;
+          if (payload.icon) {
+            // Same glyph goes on the picked badge — keep the source of truth on the row.
+            el.setAttribute("data-icon", payload.icon);
+            // `<i class="icon …">` sits before the label; the span keeps ellipsis on the
+            // text alone, so a long label never pushes the glyph out of the row.
+            const icon = document.createElement("i");
+            icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+            icon.setAttribute("aria-hidden", "true");
+            const text = document.createElement("span");
+            text.className = "text";
+            text.textContent = payload.label;
+            el.append(icon, text);
+          } else {
+            el.textContent = payload.label;
+          }
         }
         break;
       case "@dropdown>tags":
@@ -230,8 +256,25 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         break;
 
       case "@dropdown>tags>item":
-        // Payload: { id: "101", label: "Jakarta" }
-        el.innerHTML = `${payload.label} <button type="button" class="remove" data-id="${payload.id}">&times;</button>`;
+        // Payload: { id: "101", label: "Jakarta", icon?: "…" }
+        // Built node by node: the label is text, the remove button is the only markup.
+        if (payload) {
+          if (payload.icon) {
+            const icon = document.createElement("i");
+            icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+            icon.setAttribute("aria-hidden", "true");
+            el.append(icon);
+          }
+          const text = document.createElement("span");
+          text.className = "text";
+          text.textContent = payload.label;
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "remove";
+          remove.setAttribute("data-id", String(payload.id));
+          remove.innerHTML = "&times;";
+          el.append(text, remove);
+        }
         break;
     }
   }
@@ -482,7 +525,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
 
       if (this.multiple) {
         const exists = this.#state.selectedMultiItems.some(i => String(i.id) === id);
-        if (!exists) this.#state.selectedMultiItems.push({ id, label });
+        if (!exists) this.#state.selectedMultiItems.push({ id, label, icon: item.getAttribute("data-icon") || undefined });
         this.#state.value = this.#state.selectedMultiItems.map(i => i.id).join(",");
         if (hidden) hidden.value = this.#state.value;
         if (this.config.onMultiChange) this.config.onMultiChange(this.#state.selectedMultiItems);
@@ -587,7 +630,11 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         const alreadyExists = this.#state.selectedMultiItems.some(item => String(item.id) === String(selectedId));
         if (!alreadyExists) {
           // Cukup ubah datanya secara reaktif!
-          this.#state.selectedMultiItems.push({ id: selectedId, label: value });
+          this.#state.selectedMultiItems.push({
+            id: selectedId,
+            label: value,
+            icon: matchedOption.getAttribute("data-icon") || undefined,
+          });
           this.#state.value = this.#state.selectedMultiItems.map(item => item.id).join(",");
           const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']") as HTMLInputElement | null;
           if (hidden) hidden.value = this.#state.value;
@@ -765,8 +812,10 @@ class DropdownInputModule implements iInputAdapter {
     if (field.type !== "dropdown") return null;
 
     const cfg = field.config ?? {};
-    const options = (field.options || []).map((option: any) =>
-      typeof option === "string" ? { id: option, label: option } : { id: option.value, label: option.label });
+    const options: iDropdownOption[] = (field.options || []).map((option: any) =>
+      typeof option === "string"
+        ? { id: option, label: option }
+        : { id: option.value, label: option.label, icon: option.icon });
 
     const payload: iDropdownContent = {
       id: field.id,

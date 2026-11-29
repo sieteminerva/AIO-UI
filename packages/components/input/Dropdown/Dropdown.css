@@ -118,6 +118,7 @@
     & .badge {
       display: inline-flex;
       align-items: center;
+      gap: 0.35em;
       background-color: var(--input-tag-background);
       color: var(--input-tag-text-color);
       font-size: 0.85rem;
@@ -125,6 +126,20 @@
       border-radius: var(--input-border-radius, 4px);
       font-weight: 500;
       animation: fadeInTag 150ms ease-in-out;
+
+      /* A picked option may carry a glyph: same `--icon-size` knob as `i.icon`. */
+      & > .icon {
+        flex: 0 0 auto;
+        --icon-size: 1em;
+        opacity: 0.85;
+      }
+
+      & > .text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
       /* Tombol hapus (X) di dalam badge */
       & .remove-tag-btn {

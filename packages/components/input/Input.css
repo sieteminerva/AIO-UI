@@ -584,10 +584,27 @@
   & .dropdown[data-style] > .menu > .item {
     display: flex;
     align-items: center;
+    gap: 0.5em;
     min-height: var(--input-min-height);
 
     &:is(.selected) {
       font-weight: 600;
+    }
+
+    /* Option icon: `iDropdownOption.icon` → `<i class="icon …">` before the label. Size
+       travels through `--icon-size` (the one knob `i.icon` reads), so width/height stay
+       one source; the label takes the ellipsis (the row is `nowrap`). */
+    & > .icon {
+      flex: 0 0 auto;
+      --icon-size: 1.1em;
+      opacity: 0.85;
+    }
+
+    & > .text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 

@@ -325,6 +325,23 @@ export const InputControlSet: iFormGroupNode = {
 export const DropdownSet: iFormGroupNode = {
   legend: "dropdown",
   group: [
+    {
+      content: {
+        type: "dropdown",
+        id: "file-type-dropdown",
+        placeholder: "Pilih File Extension",
+        options: [
+          { icon: "css file icon", label: "CSS", value: "A" },
+          { icon: "adobe illustrator logo icon", label: "adobe illustrator", value: "B" },
+          { icon: "adobe pdf file icon", label: "adobe pdf", value: "C" },
+          { icon: "adobe photoshop logo icon", label: "adobe photoshop", value: "D" }
+        ]
+      },
+      config: {
+        multiple: true,
+      }
+
+    },
     // ══ Test bed: Dropdown mode select (Semantic-UI style) ──────────────
     {
       content: {

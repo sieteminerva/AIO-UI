@@ -309,8 +309,8 @@ fieldset,
 .field:is(.actions) {
   /* Disabled — the control and its frame lose their invitation. Weight (0,4,1) beats §1's
      `border-color` (0,3,1) whatever order the sheets landed in. */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):disabled,
-  & .dropdown[data-style]:has(> input:disabled) {
+  &:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):disabled),
+  &:has(.dropdown[data-style]:has(> input:disabled)) {
     cursor: not-allowed;
     opacity: 0.6;
     background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
@@ -321,11 +321,12 @@ fieldset,
      matches the card, so the tint is built from the INK instead: `--app-text-color` always
      contrasts its surface, in both modes. The control also dims, so the state reads at a
      glance without relying on a lucky surface. */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea)[readonly],
-  & .dropdown[data-style]:has(> input[readonly]) {
+  &:has(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea)[readonly],
+  &:has(.dropdown[data-style]:has(> input[readonly])) {
     cursor: default;
     opacity: 0.55;
     background-color: color-mix(in srgb, var(--app-text-color) 10%, transparent);
+    border-color: var(--input-text-color-light);
   }
 
   /* A dead control dims its caption too, exactly like a plain field. */

@@ -87,7 +87,7 @@ the branch README is §2.1.
 | Default branch | `main` — source only; `dist/` is gitignored                                                    |
 | CDN branch     | `releases` — orphan branch: the unpacked tree at the root **and** `v<version>/*.tgz` beside it |
 | Local checkout | `<repo>/releases` — a git worktree of that branch, ignored on `main`                           |
-| Version tag    | `v0.3.0` — the current published tag (38 packages, 77 exact + 2 wildcard rows)                  |
+| Version tag    | `v0.3.0` — the current published tag (38 packages, 77 exact + 2 wildcard rows)                 |
 | CDN base       | `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/`                                      |
 | Branch README  | `…@v0.3.0/README.md` — generated at publish time, see §2.1                                     |
 | Install URL    | `…/raw/releases/v<version>/aio-ui-<name>-<version>.tgz` — no GitHub release asset to upload    |

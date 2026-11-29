@@ -1,9 +1,10 @@
 # TASK — colour tokens before v0.2.6
 
 **Status:** T1–T5 **done** (b86–b94, shipped in `v0.2.6`), plus the dropdown/picker seam work the
-owner asked for mid-task. The only open item is the **T3 taste pass** (owner reviews colours), and
-a picker-upward re-check when a tab is visible. This doc lives here (in the folder that owns the
-token root) so the colour contract and its remaining work travel with `packages/styles`.
+owner asked for mid-task. The open items are the **T3 taste pass** (owner reviews colours), a
+**demo-page touch-up** (some components do not display correctly — `#menu`, `#message`, …), and a
+picker-upward re-check when a tab is visible. This doc lives here (in the folder that owns the token
+root) so the colour contract and its remaining work travel with `packages/styles`.
 **Owner direction:** the agent executes the stages; the owner then reviews each component and
 points at the colour it wants changed. Do not wait for per-component approval to start the root.
 
@@ -158,6 +159,14 @@ that touches a package TypeScript file, an `exports` map, or a README still runs
 2. **Verify when a tab is visible**: the native picker's upward seam (`data-placement` from the
    real picker height) was only proved with the page backgrounded — re-check by opening a
    `<select>` near the viewport bottom.
+3. **Demo-page touch-up, in the same pass as the taste verdict.** A palette can flip correctly and
+   the page still read broken, because the host — not the tokens — is what lays a component out.
+   Some components do not display correctly on the demo routes today; `#menu` and `#message` are
+   the two the owner named, and the rest of the routes get audited while the pass runs. Fix the
+   demo side there (route container, spacing, a sheet that never loaded), so "this component looks
+   wrong" is never answered with a token change when the cause is the page.
+   Nothing here is measured yet — each item closes with a screenshot or a computed-style number,
+   the same proof the token rows use.
 
 Done since this doc was written: the pre-b86 `background-image: var(--app-spinner-content)`
 leftover in `packages/components/masonry/README.md` + `catalogue.json` is gone (b112 regenerated

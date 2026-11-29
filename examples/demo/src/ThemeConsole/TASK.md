@@ -1,7 +1,7 @@
 # TASK — theme console (docked in the fab menu)
 
-Status: **in progress** (2026-11-16). Batch 39 landed and is committed: the view is composed for
-its container and `npm run verify` passes. One follow-up is open (see `## Next`).
+Status: **done** (2026-11-29). Batch 39 landed and is committed: the view is composed for its
+container and `npm run verify` passes. The follow-up list is cleared — nothing is open here.
 
 The colouriser started as a `#theme` route, then became host chrome: one fab panel that carries
 theme style, theme mode and theme colour, with the page behind it as the live preview. The route,
@@ -83,16 +83,6 @@ painting the defaults back over what the visitor had chosen. The state moved out
    first-paint announcement is caught instead of dispatched into an empty window.
 5. Every broadcast is applied to `<html>` and written back, so the next render starts where the
    visitor stopped.
-
-## Next
-
-1. The configurator still carries page-only preview content (the primary ramps, the palette strip).
-   In the popover they are why one drawer is ~887px tall inside a ~690px panel — trim them behind a
-   disclosure, or let the popover grow.
-2. Mixer and per-token overrides are not persisted (only `preset`/`primary`/`accent`/`mode` are).
-3. Decide whether `ThemeConsole` belongs in `packages/components/` instead of the demo.
-4. `ColorTheme.css` keeps `&`-nesting and page-only selectors: the `select` / `range` styling is
-   shared with the console and could not be dropped.
 
 ## Traps
 

@@ -104,7 +104,8 @@ describe("form rows", () => {
   it("still lets a plain group render a fieldset", () => {
     const form = renderForm([{ id: "plain", title: "Biasa", group: [{ content: { type: "text", id: "x", label: "X" } }] }]);
 
-    expect(form.querySelector("fieldset.form-group")).not.toBeNull();
+    // A group is the bare `<fieldset>`; `data-column` is what makes it a grid.
+    expect(form.querySelector("fieldset")).not.toBeNull();
     expect(form.querySelector(".field.group[data-column]")).toBeNull();
   });
 
@@ -127,14 +128,14 @@ describe("form rows", () => {
       },
     ]);
 
-    const row = form.querySelector("fieldset.form-group > .field.group[data-column]") as HTMLElement;
+    const row = form.querySelector("fieldset > .field.group[data-column]") as HTMLElement;
 
     expect(row).not.toBeNull();
     expect(row.id).toBe("inner-row");
     expect(row.querySelectorAll("input")).toHaveLength(2);
     expect(form.querySelector("#sku")).not.toBeNull();
     // No stray field rendered from the row descriptor itself (the row is `.field.group`).
-    expect(form.querySelectorAll("fieldset.form-group > .field:not(.group)")).toHaveLength(0);
+    expect(form.querySelectorAll("fieldset > .field:not(.group)")).toHaveLength(0);
   });
 
   it("lays 20/40/40 out exactly, and drops a fourth child to the next line", () => {
@@ -243,13 +244,13 @@ describe("group columns", () => {
   ];
 
   it("declares its line cap on the fieldset", () => {
-    const group = renderForm(schema).querySelector("fieldset.form-group") as HTMLElement;
+    const group = renderForm(schema).querySelector("fieldset") as HTMLElement;
 
     expect(group.dataset.column).toBe("2");
   });
 
   it("stamps every child with its share of the grid", () => {
-    const group = renderForm(schema).querySelector("fieldset.form-group") as HTMLElement;
+    const group = renderForm(schema).querySelector("fieldset") as HTMLElement;
     const fields = [...group.querySelectorAll(":scope > .field")] as HTMLElement[];
 
     expect(fields.map((el) => el.dataset.span)).toEqual(["50", "50", "100"]);
@@ -259,7 +260,7 @@ describe("group columns", () => {
 
   it("leaves a group without `column` a plain stack", () => {
     const group = renderForm([{ id: "plain", group: schema[0].group }])
-      .querySelector("fieldset.form-group") as HTMLElement;
+      .querySelector("fieldset") as HTMLElement;
 
     expect(group.dataset.column).toBeUndefined();
     expect((group.querySelector(":scope > .field") as HTMLElement).style.getPropertyValue("--span")).toBe("");
@@ -281,8 +282,8 @@ describe("form sheet reads the resolved span", () => {
   });
 
   it("gives a column group the same grid", () => {
-    expect(sheet).toMatch(/^\s*\.form > fieldset\.form-group\[data-column\] \{/m);
-    expect(sheet).toMatch(/\.form > fieldset\.form-group\[data-column\] \{[\s\S]*?grid-column: span var\(--span, 100\)/);
+    expect(sheet).toMatch(/^\s*\.form > fieldset\[data-column\] \{/m);
+    expect(sheet).toMatch(/\.form > fieldset\[data-column\] \{[\s\S]*?grid-column: span var\(--span, 100\)/);
   });
 
   it("keeps --span from inheriting into a nested container", () => {
@@ -349,7 +350,7 @@ describe("the row sheet leaves the toggle shell alone", () => {
 
     // The shared property block no longer declares `display` at all — that was the 0,4,0
     // declaration which beat the shell.
-    const shared = /& > \.field,\s*& > \.field\.group\[data-column\],\s*& > \.form-group\[data-column\] \{([\s\S]*?)\r?\n  \}/.exec(sheet);
+    const shared = /& > \.field,\s*& > \.field\.group\[data-column\],\s*& > \[data-column\] \{([\s\S]*?)\r?\n  \}/.exec(sheet);
     expect(shared).not.toBeNull();
     expect(shared![1]).not.toMatch(/\bdisplay:/);
   });
@@ -439,7 +440,7 @@ describe("column divides the line by default", () => {
         ],
       },
     ]);
-    const fields = [...form.querySelectorAll("fieldset.form-group > .field")] as HTMLElement[];
+    const fields = [...form.querySelectorAll("fieldset > .field")] as HTMLElement[];
 
     expect(fields.map((el) => el.dataset.span ?? "")).toEqual(["", ""]);
   });

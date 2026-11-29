@@ -597,7 +597,7 @@ describe("a composite field keeps its states", () => {
   });
 
   it("reaches the `.dropdown` frame, where a select-style control draws its box", () => {
-    expect(block).toMatch(/& \.dropdown\[data-style\]:has\(> input:disabled\)/);
+    expect(block).toMatch(/&:has\(\.dropdown\[data-style\]:has\(> input:disabled\)\)/);
     expect(block).toMatch(/&\[data-error\] \.dropdown\[data-style\]/);
   });
 

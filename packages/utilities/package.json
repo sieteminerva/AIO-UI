@@ -1,13 +1,13 @@
 {
   "name": "@aio-ui/utilities",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "type": "module",
   "files": [
     "dist",
     "src"
   ],
   "peerDependencies": {
-    "@aio-ui/core": "^0.2.9"
+    "@aio-ui/core": "^0.3.0"
   },
   "exports": {
     ".": {

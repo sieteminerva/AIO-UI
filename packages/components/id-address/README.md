@@ -16,12 +16,12 @@ styled identically, and the base field look stays with the component that render
 <!-- install:begin -->
 ## Install
 
-Version — `0.2.9` (tag `v0.2.9`)
+Version — `0.3.0` (tag `v0.3.0`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-id-address-0.2.9.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-id-address-0.3.0.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/id-address/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/id-address/dist/IdAddress.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/id-address/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/id-address/dist/IdAddress.css`
 <!-- install:end -->
 
 ## Payload

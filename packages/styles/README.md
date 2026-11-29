@@ -8,11 +8,11 @@ tokens restyles itself.
 <!-- install:begin -->
 ## Install
 
-Version — `0.2.9` (tag `v0.2.9`)
+Version — `0.3.0` (tag `v0.3.0`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-styles-0.2.9.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-styles-0.3.0.tgz
 
-CDN (no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/styles/icons/icons.css`
+CDN (no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/styles/icons/icons.css`
 <!-- install:end -->
 
 ## Sheets

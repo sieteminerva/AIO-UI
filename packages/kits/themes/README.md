@@ -10,11 +10,11 @@ import { DefaultTheme, CyberpunkTheme, HorizontalTheme } from "@aio-ui/themes";
 <!-- install:begin -->
 ## Install
 
-Version — `0.2.9` (tag `v0.2.9`)
+Version — `0.3.0` (tag `v0.3.0`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-themes-0.2.9.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-themes-0.3.0.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/kits/themes/dist/index.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/kits/themes/dist/index.js`
 <!-- install:end -->
 
 ## Why an aggregator

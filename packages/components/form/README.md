@@ -16,6 +16,7 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 `--form-*` token for this component only). A field's own markup belongs to `@aio-ui/input`.
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.2.9` (tag `v0.2.9`)
@@ -24,6 +25,7 @@ Version — `0.2.9` (tag `v0.2.9`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/form/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/form/dist/Form.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -55,7 +57,7 @@ a field node is the input package's contract, not this one.
 | `group`           | group      | Fieldset children                                                           |
 | `row`             | row        | Inline children — layout, not a fieldset                                    |
 | `label`           | row        | Title rendered above the row (`@form>row>title`)                            |
-| `column`          | group, row | Line cap **and** default share: children divide the line equally           |
+| `column`          | group, row | Line cap **and** default share: children divide the line equally            |
 | `actions`         | group, row | Action words rendered in the corner: `search`, `copy`, `editor`, `repeater` |
 | `actionsPosition` | group, row | Where those buttons sit (`config.position` is the older spelling)           |
 
@@ -74,11 +76,11 @@ should be uneven; `column` is also the cap, so the fourth child of a `column: 3`
 The root exports one spelling per thing, so a vanilla-JS host can type its schema and config
 without reaching into `FormSchema.ts` / `Form.ts`:
 
-| Type          | Is                       | Use for                          |
-| ------------- | ------------------------ | -------------------------------- |
-| `iFormNode`   | `FormNode`               | one schema entry                 |
-| `iFormSchema` | `readonly iFormNode[]`   | a whole `form.create(schema)`    |
-| `formConfig`  | `iFormConfig`            | the config bag                   |
+| Type          | Is                     | Use for                       |
+| ------------- | ---------------------- | ----------------------------- |
+| `iFormNode`   | `FormNode`             | one schema entry              |
+| `iFormSchema` | `readonly iFormNode[]` | a whole `form.create(schema)` |
+| `formConfig`  | `iFormConfig`          | the config bag                |
 
 `FormNode`, `FormField`, `iFormConfig` and the layout interfaces stay exported under their old
 names; the three above are aliases, not new shapes.

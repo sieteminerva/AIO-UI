@@ -11,6 +11,7 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--code-block-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.2.9` (tag `v0.2.9`)
@@ -19,6 +20,7 @@ Version — `0.2.9` (tag `v0.2.9`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/CodeBlock.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -29,13 +31,13 @@ Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/
 
 Accepted shapes:
 
-| Shape                         | Result                              |
-| ----------------------------- | ----------------------------------- |
-| `{ code, label?, description?, language? }` | one block              |
-| `{ blocks: [ … ] }`           | several labelled blocks in one call |
-| `[…]`                         | bare array of the records above     |
-| `"…"`                         | source only, no caption             |
-| `{}` / `null` / `undefined`   | nothing renders                     |
+| Shape                                       | Result                              |
+| ------------------------------------------- | ----------------------------------- |
+| `{ code, label?, description?, language? }` | one block                           |
+| `{ blocks: [ … ] }`                         | several labelled blocks in one call |
+| `[…]`                                       | bare array of the records above     |
+| `"…"`                                       | source only, no caption             |
+| `{}` / `null` / `undefined`                 | nothing renders                     |
 
 `normalizePayload()` is the only place that decides this, and it is exported so the contract is
 testable without a DOM. `language` is written to `data-language` on the `pre`; this sheet does
@@ -43,14 +45,14 @@ not highlight anything, it only reserves the hook a highlighter would use.
 
 ## Config
 
-| Option      | Default      | Meaning                                                                 |
-| ----------- | ------------ | ----------------------------------------------------------------------- |
-| `selectors` | see defaults | Per-key tag/class override                                              |
-| `themeId`   | `"default"`  | Passed through to the theme                                             |
-| `namespace` | `null`       | Prefix for generated ids                                                |
-| `actions`   | `[]`         | Action buttons under every panel; empty keeps it read-only              |
-| `appearance` | `"normal"`  | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
-| `color`      | `{}`        | Per-part colour overrides: `{ label?, block?, code?, description? }`         |
+| Option       | Default      | Meaning                                                                        |
+| ------------ | ------------ | ------------------------------------------------------------------------------ |
+| `selectors`  | see defaults | Per-key tag/class override                                                     |
+| `themeId`    | `"default"`  | Passed through to the theme                                                    |
+| `namespace`  | `null`       | Prefix for generated ids                                                       |
+| `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
+| `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
+| `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
 
 ### Actions
 

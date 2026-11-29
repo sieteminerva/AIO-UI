@@ -142,7 +142,7 @@ export const InputControlSet: iFormGroupNode = {
       content: {
         type: "text",
         id: "test-1",
-        label: "Test Text",
+        label: "Test Text 3",
         placeholder: "Isi apa aja"
       },
       config: {
@@ -232,7 +232,7 @@ export const InputControlSet: iFormGroupNode = {
       content: {
         type: "text",
         id: "test-editor-action",
-        label: "Test Text",
+        label: "Test editor",
         placeholder: "Isi apa aja"
       },
       config: {

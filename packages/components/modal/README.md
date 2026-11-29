@@ -15,6 +15,7 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 `--modal-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.2.9` (tag `v0.2.9`)
@@ -23,6 +24,7 @@ Version — `0.2.9` (tag `v0.2.9`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/modal/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/modal/dist/Modal.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -55,11 +57,11 @@ refuse to pretend the modal still works.
 
 ## Nodes
 
-| Key               | Default tag | Class / note                                               |
-| ----------------- | ----------- | ---------------------------------------------------------- |
-| `@container`      | `div`       | `dialog hidden` — the overlay                              |
-| `@modal`          | `div`       | `modal` — the box                                          |
-| `@modal>header`   | `div`       | `header` (contains `h2.title`)                             |
+| Key               | Default tag | Class / note                                                  |
+| ----------------- | ----------- | ------------------------------------------------------------- |
+| `@container`      | `div`       | `dialog hidden` — the overlay                                 |
+| `@modal`          | `div`       | `modal` — the box                                             |
+| `@modal>header`   | `div`       | `header` (contains `h2.title`)                                |
 | `@modal>closeBtn` | `i`         | `cross icon` inside `button.close` — the icon channel's glyph |
 
 The body is appended by the builder, not by a declared key: the compiled payload element gets the

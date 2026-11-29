@@ -13,7 +13,13 @@ import { DEFAULT_SELECTORS, ELEMENT_KEYS, normalizePayload } from "../CodeBlock"
 describe("Code Block payload", () => {
   it("accepts the canonical single block", () => {
     expect(normalizePayload({ code: "const a = 1;", label: "ts", language: "ts" })).toEqual([
-      { code: "const a = 1;", label: "ts", language: "ts" },
+      { code: "const a = 1;", label: "ts", description: undefined, language: "ts" },
+    ]);
+  });
+
+  it("keeps a description when the source needs a note", () => {
+    expect(normalizePayload({ code: "a", description: "why" })).toEqual([
+      { code: "a", label: undefined, description: "why", language: undefined },
     ]);
   });
 
@@ -48,8 +54,9 @@ describe("Code Block contract", () => {
   });
 
   it("renders the panel as a real pre with a code child", () => {
-    expect(DEFAULT_SELECTORS["@container"]).toEqual({ tagName: "section", className: "code-block" });
+    expect(DEFAULT_SELECTORS["@container"]).toEqual({ tagName: "div", className: "code-block" });
     expect(DEFAULT_SELECTORS["@container>figure>block"]).toEqual({ tagName: "pre", className: "paper" });
     expect(DEFAULT_SELECTORS["@container>figure>block>source"]?.tagName).toBe("code");
+    expect(DEFAULT_SELECTORS["@container>figure>description"]).toEqual({ tagName: "p", className: "description" });
   });
 });

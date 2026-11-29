@@ -324,7 +324,8 @@ describe("field schema — one shape for input and form", () => {
     }) as HTMLElement;
     document.body.appendChild(el);
 
-    expect(el.querySelector("label")?.textContent?.trim()).toBe("Kota");
+    // The required caption carries the red `*` mark the input layer appends.
+    expect(el.querySelector("label")?.textContent?.trim()).toBe("Kota*");
     // Two declared choices, plus the empty placeholder option the select opens with.
     const options = Array.from(el.querySelectorAll("option")).map((option) => option.textContent?.trim());
     expect(options).toContain("Bandung");

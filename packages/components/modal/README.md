@@ -60,7 +60,7 @@ refuse to pretend the modal still works.
 | `@container`      | `div`       | `dialog hidden` — the overlay                              |
 | `@modal`          | `div`       | `modal` — the box                                          |
 | `@modal>header`   | `div`       | `header` (contains `h2.title`)                             |
-| `@modal>closeBtn` | none        | `close`; the declared tag is empty, so the wrapper decides |
+| `@modal>closeBtn` | `i`         | `cross icon` inside `button.close` — the icon channel's glyph |
 
 The body is appended by the builder, not by a declared key: the compiled payload element gets the
 `body` class.
@@ -74,7 +74,7 @@ The overlay starts hidden; `config.title` fills `h2.title`, independently of the
   <div class="modal">
     <div class="header">
       <h2 class="title">Notification</h2>
-      <div class="close">…</div>
+      <button class="close" aria-label="Close"><i class="cross icon" aria-hidden="true"></i></button>
     </div>
     <p class="body">Hello from the modal body.</p>
   </div>

@@ -34,7 +34,19 @@ describe("modal", () => {
     expect(root.classList.contains("hidden")).toBe(true);
     expect(root.querySelector(".modal .header h2.title")?.textContent).toBe("Hi");
     expect(root.querySelector(".body")?.textContent).toBe("Isi");
-    expect(root.querySelector(".header .close")).not.toBeNull();
+    // The close button is a real button wrapping the icon channel's `cross` glyph.
+    const close = root.querySelector(".header button.close");
+    expect(close).not.toBeNull();
+    expect(close?.querySelector("i.cross.icon")).not.toBeNull();
+    expect(close?.getAttribute("aria-label")).toBe("Close");
+  });
+
+  it("closes when the icon is clicked", () => {
+    const { root } = build({ destroyOnClose: false });
+
+    (root.querySelector("button.close") as HTMLButtonElement).click();
+
+    expect(root.classList.contains("hidden")).toBe(true);
   });
 
   it("hands the caller controls through onReady and opens on demand", () => {

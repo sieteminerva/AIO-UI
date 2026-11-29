@@ -437,6 +437,9 @@ export class InputBuilder extends Builder<InputElementType, iInputConfig> {
         position: isChoiceGroup ? "top" : labelPosition,
         // A group has no single control to point at; the caption names the group instead.
         id: isChoiceGroup ? undefined : this.#input.id,
+        // `required` may be written on the field or inside `config`; both name the same
+        // native attribute, so the caption's red mark reads the same pair the control does.
+        required: Boolean((this.#input as any).required ?? (this.#input.config as any)?.required),
       }) as HTMLElement
       : null;
 
@@ -579,6 +582,15 @@ export class InputBuilder extends Builder<InputElementType, iInputConfig> {
         if (payload.id) el.setAttribute("for", payload.id);
         el.textContent = payload.text;
         if (payload.position) el.setAttribute("data-position", payload.position)
+        // Required is a red superscript mark, not part of the caption text: a screen
+        // reader already hears the control's own `required`, so the mark is decorative.
+        if (payload.required) {
+          const mark = document.createElement("sup");
+          mark.className = "required";
+          mark.setAttribute("aria-hidden", "true");
+          mark.textContent = "*";
+          el.appendChild(mark);
+        }
         break;
 
       case "@field>checkbox":

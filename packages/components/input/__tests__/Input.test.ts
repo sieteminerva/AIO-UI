@@ -400,7 +400,8 @@ describe("input schema door (content / config)", () => {
     });
     const control = container.querySelector("input") as HTMLInputElement;
 
-    expect(container.querySelector("label")?.textContent).toBe("Email");
+    expect(container.querySelector("label")?.textContent).toBe("Email*");
+    expect(container.querySelector("label .required")?.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector("label")?.getAttribute("for")).toBe("email");
     expect(control.required).toBe(true);
     expect(control.getAttribute("maxlength")).toBe("40");
@@ -539,6 +540,23 @@ describe("input sheet", () => {
 
   it("scopes the anchor to the field, so no id has to be generated", () => {
     expect(sheet).toContain("anchor-scope: --field-dropdown-anchor;");
+  });
+
+  it("reads the popup surface and radius from base tokens, not a :root-frozen alias", () => {
+    // A `var()` inside a custom property is resolved where the property is DECLARED, so
+    // `--input-popup-radius: var(--input-border-radius)` on `:root` froze the root value:
+    // writing `--input-border-radius` on a field never reached the popup or the menu.
+    expect(sheet).not.toContain("--input-popup-radius");
+    expect(sheet).not.toContain("--input-popup-background");
+    expect(sheet).not.toContain("--input-popup-border");
+    expect(sheet).toContain("border-end-start-radius: var(--input-border-radius);");
+    expect(sheet).toContain("background-color: var(--input-background-color);");
+  });
+
+  it("styles the native validation states and the required mark", () => {
+    expect(sheet).toContain(":required:focus:invalid");
+    expect(sheet).toContain(":focus:not(:invalid)");
+    expect(sheet).toContain("& > label .required {");
   });
 });
 

@@ -20,7 +20,7 @@
     &:focus,
     &:active,
     &:focus-visible {
-      background-color: var(--input-background-color-hover);
+      background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
       outline: none;
     }
 

@@ -113,4 +113,25 @@ describe("HttpService cache identity", () => {
     expect(calls).toBe(1);
     localStorage.clear();
   });
+
+  it("keeps rows when a second service is constructed inside the TTL window", async () => {
+    stubStorage();
+
+    const first = new HttpService({ url: "https://example.test/api", cacheEnabled: true });
+    (first as any)._fetchAPI = async () => ({ success: true, data: ["cached"] });
+    expect(await first.get({ level: "kota", parentId: 12 })).toEqual({ success: true, data: ["cached"] });
+
+    // A new instance (a page reload, a rebuilt picker) must not clear the namespace its
+    // predecessor filled: the marker is still in the future, so the guard has nothing to do.
+    const second = new HttpService({ url: "https://example.test/api", cacheEnabled: true });
+    let calls = 0;
+    (second as any)._fetchAPI = async () => {
+      calls++;
+      return { success: true, data: ["network"] };
+    };
+
+    expect(await second.get({ level: "kota", parentId: 12 })).toEqual({ success: true, data: ["cached"] });
+    expect(calls).toBe(0);
+    localStorage.clear();
+  });
 });

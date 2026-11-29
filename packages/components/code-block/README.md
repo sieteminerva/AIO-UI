@@ -1,6 +1,6 @@
 # Code Block (`@aio-ui/code-block`)
 
-One or more dark "paper" panels holding source text: an optional caption, then `pre > code`.
+One or more light "paper" panels holding source text: an optional pill caption, then `pre > code`.
 The source is written with `textContent`, so a snippet that contains markup is printed and never
 parsed.
 
@@ -31,7 +31,7 @@ Accepted shapes:
 
 | Shape                         | Result                              |
 | ----------------------------- | ----------------------------------- |
-| `{ code, label?, language? }` | one block                           |
+| `{ code, label?, description?, language? }` | one block              |
 | `{ blocks: [ … ] }`           | several labelled blocks in one call |
 | `[…]`                         | bare array of the records above     |
 | `"…"`                         | source only, no caption             |
@@ -50,6 +50,7 @@ not highlight anything, it only reserves the hook a highlighter would use.
 | `namespace` | `null`       | Prefix for generated ids                                                |
 | `actions`   | `[]`         | Action buttons under every panel; empty keeps it read-only              |
 | `appearance` | `"normal"`  | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
+| `color`      | `{}`        | Per-part colour overrides: `{ label?, block?, code?, description? }`         |
 
 ### Actions
 

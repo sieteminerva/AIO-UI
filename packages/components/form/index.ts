@@ -1,5 +1,8 @@
 /** Public surface of `@aio-ui/form` — curated, never `export *`. */
 
+import type { iFormConfig } from "./Form";
+import type { FormNode } from "./FormSchema";
+
 export { DEFAULT_FORM_MESSAGES, FormBuilder, composeMessage, messageDraft, resolveStyle } from "./Form";
 export type {
   iFormConfig, iFormMessage, iFormMessageCategory, iFormMessageCompose, iFormMessageField,
@@ -7,6 +10,14 @@ export type {
 } from "./Form";
 // The schema shapes, so a consumer's field list is checked instead of `any`.
 export type { FormField, FormNode, iFormGroupNode, iFormNodeLayout, iFormRowNode } from "./FormSchema";
+
+// ---- one spelling per component ------------------------------------------------
+// A host writing a vanilla-JS project reads its types off the component: `iFormNode`
+// for one schema entry, `iFormSchema` for the list, `formConfig` for the config bag.
+// They are aliases, not new shapes — `FormNode` / `iFormConfig` stay exported too.
+export type iFormNode = FormNode;
+export type iFormSchema = readonly iFormNode[];
+export type formConfig = iFormConfig;
 
 /**
  * The adapter stack **as data** — the root stays free of the implementations.

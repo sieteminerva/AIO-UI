@@ -11,18 +11,26 @@
 
 :root,
 [data-theme] {
+  /* Only values that do NOT derive from an `--input-*` token live here. The derived
+     `--picker-*` aliases moved onto the picker's own root (below): a token declared at
+     `:root` freezes the root value, so a field's `--input-border-radius` never reached
+     `--picker-radius`. Declared on the element that consumes them, they recompute from
+     whatever `--input-*` the field resolved. */
   --picker-gap: 0.35rem;
   --picker-panel-max-height: 16rem;
-  --picker-surface: var(--input-picker-background, #ffffff);
+}
+
+.field .picker[data-kind] {
+  /* Derived tokens, scoped to the picker so a field-level `--input-*` override reaches
+     every descendant through `--picker-*`. */
+  --picker-surface: var(--input-background-color, #ffffff);
   --picker-border-color: var(--input-border-color, currentColor);
   --picker-accent-color: var(--input-primary-color, currentColor);
   --picker-text-color: var(--input-text-color, currentColor);
   --picker-muted-color: var(--input-placeholder-color, grey);
   --picker-radius: var(--input-border-radius, 0.55em);
   --picker-duration: var(--input-popup-duration, 150ms);
-}
 
-.field .picker[data-kind] {
   /* Fix it should be under field as our conventions */
   position: relative;
   display: block;

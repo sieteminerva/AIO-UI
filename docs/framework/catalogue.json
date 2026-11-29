@@ -800,7 +800,7 @@
     "code-block": {
       "package": "@aio-ui/code-block",
       "title": "Code Block",
-      "lead": "One or more dark \"paper\" panels holding source text: an optional caption, then `pre > code`.\nThe source is written with `textContent`, so a snippet that contains markup is printed and never\nparsed.\n\n**The builder is an element factory.** It assembles the markup below, and `CodeBlock.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--code-block-*` token for this component only).\n\n<!-- install:begin -->",
+      "lead": "One or more light \"paper\" panels holding source text: an optional pill caption, then `pre > code`.\nThe source is written with `textContent`, so a snippet that contains markup is printed and never\nparsed.\n\n**The builder is an element factory.** It assembles the markup below, and `CodeBlock.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--code-block-*` token for this component only).\n\n<!-- install:begin -->",
       "sections": {
         "Install": {
           "text": "Version — `0.2.9` (tag `v0.2.9`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-code-block-0.2.9.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/CodeBlock.css`\n<!-- install:end -->",
@@ -823,7 +823,7 @@
               ],
               "rows": [
                 {
-                  "shape": "`{ code, label?, language? }`",
+                  "shape": "`{ code, label?, description?, language? }`",
                   "result": "one block"
                 },
                 {
@@ -886,6 +886,11 @@
                   "option": "`appearance`",
                   "default": "`\"normal\"`",
                   "meaning": "`normal | compact` — `compact` is a tighter panel for a short one-line source"
+                },
+                {
+                  "option": "`color`",
+                  "default": "`{}`",
+                  "meaning": "Per-part colour overrides: `{ label?, block?, code?, description? }`"
                 }
               ]
             },
@@ -1436,7 +1441,7 @@
           "tables": []
         },
         "Payload": {
-          "text": "An array of groups, each with an optional `group` array of field nodes (or nested rows). The shape of\na field node is the input package's contract, not this one.\n\n<!-- part: id=group-row-keys -->\n\n### Group and row keys\n\nA field node **is** the input schema — `{ content, config }` — so its keys (`content.type`,\n`content.label`, `config.required`, `config.wide`, `config.csv`, …) belong to `@aio-ui/input`;\nthis package adds only the cascade rule `condition` beside the two blocks. It reads `config.wide`\nwhenever it lays a container out: a **row** always grids, a **group** only when it declares\n`column`. `wide` is a **percentage of the row** and the only way to size a field — `20`, `\"40%\"`,\n`0.5` (fraction), `\"auto\"` / `100` (the whole row). **Absent `wide` means an equal share of the\nline**: three children under `column: 3` are a third each (34/33/33), and a fourth — or any child\nthat no longer fits — starts the next line and takes it whole. Declare `wide` only when a line\nshould be uneven; `column` is also the cap, so the fourth child of a `column: 3` row wraps.\n\n<!-- part: id=config role=contract -->",
+          "text": "An array of groups, each with an optional `group` array of field nodes (or nested rows). The shape of\na field node is the input package's contract, not this one.\n\n<!-- part: id=group-row-keys -->\n\n### Group and row keys\n\nA field node **is** the input schema — `{ content, config }` — so its keys (`content.type`,\n`content.label`, `config.required`, `config.wide`, `config.csv`, …) belong to `@aio-ui/input`;\nthis package adds only the cascade rule `condition` beside the two blocks. It reads `config.wide`\nwhenever it lays a container out: a **row** always grids, a **group** only when it declares\n`column`. `wide` is a **percentage of the row** and the only way to size a field — `20`, `\"40%\"`,\n`0.5` (fraction), `\"auto\"` / `100` (the whole row). **Absent `wide` means an equal share of the\nline**: three children under `column: 3` are a third each (34/33/33), and a fourth — or any child\nthat no longer fits — starts the next line and takes it whole. Declare `wide` only when a line\nshould be uneven; `column` is also the cap, so the fourth child of a `column: 3` row wraps.\n\n### Types\n\nThe root exports one spelling per thing, so a vanilla-JS host can type its schema and config\nwithout reaching into `FormSchema.ts` / `Form.ts`:\n\n`FormNode`, `FormField`, `iFormConfig` and the layout interfaces stay exported under their old\nnames; the three above are aliases, not new shapes.\n\n<!-- part: id=config role=contract -->",
           "examples": [
             {
               "lang": "ts",
@@ -1500,6 +1505,30 @@
                   "key": "`actionsPosition`",
                   "on": "group, row",
                   "meaning": "Where those buttons sit (`config.position` is the older spelling)"
+                }
+              ]
+            },
+            {
+              "columns": [
+                "Type",
+                "Is",
+                "Use for"
+              ],
+              "rows": [
+                {
+                  "type": "`iFormNode`",
+                  "is": "`FormNode`",
+                  "useFor": "one schema entry"
+                },
+                {
+                  "type": "`iFormSchema`",
+                  "is": "`readonly iFormNode[]`",
+                  "useFor": "a whole `form.create(schema)`"
+                },
+                {
+                  "type": "`formConfig`",
+                  "is": "`iFormConfig`",
+                  "useFor": "the config bag"
                 }
               ]
             }
@@ -2714,7 +2743,7 @@
           ]
         },
         "Tokens": {
-          "text": "### Popup placement\n\n`select::picker(select)`, `.dropdown > .menu` and the picker panel share one surface that is\nplaced by **CSS Anchor Positioning** and shown by the **Native Popover API** — so they escape\nany `overflow: hidden` ancestor and follow the field on scroll and resize without a JS\nposition calculator. The anchor is the field-scoped name `--field-dropdown-anchor`\n(`anchor-scope` on `.field`), never a generated id.\n\n`position-try-fallbacks: --flip-top, flip-block` opens the surface **upward** when there is\nno room below; a `@position-try` rule may only carry placing/sizing declarations, so the\nmirror is geometric. Anchor positioning and the fallback need Chromium 125+ / Firefox 132+ /\nSafari 18+; older engines keep the absolute fallback the surface already declares. The\ntrigger's own border does not mirror the flip (it is the anchor, not an anchored element, so\nit cannot query the chosen fallback); the menu overlaps the trigger by 1px, so the seam\nreads as one line in both directions.\n\nEvery token is declared **once**, on `:root, [data-theme]`, in `Input.css`. `[data-theme]`\nis required: a theme puts `--app-*` on the shell element, and a custom property is\nsubstituted where it is _declared_. Never redeclare these per `.field` — the whole subtree\nwould inherit the copy and any ancestor override would be shadowed.\n\nOverriding is the third layer: redeclare `--input-*` on any ancestor, leave the package\nalone.\n\n**Colour** (derived from `--app-*`)\n\nDark mode re-derives seven of them in the same file, because the palette inverts the field\n(solid border becomes translucent, tinted surface becomes flat) and no single formula\ncovers both modes.\n\n**File module** (`FileUploader/FileUploader.css`)\n\n**Picker module** (`InputPicker/InputPicker.css`) — declared on `:root, [data-theme]`, every\none derived from the field layer so a theme retunes the picker with the field:\n\n**Metrics and motion** (`Input.css`)\n\n`--input-font-size`, `--input-label-size` (`0.75 × font-size`), `--input-border-radius`,\n`--input-line-height`, `--input-control-line` (`1.3 × line-height`), `--input-control-height`\n(`font-size × control-line` — the box one text control occupies, so a toggle field measures\nlike any other), `--input-icon-size`, `--input-min-height` (one line of the _field_),\n`--input-picker-height` (`3 × line-height`), `--input-dropdown-arrow-content` (SVG data URI),\n`--input-dropdown-transition-delay`, `--input-popup-duration`, `--input-popup-easing`,\n`--input-popup-distance`.\n\nThe loading spinner is **not** an input token: it is shared with the form package and lives\nin the app layer as `--app-spinner-content`.\n\n<!-- part: id=wiring role=contract -->",
+          "text": "### Popup placement\n\n`select::picker(select)`, `.dropdown > .menu` and the picker panel share one surface that is\nplaced by **CSS Anchor Positioning** and shown by the **Native Popover API** — so they escape\nany `overflow: hidden` ancestor and follow the field on scroll and resize without a JS\nposition calculator. The anchor is the field-scoped name `--field-dropdown-anchor`\n(`anchor-scope` on `.field`), never a generated id.\n\n`position-try-fallbacks: --flip-top, flip-block` opens the surface **upward** when there is\nno room below; a `@position-try` rule may only carry placing/sizing declarations, so the\nmirror is geometric. Anchor positioning and the fallback need Chromium 125+ / Firefox 132+ /\nSafari 18+; older engines keep the absolute fallback the surface already declares. The\ntrigger's own border does not mirror the flip (it is the anchor, not an anchored element, so\nit cannot query the chosen fallback); the menu overlaps the trigger by 1px, so the seam\nreads as one line in both directions.\n\nEvery token is declared **once**, on `:root, [data-theme]`, in `Input.css`. `[data-theme]`\nis required: a theme puts `--app-*` on the shell element, and a custom property is\nsubstituted where it is _declared_. Never redeclare these per `.field` — the whole subtree\nwould inherit the copy and any ancestor override would be shadowed.\n\nOverriding is the third layer: redeclare `--input-*` on any ancestor, leave the package\nalone.\n\n**Colour** (derived from `--app-*`)\n\nDark mode re-derives seven of them in the same file, because the palette inverts the field\n(solid border becomes translucent, tinted surface becomes flat) and no single formula\ncovers both modes.\n\n**File module** (`FileUploader/FileUploader.css`)\n\n**Picker module** (`InputPicker/InputPicker.css`) — declared on the picker's own root\n(`.field .picker[data-kind]`), not `:root`, so a field-level `--input-*` override reaches the\npicker. Every value derives from the field layer so a theme retunes the picker with the field:\n\n> **Why not `:root`?** A custom property that reads `var(--input-border-radius)` is resolved\n> on the element that declares it. Declared at `:root`, it froze the root value, so writing\n> `--input-border-radius` on a field never reached `--picker-radius` (or the dropdown popup).\n> The same rule now applies to the shared popup surface: its rules read `--input-*` directly.\n\n**Metrics and motion** (`Input.css`)\n\n`--input-font-size`, `--input-label-size` (`0.75 × font-size`), `--input-border-radius`,\n`--input-line-height`, `--input-control-line` (`1.3 × line-height`), `--input-control-height`\n(`font-size × control-line` — the box one text control occupies, so a toggle field measures\nlike any other), `--input-icon-size`, `--input-min-height` (one line of the _field_),\n`--input-picker-height` (`3 × line-height`), `--input-dropdown-arrow-content` (SVG data URI),\n`--input-dropdown-transition-delay`, `--input-popup-duration`, `--input-popup-easing`,\n`--input-popup-distance`.\n\nThe loading spinner is **not** an input token: it is shared with the form package and lives\nin the app layer as `--app-spinner-content`.\n\n<!-- part: id=wiring role=contract -->",
           "examples": [],
           "tables": [
             {
@@ -2825,7 +2854,7 @@
               "rows": [
                 {
                   "token": "`--picker-surface`",
-                  "derivesFrom": "`--input-picker-background`"
+                  "derivesFrom": "`--input-background-color`"
                 },
                 {
                   "token": "`--picker-border-color`",
@@ -4114,7 +4143,7 @@
           "examples": [
             {
               "lang": "html",
-              "code": "<div id=\"modal-default\" class=\"dialog hidden\">\n  <div class=\"modal\">\n    <div class=\"header\">\n      <h2 class=\"title\">Notification</h2>\n      <div class=\"close\">…</div>\n    </div>\n    <p class=\"body\">Hello from the modal body.</p>\n  </div>\n</div>"
+              "code": "<div id=\"modal-default\" class=\"dialog hidden\">\n  <div class=\"modal\">\n    <div class=\"header\">\n      <h2 class=\"title\">Notification</h2>\n      <button class=\"close\" aria-label=\"Close\"><i class=\"cross icon\" aria-hidden=\"true\"></i></button>\n    </div>\n    <p class=\"body\">Hello from the modal body.</p>\n  </div>\n</div>"
             }
           ],
           "tables": [
@@ -4142,8 +4171,8 @@
                 },
                 {
                   "key": "`@modal>closeBtn`",
-                  "defaultTag": "none",
-                  "classNote": "`close`; the declared tag is empty, so the wrapper decides"
+                  "defaultTag": "`i`",
+                  "classNote": "`cross icon` inside `button.close` — the icon channel's glyph"
                 }
               ]
             }

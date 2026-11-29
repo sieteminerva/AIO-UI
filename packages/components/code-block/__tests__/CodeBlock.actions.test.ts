@@ -135,3 +135,25 @@ describe("Code Block actions", () => {
     await Promise.resolve();
   });
 });
+
+describe("Code Block shape", () => {
+  it("roots at a div (not a section) and prints the optional description", () => {
+    const root = build({}, { code: "a", label: "ts", description: "why" });
+
+    expect(root.tagName).toBe("DIV");
+    expect(root.classList.contains("code-block")).toBe(true);
+
+    const frame = root.querySelector("figure.frame") as HTMLElement;
+    expect(frame.querySelector("figcaption.label")?.textContent).toBe("ts");
+    expect(frame.querySelector("pre.paper code.body")?.textContent).toBe("a");
+    expect(frame.querySelector("p.description")?.textContent).toBe("why");
+  });
+
+  it("applies per-part colours as the sheet's tokens on the root", () => {
+    const root = build({ color: { label: "red", code: "blue", description: "green" } }, { code: "a" });
+
+    expect(root.style.getPropertyValue("--code-block-label-color")).toBe("red");
+    expect(root.style.getPropertyValue("--code-block-code-color")).toBe("blue");
+    expect(root.style.getPropertyValue("--code-block-description-color")).toBe("green");
+  });
+});

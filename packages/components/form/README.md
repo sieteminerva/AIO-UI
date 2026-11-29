@@ -69,6 +69,20 @@ line**: three children under `column: 3` are a third each (34/33/33), and a four
 that no longer fits — starts the next line and takes it whole. Declare `wide` only when a line
 should be uneven; `column` is also the cap, so the fourth child of a `column: 3` row wraps.
 
+### Types
+
+The root exports one spelling per thing, so a vanilla-JS host can type its schema and config
+without reaching into `FormSchema.ts` / `Form.ts`:
+
+| Type          | Is                       | Use for                          |
+| ------------- | ------------------------ | -------------------------------- |
+| `iFormNode`   | `FormNode`               | one schema entry                 |
+| `iFormSchema` | `readonly iFormNode[]`   | a whole `form.create(schema)`    |
+| `formConfig`  | `iFormConfig`            | the config bag                   |
+
+`FormNode`, `FormField`, `iFormConfig` and the layout interfaces stay exported under their old
+names; the three above are aliases, not new shapes.
+
 <!-- part: id=config role=contract -->
 
 ## Config

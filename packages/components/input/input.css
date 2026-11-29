@@ -93,13 +93,14 @@
      they share is declared here once and consumed by both. Retune the surface here and the
      native picker and the custom menu move together; there is no matching edit to forget.
      Only genuinely different things (DOM shape, `position: fixed`, the flip mirror) stay in
-     their own rules. */
-  --input-popup-background: var(--input-background-color);
-  --input-popup-color: var(--input-text-color);
-  --input-popup-border: 1px solid var(--input-border-color);
+     their own rules.
+
+     Surface / ink / border / radius are NOT aliased here. A custom property that reads
+     `var(--input-border-radius)` is resolved on the element that DECLARES it (`:root`), so
+     the alias froze the root value and a field's own `--input-border-radius` never reached
+     the popup. Each popup rule reads the base `--input-*` token directly instead. */
   /* The edge shared with the control: no border there, the control's owns the seam. */
   --input-popup-seam: none;
-  --input-popup-radius: var(--input-border-radius);
   --input-popup-shadow: var(--app-shadow-soft, 0 12px 35px -8px rgba(92, 60, 20, 0.12));
   --input-popup-max-height: calc((var(--input-min-height) * 4) + 10px);
   --input-popup-item-padding: 0.31em 0.5em;
@@ -142,11 +143,15 @@
   --input-number-spin-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M6 1 10 7H2z' fill='%23bfaea0'/%3E%3Cpath d='M6 19 2 13h8z' fill='%23bfaea0'/%3E%3C/svg%3E");
 }
 
-input:focus-visible,
-input:is(:autofill),
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
+/* Focus rings inside a field are replaced by the field's own border/box-shadow. Scoped to
+   the field so this reset never strips focus outlines from controls outside a field. */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  & :is(input, textarea, select):focus-visible,
+  & :is(input, textarea, select):autofill {
+    outline: none;
+  }
 }
 /* ==========================================================================
    2. Input Wrapper & Display Layouts
@@ -240,24 +245,44 @@ select:focus-visible {
     line-height: 1.3;
   }
 
-  /* The host's validation message (`config.error`): the same full-width line as the help
-     text, printed just above it, so a field says what is wrong before what it is for. */
-  & > .error {
-    display: block;
-    width: 100%;
-    grid-column: 1 / -1;
-    margin-top: 0.35em;
-    color: var(--input-error-color);
-    font-size: calc(var(--input-font-size) * 0.85);
-    font-weight: 500;
-    line-height: 1.3;
+  /* Validation / error styling is consolidated in the STATE block near the end of this
+     file — one source for `data-error`, native `:invalid` and the `.error` child. */
+
+  /* Disabled / read-only: the control keeps its shape but loses its invitation. */
+  & :is(input, select, textarea):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
   }
 
-  /* `config.error` tints the control itself, including the `error: true` case that has no
-     message child to read. Native controls only: a dropdown/picker draws its own surface. */
-  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
-    border-color: var(--input-error-color);
-    background-color: var(--input-error-background-color);
+  & :is(input, select, textarea)[readonly] {
+    cursor: default;
+    background-color: color-mix(in srgb, var(--input-background-color) 70%, var(--app-surface-muted, #e0e1e2) 30%);
+  }
+
+  /* A field whose only control is disabled dims its caption too, so the label does not
+     read brighter than the dead box it names. */
+  &:has(> input:disabled, > select:disabled, > textarea:disabled) > label {
+    opacity: 0.6;
+  }
+
+  /* Dirty: the visitor has changed the value since it was loaded. A dot after the caption
+     is a marker, not text, so it is drawn with `content` and never announced. */
+  &[data-dirty="true"] > label::after,
+  &.dirty > label::after {
+    content: "•";
+    margin-left: 0.3em;
+    color: var(--input-primary-color);
+  }
+
+  /* Required mark: a red superscript beside the caption, not part of its text. */
+  & > label .required {
+    margin-left: 0.15em;
+    color: var(--input-error-color);
+    font-size: 0.9em;
+    font-weight: 700;
+    line-height: 0;
+    vertical-align: super;
   }
 
   /* 3. Labels & Base Form Controls */
@@ -430,28 +455,9 @@ select:focus-visible {
       border-start-end-radius: 0;
     }
 
-    /* Native picker opened UP (`data-placement` written by the adapter from the picker's
-       real height): mirror every edge. */
-    &[data-placement="above"]::picker(select) {
-      top: auto;
-      bottom: calc(anchor(top) - 1px);
-      position-try-fallbacks: none;
-      border-block-start: var(--input-popup-border);
-      border-block-end: var(--input-popup-seam);
-      border-start-start-radius: var(--input-popup-radius);
-      border-start-end-radius: var(--input-popup-radius);
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
-      transform-origin: bottom;
-    }
-
-    &[data-placement="above"]:open {
-      border-bottom-left-radius: var(--input-border-radius);
-      border-bottom-right-radius: var(--input-border-radius);
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-
+    /* Native picker side is chosen by the platform, not by us: `::picker(select)` is a
+       UA-rendered popup, so there is no element to `position-anchor` and no hook telling
+       us which side it opened on. We only style the box; there is no "above" mirror rule. */
     &:open::picker(select) {
       opacity: 1;
       transition-delay: var(--input-dropdown-transition-delay, 30ms);
@@ -470,166 +476,207 @@ select:focus-visible {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }
-
-    /* Native picker: the PLATFORM decides whether it opens up or down; the adapter reads
-       the picker's real height and writes `data-placement`, so the seam mirrors exactly.
-       Below is the default and needs no attribute. */
-    &:open::picker(select) {
-      opacity: 1;
-      transition-delay: var(--input-dropdown-transition-delay, 30ms);
-      /* KEEP: the select's own entrance, as authored. */
-      transform: translateY(0) scaleY(1) scaleX(1);
-      outline: none;
-      box-shadow: var(--input-popup-shadow);
-      /* scrollbar-gutter: stable; */
-      scrollbar-width: thin;
-      overflow-x: hidden;
-    }
-
-    &:open {
-      border-color: var(--input-border-color);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
   }
 }
 
-/* ------------------------------------------------------------------
+/* The popup / menu / option surface below belongs to the FIELD, so it nests under one
+   root selector instead of leaking a bare `&` to the document. */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  /* ------------------------------------------------------------------
       5.2 SHARED POPUP SURFACE — `::picker(select)` and `.menu` are ONE sheet.
       Every value they share comes from a `--input-popup-*` token (token layer, top of
       this file), so retuning the surface is one edit and the two can never drift or
       override each other. Only the DOM shape, `position: fixed`, the flip mirror and the
       platform picker's own entrance live in their own rules below.
     ------------------------------------------------------------------ */
-& select::picker(select),
-& .dropdown[data-style] > .menu {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--input-accent-color)
-    color-mix(in srgb, var(--app-text-accent-color) 10%, var(--input-accent-color) 5%);
-  background-color: var(--input-popup-background);
-  color: var(--input-popup-color);
-  backdrop-filter: blur(12px);
-  inset: auto;
-  left: anchor(left);
-  width: anchor-size(width);
-  /* ATTACHED: the sheet sits flush on the control, and the edge they share belongs to
-       the control — no border there, corners squared on that side, 1px overlap so the
-       doubled line never shows. `[data-placement="above"]` mirrors every edge. */
-  top: calc(anchor(bottom) - 1px);
-  border: var(--input-popup-border);
-  border-block-start: var(--input-popup-seam);
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-  border-end-start-radius: var(--input-popup-radius);
-  border-end-end-radius: var(--input-popup-radius);
-  transform-origin: var(--input-popup-enter-origin);
-  box-shadow: var(--input-popup-shadow);
-  max-height: var(--input-popup-max-height);
-  opacity: 0;
-  transition-behavior: allow-discrete;
-  white-space: nowrap;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
-  outline: none;
-  position-try-fallbacks: --flip-top, flip-block;
-}
-
-/* MENU-ONLY seam (dropdown below): drop the shared border edge and square the corners on
-     that side, so menu + control read as one box. */
-& .dropdown[data-style] > .menu {
-  border-block-start: var(--input-popup-seam);
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-
-/* Opened upward: mirror the seam (square bottom corners, no bottom border) and keep the
-     outer top edge closed. `.menu` carries `data-placement` written by `Dropdown`; the
-     native `::picker(select)` has no such hook, so it keeps the downward seam and lets
-     `--flip-top` move it (the platform picker rarely flips). */
-& .dropdown[data-style] > .menu[data-placement="above"] {
-  top: auto;
-  bottom: calc(anchor(top) - 1px);
-  position-try-fallbacks: none;
-  border-block-start: var(--input-popup-border);
-  border-block-end: var(--input-popup-seam);
-  border-start-start-radius: var(--input-popup-radius);
-  border-start-end-radius: var(--input-popup-radius);
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-  /* grows upward out of the seam it shares with the control's top edge */
-  transform-origin: bottom;
-}
-& select option,
-& .dropdown[data-style] > .menu > .item {
-  color: var(--input-text-color);
-  transition: all 100ms;
-  white-space: nowrap;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
-  display: block;
-  outline: none;
-  line-height: var(--input-line-height);
-  padding: 0.31em 0.5em;
-  border: none;
-  width: auto;
-  cursor: pointer;
-  text-transform: capitalize;
-
-  &:hover {
-    color: color-mix(in srgb, var(--app-text-accent-color) 30%, var(--input-text-color) 35%);
-    background-color: color-mix(in srgb, var(--input-primary-color) 10%, var(--input-accent-color) 5%);
+  & select::picker(select),
+  & .dropdown[data-style] > .menu {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input-accent-color)
+      color-mix(in srgb, var(--app-text-accent-color) 10%, var(--input-accent-color) 5%);
+    background-color: var(--input-background-color);
+    color: var(--input-text-color);
+    backdrop-filter: blur(12px);
+    inset: auto;
+    left: anchor(left);
+    width: anchor-size(width);
+    /* ATTACHED: the sheet sits flush on the control, and the edge they share belongs to
+         the control — no border there, corners squared on that side, 1px overlap so the
+         doubled line never shows. `[data-placement="above"]` mirrors every edge. */
+    top: calc(anchor(bottom) - 1px);
+    border: 1px solid var(--input-border-color);
+    border-block-start: var(--input-popup-seam);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--input-border-radius);
+    border-end-end-radius: var(--input-border-radius);
+    transform-origin: var(--input-popup-enter-origin);
+    box-shadow: var(--input-popup-shadow);
+    max-height: var(--input-popup-max-height);
+    opacity: 0;
+    transition-behavior: allow-discrete;
+    white-space: nowrap;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    outline: none;
+    position-try-fallbacks: --flip-top, flip-block;
   }
-}
 
-& select option:checked,
-& select::part(selectedcontent),
-& .dropdown[data-style] > .menu > .item:is(.selected) {
-  color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
-  background-color: color-mix(in srgb, var(--input-primary-color) 80%, var(--input-paper-soft));
-}
+  /* MENU-ONLY seam (dropdown below): drop the shared border edge and square the corners on
+       that side, so menu + control read as one box. */
+  & .dropdown[data-style] > .menu {
+    border-block-start: var(--input-popup-seam);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
 
-& .dropdown[data-style] > .menu > .item {
-  display: flex;
-  align-items: center;
-  min-height: var(--input-min-height);
-
-  &:is(.selected) {
-    font-weight: 600;
+  /* Opened upward: mirror the seam (square bottom corners, no bottom border) and keep the
+       outer top edge closed. `.menu` carries `data-placement` written by `Dropdown`; the
+       native `::picker(select)` has no such hook, so it keeps the downward seam and lets
+       `--flip-top` move it (the platform picker rarely flips). */
+  & .dropdown[data-style] > .menu[data-placement="above"] {
+    top: auto;
+    bottom: calc(anchor(top) - 1px);
+    position-try-fallbacks: none;
+    border-block-start: 1px solid var(--input-border-color);
+    border-block-end: var(--input-popup-seam);
+    border-start-start-radius: var(--input-border-radius);
+    border-start-end-radius: var(--input-border-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    /* grows upward out of the seam it shares with the control's top edge */
+    transform-origin: bottom;
   }
-}
-
-/* 9. Validation Error States */
-&:has(.error) {
-  & label {
-    color: var(--input-error-text-color);
-  }
-  & input,
-  & select {
-    border: 1px solid var(--input-error-color);
-    color: var(--input-error-color);
-    box-shadow: none;
-  }
-  /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
-         "border-top: none" yang perlu ditekan ulang */
-  & select:open::picker(select) {
-    border: 1px solid var(--input-error-color);
-    color: var(--input-error-color);
-    box-shadow: none;
-  }
-  & input::placeholder,
-  & select option {
+  & select option,
+  & .dropdown[data-style] > .menu > .item {
+    color: var(--input-text-color);
+    transition: all 100ms;
+    white-space: nowrap;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    outline: none;
+    line-height: var(--input-line-height);
+    padding: 0.31em 0.5em;
     border: none;
-    color: var(--input-error-color);
+    width: auto;
+    cursor: pointer;
+    text-transform: capitalize;
+
+    &:hover {
+      color: color-mix(in srgb, var(--app-text-accent-color) 30%, var(--input-text-color) 35%);
+      background-color: color-mix(in srgb, var(--input-primary-color) 10%, var(--input-accent-color) 5%);
+    }
   }
-  & select option:first-child:checked,
-  & select option[value=""]:checked,
-  & select option.placeholder:checked {
-    border: 1px solid var(--input-error-color);
-    color: var(--input-error-background-color);
-    background-color: var(--input-error-color);
+
+  & select option:checked,
+  & select::part(selectedcontent),
+  & .dropdown[data-style] > .menu > .item:is(.selected) {
+    color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+    background-color: color-mix(in srgb, var(--input-primary-color) 80%, var(--input-paper-soft));
+  }
+
+  & .dropdown[data-style] > .menu > .item {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--input-min-height);
+
+    &:is(.selected) {
+      font-weight: 600;
+    }
+
+    /* Option icon: `iDropdownOption.icon` → `<i class="icon …">` before the label. Size
+       travels through `--icon-size` (the one knob `i.icon` reads), so width/height stay
+       one source; the label takes the ellipsis (the row is `nowrap`). */
+    & > .icon {
+      flex: 0 0 auto;
+      --icon-size: 1.1em;
+      opacity: 0.85;
+    }
+
+    & > .text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  /* ==================================================================
+     STATE — validation / error
+     One place for the three ways a field reads "wrong": the host's
+     `data-error` attribute, a native `:invalid` control, and an `.error`
+     message child. They share a tint and a message line, so they cannot
+     drift apart.
+     ================================================================== */
+
+  /* the message line, printed above the help text */
+  & > .error {
+    display: block;
+    width: 100%;
+    grid-column: 1 / -1;
+    margin-top: 0.35em;
+    color: var(--input-error-color);
+    font-size: calc(var(--input-font-size) * 0.85);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* the tint: the host attribute and native validity share one rule */
+  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea),
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+    border-color: var(--input-error-color);
+    background-color: var(--input-error-background-color);
+  }
+
+  /* the loud state while typing: required + focused + invalid */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
+    border-color: var(--input-error-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-error-color) 25%, transparent);
+  }
+
+  /* the quiet state: a valid control keeps the brand focus edge */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus:not(:invalid) {
+    border-color: var(--input-primary-color);
+    outline: none;
+  }
+
+  /* an `.error` child re-tints the field's label, control and picker */
+  &:has(.error) {
+    & label {
+      color: var(--input-error-text-color);
+    }
+    & input,
+    & select {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
+           "border-top: none" yang perlu ditekan ulang */
+    & select:open::picker(select) {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    & input::placeholder,
+    & select option {
+      border: none;
+      color: var(--input-error-color);
+    }
+    & select option:first-child:checked,
+    & select option[value=""]:checked,
+    & select option.placeholder:checked {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-background-color);
+      background-color: var(--input-error-color);
+    }
   }
 }
 
@@ -672,20 +719,7 @@ select:focus-visible {
   }
 
   /* ------------------------------------------------------------------
-      10.2 DATALIST — error & validasi
-    ------------------------------------------------------------------ */
-  & input[list].error {
-    background-color: var(--input-error-background-color);
-    border: 1px solid var(--input-error-color);
-    color: var(--input-error-text-color);
-  }
-
-  & input[list].error::placeholder {
-    color: var(--input-error-text-color);
-  }
-
-  /* ------------------------------------------------------------------
-      10.3 SELECT MODE — container (.dropdown) memegang label, tags,
+      10.2 SELECT MODE — container (.dropdown) memegang label, tags,
       input, hidden input, dan menu.
     ------------------------------------------------------------------ */
   & .dropdown[data-style] {
@@ -705,30 +739,27 @@ select:focus-visible {
     transition: 200ms;
     min-height: var(--input-min-height);
 
-    &:focus-within {
-      border-color: var(--input-border-color);
-    }
-
+    /* Interactive chrome only: the frame's border and fill are already the resting
+       values, so a state adds the shadow/outline reset alone. */
     &:is(:hover, :active, :focus, :focus-visible) {
-      border-color: var(--input-border-color);
       box-shadow: none;
       outline: none;
-      /* background-color: transparent; */
-      background-color: var(--input-background-color);
     }
 
-    /* Open = the control and the popup are one box: the bottom corners (and the bottom
-       border) belong to the popup now. Closed, these rules stop matching and the control
-       gets its radius back. */
-    &:has(.menu.visible) {
+    /* Open = the control and the popup are one box. Each placement squares ONLY the edge
+       it shares with the popup, so it never has to "restore" the opposite edge. That
+       restore used to fight the attached-side rules in `InputControls.css`: an upward menu
+       forced `border-bottom-right-radius` back to full, rounding the corner the action
+       button needs square (the open-up rule outranked the position rule). Touching one
+       edge here means the attached side is decided solely by `InputControls.css`. */
+    &:has(.menu.visible[data-placement="below"]) {
       border-color: var(--input-border-color);
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }
 
     &:has(.menu.visible[data-placement="above"]) {
-      border-bottom-left-radius: var(--input-border-radius);
-      border-bottom-right-radius: var(--input-border-radius);
+      border-color: var(--input-border-color);
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
@@ -808,6 +839,10 @@ select:focus-visible {
      * (written for the framed `select` flavour, where the frame draws the box and the inner
      * text line must stay flat) have to be undone here: without this the field lost both its
      * fill and its border as soon as it was hovered, focused or pressed.
+     *
+     * It must also keep `pointer-events: auto`: the flat `[data-style]` rules set `none` for
+     * `style: "select"` (where the box handles the click), which would make this input
+     * impossible to focus, so the native picker would never open and the field looks dead.
      */
     &[data-style="datalist"] > input[type="text"] {
       border: 1px solid var(--input-text-color-light);
@@ -816,24 +851,17 @@ select:focus-visible {
       min-height: var(--input-min-height);
       max-height: var(--input-min-height);
       padding: 0 1em;
+      pointer-events: auto;
+      cursor: text;
 
       &:is(:hover, :active, :focus, :focus-visible) {
         border-color: var(--input-border-color);
-        background-color: var(--input-background-color-hover);
+        background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
       }
     }
 
     & > input[type="hidden"] {
       display: none;
-    }
-
-    /* A datalist is driven *by its input*: the box is a frame, there is no custom menu.
-       With `pointer-events: none` (right below, meant for `style: "select"` where the box
-       handles the click) the input can never be focused, so the native picker never opens
-       and the field looks dead. */
-    &[data-style="datalist"] > input[type="text"] {
-      pointer-events: auto;
-      cursor: text;
     }
 
     &:has(> .tags > .badge) > input[type="text"] {
@@ -1050,7 +1078,7 @@ select:focus-visible {
     /* No row gap: the label's own margin holds the seam, exactly like a plain field, so a
        `top` label sits at the same height as its neighbours' labels. The column gap is
        only for the inline positions. */
-    gap: 0 0.25em;
+    column-gap: 0.65em;
     width: 100%;
     /* The band the switch centres in: one text-control line box, the same height an input
        occupies. The switch itself stays 48×28, but its track is as tall as a neighbouring

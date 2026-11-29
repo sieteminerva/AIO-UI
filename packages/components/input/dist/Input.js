@@ -246,6 +246,9 @@ export class InputBuilder extends Builder {
                 position: isChoiceGroup ? "top" : labelPosition,
                 // A group has no single control to point at; the caption names the group instead.
                 id: isChoiceGroup ? undefined : this.#input.id,
+                // `required` may be written on the field or inside `config`; both name the same
+                // native attribute, so the caption's red mark reads the same pair the control does.
+                required: Boolean(this.#input.required ?? this.#input.config?.required),
             })
             : null;
         if (label)
@@ -360,6 +363,15 @@ export class InputBuilder extends Builder {
                 el.textContent = payload.text;
                 if (payload.position)
                     el.setAttribute("data-position", payload.position);
+                // Required is a red superscript mark, not part of the caption text: a screen
+                // reader already hears the control's own `required`, so the mark is decorative.
+                if (payload.required) {
+                    const mark = document.createElement("sup");
+                    mark.className = "required";
+                    mark.setAttribute("aria-hidden", "true");
+                    mark.textContent = "*";
+                    el.appendChild(mark);
+                }
                 break;
             case "@field>checkbox":
                 el.type = "checkbox";
@@ -559,8 +571,6 @@ export class InputBuilder extends Builder {
         if (el instanceof HTMLInputElement && el.type === "number" && !el.getAttribute("step")) {
             el.step = "any";
         }
-        if (el instanceof HTMLSelectElement)
-            watchPickerPlacement(el);
         // Tancapkan custom inline attributes bawaan array schema Anda (jika ada)
         if (cfg?.attributes && Array.isArray(cfg.attributes)) {
             cfg.attributes.forEach((attr) => {
@@ -582,45 +592,6 @@ export class InputBuilder extends Builder {
             .replace(/[^a-z0-9_-]+/g, "-")
             .replace(/^-+|-+$/g, "");
     }
-}
-/**
- * The native picker's SIDE is chosen by the platform, but its size is readable:
- * `getComputedStyle(select, "::picker(select)").height` is the laid-out picker box (Chrome
- * resolves it even before it opens, because it is used to size the popup). With the real
- * height there is no estimate left — the comparison below is the same one the platform
- * makes (fits below, else above), so the mirrored seam lands on the right edge at every
- * scroll position. The result is written as `data-placement`, the same contract `.menu`
- * uses, and read by `select[data-placement="above"]` in `Input.css`.
- */
-const watchedPickers = new WeakSet();
-function pickerHeight(select) {
-    const measured = parseFloat(getComputedStyle(select, "::picker(select)").height);
-    if (Number.isFinite(measured) && measured > 0)
-        return measured;
-    // Fallback for engines that do not resolve it: mirror `--input-popup-max-height`
-    // (4 rows + 10px) with the item padding from §5.3.
-    const style = getComputedStyle(select);
-    const size = parseFloat(style.fontSize) || 16;
-    const row = size * (1.6 + 0.62);
-    return Math.min(Math.max(select.options.length, 1) * row, size * 1.6 * 4 + 10);
-}
-function watchPickerPlacement(select) {
-    if (watchedPickers.has(select))
-        return;
-    watchedPickers.add(select);
-    const place = () => {
-        const box = select.getBoundingClientRect();
-        const spaceBelow = window.innerHeight - box.bottom;
-        select.dataset.placement = spaceBelow < pickerHeight(select) && box.top > spaceBelow ? "above" : "below";
-    };
-    // Before the platform opens it: a pointer click, the keys that open it, or focus.
-    select.addEventListener("pointerdown", place, { passive: true });
-    select.addEventListener("focus", place);
-    select.addEventListener("keydown", (event) => {
-        const key = event.key;
-        if (key === " " || key === "Enter" || key.startsWith("Arrow"))
-            place();
-    });
 }
 /**
  * Popover module.

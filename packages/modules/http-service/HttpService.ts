@@ -319,9 +319,13 @@ export class HttpService {
       const storedExpiredTime = localStorage.getItem(expiredTimeKey);
       const now = Date.now();
 
-      // Step 3: Keep the cache when a valid future expiration exists and no forced clear was requested.
-      if (!clearNow || (storedExpiredTime && parseInt(storedExpiredTime, 10) <= now)) {
+      // Step 3: The cache is only stale when the marker is missing or already past. A
+      // valid FUTURE marker must leave every row alone — constructing a fresh service (each
+      // page load, each picker rebuild) used to wipe the whole namespace because the guard
+      // read `!clearNow`, which is true for the default `clearNow = false`.
+      const stale = !storedExpiredTime || parseInt(storedExpiredTime, 10) <= now;
 
+      if (clearNow || stale) {
         // Step 4: Remove all cached items that belong to this builder prefix.
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const key = localStorage.key(i);
@@ -336,10 +340,6 @@ export class HttpService {
         localStorage.setItem(expiredTimeKey, (now + ttl).toString());
 
         console.info(`Cache namespace synchronized and cleared.`);
-      } else if (!storedExpiredTime) {
-        // Initialize the global track key if it does not exist yet
-        const ttl = this.config.cacheTtlDays * 24 * 3600 * 1000;
-        localStorage.setItem(expiredTimeKey, (now + ttl).toString());
       }
     } catch (error) {
       console.warn("Cache clear failed", error);

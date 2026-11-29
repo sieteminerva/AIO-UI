@@ -15,14 +15,16 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 `--modal-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
-Version — `0.2.6` (tag `v0.2.6`)
+Version — `0.2.9` (tag `v0.2.9`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.6/aio-ui-modal-0.2.6.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-modal-0.2.9.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/modal/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/modal/dist/Modal.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/modal/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/modal/dist/Modal.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -55,12 +57,12 @@ refuse to pretend the modal still works.
 
 ## Nodes
 
-| Key               | Default tag | Class / note                                               |
-| ----------------- | ----------- | ---------------------------------------------------------- |
-| `@container`      | `div`       | `dialog hidden` — the overlay                              |
-| `@modal`          | `div`       | `modal` — the box                                          |
-| `@modal>header`   | `div`       | `header` (contains `h2.title`)                             |
-| `@modal>closeBtn` | none        | `close`; the declared tag is empty, so the wrapper decides |
+| Key               | Default tag | Class / note                                                  |
+| ----------------- | ----------- | ------------------------------------------------------------- |
+| `@container`      | `div`       | `dialog hidden` — the overlay                                 |
+| `@modal`          | `div`       | `modal` — the box                                             |
+| `@modal>header`   | `div`       | `header` (contains `h2.title`)                                |
+| `@modal>closeBtn` | `i`         | `cross icon` inside `button.close` — the icon channel's glyph |
 
 The body is appended by the builder, not by a declared key: the compiled payload element gets the
 `body` class.
@@ -74,7 +76,7 @@ The overlay starts hidden; `config.title` fills `h2.title`, independently of the
   <div class="modal">
     <div class="header">
       <h2 class="title">Notification</h2>
-      <div class="close">…</div>
+      <button class="close" aria-label="Close"><i class="cross icon" aria-hidden="true"></i></button>
     </div>
     <p class="body">Hello from the modal body.</p>
   </div>

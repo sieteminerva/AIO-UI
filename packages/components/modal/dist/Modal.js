@@ -24,7 +24,9 @@ export class ModalBuilder extends Builder {
             "@container": { tagName: "div", className: "dialog hidden" },
             "@modal": { tagName: "div", className: "modal" },
             "@modal>header": { tagName: "div", className: "header" },
-            "@modal>closeBtn": { tagName: "", className: "close" },
+            // The glyph is the icon channel's `cross`; the button is the wrapper, so the icon
+            // still owns the class chain (`i.cross.icon`) and an author can retheme the button.
+            "@modal>closeBtn": { tagName: "i", className: "cross icon", wrapper: "button.close" },
         };
         const defaultConfig = {
             themeId: "default",
@@ -64,8 +66,10 @@ export class ModalBuilder extends Builder {
         const closeBtn = this.render("@modal>closeBtn", contentPayload);
         const bodyContent = this._compileContent(contentPayload);
         bodyContent.classList.add("body");
-        if (header && closeBtn)
-            header.appendChild(closeBtn);
+        // `render()` returns the icon; the wrapper is the button that actually closes.
+        const closeOuter = closeBtn?.__outer ?? closeBtn;
+        if (header && closeOuter)
+            header.appendChild(closeOuter);
         if (modalBox && header)
             modalBox.appendChild(header);
         if (modalBox && bodyContent)
@@ -73,7 +77,7 @@ export class ModalBuilder extends Builder {
         if (overlay && modalBox)
             overlay.appendChild(modalBox);
         this.currentModal = overlay;
-        this.closeBtn = closeBtn ?? null;
+        this.closeBtn = closeOuter ?? null;
         this.bind();
         this.config.onReady?.(this._getControlInterfaces());
         return overlay;
@@ -107,9 +111,13 @@ export class ModalBuilder extends Builder {
                 break;
             }
             case "@modal>closeBtn": {
-                const btn = el;
-                btn.type = "button";
-                btn.innerHTML = "&times;"; // Simbol silang perkasa
+                // The glyph is decorative; the wrapper button carries the accessible name.
+                el.setAttribute("aria-hidden", "true");
+                const btn = el.__outer;
+                if (btn) {
+                    btn.type = "button";
+                    btn.setAttribute("aria-label", "Close");
+                }
                 break;
             }
         }

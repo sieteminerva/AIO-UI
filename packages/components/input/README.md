@@ -22,12 +22,12 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 
 ## Install
 
-Version — `0.2.6` (tag `v0.2.6`)
+Version — `0.2.9` (tag `v0.2.9`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.6/aio-ui-input-0.2.6.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-input-0.2.9.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/input/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/input/dist/input.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/input/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/input/dist/Input.css`
 
 <!-- install:end -->
 
@@ -311,12 +311,13 @@ covers both modes.
 | `--input-file-unallowed-color` | `--app-status-error-fill` |
 | `--input-file-warning-color`   | `--app-status-warning`    |
 
-**Picker module** (`InputPicker/InputPicker.css`) — declared on `:root, [data-theme]`, every
-one derived from the field layer so a theme retunes the picker with the field:
+**Picker module** (`InputPicker/InputPicker.css`) — declared on the picker's own root
+(`.field .picker[data-kind]`), not `:root`, so a field-level `--input-*` override reaches the
+picker. Every value derives from the field layer so a theme retunes the picker with the field:
 
 | Token                       | Derives from                        |
 | --------------------------- | ----------------------------------- |
-| `--picker-surface`          | `--input-picker-background`         |
+| `--picker-surface`          | `--input-background-color`          |
 | `--picker-border-color`     | `--input-border-color`              |
 | `--picker-accent-color`     | `--input-primary-color`             |
 | `--picker-text-color`       | `--input-text-color`                |
@@ -325,6 +326,11 @@ one derived from the field layer so a theme retunes the picker with the field:
 | `--picker-duration`         | `--input-popup-duration`            |
 | `--picker-gap`              | literal 0.35rem (component-private) |
 | `--picker-panel-max-height` | literal 16rem (component-private)   |
+
+> **Why not `:root`?** A custom property that reads `var(--input-border-radius)` is resolved
+> on the element that declares it. Declared at `:root`, it froze the root value, so writing
+> `--input-border-radius` on a field never reached `--picker-radius` (or the dropdown popup).
+> The same rule now applies to the shared popup surface: its rules read `--input-*` directly.
 
 **Metrics and motion** (`Input.css`)
 

@@ -1,6 +1,6 @@
 # Code Block (`@aio-ui/code-block`)
 
-One or more dark "paper" panels holding source text: an optional caption, then `pre > code`.
+One or more light "paper" panels holding source text: an optional pill caption, then `pre > code`.
 The source is written with `textContent`, so a snippet that contains markup is printed and never
 parsed.
 
@@ -14,12 +14,12 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 
 ## Install
 
-Version — `0.2.6` (tag `v0.2.6`)
+Version — `0.2.9` (tag `v0.2.9`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.6/aio-ui-code-block-0.2.6.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-code-block-0.2.9.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/code-block/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/components/code-block/dist/CodeBlock.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/CodeBlock.css`
 
 <!-- install:end -->
 
@@ -31,13 +31,13 @@ Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.6/packages/
 
 Accepted shapes:
 
-| Shape                         | Result                              |
-| ----------------------------- | ----------------------------------- |
-| `{ code, label?, language? }` | one block                           |
-| `{ blocks: [ … ] }`           | several labelled blocks in one call |
-| `[…]`                         | bare array of the records above     |
-| `"…"`                         | source only, no caption             |
-| `{}` / `null` / `undefined`   | nothing renders                     |
+| Shape                                       | Result                              |
+| ------------------------------------------- | ----------------------------------- |
+| `{ code, label?, description?, language? }` | one block                           |
+| `{ blocks: [ … ] }`                         | several labelled blocks in one call |
+| `[…]`                                       | bare array of the records above     |
+| `"…"`                                       | source only, no caption             |
+| `{}` / `null` / `undefined`                 | nothing renders                     |
 
 `normalizePayload()` is the only place that decides this, and it is exported so the contract is
 testable without a DOM. `language` is written to `data-language` on the `pre`; this sheet does
@@ -45,13 +45,14 @@ not highlight anything, it only reserves the hook a highlighter would use.
 
 ## Config
 
-| Option      | Default      | Meaning                                                                 |
-| ----------- | ------------ | ----------------------------------------------------------------------- |
-| `selectors` | see defaults | Per-key tag/class override                                              |
-| `themeId`   | `"default"`  | Passed through to the theme                                             |
-| `namespace` | `null`       | Prefix for generated ids                                                |
-| `actions`   | `[]`         | Action buttons under every panel; empty keeps it read-only              |
-| `appearance` | `"normal"`  | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
+| Option       | Default      | Meaning                                                                        |
+| ------------ | ------------ | ------------------------------------------------------------------------------ |
+| `selectors`  | see defaults | Per-key tag/class override                                                     |
+| `themeId`    | `"default"`  | Passed through to the theme                                                    |
+| `namespace`  | `null`       | Prefix for generated ids                                                       |
+| `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
+| `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
+| `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
 
 ### Actions
 

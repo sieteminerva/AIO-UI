@@ -98,7 +98,13 @@
   border-radius: 999px;
   background: rgba(91, 63, 134, 0.1);
   color: var(--modal-close-color);
-  font-size: 1.42rem;
   border: none;
   cursor: pointer;
+
+  /* The glyph comes from the icon channel (`i.cross.icon`), so its size is a box, not a
+     font-size — the button only centres it. */
+  & .icon {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
 }

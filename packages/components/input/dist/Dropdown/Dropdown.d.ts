@@ -14,6 +14,14 @@ export type DropdownElementType = "@dropdown" | "@dropdown>label" | "@dropdown>i
 export interface iDropdownOption {
     id: string | number;
     label: string;
+    /**
+     * Icon class list for the menu item (e.g. `"css file icon"`).
+     *
+     * Rendered as `<i class="icon …"></i>` before the label, so one option can show a glyph
+     * the label cannot say. `icon` is appended when the string does not already carry it,
+     * which keeps both `"trash"` and `"file pdf icon"` working. Absent → label only.
+     */
+    icon?: string;
 }
 export interface iDropdownConfig extends iBuilderConfig<DropdownElementType> {
     attributes?: Array<{

@@ -7466,13 +7466,14 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	var carousel_exports = /* @__PURE__ */ __exportAll({ CarouselBuilder: () => CarouselBuilder });
 	// packages/components/code-block/CodeBlock.ts
 	/**
-	* Default shape per key. The root is a real `section` (it is a block of source text, and it
-	* holds one or more panels); the panel itself is a real `pre`, so a caller that only knows
-	* "this is code" still gets a correct element even when it overrides the wrapper.
+	* Default shape per key. The root is a real `div` — a code block is not a page section,
+	* and the styles layer gives every `section` page padding. The panel itself is a real
+	* `pre`, so a caller that only knows "this is code" still gets a correct element even
+	* when it overrides the wrapper.
 	*/
 	var DEFAULT_SELECTORS$5 = {
 		"@container": {
-			tagName: "section",
+			tagName: "div",
 			className: "code-block"
 		},
 		"@container>figure": {
@@ -7490,6 +7491,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		"@container>figure>block>source": {
 			tagName: "code",
 			className: "body"
+		},
+		"@container>figure>description": {
+			tagName: "p",
+			className: "description"
 		},
 		"@container>figure>actions": {
 			tagName: "div",
@@ -7539,6 +7544,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			return {
 				code: value.code,
 				label: value.label,
+				description: value.description,
 				language: value.language
 			};
 		};
@@ -7605,7 +7611,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				emit: () => {},
 				selectors: DEFAULT_SELECTORS$5,
 				actions: [],
-				appearance: "normal"
+				appearance: "normal",
+				color: {}
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
 		}
@@ -7616,7 +7623,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		prepare(data) {
 			const entries = normalizePayload$1(data);
 			const container = this.render("@container", { count: entries.length });
-			if (container && this.config.appearance === "compact") container.classList.add("compact");
+			if (container) {
+				if (this.config.appearance === "compact") container.classList.add("compact");
+				_assertClassBrand(_CodeBlockBuilder_brand, this, _applyColours).call(this, container);
+			}
 			for (const entry of entries) {
 				const figure = this.render("@container>figure", entry);
 				if (!figure) continue;
@@ -7629,6 +7639,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const source = this.render("@container>figure>block>source", entry);
 					if (source) block.appendChild(source);
 					figure.appendChild(block);
+				}
+				if (entry.description) {
+					const description = this.render("@container>figure>description", entry);
+					if (description) figure.appendChild(description);
 				}
 				const actions = this.config.actions ?? [];
 				if (actions.length) {
@@ -7658,6 +7672,9 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					break;
 				case "@container>figure>block>source":
 					el.textContent = payload?.code ?? "";
+					break;
+				case "@container>figure>description":
+					el.textContent = payload?.description ?? "";
 					break;
 				case "@container>figure>actions>copy":
 				case "@container>figure>actions>edit":
@@ -7690,6 +7707,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			});
 		}
 	};
+	/**
+	* Apply per-part colours as the sheet's own tokens on the root.
+	*
+	* The sheet reads one token per part, so a caller's `config.color` only has to set the
+	* matching custom property — no inline styles on the panel itself, and an author can
+	* still override the same token from a stylesheet.
+	*/
+	function _applyColours(container) {
+		const colour = this.config.color ?? {};
+		for (const [key, token] of [
+			["label", "--code-block-label-color"],
+			["block", "--code-block-text-color"],
+			["code", "--code-block-code-color"],
+			["description", "--code-block-description-color"]
+		]) {
+			const value = colour[key];
+			if (value) container.style.setProperty(token, value);
+		}
+	}
 	function _runAction(event, button) {
 		event.preventDefault();
 		const type = button.dataset.action;
@@ -7737,6 +7773,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					of: {
 						code: { t: "string" },
 						label: { t: "string" },
+						description: { t: "string" },
 						language: { t: "string" }
 					}
 				},
@@ -10655,7 +10692,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					break;
 				case "@dropdown>input":
 					if (payload?.id) el.id = String(payload.id);
-					if (payload?.placeholder) el.setAttribute("placeholder", String(payload.placeholder));
+					el.setAttribute("placeholder", payload?.placeholder ? String(payload.placeholder) : "Select Options");
 					if (payload?.value != null) el.value = String(payload.value);
 					el.ariaReadOnly = "true";
 					if (this.config.style !== "datalist") el.removeAttribute("list");
@@ -10682,6 +10719,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (payload) {
 						el.setAttribute("value", payload.label);
 						el.setAttribute("data-id", String(payload.id));
+						if (payload.icon) el.setAttribute("data-icon", payload.icon);
 					}
 					break;
 				case "@dropdown>menu":
@@ -10712,7 +10750,16 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						el.setAttribute("role", "option");
 						el.setAttribute("data-id", String(payload.id));
 						el.setAttribute("data-label", String(payload.label));
-						el.textContent = payload.label;
+						if (payload.icon) {
+							el.setAttribute("data-icon", payload.icon);
+							const icon = document.createElement("i");
+							icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+							icon.setAttribute("aria-hidden", "true");
+							const text = document.createElement("span");
+							text.className = "text";
+							text.textContent = payload.label;
+							el.append(icon, text);
+						} else el.textContent = payload.label;
 					}
 					break;
 				case "@dropdown>tags":
@@ -10721,7 +10768,23 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						if (tag) el.appendChild(tag);
 					}
 					break;
-				case "@dropdown>tags>item": el.innerHTML = `${payload.label} <button type="button" class="remove" data-id="${payload.id}">&times;</button>`;
+				case "@dropdown>tags>item": if (payload) {
+					if (payload.icon) {
+						const icon = document.createElement("i");
+						icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+						icon.setAttribute("aria-hidden", "true");
+						el.append(icon);
+					}
+					const text = document.createElement("span");
+					text.className = "text";
+					text.textContent = payload.label;
+					const remove = document.createElement("button");
+					remove.type = "button";
+					remove.className = "remove";
+					remove.setAttribute("data-id", String(payload.id));
+					remove.innerHTML = "&times;";
+					el.append(text, remove);
+				}
 			}
 		}
 		prepare(content, _config) {
@@ -10903,7 +10966,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				if (this.multiple) {
 					if (!_classPrivateFieldGet2(_state$1, this).selectedMultiItems.some((i) => String(i.id) === id)) _classPrivateFieldGet2(_state$1, this).selectedMultiItems.push({
 						id,
-						label
+						label,
+						icon: item.getAttribute("data-icon") || void 0
 					});
 					_classPrivateFieldGet2(_state$1, this).value = _classPrivateFieldGet2(_state$1, this).selectedMultiItems.map((i) => i.id).join(",");
 					if (hidden) hidden.value = _classPrivateFieldGet2(_state$1, this).value;
@@ -10985,7 +11049,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (!_classPrivateFieldGet2(_state$1, this).selectedMultiItems.some((item) => String(item.id) === String(selectedId))) {
 						_classPrivateFieldGet2(_state$1, this).selectedMultiItems.push({
 							id: selectedId,
-							label: value
+							label: value,
+							icon: matchedOption.getAttribute("data-icon") || void 0
 						});
 						_classPrivateFieldGet2(_state$1, this).value = _classPrivateFieldGet2(_state$1, this).selectedMultiItems.map((item) => item.id).join(",");
 						const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']");
@@ -11125,7 +11190,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				label: option
 			} : {
 				id: option.value,
-				label: option.label
+				label: option.label,
+				icon: option.icon
 			});
 			const payload = {
 				id: field.id,
@@ -14894,7 +14960,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			const label = labelText && cfg.useLabel !== false ? this.render("@field>label", {
 				text: labelText,
 				position: isChoiceGroup ? "top" : labelPosition,
-				id: isChoiceGroup ? void 0 : _classPrivateFieldGet2(_input$1, this).id
+				id: isChoiceGroup ? void 0 : _classPrivateFieldGet2(_input$1, this).id,
+				required: Boolean(_classPrivateFieldGet2(_input$1, this).required ?? _classPrivateFieldGet2(_input$1, this).config?.required)
 			}) : null;
 			if (label) wrapper.appendChild(label);
 			let inputEl = null;
@@ -14946,6 +15013,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (payload.id) el.setAttribute("for", payload.id);
 					el.textContent = payload.text;
 					if (payload.position) el.setAttribute("data-position", payload.position);
+					if (payload.required) {
+						const mark = document.createElement("sup");
+						mark.className = "required";
+						mark.setAttribute("aria-hidden", "true");
+						mark.textContent = "*";
+						el.appendChild(mark);
+					}
 					break;
 				case "@field>checkbox":
 					el.type = "checkbox";
@@ -15101,7 +15175,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				el.setAttribute(key, String(value));
 			}
 			if (el instanceof HTMLInputElement && el.type === "number" && !el.getAttribute("step")) el.step = "any";
-			if (el instanceof HTMLSelectElement) watchPickerPlacement$1(el);
 			if (cfg?.attributes && Array.isArray(cfg.attributes)) cfg.attributes.forEach((attr) => {
 				if (attr?.name) {
 					if (typeof attr.value === "function" && attr.name.startsWith("on")) el[attr.name] = attr.value;
@@ -15194,39 +15267,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			placeholder: "you@example.com"
 		}
 	});
-	/**
-	* The native picker's SIDE is chosen by the platform, but its size is readable:
-	* `getComputedStyle(select, "::picker(select)").height` is the laid-out picker box (Chrome
-	* resolves it even before it opens, because it is used to size the popup). With the real
-	* height there is no estimate left — the comparison below is the same one the platform
-	* makes (fits below, else above), so the mirrored seam lands on the right edge at every
-	* scroll position. The result is written as `data-placement`, the same contract `.menu`
-	* uses, and read by `select[data-placement="above"]` in `Input.css`.
-	*/
-	var watchedPickers$1 = /* @__PURE__ */ new WeakSet();
-	function pickerHeight$1(select) {
-		const measured = parseFloat(getComputedStyle(select, "::picker(select)").height);
-		if (Number.isFinite(measured) && measured > 0) return measured;
-		const style = getComputedStyle(select);
-		const size = parseFloat(style.fontSize) || 16;
-		const row = size * 2.22;
-		return Math.min(Math.max(select.options.length, 1) * row, size * 1.6 * 4 + 10);
-	}
-	function watchPickerPlacement$1(select) {
-		if (watchedPickers$1.has(select)) return;
-		watchedPickers$1.add(select);
-		const place = () => {
-			const box = select.getBoundingClientRect();
-			const spaceBelow = window.innerHeight - box.bottom;
-			select.dataset.placement = spaceBelow < pickerHeight$1(select) && box.top > spaceBelow ? "above" : "below";
-		};
-		select.addEventListener("pointerdown", place, { passive: true });
-		select.addEventListener("focus", place);
-		select.addEventListener("keydown", (event) => {
-			const key = event.key;
-			if (key === " " || key === "Enter" || key.startsWith("Arrow")) place();
-		});
-	}
 	var _PopoverInputModule_brand$1 = /* @__PURE__ */ new WeakSet();
 	/**
 	* Popover module.
@@ -16303,10 +16343,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "form",
 						className: "native form"
 					},
-					"@form>group": {
-						tagName: "fieldset",
-						className: "form-group"
-					},
+					"@form>group": { tagName: "fieldset" },
 					"@form>group>legend": {
 						tagName: "legend",
 						className: "title"
@@ -16331,10 +16368,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "p",
 						className: "title"
 					},
-					"@form>actions": {
-						tagName: "div",
-						className: "form-actions"
-					},
+					"@form>actions": { tagName: "div" },
 					"@form>actions>submit": {
 						tagName: "button",
 						className: "submit",
@@ -18865,7 +18899,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				const expiredTimeKey = `${this.config.cachePrefix}:expired-time`;
 				const storedExpiredTime = localStorage.getItem(expiredTimeKey);
 				const now = Date.now();
-				if (!clearNow || storedExpiredTime && parseInt(storedExpiredTime, 10) <= now) {
+				if (clearNow || !storedExpiredTime || parseInt(storedExpiredTime, 10) <= now) {
 					for (let i = localStorage.length - 1; i >= 0; i--) {
 						const key = localStorage.key(i);
 						if (key?.startsWith(this.config.cachePrefix + ":")) localStorage.removeItem(key);
@@ -18873,9 +18907,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const ttl = this.config.cacheTtlDays * 24 * 3600 * 1e3;
 					localStorage.setItem(expiredTimeKey, (now + ttl).toString());
 					console.info(`Cache namespace synchronized and cleared.`);
-				} else if (!storedExpiredTime) {
-					const ttl = this.config.cacheTtlDays * 24 * 3600 * 1e3;
-					localStorage.setItem(expiredTimeKey, (now + ttl).toString());
 				}
 			} catch (error) {
 				console.warn("Cache clear failed", error);
@@ -19177,7 +19208,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				const expiredTimeKey = `${this.config.cachePrefix}:expired-time`;
 				const storedExpiredTime = localStorage.getItem(expiredTimeKey);
 				const now = Date.now();
-				if (!clearNow || storedExpiredTime && parseInt(storedExpiredTime, 10) <= now) {
+				if (clearNow || !storedExpiredTime || parseInt(storedExpiredTime, 10) <= now) {
 					for (let i = localStorage.length - 1; i >= 0; i--) {
 						const key = localStorage.key(i);
 						if (key?.startsWith(this.config.cachePrefix + ":")) localStorage.removeItem(key);
@@ -19185,9 +19216,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const ttl = this.config.cacheTtlDays * 24 * 3600 * 1e3;
 					localStorage.setItem(expiredTimeKey, (now + ttl).toString());
 					console.info(`Cache namespace synchronized and cleared.`);
-				} else if (!storedExpiredTime) {
-					const ttl = this.config.cacheTtlDays * 24 * 3600 * 1e3;
-					localStorage.setItem(expiredTimeKey, (now + ttl).toString());
 				}
 			} catch (error) {
 				console.warn("Cache clear failed", error);
@@ -21706,10 +21734,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "form",
 						className: "native form"
 					},
-					"@form>group": {
-						tagName: "fieldset",
-						className: "form-group"
-					},
+					"@form>group": { tagName: "fieldset" },
 					"@form>group>legend": {
 						tagName: "legend",
 						className: "title"
@@ -21734,10 +21759,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "p",
 						className: "title"
 					},
-					"@form>actions": {
-						tagName: "div",
-						className: "form-actions"
-					},
+					"@form>actions": { tagName: "div" },
 					"@form>actions>submit": {
 						tagName: "button",
 						className: "submit",
@@ -23932,7 +23954,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					break;
 				case "@dropdown>input":
 					if (payload?.id) el.id = String(payload.id);
-					if (payload?.placeholder) el.setAttribute("placeholder", String(payload.placeholder));
+					el.setAttribute("placeholder", payload?.placeholder ? String(payload.placeholder) : "Select Options");
 					if (payload?.value != null) el.value = String(payload.value);
 					el.ariaReadOnly = "true";
 					if (this.config.style !== "datalist") el.removeAttribute("list");
@@ -23959,6 +23981,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (payload) {
 						el.setAttribute("value", payload.label);
 						el.setAttribute("data-id", String(payload.id));
+						if (payload.icon) el.setAttribute("data-icon", payload.icon);
 					}
 					break;
 				case "@dropdown>menu":
@@ -23989,7 +24012,16 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						el.setAttribute("role", "option");
 						el.setAttribute("data-id", String(payload.id));
 						el.setAttribute("data-label", String(payload.label));
-						el.textContent = payload.label;
+						if (payload.icon) {
+							el.setAttribute("data-icon", payload.icon);
+							const icon = document.createElement("i");
+							icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+							icon.setAttribute("aria-hidden", "true");
+							const text = document.createElement("span");
+							text.className = "text";
+							text.textContent = payload.label;
+							el.append(icon, text);
+						} else el.textContent = payload.label;
 					}
 					break;
 				case "@dropdown>tags":
@@ -23998,7 +24030,23 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						if (tag) el.appendChild(tag);
 					}
 					break;
-				case "@dropdown>tags>item": el.innerHTML = `${payload.label} <button type="button" class="remove" data-id="${payload.id}">&times;</button>`;
+				case "@dropdown>tags>item": if (payload) {
+					if (payload.icon) {
+						const icon = document.createElement("i");
+						icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
+						icon.setAttribute("aria-hidden", "true");
+						el.append(icon);
+					}
+					const text = document.createElement("span");
+					text.className = "text";
+					text.textContent = payload.label;
+					const remove = document.createElement("button");
+					remove.type = "button";
+					remove.className = "remove";
+					remove.setAttribute("data-id", String(payload.id));
+					remove.innerHTML = "&times;";
+					el.append(text, remove);
+				}
 			}
 		}
 		prepare(content, _config) {
@@ -24180,7 +24228,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				if (this.multiple) {
 					if (!_classPrivateFieldGet2(_state, this).selectedMultiItems.some((i) => String(i.id) === id)) _classPrivateFieldGet2(_state, this).selectedMultiItems.push({
 						id,
-						label
+						label,
+						icon: item.getAttribute("data-icon") || void 0
 					});
 					_classPrivateFieldGet2(_state, this).value = _classPrivateFieldGet2(_state, this).selectedMultiItems.map((i) => i.id).join(",");
 					if (hidden) hidden.value = _classPrivateFieldGet2(_state, this).value;
@@ -24262,7 +24311,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (!_classPrivateFieldGet2(_state, this).selectedMultiItems.some((item) => String(item.id) === String(selectedId))) {
 						_classPrivateFieldGet2(_state, this).selectedMultiItems.push({
 							id: selectedId,
-							label: value
+							label: value,
+							icon: matchedOption.getAttribute("data-icon") || void 0
 						});
 						_classPrivateFieldGet2(_state, this).value = _classPrivateFieldGet2(_state, this).selectedMultiItems.map((item) => item.id).join(",");
 						const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']");
@@ -24402,7 +24452,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				label: option
 			} : {
 				id: option.value,
-				label: option.label
+				label: option.label,
+				icon: option.icon
 			});
 			const payload = {
 				id: field.id,
@@ -27838,7 +27889,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			const label = labelText && cfg.useLabel !== false ? this.render("@field>label", {
 				text: labelText,
 				position: isChoiceGroup ? "top" : labelPosition,
-				id: isChoiceGroup ? void 0 : _classPrivateFieldGet2(_input, this).id
+				id: isChoiceGroup ? void 0 : _classPrivateFieldGet2(_input, this).id,
+				required: Boolean(_classPrivateFieldGet2(_input, this).required ?? _classPrivateFieldGet2(_input, this).config?.required)
 			}) : null;
 			if (label) wrapper.appendChild(label);
 			let inputEl = null;
@@ -27890,6 +27942,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (payload.id) el.setAttribute("for", payload.id);
 					el.textContent = payload.text;
 					if (payload.position) el.setAttribute("data-position", payload.position);
+					if (payload.required) {
+						const mark = document.createElement("sup");
+						mark.className = "required";
+						mark.setAttribute("aria-hidden", "true");
+						mark.textContent = "*";
+						el.appendChild(mark);
+					}
 					break;
 				case "@field>checkbox":
 					el.type = "checkbox";
@@ -28045,7 +28104,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				el.setAttribute(key, String(value));
 			}
 			if (el instanceof HTMLInputElement && el.type === "number" && !el.getAttribute("step")) el.step = "any";
-			if (el instanceof HTMLSelectElement) watchPickerPlacement(el);
 			if (cfg?.attributes && Array.isArray(cfg.attributes)) cfg.attributes.forEach((attr) => {
 				if (attr?.name) {
 					if (typeof attr.value === "function" && attr.name.startsWith("on")) el[attr.name] = attr.value;
@@ -28138,39 +28196,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			placeholder: "you@example.com"
 		}
 	});
-	/**
-	* The native picker's SIDE is chosen by the platform, but its size is readable:
-	* `getComputedStyle(select, "::picker(select)").height` is the laid-out picker box (Chrome
-	* resolves it even before it opens, because it is used to size the popup). With the real
-	* height there is no estimate left — the comparison below is the same one the platform
-	* makes (fits below, else above), so the mirrored seam lands on the right edge at every
-	* scroll position. The result is written as `data-placement`, the same contract `.menu`
-	* uses, and read by `select[data-placement="above"]` in `Input.css`.
-	*/
-	var watchedPickers = /* @__PURE__ */ new WeakSet();
-	function pickerHeight(select) {
-		const measured = parseFloat(getComputedStyle(select, "::picker(select)").height);
-		if (Number.isFinite(measured) && measured > 0) return measured;
-		const style = getComputedStyle(select);
-		const size = parseFloat(style.fontSize) || 16;
-		const row = size * 2.22;
-		return Math.min(Math.max(select.options.length, 1) * row, size * 1.6 * 4 + 10);
-	}
-	function watchPickerPlacement(select) {
-		if (watchedPickers.has(select)) return;
-		watchedPickers.add(select);
-		const place = () => {
-			const box = select.getBoundingClientRect();
-			const spaceBelow = window.innerHeight - box.bottom;
-			select.dataset.placement = spaceBelow < pickerHeight(select) && box.top > spaceBelow ? "above" : "below";
-		};
-		select.addEventListener("pointerdown", place, { passive: true });
-		select.addEventListener("focus", place);
-		select.addEventListener("keydown", (event) => {
-			const key = event.key;
-			if (key === " " || key === "Enter" || key.startsWith("Arrow")) place();
-		});
-	}
 	var _PopoverInputModule_brand = /* @__PURE__ */ new WeakSet();
 	/**
 	* Popover module.
@@ -30915,8 +30940,9 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						className: "header"
 					},
 					"@modal>closeBtn": {
-						tagName: "",
-						className: "close"
+						tagName: "i",
+						className: "cross icon",
+						wrapper: "button.close"
 					}
 				},
 				namespace: null,
@@ -30948,12 +30974,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			const closeBtn = this.render("@modal>closeBtn", contentPayload);
 			const bodyContent = this._compileContent(contentPayload);
 			bodyContent.classList.add("body");
-			if (header && closeBtn) header.appendChild(closeBtn);
+			const closeOuter = closeBtn?.__outer ?? closeBtn;
+			if (header && closeOuter) header.appendChild(closeOuter);
 			if (modalBox && header) modalBox.appendChild(header);
 			if (modalBox && bodyContent) modalBox.appendChild(bodyContent);
 			if (overlay && modalBox) overlay.appendChild(modalBox);
 			this.currentModal = overlay;
-			this.closeBtn = closeBtn ?? null;
+			this.closeBtn = closeOuter ?? null;
 			this.bind();
 			this.config.onReady?.(this._getControlInterfaces());
 			return overlay;
@@ -30985,9 +31012,12 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					break;
 				}
 				case "@modal>closeBtn": {
-					const btn = el;
-					btn.type = "button";
-					btn.innerHTML = "&times;";
+					el.setAttribute("aria-hidden", "true");
+					const btn = el.__outer;
+					if (btn) {
+						btn.type = "button";
+						btn.setAttribute("aria-label", "Close");
+					}
 					break;
 				}
 			}
@@ -36797,7 +36827,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	}
 	// temp/bundle/entry.js
 	var AioUI = {
-		version: "0.2.8",
+		version: "0.3.0",
 		packages: {
 			accordion: accordion_exports,
 			animations: animations_exports,

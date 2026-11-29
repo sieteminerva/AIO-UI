@@ -245,7 +245,7 @@ export class FormBuilder extends Builder {
         const defaultSelectors = {
             "@container": { tagName: "div", className: "form-widget-wrapper" },
             "@form": { tagName: "form", className: "native form" },
-            "@form>group": { tagName: "fieldset", className: "form-group" },
+            "@form>group": { tagName: "fieldset" },
             "@form>group>legend": { tagName: "legend", className: "title" },
             "@form>group>desc": { tagName: "p", className: "desc" },
             // The form's own heading, above the first group.
@@ -254,7 +254,7 @@ export class FormBuilder extends Builder {
             // A row is layout, not a fieldset: fields + nested rows in a CSS grid.
             "@form>row": { tagName: "div", className: "field group" },
             "@form>row>title": { tagName: "p", className: "title" },
-            "@form>actions": { tagName: "div", className: "form-actions" },
+            "@form>actions": { tagName: "div" },
             "@form>actions>submit": { tagName: "button", className: "submit", type: "submit" },
             "@form>actions>submit-group": { tagName: "button", className: "submit", type: "button" },
             "@form>footer": { tagName: "div", className: "form-footer" },

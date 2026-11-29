@@ -25,6 +25,7 @@ export const ELEMENT_KEYS = [
     "@container>figure>label",
     "@container>figure>block",
     "@container>figure>block>source",
+    "@container>figure>description",
     "@container>figure>actions",
     "@container>figure>actions>copy",
     "@container>figure>actions>edit",
@@ -32,16 +33,18 @@ export const ELEMENT_KEYS = [
     "@container>figure>actions>custom",
 ];
 /**
- * Default shape per key. The root is a real `section` (it is a block of source text, and it
- * holds one or more panels); the panel itself is a real `pre`, so a caller that only knows
- * "this is code" still gets a correct element even when it overrides the wrapper.
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
  */
 export const DEFAULT_SELECTORS = {
-    "@container": { tagName: "section", className: "code-block" },
+    "@container": { tagName: "div", className: "code-block" },
     "@container>figure": { tagName: "figure", className: "frame" },
     "@container>figure>label": { tagName: "figcaption", className: "label" },
     "@container>figure>block": { tagName: "pre", className: "paper" },
     "@container>figure>block>source": { tagName: "code", className: "body" },
+    "@container>figure>description": { tagName: "p", className: "description" },
     "@container>figure>actions": { tagName: "div", className: "actions" },
     "@container>figure>actions>copy": { tagName: "button", className: "copy" },
     "@container>figure>actions>edit": { tagName: "button", className: "edit" },
@@ -75,7 +78,12 @@ export function normalizePayload(data) {
             return null;
         if (typeof value.code !== "string")
             return null;
-        return { code: value.code, label: value.label, language: value.language };
+        return {
+            code: value.code,
+            label: value.label,
+            description: value.description,
+            language: value.language,
+        };
     };
     const collect = (value) => {
         if (Array.isArray(value))
@@ -110,7 +118,7 @@ export class CodeBlockBuilder extends Builder {
         schema: {
             t: "union",
             of: [
-                { t: "record", open: true, of: { code: { t: "string" }, label: { t: "string" }, language: { t: "string" } } },
+                { t: "record", open: true, of: { code: { t: "string" }, label: { t: "string" }, description: { t: "string" }, language: { t: "string" } } },
                 { t: "record", open: true, of: { blocks: { t: "list", of: { t: "record", open: true } } } },
                 { t: "list", of: { t: "record", open: true } },
                 { t: "string" },
@@ -143,6 +151,7 @@ export class CodeBlockBuilder extends Builder {
             selectors: DEFAULT_SELECTORS,
             actions: [],
             appearance: "normal",
+            color: {},
         };
         this.config = this.resolveConfig(defaultConfig, config);
     }
@@ -153,8 +162,11 @@ export class CodeBlockBuilder extends Builder {
     prepare(data) {
         const entries = normalizePayload(data);
         const container = this.render("@container", { count: entries.length });
-        if (container && this.config.appearance === "compact")
-            container.classList.add("compact");
+        if (container) {
+            if (this.config.appearance === "compact")
+                container.classList.add("compact");
+            this.#applyColours(container);
+        }
         for (const entry of entries) {
             const figure = this.render("@container>figure", entry);
             if (!figure)
@@ -170,6 +182,11 @@ export class CodeBlockBuilder extends Builder {
                 if (source)
                     block.appendChild(source);
                 figure.appendChild(block);
+            }
+            if (entry.description) {
+                const description = this.render("@container>figure>description", entry);
+                if (description)
+                    figure.appendChild(description);
             }
             // Actions live per panel: every button acts on the `code` element of its own figure.
             // Nothing is rendered when the caller configured none, so the read-only DOM is unchanged.
@@ -205,6 +222,9 @@ export class CodeBlockBuilder extends Builder {
             case "@container>figure>block>source":
                 el.textContent = payload?.code ?? "";
                 break;
+            case "@container>figure>description":
+                el.textContent = payload?.description ?? "";
+                break;
             case "@container>figure>actions>copy":
             case "@container>figure>actions>edit":
             case "@container>figure>actions>save":
@@ -237,6 +257,27 @@ export class CodeBlockBuilder extends Builder {
         container.querySelectorAll("button[data-action]").forEach((button) => {
             button.addEventListener("click", (event) => this.#runAction(event, button));
         });
+    }
+    /**
+     * Apply per-part colours as the sheet's own tokens on the root.
+     *
+     * The sheet reads one token per part, so a caller's `config.color` only has to set the
+     * matching custom property — no inline styles on the panel itself, and an author can
+     * still override the same token from a stylesheet.
+     */
+    #applyColours(container) {
+        const colour = this.config.color ?? {};
+        const tokens = [
+            ["label", "--code-block-label-color"],
+            ["block", "--code-block-text-color"],
+            ["code", "--code-block-code-color"],
+            ["description", "--code-block-description-color"],
+        ];
+        for (const [key, token] of tokens) {
+            const value = colour[key];
+            if (value)
+                container.style.setProperty(token, value);
+        }
     }
     #runAction(event, button) {
         event.preventDefault();

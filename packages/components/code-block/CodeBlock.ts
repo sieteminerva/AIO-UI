@@ -28,6 +28,7 @@ export const ELEMENT_KEYS = [
   "@container>figure>label",
   "@container>figure>block",
   "@container>figure>block>source",
+  "@container>figure>description",
   "@container>figure>actions",
   "@container>figure>actions>copy",
   "@container>figure>actions>edit",
@@ -38,16 +39,18 @@ export const ELEMENT_KEYS = [
 export type CodeBlockElementType = (typeof ELEMENT_KEYS)[number];
 
 /**
- * Default shape per key. The root is a real `section` (it is a block of source text, and it
- * holds one or more panels); the panel itself is a real `pre`, so a caller that only knows
- * "this is code" still gets a correct element even when it overrides the wrapper.
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
  */
 export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType> = {
-  "@container": { tagName: "section", className: "code-block" },
+  "@container": { tagName: "div", className: "code-block" },
   "@container>figure": { tagName: "figure", className: "frame" },
   "@container>figure>label": { tagName: "figcaption", className: "label" },
   "@container>figure>block": { tagName: "pre", className: "paper" },
   "@container>figure>block>source": { tagName: "code", className: "body" },
+  "@container>figure>description": { tagName: "p", className: "description" },
   "@container>figure>actions": { tagName: "div", className: "actions" },
   "@container>figure>actions>copy": { tagName: "button", className: "copy" },
   "@container>figure>actions>edit": { tagName: "button", className: "edit" },
@@ -55,13 +58,27 @@ export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType> = 
   "@container>figure>actions>custom": { tagName: "button", className: "custom" },
 };
 
-/** One panel of source text. `label` prints above it, `language` is a styling hook. */
+/** One panel of source text. `label` prints above it, `description` below it. */
 export interface iCodeBlockEntry {
   code: string;
   /** Caption above the panel, e.g. `ts · register`. */
   label?: string;
+  /** Prose under the panel, when the source needs a note. */
+  description?: string;
   /** Written to `data-language`; this sheet does not highlight, a highlighter can. */
   language?: string;
+}
+
+/**
+ * Per-part colour overrides. Each key maps to one CSS token used by the sheet, so a
+ * caller can recolour a label, the panel ink, the code ink or the note without writing a
+ * stylesheet. Omit a key and the theme's token applies.
+ */
+export interface iCodeBlockColours {
+  label?: string;
+  block?: string;
+  code?: string;
+  description?: string;
 }
 
 /** What an action button can do. `custom` only runs its own `onClick`. */
@@ -131,6 +148,8 @@ export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
    * tokens under `&.compact`. `normal` (the default) keeps the roomy panel.
    */
   appearance?: "normal" | "compact";
+  /** Per-part colour overrides, applied as the sheet's own tokens on the root. */
+  color?: iCodeBlockColours;
 }
 
 /**
@@ -150,7 +169,12 @@ export function normalizePayload(data: any): iCodeBlockEntry[] {
     if (typeof value === "string") return value ? { code: value } : null;
     if (!value || typeof value !== "object") return null;
     if (typeof value.code !== "string") return null;
-    return { code: value.code, label: value.label, language: value.language };
+    return {
+      code: value.code,
+      label: value.label,
+      description: value.description,
+      language: value.language,
+    };
   };
 
   const collect = (value: any): iCodeBlockEntry[] => {
@@ -184,7 +208,7 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
     schema: {
       t: "union",
       of: [
-        { t: "record", open: true, of: { code: { t: "string" }, label: { t: "string" }, language: { t: "string" } } },
+        { t: "record", open: true, of: { code: { t: "string" }, label: { t: "string" }, description: { t: "string" }, language: { t: "string" } } },
         { t: "record", open: true, of: { blocks: { t: "list", of: { t: "record", open: true } } } },
         { t: "list", of: { t: "record", open: true } },
         { t: "string" },
@@ -220,6 +244,7 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
       selectors: DEFAULT_SELECTORS,
       actions: [],
       appearance: "normal",
+      color: {},
     };
 
     this.config = this.resolveConfig(defaultConfig, config);
@@ -233,7 +258,10 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
     const entries = normalizePayload(data);
 
     const container = this.render("@container", { count: entries.length });
-    if (container && this.config.appearance === "compact") container.classList.add("compact");
+    if (container) {
+      if (this.config.appearance === "compact") container.classList.add("compact");
+      this.#applyColours(container);
+    }
 
     for (const entry of entries) {
       const figure = this.render("@container>figure", entry);
@@ -249,6 +277,11 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
         const source = this.render("@container>figure>block>source", entry);
         if (source) block.appendChild(source);
         figure.appendChild(block);
+      }
+
+      if (entry.description) {
+        const description = this.render("@container>figure>description", entry);
+        if (description) figure.appendChild(description);
       }
 
       // Actions live per panel: every button acts on the `code` element of its own figure.
@@ -288,6 +321,10 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
         el.textContent = payload?.code ?? "";
         break;
 
+      case "@container>figure>description":
+        el.textContent = payload?.description ?? "";
+        break;
+
       case "@container>figure>actions>copy":
       case "@container>figure>actions>edit":
       case "@container>figure>actions>save":
@@ -322,6 +359,27 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
     container.querySelectorAll<HTMLButtonElement>("button[data-action]").forEach((button) => {
       button.addEventListener("click", (event) => this.#runAction(event, button));
     });
+  }
+
+  /**
+   * Apply per-part colours as the sheet's own tokens on the root.
+   *
+   * The sheet reads one token per part, so a caller's `config.color` only has to set the
+   * matching custom property — no inline styles on the panel itself, and an author can
+   * still override the same token from a stylesheet.
+   */
+  #applyColours(container: HTMLElement): void {
+    const colour = this.config.color ?? {};
+    const tokens: Array<[keyof iCodeBlockColours, string]> = [
+      ["label", "--code-block-label-color"],
+      ["block", "--code-block-text-color"],
+      ["code", "--code-block-code-color"],
+      ["description", "--code-block-description-color"],
+    ];
+    for (const [key, token] of tokens) {
+      const value = colour[key];
+      if (value) container.style.setProperty(token, value);
+    }
   }
 
   #runAction(event: MouseEvent, button: HTMLButtonElement): void {

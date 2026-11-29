@@ -159,7 +159,8 @@
      frame sits on the root, hairlines divide the rows, the shadow is gone, and the `+`/`−`
      marker becomes a chevron that turns as the row opens. */
   &[data-appearance="compact"] {
-    border: 1px solid var(--accordion-border-color);
+    /* border: 1px solid var(--accordion-border-color); */
+    border: 1px solid transparent;
     border-radius: calc(var(--accordion-radius) * 0.6);
     background: var(--accordion-background);
     overflow: hidden;
@@ -170,7 +171,7 @@
       border-radius: 0;
       box-shadow: none;
       background: transparent;
-
+      border: 1px solid var(--accordion-border-color);
       & + details {
         border-top: 1px solid var(--accordion-border-color);
       }
@@ -200,11 +201,23 @@
       }
     }
 
+    &::before {
+      content: "Click to open";
+      position: absolute;
+      right: clamp(3em, 13vw, 6em);
+      font-size: smaller;
+      font-style: italic;
+    }
+
     /* An open row turns the arrow to the left; the base `−` content is cleared here because
        the default sheet is more specific about it than the plain `summary::after` rule. */
     & details[open] summary::after {
       content: "";
       transform: rotate(0deg);
+    }
+
+    & details:is(:open) summary {
+      border-bottom: 1px solid var(--accordion-border-color);
     }
 
     /* The accent tint on a closed row replaces the card's hover hairline. */

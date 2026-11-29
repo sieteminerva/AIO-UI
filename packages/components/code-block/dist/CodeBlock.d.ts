@@ -19,21 +19,35 @@ import { Builder } from "@aio-ui/base";
  * never executed.
  */
 /** Every node this component can render. Order is documentation, not behaviour. */
-export declare const ELEMENT_KEYS: readonly ["@container", "@container>figure", "@container>figure>label", "@container>figure>block", "@container>figure>block>source", "@container>figure>actions", "@container>figure>actions>copy", "@container>figure>actions>edit", "@container>figure>actions>save", "@container>figure>actions>custom"];
+export declare const ELEMENT_KEYS: readonly ["@container", "@container>figure", "@container>figure>label", "@container>figure>block", "@container>figure>block>source", "@container>figure>description", "@container>figure>actions", "@container>figure>actions>copy", "@container>figure>actions>edit", "@container>figure>actions>save", "@container>figure>actions>custom"];
 export type CodeBlockElementType = (typeof ELEMENT_KEYS)[number];
 /**
- * Default shape per key. The root is a real `section` (it is a block of source text, and it
- * holds one or more panels); the panel itself is a real `pre`, so a caller that only knows
- * "this is code" still gets a correct element even when it overrides the wrapper.
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
  */
 export declare const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType>;
-/** One panel of source text. `label` prints above it, `language` is a styling hook. */
+/** One panel of source text. `label` prints above it, `description` below it. */
 export interface iCodeBlockEntry {
     code: string;
     /** Caption above the panel, e.g. `ts · register`. */
     label?: string;
+    /** Prose under the panel, when the source needs a note. */
+    description?: string;
     /** Written to `data-language`; this sheet does not highlight, a highlighter can. */
     language?: string;
+}
+/**
+ * Per-part colour overrides. Each key maps to one CSS token used by the sheet, so a
+ * caller can recolour a label, the panel ink, the code ink or the note without writing a
+ * stylesheet. Omit a key and the theme's token applies.
+ */
+export interface iCodeBlockColours {
+    label?: string;
+    block?: string;
+    code?: string;
+    description?: string;
 }
 /** What an action button can do. `custom` only runs its own `onClick`. */
 export type iCodeBlockActionType = "copy" | "edit" | "save" | "custom";
@@ -89,6 +103,8 @@ export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
      * tokens under `&.compact`. `normal` (the default) keeps the roomy panel.
      */
     appearance?: "normal" | "compact";
+    /** Per-part colour overrides, applied as the sheet's own tokens on the root. */
+    color?: iCodeBlockColours;
 }
 /**
  * Payload normalizer.

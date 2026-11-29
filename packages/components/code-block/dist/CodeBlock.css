@@ -1,27 +1,40 @@
 /* ==========================================================================
    Code Block (.code-block)
-   One deep "paper" panel per source snippet: a caption, then `pre > code`.
+   One lilac "paper" panel per source snippet: a pill caption, then `pre > code`.
 
-   The paper is DEEP in both modes (a code panel is not a surface of the page), but it is
-   not a fixed black box: it derives from `--app-surface-deep`, which is stained with the
-   live `--app-primary-color`. Swap the theme and the panel changes hue with it. Ink comes
-   from `--app-text-on-deep`; contrast is the contract, and the pair clears 4.5:1.
+   The paper is a light wash in both modes (`light-dark()`), edged with the app border and
+   inked with the app accent. A caller that needs a different surface retunes one
+   `--code-block-*` token; the panel itself is not a page section.
    ========================================================================== */
 
 :root,
 [data-theme] {
-  --code-block-background: var(--app-surface-deep, #171310);
-  /* Ink follows the paper, and every quiet row is an alpha of the SAME ink, so a retheme
-     moves the whole panel as one piece and no row can drift out of contrast on its own. */
-  --code-block-text-color: var(--app-text-on-deep, #f0e9de);
-  --code-block-label-color: color-mix(in srgb, var(--code-block-text-color) 72%, transparent);
-  --code-block-radius: var(--app-component-border-radius, 1rem);
+  /* Paper. `light-dark()` needs `color-scheme`, which the app shell sets. The tint is
+     mixed with the SOLID surface — `--app-page-background` is a gradient, and `color-mix()`
+     cannot blend a gradient, so mixing with it would make the declaration invalid. */
+  --code-block-paper-tint: light-dark(#e4ddf0, #d5c9ec);
+  --code-block-paper-lite-tint: light-dark(#e9e8eb, #d5c9ec);
+  --code-block-surface: var(--app-surface-strong, #ffffff);
+  --code-block-background: color-mix(in srgb, var(--code-block-paper-tint) 96%, var(--code-block-surface) 50%);
+  --code-block-background-lite: color-mix(in srgb, var(--code-block-paper-lite-tint) 96%, var(--code-block-surface) 50%);
+
+  /* Ink and edges follow the app layer. */
+  --code-block-text-color: var(--app-accent-color, #b47828);
+  --code-block-code-color: var(--code-block-text-color);
+  --code-block-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
+  --code-block-label-background: var(--app-primary-color, #b47828);
+  --code-block-label-color: var(--app-text-on-accent, #1a140e);
+  --code-block-description-color: color-mix(in srgb, var(--code-block-text-color) 72%, var(--code-block-surface));
+
+  /* sizing */
+  --code-block-radius: 0;
+  --code-block-label-radius: 0.5em;
   --code-block-padding: 0.9rem 1rem;
   --code-block-font-family: ui-monospace, monospace;
-  --code-block-font-size: 0.72rem;
+  --code-block-font-size: smaller;
   --code-block-line-height: 1.5;
-  --code-block-label-font-size: 0.68rem;
-  --code-block-label-letter-spacing: 0.08em;
+  --code-block-label-font-size: small;
+  --code-block-label-padding: 0.25em 1em;
   --code-block-gap: 0.5rem;
   --code-block-label-gap: 0.35rem;
   --code-block-action-color: color-mix(in srgb, var(--code-block-text-color) 80%, transparent);
@@ -30,7 +43,7 @@
   --code-block-action-hover-background: color-mix(in srgb, var(--code-block-text-color) 16%, transparent);
   --code-block-action-padding: 0.3rem 0.6rem;
   --code-block-action-gap: 0.35rem;
-  --code-block-action-radius: calc(var(--code-block-radius) * 0.5);
+  --code-block-action-radius: calc(var(--code-block-label-radius) * 0.5);
   --code-block-edit-outline: 1px solid color-mix(in srgb, var(--code-block-text-color) 45%, transparent);
 }
 
@@ -39,57 +52,95 @@
   display: grid;
   gap: var(--code-block-gap);
   margin: 0;
-  /* The root is a `section`, and `@aio-ui/styles` gives every `section` page padding.
-     A code panel is not a page section: it owns its box, so the inherited padding is off. */
+  /* A code block owns its box; it is not a page section, so the styles layer's page
+     padding must not leak in through the root element. */
   padding: 0;
 
   /* Short, one-line sources (an icon class, a file name). Retune the same tokens the
-     panel already reads, so a compact block keeps the deep paper and only loses air. */
+     panel already reads, so a compact block keeps the paper and only loses air. */
   &.compact {
     --code-block-padding: 0.4rem 0.55rem;
-    --code-block-radius: calc(var(--app-component-border-radius, 1rem) * 0.5);
+    --code-block-label-radius: 0.35em;
     --code-block-font-size: 0.68rem;
     --code-block-gap: 0.35rem;
     --code-block-label-gap: 0.2rem;
     --code-block-label-font-size: 0.6rem;
+    --code-block-label-padding: 0.15em 0.6em;
     --code-block-action-padding: 0.2rem 0.45rem;
     --code-block-action-gap: 0.25rem;
   }
 
   /* One labelled panel. A Markdown fence is a single panel, so it is the root AND its own
-     frame (`figure.code-block.frame`) instead of nesting one more wrapper. */
-  & .frame,
-  &.frame {
+     frame (`figure.code-block.frame`) instead of nesting one more wrapper. Nested frames
+     lean on the grid gap; the root frame carries the block's outside margin. */
+  & .frame {
     display: grid;
     gap: var(--code-block-label-gap);
     margin: 0;
   }
 
+  &.frame {
+    display: grid;
+    gap: var(--code-block-label-gap);
+    margin-block: 0.5em;
+  }
+
+  /* A caption sits flush on the panel it names: no gap row above it. */
+  & .frame:has(.label),
+  &.frame:has(.label) {
+    row-gap: 0;
+  }
+
   & .label {
+    width: max-content;
+    margin: 0;
+    padding: var(--code-block-label-padding);
     font-family: var(--code-block-font-family);
-    font-size: clamp(0.64rem, 0.6rem + 0.15vw, var(--code-block-label-font-size));
-    letter-spacing: var(--code-block-label-letter-spacing);
-    text-transform: uppercase;
+    font-size: var(--code-block-label-font-size);
+    font-weight: 100;
     color: var(--code-block-label-color);
+    background-color: var(--code-block-label-background);
+    border-start-start-radius: var(--code-block-label-radius);
+    border-start-end-radius: var(--code-block-label-radius);
+  }
+
+  /* The prose note under a panel. */
+  & .description {
+    margin: 0 0 0.5em;
+    font-family: var(--code-block-font-family);
+    font-size: var(--code-block-label-font-size);
+    line-height: var(--code-block-line-height);
+    color: var(--code-block-description-color);
   }
 
   & .paper {
-    margin: 0;
+    margin: 0 0 0.5em;
     padding: var(--code-block-padding);
     background: var(--code-block-background);
     color: var(--code-block-text-color);
+    border: 1px solid var(--code-block-border-color);
     border-radius: var(--code-block-radius);
+    white-space: normal;
+    word-spacing: normal;
+    word-break: normal;
     font-family: var(--code-block-font-family);
     font-size: var(--code-block-font-size);
     line-height: var(--code-block-line-height);
     overflow-x: auto;
 
+    /* A quieter paper for a caller that wants the same shape without the lilac. */
+    &.lite {
+      background: var(--code-block-background-lite);
+    }
+
     /* `code` carries no look of its own here: the panel owns the type, the element is
        the hook a highlighter would decorate. */
     & .body {
       font: inherit;
-      color: inherit;
-      white-space: pre;
+      color: var(--code-block-code-color);
+      white-space: pre-wrap;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-block-code-color) transparent;
     }
 
     /* In edit mode the panel itself is the editor: no outline of the browser's own. */
@@ -115,7 +166,6 @@
     color: var(--code-block-action-color);
     font-family: var(--code-block-font-family);
     font-size: var(--code-block-label-font-size);
-    letter-spacing: var(--code-block-label-letter-spacing);
     text-transform: uppercase;
     cursor: pointer;
 

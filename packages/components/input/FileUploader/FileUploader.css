@@ -461,18 +461,18 @@
       line-height: 1;
       padding: 2px 0.7em;
       border-radius: var(--input-border-radius);
-      font-weight: 600;
+      font-weight: 400;
       transition: 30ms;
       align-self: center;
       outline: none;
-      color: color-mix(in srgb, var(--input-text-color) 30%, var(--app-text-color) 30%);
-      border: 2px solid var(--input-accent-color);
-      background-color: color-mix(in srgb, var(--input-primary-color) 50%, var(--input-accent-color) 5%);
-      box-shadow: 0 2px 3px 0 color-mix(in srgb, var(--input-accent-color) 30%, var(--input-primary-color) 45%);
+      color: var(--app-text-color, #2c251e);
+      border: 1px solid var(--input-border-color);
+      background-color: color-mix(in srgb, var(--input-primary-color) 20%, var(--input-accent-color) 5%);
+      box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--input-accent-color) 30%, var(--input-primary-color) 45%);
     }
 
     &::file-selector-button:hover {
-      color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+      color: color-mix(in srgb, var(--input-primary-color) 55%, var(--input-paper));
       background-color: color-mix(in srgb, var(--input-primary-color) 90%, var(--input-paper-soft));
     }
 

@@ -157,11 +157,23 @@
    quiet, right-aligned, and separated by a hairline from the actions above.
    Component tokens stay `--form-*` and derive from the app layer.
    ========================================================================== */
-.form,
-form.form {
+.form:not(i.form),
+form.form:not(i.form) {
+  display: flex;
+  flex-direction: column;
   --form-footer-border: var(--app-border-color);
   --form-footer-text: var(--app-text-accent-color);
   min-height: var(--form-min-height, 400px);
+  &:has(> .form-footer) {
+    padding-bottom: 0.75em;
+  }
+  & button.submit {
+    margin-top: 1em;
+    align-self: flex-end;
+  }
+  & h2 {
+    text-transform: capitalize;
+  }
 }
 
 .form > .form-footer {

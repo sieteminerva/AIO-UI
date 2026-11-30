@@ -259,7 +259,7 @@
       & > .menu > .button {
         flex: 0 0 auto;
         border-radius: 0.75rem 0 0 0.75rem;
-
+        justify-content: right;
         &.active {
           border-right-color: var(--tab-folder-surface);
           margin-right: calc(var(--tab-border-width) * -1);
@@ -284,6 +284,7 @@
       & > .menu > .button {
         flex: 0 0 auto;
         border-radius: 0 0.75rem 0.75rem 0;
+        justify-content: left;
 
         &.active {
           border-left-color: var(--tab-folder-surface);

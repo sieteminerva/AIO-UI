@@ -61,7 +61,10 @@ export async function resolveModuleDefinitions<TContext = unknown, TResult = unk
   refs: readonly iModuleRef[],
   options: iResolveModuleRefsOptions = {},
 ): Promise<iModuleDefinition<TContext, TResult>[]> {
-  const load = options.import ?? ((specifier: string) => import(specifier));
+  // The default importer is the host's, not the bundler's: a ref carries a runtime
+  // specifier (`@aio-ui/form/validation-adapter`), resolved by an import map or a CDN shim
+  // at load time. `@vite-ignore` says exactly that — do not analyse it, leave it as-is.
+  const load = options.import ?? ((specifier: string) => import(/* @vite-ignore */ specifier));
 
   // Step 1: Import in parallel, then pick the named symbol — one failed ref must not hide another.
   const resolved = await Promise.all(

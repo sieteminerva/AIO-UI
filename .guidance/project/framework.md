@@ -14,6 +14,15 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Landed (newest first)
 
+- **b114 (2026-12-01)** — `code-block` reads the `--app-*` contract directly (the token block shrank
+  30 → 5: the four `config.color` knobs + the mono stack Markdown reuses); the dropdown mirrors
+  the picked option's glyph into the closed control (`@dropdown>icon`, one `glyph()`/`glyphClass()`
+  pair for menu, badge and control, `nowrap` so the glyph can never wrap the search box); seven
+  flag glyphs ship in `flags.css` and the demo language dropdowns use them; module-loader's host
+  importer is marked `@vite-ignore`. The pending visual pass rides along — the compact accordion's
+  hover edge is an inset shadow, not a border (a border shifted the row 2px under the pointer).
+  Proof: `npm run verify` → 1167 pass / 1 skip; forced `:hover` with transitions off → row height
+  35.39px, delta 0.
 - **v0.2.9 (2026-11-28)** — the b112/b113 tree reaches the CDN without touching `v0.2.8`
   (jsDelivr had already served it, `immutable`): 38 packages bumped whole-family, `imgs/` carries
   112 links, `min.css` 163.4 kB. `config.minHeight` now reads on the form root (`01a6b9b`);

@@ -3,31 +3,29 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Open task notes — the queue b111 left behind
+### 1. b114 landed — token slimming, the picked glyph, the flag set
 
-The only open card: everything through b111 landed, so the debt sits in three `TASK.md` files —
-`scripts/TASK.md` (surface generator + the last two wildcard rows), `packages/styles/TASK.md`, and
-`packages/components/header/TASK.md` (demo control for `appearance`, `selectors[key].color` audit).
+`code-block` now reads the `--app-*` contract directly (5 tokens left); the dropdown mirrors the
+picked option's glyph into the closed control (`@dropdown>icon`, one `glyph()` factory); the seven
+flag glyphs ship in `flags.css` and the demo's language dropdowns use them; `module-loader`'s host
+importer is marked `@vite-ignore`. `npm run verify` → 1167 pass / 1 skip.
+→ `packages/components/code-block/README.md` · `.guidance/project/framework.md`
 
-**The one item that needs a person, not an agent:** finalising the CSS tokens per component.
-T1–T5 already shipped in `v0.2.6` (b82–b94): one `light-dark()` root, two brand strengths (fill
-vs `-ui` stroke), a 4.5:1 ink floor, and a lint test that fails on any raw colour literal. So the
-plumbing works — every sheet reads `--app-*` and nothing hardcodes a hex any more. What is left is
-not code. Nobody has actually sat with each component and said "this grey is right" or "this one
-is off". That verdict cannot be tested, only looked at, and the eyes are the owner's. Until then
-the tokens are _technically_ final but not _agreed_ — which is exactly why they stay on this
-queue instead of the landed list. The same pass now carries a **demo-page touch-up**: some
-components do not display correctly (`#menu`, `#message`, …), and the host — not the tokens — is
-what lays them out, so both get fixed together (`TASK.md` → Next 3).
+### 2. Open task notes — the queue b111 left behind
+
+Three `TASK.md` files carry it: `scripts/TASK.md` (surface generator + last two wildcard rows),
+`packages/styles/TASK.md`, `packages/components/header/TASK.md`. The item that needs a person is
+the **owner taste pass** over the component look — the plumbing (T1–T5, one `light-dark()` root,
+4.5:1 ink floor, the literal lint) is shipped, but "this grey is right" cannot be tested. The same
+pass now carries the **demo-page touch-up** (`#menu`, `#message`, … — the host lays them out) and
+the CSS from b114 (accordion, form, modal, tab, file-uploader).
 → `packages/styles/TASK.md` (the others sit beside their package)
 
-### Landed — one line each, prose in `.guidance/project/framework.md`
+### 3. Landed — one line each, prose in `.guidance/project/framework.md`
 
 - **v0.3.0** published — dropdown option icons, composite field states, public form aliases → `docs/releases/v0.3.0.md`
 - **v0.2.9** published — the b112/b113 tree on the CDN, `v0.2.8` left as served → `docs/releases/v0.2.9.md`
 - **b112/b113** icon channel + `iFieldNode` + one tab id pair → `packages/styles/icons/README.md` · `docs/framework/FIELD-TYPES.md`
-- **v0.2.8** published, glyphs beside the bundled sheet → `docs/releases/v0.2.8.md`
-- **b109** form multistep + action seam → `packages/components/form/adapters/Multistep.ts`
 
 _No landed card without a pointer: the prose lives in its doc and the commit that landed it._
 

@@ -803,7 +803,7 @@
       "lead": "One or more light \"paper\" panels holding source text: an optional pill caption, then `pre > code`.\nThe source is written with `textContent`, so a snippet that contains markup is printed and never\nparsed.\n\n**The builder is an element factory.** It assembles the markup below, and `CodeBlock.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--code-block-*` token for this component only).\n\n<!-- install:begin -->",
       "sections": {
         "Install": {
-          "text": "Version — `0.3.0` (tag `v0.3.0`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-code-block-0.3.0.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/CodeBlock.css`\n<!-- install:end -->",
+          "text": "Version — `0.3.0` (tag `v0.3.0`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-code-block-0.3.0.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/CodeBlock.css`\n\n<!-- install:end -->",
           "examples": [],
           "tables": []
         },
@@ -996,7 +996,7 @@
           ]
         },
         "Tokens": {
-          "text": "Declared once on `:root, [data-theme]` in `CodeBlock.css`. The two base colours are **literal on\npurpose**: a code block is dark paper in light and dark mode alike, so deriving them from\n`--app-surface-*` would turn it into a second card that inverts with the theme. Only the radius\njoins the app contract.",
+          "text": "Only the per-part colours are component tokens, declared once on `:root, [data-theme]` in\n`CodeBlock.css`. `config.color` writes them on the root, and `@aio-ui/markdown` reuses the mono\nstack for its fences.\n\nEverything else reads the `--app-*` contract directly, each with a literal fallback: the panel is\na `10%` wash of `--app-primary-color` over `--app-surface-strong` (the `.lite` variant uses\n`--app-accent-color`), the caption is `--app-primary-color`, and radius, padding and type come\nfrom `--app-component-border-radius`, `--app-padding-component` and `--app-font-size-sm` /\n`-xs`. A theme retunes the block with no `--code-block-*` override.",
           "examples": [],
           "tables": [
             {
@@ -1007,104 +1007,29 @@
               ],
               "rows": [
                 {
-                  "token": "`--code-block-background`",
-                  "derivesFrom": "literal `#14100c`",
-                  "usedFor": "Panel surface"
-                },
-                {
-                  "token": "`--code-block-text-color`",
-                  "derivesFrom": "literal `#e9e2d8`",
-                  "usedFor": "Source text"
-                },
-                {
                   "token": "`--code-block-label-color`",
-                  "derivesFrom": "literal `rgba(233,226,216,.62)`",
+                  "derivesFrom": "`--app-text-on-primary`",
                   "usedFor": "Caption text"
                 },
                 {
-                  "token": "`--code-block-radius`",
-                  "derivesFrom": "`--app-component-border-radius`",
-                  "usedFor": "Panel corner radius"
+                  "token": "`--code-block-text-color`",
+                  "derivesFrom": "`--app-text-color`",
+                  "usedFor": "Panel text"
                 },
                 {
-                  "token": "`--code-block-padding`",
-                  "derivesFrom": "literal `0.9rem 1rem`",
-                  "usedFor": "Panel inner spacing"
+                  "token": "`--code-block-code-color`",
+                  "derivesFrom": "`--code-block-text-color`",
+                  "usedFor": "Source text"
+                },
+                {
+                  "token": "`--code-block-description-color`",
+                  "derivesFrom": "`--app-text-accent-color`",
+                  "usedFor": "Prose note"
                 },
                 {
                   "token": "`--code-block-font-family`",
                   "derivesFrom": "literal `ui-monospace, monospace`",
-                  "usedFor": "Source and caption type"
-                },
-                {
-                  "token": "`--code-block-font-size`",
-                  "derivesFrom": "literal `0.72rem`",
-                  "usedFor": "Source text size"
-                },
-                {
-                  "token": "`--code-block-line-height`",
-                  "derivesFrom": "literal `1.5`",
-                  "usedFor": "Source line spacing"
-                },
-                {
-                  "token": "`--code-block-label-font-size`",
-                  "derivesFrom": "literal `0.68rem`",
-                  "usedFor": "Caption size"
-                },
-                {
-                  "token": "`--code-block-label-letter-spacing`",
-                  "derivesFrom": "literal `0.08em`",
-                  "usedFor": "Caption tracking"
-                },
-                {
-                  "token": "`--code-block-gap`",
-                  "derivesFrom": "literal `0.5rem`",
-                  "usedFor": "Distance between blocks"
-                },
-                {
-                  "token": "`--code-block-label-gap`",
-                  "derivesFrom": "literal `0.35rem`",
-                  "usedFor": "Caption to panel"
-                },
-                {
-                  "token": "`--code-block-action-color`",
-                  "derivesFrom": "literal `rgba(233,226,216,.7)`",
-                  "usedFor": "Action button text"
-                },
-                {
-                  "token": "`--code-block-action-hover-color`",
-                  "derivesFrom": "literal `#e9e2d8`",
-                  "usedFor": "Action button on hover"
-                },
-                {
-                  "token": "`--code-block-action-background`",
-                  "derivesFrom": "literal `rgba(233,226,216,.08)`",
-                  "usedFor": "Action button fill"
-                },
-                {
-                  "token": "`--code-block-action-hover-background`",
-                  "derivesFrom": "literal `rgba(233,226,216,.16)`",
-                  "usedFor": "Action button hover fill"
-                },
-                {
-                  "token": "`--code-block-action-padding`",
-                  "derivesFrom": "literal `0.3rem 0.6rem`",
-                  "usedFor": "Action button padding"
-                },
-                {
-                  "token": "`--code-block-action-gap`",
-                  "derivesFrom": "literal `0.35rem`",
-                  "usedFor": "Spacing between buttons"
-                },
-                {
-                  "token": "`--code-block-action-radius`",
-                  "derivesFrom": "`calc(--code-block-radius * .5)`",
-                  "usedFor": "Action button corner"
-                },
-                {
-                  "token": "`--code-block-edit-outline`",
-                  "derivesFrom": "literal `1px solid rgba(…,.45)`",
-                  "usedFor": "Hairline while editing"
+                  "usedFor": "Panel and fence type"
                 }
               ]
             }

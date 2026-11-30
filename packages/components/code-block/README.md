@@ -11,6 +11,7 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--code-block-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.3.0` (tag `v0.3.0`)
@@ -19,6 +20,7 @@ Version — `0.3.0` (tag `v0.3.0`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/code-block/dist/CodeBlock.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -117,33 +119,23 @@ One `figure` per block; `figcaption` is omitted when there is no label.
 
 ## Tokens
 
-Declared once on `:root, [data-theme]` in `CodeBlock.css`. The two base colours are **literal on
-purpose**: a code block is dark paper in light and dark mode alike, so deriving them from
-`--app-surface-*` would turn it into a second card that inverts with the theme. Only the radius
-joins the app contract.
+Only the per-part colours are component tokens, declared once on `:root, [data-theme]` in
+`CodeBlock.css`. `config.color` writes them on the root, and `@aio-ui/markdown` reuses the mono
+stack for its fences.
 
-| Token                                  | Derives from                      | Used for                 |
-| -------------------------------------- | --------------------------------- | ------------------------ |
-| `--code-block-background`              | literal `#14100c`                 | Panel surface            |
-| `--code-block-text-color`              | literal `#e9e2d8`                 | Source text              |
-| `--code-block-label-color`             | literal `rgba(233,226,216,.62)`   | Caption text             |
-| `--code-block-radius`                  | `--app-component-border-radius`   | Panel corner radius      |
-| `--code-block-padding`                 | literal `0.9rem 1rem`             | Panel inner spacing      |
-| `--code-block-font-family`             | literal `ui-monospace, monospace` | Source and caption type  |
-| `--code-block-font-size`               | literal `0.72rem`                 | Source text size         |
-| `--code-block-line-height`             | literal `1.5`                     | Source line spacing      |
-| `--code-block-label-font-size`         | literal `0.68rem`                 | Caption size             |
-| `--code-block-label-letter-spacing`    | literal `0.08em`                  | Caption tracking         |
-| `--code-block-gap`                     | literal `0.5rem`                  | Distance between blocks  |
-| `--code-block-label-gap`               | literal `0.35rem`                 | Caption to panel         |
-| `--code-block-action-color`            | literal `rgba(233,226,216,.7)`    | Action button text       |
-| `--code-block-action-hover-color`      | literal `#e9e2d8`                 | Action button on hover   |
-| `--code-block-action-background`       | literal `rgba(233,226,216,.08)`   | Action button fill       |
-| `--code-block-action-hover-background` | literal `rgba(233,226,216,.16)`   | Action button hover fill |
-| `--code-block-action-padding`          | literal `0.3rem 0.6rem`           | Action button padding    |
-| `--code-block-action-gap`              | literal `0.35rem`                 | Spacing between buttons  |
-| `--code-block-action-radius`           | `calc(--code-block-radius * .5)`  | Action button corner     |
-| `--code-block-edit-outline`            | literal `1px solid rgba(…,.45)`   | Hairline while editing   |
+| Token                            | Derives from                      | Used for             |
+| -------------------------------- | --------------------------------- | -------------------- |
+| `--code-block-label-color`       | `--app-text-on-primary`           | Caption text         |
+| `--code-block-text-color`        | `--app-text-color`                | Panel text           |
+| `--code-block-code-color`        | `--code-block-text-color`         | Source text          |
+| `--code-block-description-color` | `--app-text-accent-color`         | Prose note           |
+| `--code-block-font-family`       | literal `ui-monospace, monospace` | Panel and fence type |
+
+Everything else reads the `--app-*` contract directly, each with a literal fallback: the panel is
+a `10%` wash of `--app-primary-color` over `--app-surface-strong` (the `.lite` variant uses
+`--app-accent-color`), the caption is `--app-primary-color`, and radius, padding and type come
+from `--app-component-border-radius`, `--app-padding-component` and `--app-font-size-sm` /
+`-xs`. A theme retunes the block with no `--code-block-*` override.
 
 ## Wiring checklist
 

@@ -95,7 +95,7 @@ rethemeable without touching its CSS.
 | `accordion/Accordion.css`        | `--accordion-*`                                                                |
 | `article/Article.css`            | `--article-*`                                                                  |
 | `badge/Badge.css`                | `--badge-*`                                                                    |
-| `code-block/CodeBlock.css`       | `--code-block-*` (base colours are literal: dark paper in both modes)          |
+| `code-block/CodeBlock.css`       | `--code-block-*` (per-part colours only; sizing reads `--app-*` direct)        |
 | `footer/Footer.css`              | `--footer-*`                                                                   |
 | `id-address/IdAddress.css`       | `--id-address-*`                                                               |
 | `input/Input.css`                | `--input-*` (also read by `form`, `Dropdown`, `InputControls`, `FileUploader`) |
@@ -144,6 +144,11 @@ never sees them. Same rule for any future non-framework token: it lives in the g
   vocabulary (`--surface-bg`, `--text-main`, …) that only the demo bridged, and `ProductCard.css`
   read `--surface-main`, `--radius-image` and `--accent-strong`, none of which any package
   declares — so its plate was transparent on the light demo.
+- `code-block/CodeBlock.css` (2026-11-30) deliberately dropped its size/colour layer: the panel
+  reads `--app-primary-color`, `--app-accent-color`, `--app-surface-strong`, `--app-border-color`,
+  `--app-component-border-radius`, `--app-padding-component` and `--app-font-size-*` directly, each
+  with a literal fallback. The layer had grown to ~30 tokens for one small panel; the four
+  `config.color` knobs and `--code-block-font-family` are all that remain.
 - Three raw reads still sit outside a layer block (found while writing this list, **not** fixed):
   `input/Dropdown/Dropdown.css` takes `--app-surface-muted` and `--app-text-color` on its loading
   row instead of an `--input-*` token, and `modal/Modal.css` takes `--app-border-color` for

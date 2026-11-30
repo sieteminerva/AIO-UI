@@ -14,6 +14,7 @@ import { INPUT_MODULE_IDS, type iInputAdapter, type iInputModuleContext } from "
 
 export type DropdownElementType =
   | "@dropdown"
+  | "@dropdown>icon"
   | "@dropdown>label"
   | "@dropdown>input"
   | "@dropdown>hidden" // Tambahan: untuk menyimpan ID asli terpilih layaknya <select>
@@ -95,6 +96,8 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
 
     const defaultSelector: Record<DropdownElementType, iElementProperty> = {
       "@dropdown": { tagName: "div", className: "dropdown" },
+      // The picked option's glyph, mirrored into the closed control (single select).
+      "@dropdown>icon": { tagName: "i", className: "icon", attrs: { "aria-hidden": "true", hidden: "" } },
       "@dropdown>label": { tagName: "label", className: "label" },
       "@dropdown>input": {
         tagName: "input",
@@ -128,6 +131,18 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
     this.config = this.resolveConfig(defaultConfig, config);
   }
 
+  /** One glyph class list: `icon` is appended unless the string already carries it. */
+  private static glyphClass(icon: string): string {
+    return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+  }
+
+  /** `<i class="… icon" aria-hidden="true">` — the one way this builder draws a glyph. */
+  private static glyph(icon: string): HTMLElement {
+    const el = document.createElement("i");
+    el.className = DropdownBuilder.glyphClass(icon);
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  }
 
   protected template(typeKey: DropdownElementType, el: HTMLElement, payload?: any): void {
     switch (typeKey) {
@@ -135,6 +150,15 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         el.dataset.style = this.config.style || "select";
         // el.classList.add(`style-${this.config.style || "select"}`);
 
+        // The picked option's glyph rides into the closed control. Skipped in multi mode
+        // (each badge carries its own) and hidden when the field is empty or the option
+        // declares no icon.
+        const selected = !this.multiple && payload?.value != null
+          ? (payload?.options as iDropdownOption[] | undefined)?.find(
+            (option) => String(option.id) === String(payload.value) || option.label === String(payload.value),
+          )
+          : undefined;
+        const icon = this.render("@dropdown>icon", selected ?? null);
         const hidden = this.render("@dropdown>hidden", payload);
         const input = this.render("@dropdown>input", payload);
         const options = (this.config.style === "datalist")
@@ -142,8 +166,20 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
           : this.render("@dropdown>menu", payload?.options || []);
 
         const tags = this.render("@dropdown>tags", payload?.selectedMultiItems || []);
-        el.append(...[tags, input, hidden, options].filter(Boolean) as HTMLElement[]);
+        el.append(...[icon, tags, input, hidden, options].filter(Boolean) as HTMLElement[]);
 
+        break;
+
+      case "@dropdown>icon":
+        // Decorative: the label already names the choice, so the glyph is `aria-hidden`.
+        // `hidden` (not an empty class) keeps the flex gap from leaving a hole.
+        if (payload?.icon) {
+          el.className = DropdownBuilder.glyphClass(payload.icon);
+          el.removeAttribute("hidden");
+        } else {
+          el.className = "icon";
+          el.setAttribute("hidden", "");
+        }
         break;
 
       case "@dropdown>input":
@@ -234,13 +270,10 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
             el.setAttribute("data-icon", payload.icon);
             // `<i class="icon …">` sits before the label; the span keeps ellipsis on the
             // text alone, so a long label never pushes the glyph out of the row.
-            const icon = document.createElement("i");
-            icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-            icon.setAttribute("aria-hidden", "true");
             const text = document.createElement("span");
             text.className = "text";
             text.textContent = payload.label;
-            el.append(icon, text);
+            el.append(DropdownBuilder.glyph(payload.icon), text);
           } else {
             el.textContent = payload.label;
           }
@@ -259,12 +292,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         // Payload: { id: "101", label: "Jakarta", icon?: "…" }
         // Built node by node: the label is text, the remove button is the only markup.
         if (payload) {
-          if (payload.icon) {
-            const icon = document.createElement("i");
-            icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-            icon.setAttribute("aria-hidden", "true");
-            el.append(icon);
-          }
+          if (payload.icon) el.append(DropdownBuilder.glyph(payload.icon));
           const text = document.createElement("span");
           text.className = "text";
           text.textContent = payload.label;
@@ -341,6 +369,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         this.#state.value = "";
         const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']") as HTMLInputElement | null;
         if (hid) hid.value = "";
+        this.setControlIcon(input.closest(".dropdown"), null);
         if (this.config.onSelect) this.config.onSelect("", null);
         this.emitChange(hid ?? input, prevValue);
         return;
@@ -354,6 +383,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         this.#state.value = "";
         const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']") as HTMLInputElement | null;
         if (hid) hid.value = "";
+        this.setControlIcon(input.closest(".dropdown"), null);
         if (this.config.onSelect) this.config.onSelect("", null);
         this.emitChange(hid ?? input, prevValue);
 
@@ -539,6 +569,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         if (hidden) hidden.value = id;
         input.value = label;
         this.#state.keyword = "";
+        this.setControlIcon(input.closest(".dropdown"), item.getAttribute("data-icon"));
         if (this.config.onSelect) this.config.onSelect(label, id);
         close();
       }
@@ -649,6 +680,7 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
         this.#state.value = selectedId;
         const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']") as HTMLInputElement | null;
         if (hidden) hidden.value = selectedId;
+        this.setControlIcon(input.closest(".dropdown"), matchedOption.getAttribute("data-icon"));
         if (this.config.onSelect) this.config.onSelect(value, selectedId);
       }
 
@@ -732,6 +764,25 @@ export class DropdownBuilder extends Builder<DropdownElementType, iDropdownConfi
   public renderTags(tagsContainerEl: HTMLDivElement): void {
     tagsContainerEl.innerHTML = "";
     this.template("@dropdown>tags", tagsContainerEl, this.#state.selectedMultiItems);
+  }
+
+  /**
+   * Mirrors the picked option's glyph into the closed control.
+   *
+   * `@dropdown>icon` is one `<i>` rendered first inside `.dropdown`; this swaps its class
+   * set and hides it again when the option carries no glyph. Multi mode never calls it —
+   * each badge owns its own icon — so the control stays clean there.
+   */
+  private setControlIcon(control: HTMLElement | null | undefined, icon: string | null | undefined): void {
+    const el = control?.querySelector(":scope > i.icon") as HTMLElement | null;
+    if (!el) return;
+    if (!icon) {
+      el.className = "icon";
+      el.setAttribute("hidden", "");
+      return;
+    }
+    el.className = DropdownBuilder.glyphClass(icon);
+    el.removeAttribute("hidden");
   }
 
   private renderInputState(inputEl: HTMLInputElement): void {

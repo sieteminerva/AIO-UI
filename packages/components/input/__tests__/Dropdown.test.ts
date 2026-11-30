@@ -139,3 +139,85 @@ describe("DropdownBuilder option icon + placeholder", () => {
     expect(badge.querySelector("button.remove")).not.toBeNull();
   });
 });
+
+/**
+ * The picked option's glyph used to stop at the menu row: the closed control showed text
+ * only. `@dropdown>icon` is the one `<i>` that mirrors it, hidden while the field is empty.
+ */
+describe("DropdownBuilder selected icon in the closed control", () => {
+  const build = (content: any) =>
+    new DropdownBuilder({}).create({ content }) as HTMLElement;
+
+  /** Direct `<i>` child of the control (the menu rows live deeper). */
+  const controlIcon = (root: HTMLElement) =>
+    Array.from(root.children).find((child) => child.tagName === "I") as HTMLElement | undefined;
+
+  it("shows the picked option's glyph when the field starts with a value", () => {
+    const root = build({
+      value: "a",
+      options: [{ id: "a", label: "CSS", icon: "css file icon" }],
+      config: { style: "select" },
+    });
+
+    const icon = controlIcon(root)!;
+    expect(icon).toBeDefined();
+    expect(icon.hasAttribute("hidden")).toBe(false);
+    expect(icon.classList.contains("css")).toBe(true);
+    expect(icon.classList.contains("file")).toBe(true);
+  });
+
+  it("hides the glyph when the field starts empty", () => {
+    const root = build({
+      options: [{ id: "a", label: "CSS", icon: "css file icon" }],
+      config: { style: "select" },
+    });
+
+    expect(controlIcon(root)!.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("swaps the glyph when another option is picked", () => {
+    const root = build({
+      value: "a",
+      options: [
+        { id: "a", label: "CSS", icon: "css file icon" },
+        { id: "b", label: "PDF", icon: "file pdf icon" },
+      ],
+      config: { style: "select" },
+    });
+
+    (root.querySelector('.menu .item[data-id="b"]') as HTMLElement)
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    const icon = controlIcon(root)!;
+    expect(icon.hasAttribute("hidden")).toBe(false);
+    expect(icon.classList.contains("pdf")).toBe(true);
+    expect(icon.classList.contains("css")).toBe(false);
+  });
+
+  it("hides the glyph when the picked option declares no icon", () => {
+    const root = build({
+      value: "a",
+      options: [
+        { id: "a", label: "CSS", icon: "css file icon" },
+        { id: "b", label: "Plain" },
+      ],
+      config: { style: "select" },
+    });
+
+    (root.querySelector('.menu .item[data-id="b"]') as HTMLElement)
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(controlIcon(root)!.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("keeps it hidden in multiple mode — the badges carry their own", () => {
+    const root = build({
+      multiple: true,
+      value: "a",
+      options: [{ id: "a", label: "CSS", icon: "css file icon" }],
+      config: { style: "select" },
+    });
+
+    expect(controlIcon(root)!.hasAttribute("hidden")).toBe(true);
+  });
+});

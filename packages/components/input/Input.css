@@ -336,7 +336,7 @@
     font-size: var(--input-font-size);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--input-border-color);
+    border-color: var(--input-text-color-light);
     border-radius: var(--input-border-radius);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -402,7 +402,7 @@
      for every control, untouched or not: `--input-border-color`. */
   & select:not(:open),
   & select:not(:open):is(:focus-visible) {
-    border-color: var(--input-border-color);
+    border-color: var(--input-text-color-light);
   }
 
   /* Open Select Special Rounding Layer Override */
@@ -733,7 +733,7 @@
     clear: both;
     /* padding: 0.2em 0.3em; */
     background-color: var(--input-background-color);
-    border: 1px solid var(--input-border-color);
+    border: 1px solid var(--input-text-color-light);
     border-radius: var(--input-border-radius);
     cursor: pointer;
     transition: 200ms;
@@ -744,6 +744,7 @@
     &:is(:hover, :active, :focus, :focus-visible) {
       box-shadow: none;
       outline: none;
+      border: 1px solid var(--input-border-color);
     }
 
     /* Open = the control and the popup are one box. Each placement squares ONLY the edge
@@ -766,6 +767,44 @@
 
     &:has(> .tags > .badge) > input[type="text"]::placeholder {
       visibility: hidden;
+    }
+
+    &:has(> i.icon:not([class="icon"])):has(> input[type="hidden"][value]:not([value=""])) > input[type="text"] {
+      padding-left: 0.25em;
+    }
+
+    /* The picked option's glyph, mirrored into the closed control (single select). Plain
+       flex sibling; `nowrap` below keeps it on the input's line — the search box's 160px
+       basis plus the glyph used to overflow a narrow frame and wrap the control taller. */
+    & > .icon {
+      --icon-size: 1em;
+      flex: 0 0 auto;
+      margin-inline-start: 0.7em;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    & > .icon[hidden] {
+      display: none;
+    }
+
+    &[data-style="select"]:has(> .icon:not([hidden])) {
+      flex-wrap: nowrap;
+    }
+
+    /* `datalist` has no frame of its own: the input IS the box, so the glyph overlays its
+       start edge and the input gains the matching inset. */
+    &[data-style="datalist"] > .icon {
+      position: absolute;
+      inset-inline-start: 0.9em;
+      top: 50%;
+      transform: translateY(-50%);
+      margin: 0;
+      z-index: 2;
+    }
+
+    &[data-style="datalist"]:has(> .icon:not([hidden])) > input[type="text"] {
+      padding-inline-start: 2.4em;
     }
 
     /* The frame is the control in select mode, so the search box inside it must not draw a
@@ -856,7 +895,7 @@
 
       &:is(:hover, :active, :focus, :focus-visible) {
         border-color: var(--input-border-color);
-        background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
+        /* background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%); */
       }
     }
 
@@ -1111,6 +1150,7 @@
         margin-top: 0.25em;
       }
     }
+
     /* A toggle's caption is a field label, so it reads exactly like one: same size, weight,
        colour and leading. It used to be a 0.7em caption with its own padding, which made a
        `top` toggle taller than every field beside it. */
@@ -1187,7 +1227,7 @@
       }
 
       & > input:is([type="checkbox"], [type="radio"]):checked ~ .slider {
-        background-color: color-mix(in hsl, var(--input-background-color) 30%, var(--app-text-accent-color) 40%);
+        background-color: color-mix(in hsl, var(--input-background-color) 16%, var(--app-text-accent-color) 18%);
         box-shadow: 0px 0px 2px 1px inset var(--app-border-color);
         /* border: 1px solid var(--input-border-color); */
       }
@@ -1201,6 +1241,10 @@
           1px 0px 1px 1px color-mix(in srgb, var(--app-text-color) 12%, transparent),
           2px 0px 1px 0px color-mix(in srgb, var(--app-text-color) 12%, transparent);
         transform: translateX(20px);
+      }
+
+      & > input:is([type="checkbox"], [type="radio"]):is(:hover, :active, :focus-visible) ~ .slider {
+        border: 1px solid var(--input-border-color);
       }
     }
   }
@@ -1274,4 +1318,22 @@
   left: anchor(left);
   width: anchor-size(width);
   bottom: calc(anchor(top) + var(--input-popup-distance, 4px));
+}
+
+/* 
+fixes need to be merged with main block and clean up `packages\components\input\InputControls\InputControls.css`
+related to set input state styles
+*/
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  & input:not([type="checkbox"], [type="file"])[readonly],
+  & input:not([type="checkbox"], [type="file"])[disabled],
+  & select[disabled],
+  & textarea[readonly],
+  & textarea[disabled],
+  & .dropdown:has(> input[type="text"])[data-locked=""] input[type="text"] {
+    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
+    color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 50%, var(--input-text-color) 30%);
+  }
 }

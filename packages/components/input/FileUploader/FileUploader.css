@@ -446,8 +446,9 @@
     border: 1px solid var(--input-text-color-light);
     border-radius: var(--input-border-radius);
     background-color: var(--input-background-color);
-    color: var(--input-text-color);
+    color: var(--input-accent-color) !important;
     transition: 200ms;
+
     &:is(:hover, :active, :focus, :focus-visible) {
       border-color: var(--input-border-color);
       outline: none;
@@ -472,7 +473,10 @@
     }
 
     &::file-selector-button:hover {
-      color: color-mix(in srgb, var(--input-primary-color) 55%, var(--input-paper));
+      color: light-dark(
+        color-mix(in srgb, var(--input-primary-color) 55%, var(--input-paper)),
+        color-mix(in srgb, white 45%, var(--input-primary-color) 15%)
+      );
       background-color: color-mix(in srgb, var(--input-primary-color) 90%, var(--input-paper-soft));
     }
 

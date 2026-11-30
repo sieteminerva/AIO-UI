@@ -50,9 +50,23 @@ state only when something reads it (a token nobody reads is a token that rots).
 | `--app-status-info`          | `#1a6fb5`                   | `#4aa3e8`                  |
 | `--app-status-info-fill`     | `rgba(33, 133, 208, 0.854)` | `rgba(33, 133, 208, 0.72)` |
 
-Consumers: `input` (`--input-error-color/-text-color/-background-color`, `--input-file-*`),
-`table` (row actions, add-button hover), `form` (spinner asset only), `id-address`
-(`--id-address-error-color`).
+Beyond the four status tones the field layer needs two alpha-only UI states, derived from
+the muted surface + accent ink (alpha is the knob; tune it, do not add hex):
+
+| Token                           | Value                                                               |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `--app-status-disabled`         | `color-mix(in srgb, var(--app-text-accent-color) 55%, transparent)` |
+| `--app-status-disabled-surface` | `color-mix(in srgb, var(--app-surface-muted) 70%, transparent)`     |
+| `--app-status-readonly`         | `color-mix(in srgb, var(--app-text-accent-color) 70%, transparent)` |
+| `--app-status-readonly-surface` | `color-mix(in srgb, var(--app-surface-muted) 45%, transparent)`     |
+
+`invalid` gets no token of its own: it reads the **warning** pair, so a failed check is amber
+while a hard `error` stays red.
+
+Consumers: `input` (`--input-error-*` for the `.error` child, `--input-invalid-*` ← warning
+for native `:invalid`, `--input-disabled-*` / `--input-readonly-*` for dead controls,
+`--input-file-*`), `table` (row actions, add-button hover), `form` (spinner asset only),
+`id-address` (`--id-address-error-color`).
 
 ## Foreground on a brand fill
 

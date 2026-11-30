@@ -587,13 +587,13 @@ describe("a composite field keeps its states", () => {
 
   it("covers disabled and read-only, not just the error tint", () => {
     expect(block).toMatch(/:disabled\b/);
-    expect(block).toMatch(/var\(--input-background-color\) 60%/); // disabled fill
-    // A fill from the (often transparent) field tint is invisible, so read-only dims and
-    // tints from the ink, which contrasts its surface in both modes.
+    expect(block).toMatch(/var\(--input-disabled-background-color\)/); // disabled fill
+    // Read-only dims and tints from the shared readonly tokens, so the state is legible
+    // whatever the field surface is.
     const readonly = /\[readonly\][\s\S]*?\n  \}/.exec(block);
     expect(readonly).not.toBeNull();
     expect(readonly![0]).toMatch(/opacity:\s*0\.55/);
-    expect(readonly![0]).toMatch(/var\(--app-text-color\) 10%/);
+    expect(readonly![0]).toMatch(/var\(--input-readonly-background-color\)/);
   });
 
   it("reaches the `.dropdown` frame, where a select-style control draws its box", () => {
@@ -601,11 +601,14 @@ describe("a composite field keeps its states", () => {
     expect(block).toMatch(/&\[data-error\] \.dropdown\[data-style\]/);
   });
 
-  it("shares one tint for data-error, native invalid and the .error child", () => {
+  it("splits the error tint (data-error/.error) from native invalid", () => {
     expect(block).toMatch(/&\[data-error\] :is\(/);
     expect(block).toMatch(/\):invalid/);
     expect(block).toMatch(/&:has\(\.error\) :is\(/);
+    // `data-error` / `.error` keep the hard error red; native `:invalid` reads amber.
     expect(block).toMatch(/var\(--input-error-color\)/);
     expect(block).toMatch(/var\(--input-error-background-color\)/);
+    expect(block).toMatch(/var\(--input-invalid-color\)/);
+    expect(block).toMatch(/var\(--input-invalid-background-color\)/);
   });
 });

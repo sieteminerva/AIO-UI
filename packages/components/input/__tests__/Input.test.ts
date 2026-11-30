@@ -532,10 +532,13 @@ describe("input sheet", () => {
 
   it("flips the popup above the trigger when there is no room below", () => {
     // The surface used to say `position-try-fallbacks: none`, which clipped the list at
-    // the viewport edge. A try rule may only place and size, never restyle.
+    // the viewport edge. A try rule may only place and size, never restyle. The upward
+    // mirror lives on the dropdown `.menu`, so it is asserted in `Dropdown.css`.
+    const dropdown = readFileSync(resolve(process.cwd(), "packages/components/input/Dropdown/Dropdown.css"), "utf8");
     expect(sheet).toContain("position-try-fallbacks: --flip-top, flip-block;");
     expect(sheet).toMatch(/@position-try --flip-top \{/);
-    expect(sheet).toContain("bottom: calc(anchor(top) - 1px);");
+    expect(dropdown).toContain("bottom: calc(anchor(top) - 1px);");
+    expect(dropdown).toContain('& .dropdown[data-style] > .menu[data-placement="above"]');
   });
 
   it("scopes the anchor to the field, so no id has to be generated", () => {

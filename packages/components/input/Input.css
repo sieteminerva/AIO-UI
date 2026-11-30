@@ -6,6 +6,9 @@
    actions, multistep) stayed in the form package's Form.css.
    ========================================================================== */
 
+/* ==========================================================================
+   COLORING — tokens (declared once per document)
+   ========================================================================== */
 /* --------------------------------------------------------------------------
    Tokens are declared ONCE per document, never per `.field`: 22 declarations
    on every field would be inherited by its whole subtree (dropdown, popover,
@@ -34,8 +37,13 @@
   --input-paper-soft: color-mix(in srgb, var(--app-surface-strong, #ffffff) 80%, transparent);
 
   /* A 1px stroke is non-text UI (WCAG 1.4.11): read the UI-safe shade of the brand, not the
-     fill colour — a light primary teal is ~2.5:1 on a light surface and disappears. */
-  --input-border-color: var(--app-primary-ui, var(--input-primary-color));
+     fill colour — a light primary teal is ~2.5:1 on a light surface and disappears.
+     `light-dark()` covers both modes in one declaration: the app layer already emits
+     light/dark pairs, so a colour token needs no separate dark rule. */
+  --input-border-color: light-dark(
+    var(--app-primary-ui, var(--input-primary-color)),
+    var(--app-border-color, rgba(229, 164, 67, 0.22))
+  );
 
   /* Text is not decoration: the ink stays the theme's text colour with a brand whisper
      (22%), so a pale brand cannot paint body text below 4.5:1. The label is small caps, so
@@ -50,9 +58,15 @@
   --input-text-color-hover: color-mix(in srgb, var(--input-primary-color) 40%, var(--app-text-color) 30%);
   --input-placeholder-color: color-mix(in srgb, var(--app-text-accent-color) 15%, var(--input-text-color) 30%);
 
-  --input-background-color: color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong) 100%);
+  --input-background-color: light-dark(
+    color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong) 100%),
+    transparent
+  );
   --input-background-color-hover: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
-  --input-picker-background: color-mix(in srgb, var(--input-background-color) 100%, var(--app-surface-strong) 90%);
+  --input-picker-background: light-dark(
+    color-mix(in srgb, var(--input-background-color) 100%, var(--app-surface-strong) 90%),
+    var(--app-surface-strong, #231b14)
+  );
   /* tag chips printed inside a multi-select field (Dropdown.css) */
   --input-tag-background: var(--app-surface-muted, #e0e1e2);
   --input-tag-text-color: var(--app-text-color, rgba(0, 0, 0, 0.6));
@@ -107,42 +121,45 @@
   /* The custom menu's entrance (the select keeps its own, authored in `& select`). */
   --input-popup-enter-origin: top;
 
-  /* error state — derived from the app layer so a theme can retheme it */
+  /* error state — the hard "broken" red (the `.error` child), derived from the app layer */
   --input-error-color: var(--app-status-error, #ff114d);
   --input-error-text-color: var(--app-status-error-soft, #ff93ae);
   --input-error-background-color: var(--app-status-error-surface, #fff6f6);
+
+  /* invalid — native validity reads as the WARNING hue (amber), not the error red.
+     No `-soft`: invalid is a border + field tint, never small text. */
+  --input-invalid-color: var(--app-status-warning, #b07c00);
+  --input-invalid-background-color: color-mix(in srgb, var(--app-status-warning, #b07c00) 12%, transparent);
+
+  /* disabled / readonly — alpha layers from the app status set */
+  --input-disabled-color: var(--app-status-disabled, rgba(110, 95, 81, 0.55));
+  --input-disabled-background-color: var(--app-status-disabled-surface, rgba(244, 238, 226, 0.7));
+  --input-readonly-color: var(--app-status-readonly, rgba(110, 95, 81, 0.7));
+  --input-readonly-background-color: var(--app-status-readonly-surface, rgba(244, 238, 226, 0.45));
   /* text/icons placed on a filled control (primary button, filesize chip) */
   --input-text-on-primary: var(--app-text-on-primary, #fff);
 }
 
 /* --------------------------------------------------------------------------
-   Dark derivations. These seven tokens are not one formula across modes (the
-   dark palette inverts the field: solid border → translucent, tinted surface →
-   flat surface), so they are re-derived here instead of inherited from the
-   light block. Values come from app tokens only; the literals are the same
-   numbers the app sheet used, kept as no-theme fallbacks.
-
-   Selectors mirror the app sheet exactly (`:root` only, never `[data-theme]`):
-   inside a themed shell the light formula is still the effective one, and this
-   pass must not change that. `--input-popover-background-color` is not repeated
-   here — it already derives from `--app-surface-strong`, which flips by itself.
+   The only token that still needs an explicit dark branch: `--input-number-spin-image`
+   is a `url()`, and `light-dark()` accepts a `<color>` only. Every colour token above
+   flips by itself through `light-dark()` (the app layer already emits pairs), so border /
+   background / picker no longer carry a second declaration.
+   Selectors mirror the app sheet exactly (`:root` only, never `[data-theme]`).
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
-    --input-border-color: var(--app-border-color, rgba(229, 164, 67, 0.22));
-    --input-background-color: transparent;
-    --input-picker-background: var(--app-surface-strong, #231b14);
     --input-number-spin-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M6 1 10 7H2z' fill='%23bfaea0'/%3E%3Cpath d='M6 19 2 13h8z' fill='%23bfaea0'/%3E%3C/svg%3E");
   }
 }
 
 :root[data-mode="dark"] {
-  --input-border-color: var(--app-border-color, rgba(229, 164, 67, 0.22));
-  --input-background-color: transparent;
-  --input-picker-background: var(--app-surface-strong, #231b14);
   --input-number-spin-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M6 1 10 7H2z' fill='%23bfaea0'/%3E%3Cpath d='M6 19 2 13h8z' fill='%23bfaea0'/%3E%3C/svg%3E");
 }
 
+/* ==========================================================================
+   BASE — field wrapper, labels, control boxes, popup surface, toggle/choice
+   ========================================================================== */
 /* Focus rings inside a field are replaced by the field's own border/box-shadow. Scoped to
    the field so this reset never strips focus outlines from controls outside a field. */
 .field,
@@ -245,45 +262,8 @@
     line-height: 1.3;
   }
 
-  /* Validation / error styling is consolidated in the STATE block near the end of this
-     file — one source for `data-error`, native `:invalid` and the `.error` child. */
-
-  /* Disabled / read-only: the control keeps its shape but loses its invitation. */
-  & :is(input, select, textarea):disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
-  }
-
-  & :is(input, select, textarea)[readonly] {
-    cursor: default;
-    background-color: color-mix(in srgb, var(--input-background-color) 70%, var(--app-surface-muted, #e0e1e2) 30%);
-  }
-
-  /* A field whose only control is disabled dims its caption too, so the label does not
-     read brighter than the dead box it names. */
-  &:has(> input:disabled, > select:disabled, > textarea:disabled) > label {
-    opacity: 0.6;
-  }
-
-  /* Dirty: the visitor has changed the value since it was loaded. A dot after the caption
-     is a marker, not text, so it is drawn with `content` and never announced. */
-  &[data-dirty="true"] > label::after,
-  &.dirty > label::after {
-    content: "•";
-    margin-left: 0.3em;
-    color: var(--input-primary-color);
-  }
-
-  /* Required mark: a red superscript beside the caption, not part of its text. */
-  & > label .required {
-    margin-left: 0.15em;
-    color: var(--input-error-color);
-    font-size: 0.9em;
-    font-weight: 700;
-    line-height: 0;
-    vertical-align: super;
-  }
+  /* State styling (disabled / read-only / dirty / required / error / invalid) lives in the
+     STATES block near the end of this file — one source for every "not normal" look. */
 
   /* 3. Labels & Base Form Controls */
   & label {
@@ -527,31 +507,6 @@
     position-try-fallbacks: --flip-top, flip-block;
   }
 
-  /* MENU-ONLY seam (dropdown below): drop the shared border edge and square the corners on
-       that side, so menu + control read as one box. */
-  & .dropdown[data-style] > .menu {
-    border-block-start: var(--input-popup-seam);
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
-  }
-
-  /* Opened upward: mirror the seam (square bottom corners, no bottom border) and keep the
-       outer top edge closed. `.menu` carries `data-placement` written by `Dropdown`; the
-       native `::picker(select)` has no such hook, so it keeps the downward seam and lets
-       `--flip-top` move it (the platform picker rarely flips). */
-  & .dropdown[data-style] > .menu[data-placement="above"] {
-    top: auto;
-    bottom: calc(anchor(top) - 1px);
-    position-try-fallbacks: none;
-    border-block-start: 1px solid var(--input-border-color);
-    border-block-end: var(--input-popup-seam);
-    border-start-start-radius: var(--input-border-radius);
-    border-start-end-radius: var(--input-border-radius);
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    /* grows upward out of the seam it shares with the control's top edge */
-    transform-origin: bottom;
-  }
   & select option,
   & .dropdown[data-style] > .menu > .item {
     color: var(--input-text-color);
@@ -562,7 +517,7 @@
     display: block;
     outline: none;
     line-height: var(--input-line-height);
-    padding: 0.31em 0.5em;
+    padding: 0.31em 0.8em;
     border: none;
     width: auto;
     cursor: pointer;
@@ -580,527 +535,10 @@
     color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
     background-color: color-mix(in srgb, var(--input-primary-color) 80%, var(--input-paper-soft));
   }
-
-  & .dropdown[data-style] > .menu > .item {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: var(--input-min-height);
-
-    &:is(.selected) {
-      font-weight: 600;
-    }
-
-    /* Option icon: `iDropdownOption.icon` → `<i class="icon …">` before the label. Size
-       travels through `--icon-size` (the one knob `i.icon` reads), so width/height stay
-       one source; the label takes the ellipsis (the row is `nowrap`). */
-    & > .icon {
-      flex: 0 0 auto;
-      --icon-size: 1.1em;
-      opacity: 0.85;
-    }
-
-    & > .text {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-
-  /* ==================================================================
-     STATE — validation / error
-     One place for the three ways a field reads "wrong": the host's
-     `data-error` attribute, a native `:invalid` control, and an `.error`
-     message child. They share a tint and a message line, so they cannot
-     drift apart.
-     ================================================================== */
-
-  /* the message line, printed above the help text */
-  & > .error {
-    display: block;
-    width: 100%;
-    grid-column: 1 / -1;
-    margin-top: 0.35em;
-    color: var(--input-error-color);
-    font-size: calc(var(--input-font-size) * 0.85);
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  /* the tint: the host attribute and native validity share one rule */
-  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea),
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
-    border-color: var(--input-error-color);
-    background-color: var(--input-error-background-color);
-  }
-
-  /* the loud state while typing: required + focused + invalid */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
-    border-color: var(--input-error-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-error-color) 25%, transparent);
-  }
-
-  /* the quiet state: a valid control keeps the brand focus edge */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus:not(:invalid) {
-    border-color: var(--input-primary-color);
-    outline: none;
-  }
-
-  /* an `.error` child re-tints the field's label, control and picker */
-  &:has(.error) {
-    & label {
-      color: var(--input-error-text-color);
-    }
-    & input,
-    & select {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-color);
-      box-shadow: none;
-    }
-    /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
-           "border-top: none" yang perlu ditekan ulang */
-    & select:open::picker(select) {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-color);
-      box-shadow: none;
-    }
-    & input::placeholder,
-    & select option {
-      border: none;
-      color: var(--input-error-color);
-    }
-    & select option:first-child:checked,
-    & select option[value=""]:checked,
-    & select option.placeholder:checked {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-background-color);
-      background-color: var(--input-error-color);
-    }
-  }
-}
-
-.field,
-.field:is(.group),
-.field:is(.group) .field {
-  /* ------------------------------------------------------------------
-      10.1 DATALIST MODE — penanda picker bawaan webkit + spinner
-      (properti basis input sudah diutamakan oleh aturan inti § Shared Core)
-    ------------------------------------------------------------------ */
-  & input[list]::-webkit-calendar-picker-indicator {
-    position: absolute;
-    right: 1em;
-    top: 50%;
-    transform: translateY(-4px) scaleY(0%);
-    transition: all 150ms ease;
-    transition-behavior: allow-discrete;
-    transition-delay: var(--input-dropdown-transition-delay, 30ms);
-    cursor: pointer;
-    color: var(--input-border-color);
-    transition:
-      transform 200ms,
-      opacity 200ms;
-    opacity: 0.7;
-  }
-
-  & input[list]:focus::-webkit-calendar-picker-indicator,
-  & input[list]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-  }
-
-  /* Saat memanggil API / debounce: sembunyikan panah asli, tampilkan spinner (§7) */
-  & input[list].loading::-webkit-calendar-picker-indicator {
-    visibility: hidden;
-    opacity: 0;
-  }
-
-  & span.spinner {
-    pointer-events: none;
-  }
-
-  /* ------------------------------------------------------------------
-      10.2 SELECT MODE — container (.dropdown) memegang label, tags,
-      input, hidden input, dan menu.
-    ------------------------------------------------------------------ */
-  & .dropdown[data-style] {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    box-sizing: border-box;
-    width: 100%;
-    clear: both;
-    /* padding: 0.2em 0.3em; */
-    background-color: var(--input-background-color);
-    border: 1px solid var(--input-text-color-light);
-    border-radius: var(--input-border-radius);
-    cursor: pointer;
-    transition: 200ms;
-    min-height: var(--input-min-height);
-
-    /* Interactive chrome only: the frame's border and fill are already the resting
-       values, so a state adds the shadow/outline reset alone. */
-    &:is(:hover, :active, :focus, :focus-visible) {
-      box-shadow: none;
-      outline: none;
-      border: 1px solid var(--input-border-color);
-    }
-
-    /* Open = the control and the popup are one box. Each placement squares ONLY the edge
-       it shares with the popup, so it never has to "restore" the opposite edge. That
-       restore used to fight the attached-side rules in `InputControls.css`: an upward menu
-       forced `border-bottom-right-radius` back to full, rounding the corner the action
-       button needs square (the open-up rule outranked the position rule). Touching one
-       edge here means the attached side is decided solely by `InputControls.css`. */
-    &:has(.menu.visible[data-placement="below"]) {
-      border-color: var(--input-border-color);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    &:has(.menu.visible[data-placement="above"]) {
-      border-color: var(--input-border-color);
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-
-    &:has(> .tags > .badge) > input[type="text"]::placeholder {
-      visibility: hidden;
-    }
-
-    &:has(> i.icon:not([class="icon"])):has(> input[type="hidden"][value]:not([value=""])) > input[type="text"] {
-      padding-left: 0.25em;
-    }
-
-    /* The picked option's glyph, mirrored into the closed control (single select). Plain
-       flex sibling; `nowrap` below keeps it on the input's line — the search box's 160px
-       basis plus the glyph used to overflow a narrow frame and wrap the control taller. */
-    & > .icon {
-      --icon-size: 1em;
-      flex: 0 0 auto;
-      margin-inline-start: 0.7em;
-      opacity: 0.85;
-      pointer-events: none;
-    }
-
-    & > .icon[hidden] {
-      display: none;
-    }
-
-    &[data-style="select"]:has(> .icon:not([hidden])) {
-      flex-wrap: nowrap;
-    }
-
-    /* `datalist` has no frame of its own: the input IS the box, so the glyph overlays its
-       start edge and the input gains the matching inset. */
-    &[data-style="datalist"] > .icon {
-      position: absolute;
-      inset-inline-start: 0.9em;
-      top: 50%;
-      transform: translateY(-50%);
-      margin: 0;
-      z-index: 2;
-    }
-
-    &[data-style="datalist"]:has(> .icon:not([hidden])) > input[type="text"] {
-      padding-inline-start: 2.4em;
-    }
-
-    /* The frame is the control in select mode, so the search box inside it must not draw a
-       second box: no border, no fill, no radius. Chips need a horizontal inset of their own,
-       otherwise the first one sits on the frame's left border. Vertical padding stays 0: the
-       frame is `min-height` tall and a padded box would sit taller than its single-select
-       sibling. */
-    &:is([data-style="select"]):has(> .tags > .badge) {
-      padding: 0 0.4em;
-    }
-
-    & > input[type="text"] {
-      z-index: 1;
-      flex: 1 1 160px;
-      min-width: 60px;
-      max-width: 100%;
-      width: auto;
-      min-height: var(--input-min-height);
-      max-height: var(--input-min-height);
-      height: auto;
-      box-shadow: none;
-      outline: none;
-      border-color: transparent;
-      background-color: transparent;
-      border-width: 0px;
-      font-size: var(--input-font-size);
-      line-height: calc(var(--input-line-height) * 0.9383);
-      padding: 0 0.7em;
-      margin: 0;
-      color: var(--input-text-color);
-      text-align: left;
-      direction: ltr;
-      cursor: text;
-      pointer-events: none;
-
-      &::-webkit-calendar-picker-indicator {
-        display: none;
-      }
-
-      &:is(:hover, :active, :focus, :focus-visible) {
-        border-width: 0px;
-        border-style: solid;
-        border-color: transparent;
-        box-shadow: none;
-        outline: none;
-        background-color: transparent;
-      }
-    }
-
-    /* Height parity: the frame carries the box (1px each side) in `select` mode, so the
-       search box inside it must be two pixels shorter or the control measures taller than
-       the plain input beside it. In `datalist` mode the input *is* the box, so the frame
-       draws nothing — otherwise the field shows a box inside a box. */
-    &[data-style="select"] > input[type="text"] {
-      border: 0;
-      border-radius: 0;
-      background-color: transparent;
-      box-shadow: none;
-      min-height: calc(var(--input-min-height) - 2px);
-      max-height: calc(var(--input-min-height) - 2px);
-    }
-
-    &[data-style="datalist"] {
-      border: 0;
-      background: none;
-      min-height: 0;
-    }
-
-    /*
-     * In `datalist` mode the input *is* the box, so the shared `[data-style]` rules above
-     * (written for the framed `select` flavour, where the frame draws the box and the inner
-     * text line must stay flat) have to be undone here: without this the field lost both its
-     * fill and its border as soon as it was hovered, focused or pressed.
-     *
-     * It must also keep `pointer-events: auto`: the flat `[data-style]` rules set `none` for
-     * `style: "select"` (where the box handles the click), which would make this input
-     * impossible to focus, so the native picker would never open and the field looks dead.
-     */
-    &[data-style="datalist"] > input[type="text"] {
-      border: 1px solid var(--input-text-color-light);
-      border-radius: var(--input-border-radius);
-      background-color: var(--input-background-color);
-      min-height: var(--input-min-height);
-      max-height: var(--input-min-height);
-      padding: 0 1em;
-      pointer-events: auto;
-      cursor: text;
-
-      &:is(:hover, :active, :focus, :focus-visible) {
-        border-color: var(--input-border-color);
-        /* background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%); */
-      }
-    }
-
-    & > input[type="hidden"] {
-      display: none;
-    }
-
-    &:has(> .tags > .badge) > input[type="text"] {
-      flex: 1 1 120px;
-      min-width: 60px;
-      padding-left: 0;
-    }
-
-    & > .menu {
-      position: fixed;
-      overflow-y: auto;
-      /* ONE arbiter of placement: `Dropdown` writes `data-placement` from the space it has,
-         and the attribute decides every edge. Leaving `position-try-fallbacks` on as well
-         meant the platform could move the sheet while the attribute styled the other side —
-         the "sometimes flush, sometimes shifted" seam. */
-      position-try-fallbacks: none;
-      box-shadow: var(--input-popup-shadow);
-      pointer-events: none;
-      opacity: 0;
-      /* Unrolls from the seam (§5.2 sets the origin): a slide would show a gap under an
-         attached sheet, so the growth IS the animation. */
-      transform: scaleY(0);
-      transition: all var(--input-popup-duration, 150ms) var(--input-popup-easing, ease);
-      transition-delay: var(--input-dropdown-transition-delay, 30ms);
-
-      &:is(.visible) {
-        opacity: 1;
-        transform: scaleY(1);
-        pointer-events: auto;
-        padding: 0;
-      }
-
-      & .no-results {
-        padding: 0.5em 1em;
-        color: var(--input-placeholder-color, #888);
-        font-style: italic;
-        cursor: default;
-        user-select: none;
-      }
-    }
-
-    & > .tags {
-      display: contents;
-
-      & > .badge {
-        display: inline-flex;
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: 100%;
-        align-items: center;
-        gap: 0.4em;
-        background-color: color-mix(in srgb, var(--input-primary-color) 14%, transparent);
-        color: var(--input-text-color);
-        font-size: calc(var(--input-font-size) * 0.7);
-        padding: 0.1em 0.7em;
-        border-radius: var(--input-border-radius, 4px);
-        font-weight: 500;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-
-        & .remove {
-          pointer-events: auto;
-          background: none;
-          border: none;
-          color: inherit;
-          cursor: pointer;
-          font-size: 1rem;
-          line-height: 1;
-          padding: 0;
-          opacity: 0.55;
-
-          &:hover {
-            color: var(--input-error-color);
-            opacity: 1;
-          }
-        }
-      }
-    }
-  }
-}
-
-/* 7. Spinner Icons & Dynamic Indicators */
-.field,
-.field:is(.group),
-.field:is(.group) .field {
-  & select:is(.loading)::picker-icon {
-    right: 2px;
-  }
-  & select::picker-icon,
-  & select:is(.loading)::picker-icon,
-  & span.spinner,
-  & > .dropdown[data-style]::after,
-  &.loading:has(input:not([type="checkbox"]))::after {
-    content: "";
-    mask-size: contain;
-    mask-repeat: no-repeat;
-    mask-mode: alpha;
-    background-color: var(--input-primary-color);
-    display: inherit;
-    box-sizing: border-box;
-    position: relative;
-    bottom: var(--input-min-height);
-    justify-self: right;
-    text-align: right;
-    z-index: 7;
-  }
-
-  &.loading > select::picker-icon,
-  & select:is(.loading)::picker-icon,
-  & span.spinner,
-  &.loading:has(input:not([type="checkbox"]))::after,
-  & > .dropdown[data-style].loading::after {
-    mask-image: var(--app-spinner-content);
-    width: calc(var(--input-icon-size) * 0.8);
-    height: calc(var(--input-icon-size) * 0.8);
-  }
-
-  & select::picker-icon,
-  & > .dropdown[data-style]::after {
-    mask-image: var(--input-dropdown-arrow-content);
-    width: calc(var(--input-icon-size));
-    height: calc(var(--input-icon-size));
-    transition: rotate 200ms;
-    transform-origin: center center;
-  }
-
-  & > .dropdown[data-style]::after,
-  &.loading:has(input:not([type="checkbox"]))::after {
-    display: block;
-    position: absolute;
-    right: 21px;
-    z-index: 7;
-  }
-
-  & > .dropdown[data-style].loading::after {
-    transform: translateY(-25%);
-    right: 22.5px;
-  }
-
-  &.loading:has(input:not([type="checkbox"]))::after {
-    bottom: calc(var(--input-icon-size) - 0.83em);
-    visibility: hidden;
-  }
-
-  & > .dropdown[data-style]::after {
-    /* top: calc(var(--input-icon-size) + 0.35em); */
-    bottom: calc(var(--input-min-height) * -0.25);
-    translate: 0 -50%;
-  }
-
-  & select::picker-icon {
-    bottom: calc(var(--input-min-height) * 0.82);
-  }
-
-  & select:open::picker-icon,
-  .dropdown[data-style]:has(> .menu.visible)::after {
-    rotate: 90deg;
-  }
-
-  & select:is(.loading)::picker-icon,
-  &.loading > select::picker-icon {
-    bottom: calc(var(--input-min-height) - 8px);
-  }
-
-  &.loading:has(input:not([type="checkbox"])) {
-    position: relative;
-  }
-
-  & input:not([type="checkbox"]) ~ span.spinner {
-    visibility: hidden;
-  }
-
-  & input:not([type="checkbox"]).loading ~ span.spinner,
-  &.loading:has(input:not([type="checkbox"])):after {
-    visibility: visible;
-  }
-
-  &:is(.inline-style > .field) {
-    &:is(.loading)::after {
-      display: inline-block;
-      position: initial;
-      transform: translate(-7px, -2px);
-      vertical-align: middle;
-      height: calc(var(--input-icon-size) * 0.9);
-      width: calc(var(--input-icon-size) * 0.9);
-    }
-    & input:not([type="checkbox"]).loading ~ span.spinner {
-      display: inline-block;
-      position: relative;
-      bottom: 10px;
-      transform: translate(90%, 55%);
-      height: calc(var(--input-icon-size) * 0.9);
-      width: calc(var(--input-icon-size) * 0.9);
-    }
-  }
 }
 
 /* ==========================================================================
-   8. Toggle Switch Components
+   8. Toggle Switch Components  (masih BASE)
    ========================================================================== */
 .field,
 .field:is(.group) {
@@ -1291,6 +729,9 @@
   display: grid;
 }
 
+/* ==========================================================================
+   BASE — popup opening choreography
+   ========================================================================== */
 @starting-style {
   .field,
   .field:is(.group),
@@ -1320,20 +761,255 @@
   bottom: calc(anchor(top) + var(--input-popup-distance, 4px));
 }
 
-/* 
-fixes need to be merged with main block and clean up `packages\components\input\InputControls\InputControls.css`
-related to set input state styles
-*/
+/* ==========================================================================
+   STATES — disabled / read-only / dirty / required / error / invalid
+   One source for every "not normal" look. Moved out of the base block.
+   ========================================================================== */
 .field,
 .field:is(.group),
 .field:is(.group) .field {
-  & input:not([type="checkbox"], [type="file"])[readonly],
-  & input:not([type="checkbox"], [type="file"])[disabled],
-  & select[disabled],
-  & textarea[readonly],
-  & textarea[disabled],
+  /* Disabled / read-only: the control keeps its shape but loses its invitation. */
+  & :is(input, select, textarea):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: var(--input-disabled-background-color);
+    color: var(--input-disabled-color);
+  }
+
+  & :is(input, select, textarea)[readonly] {
+    cursor: default;
+    background-color: var(--input-readonly-background-color);
+    color: var(--input-readonly-color);
+  }
+
+  /* A field whose only control is disabled dims its caption too, so the label does not
+     read brighter than the dead box it names. */
+  &:has(> input:disabled, > select:disabled, > textarea:disabled) > label {
+    opacity: 0.6;
+  }
+
+  /* Dirty: the visitor has changed the value since it was loaded. A dot after the caption
+     is a marker, not text, so it is drawn with `content` and never announced. */
+  &[data-dirty="true"] > label::after,
+  &.dirty > label::after {
+    content: "•";
+    margin-left: 0.3em;
+    color: var(--input-primary-color);
+  }
+
+  /* Required mark: a red superscript beside the caption, not part of its text. */
+  & > label .required {
+    margin-left: 0.15em;
+    color: var(--input-error-color);
+    font-size: 0.9em;
+    font-weight: 700;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  /* ==================================================================
+     STATE — validation / error
+     `data-error` and the `.error` child read as the hard error red; a
+     native `:invalid` control reads as the amber warning tint. Kept in one
+     place, so the two "wrong" looks cannot drift apart.
+     ================================================================== */
+
+  /* the message line, printed above the help text */
+  & > .error {
+    display: block;
+    width: 100%;
+    grid-column: 1 / -1;
+    margin-top: 0.35em;
+    color: var(--input-error-color);
+    font-size: calc(var(--input-font-size) * 0.85);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* error tint — the host's `data-error` attribute (red) */
+  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+    border-color: var(--input-error-color);
+    background-color: var(--input-error-background-color);
+  }
+
+  /* invalid tint — native validity reads amber (warning), never the error red */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+    border-color: var(--input-invalid-color);
+    background-color: var(--input-invalid-background-color);
+  }
+
+  /* the loud state while typing: required + focused + invalid (amber) */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
+    border-color: var(--input-invalid-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-invalid-color) 25%, transparent);
+  }
+
+  /* the quiet state: a valid control keeps the brand focus edge */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus:not(:invalid) {
+    border-color: var(--input-primary-color);
+    outline: none;
+  }
+
+  /* an `.error` child re-tints the field's label, control and picker */
+  &:has(.error) {
+    & label {
+      color: var(--input-error-text-color);
+    }
+    & input,
+    & select {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
+           "border-top: none" yang perlu ditekan ulang */
+    & select:open::picker(select) {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    & input::placeholder,
+    & select option {
+      border: none;
+      color: var(--input-error-color);
+    }
+    & select option:first-child:checked,
+    & select option[value=""]:checked,
+    & select option.placeholder:checked {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-background-color);
+      background-color: var(--input-error-color);
+    }
+  }
+
+  /* A locked dropdown's inner input is not `:disabled`/`[readonly]` — tint it like disabled. */
   & .dropdown:has(> input[type="text"])[data-locked=""] input[type="text"] {
-    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
-    color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 50%, var(--input-text-color) 30%);
+    background-color: var(--input-disabled-background-color);
+    color: var(--input-disabled-color);
+  }
+}
+
+/* ==========================================================================
+   LOADING — spinner & dynamic indicators
+   Intentionally left in place (do not edit here): a candidate for its own
+   stylesheet later, not part of the base/coloring/states split yet.
+   ========================================================================== */
+/* 7. Spinner Icons & Dynamic Indicators */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  &:is(.loading) input[type="number"] {
+    background: transparent;
+  }
+  & select:is(.loading)::picker-icon {
+    right: 2px;
+  }
+  & select::picker-icon,
+  & select:is(.loading)::picker-icon,
+  & span.spinner,
+  & > .dropdown[data-style]::after,
+  &.loading:has(input:not([type="checkbox"]))::after {
+    content: "";
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-mode: alpha;
+    background-color: var(--input-primary-color);
+    display: inherit;
+    box-sizing: border-box;
+    position: relative;
+    bottom: var(--input-min-height);
+    justify-self: right;
+    text-align: right;
+    z-index: 7;
+  }
+
+  &.loading > select::picker-icon,
+  & select:is(.loading)::picker-icon,
+  & span.spinner,
+  &.loading:has(input:not([type="checkbox"]))::after,
+  & > .dropdown[data-style].loading::after {
+    mask-image: var(--app-spinner-content);
+    width: calc(var(--input-icon-size) * 0.8);
+    height: calc(var(--input-icon-size) * 0.8);
+  }
+
+  & select::picker-icon,
+  & > .dropdown[data-style]::after {
+    mask-image: var(--input-dropdown-arrow-content);
+    width: calc(var(--input-icon-size));
+    height: calc(var(--input-icon-size));
+    transition: rotate 200ms;
+    transform-origin: center center;
+  }
+
+  & > .dropdown[data-style]::after,
+  &.loading:has(input:not([type="checkbox"]))::after {
+    display: block;
+    position: absolute;
+    right: 18px;
+    z-index: 2;
+  }
+
+  & > .dropdown[data-style].loading::after {
+    transform: translateY(-30%);
+    right: 20px;
+  }
+
+  &.loading:has(input:not([type="checkbox"]))::after {
+    right: 20px;
+    bottom: calc(var(--input-icon-size) - 0.85em);
+    visibility: hidden;
+  }
+
+  & > .dropdown[data-style]::after {
+    /* top: calc(var(--input-icon-size) + 0.35em); */
+    bottom: calc(var(--input-min-height) * -0.25);
+    translate: 0 -50%;
+  }
+
+  & select::picker-icon {
+    bottom: calc(var(--input-min-height) * 0.82);
+  }
+
+  & select:open::picker-icon,
+  .dropdown[data-style]:has(> .menu.visible)::after {
+    rotate: 90deg;
+  }
+
+  & select:is(.loading)::picker-icon,
+  &.loading > select::picker-icon {
+    bottom: calc(var(--input-min-height) - 8px);
+  }
+
+  &.loading:has(input:not([type="checkbox"])) {
+    position: relative;
+  }
+
+  & input:not([type="checkbox"]) ~ span.spinner {
+    visibility: hidden;
+  }
+
+  & input:not([type="checkbox"]).loading ~ span.spinner,
+  &.loading:has(input:not([type="checkbox"])):after {
+    visibility: visible;
+  }
+
+  &:is(.inline-style > .field) {
+    &:is(.loading)::after {
+      display: inline-block;
+      position: initial;
+      transform: translate(-7px, -2px);
+      vertical-align: middle;
+      height: calc(var(--input-icon-size) * 0.9);
+      width: calc(var(--input-icon-size) * 0.9);
+    }
+    & input:not([type="checkbox"]).loading ~ span.spinner {
+      display: inline-block;
+      position: relative;
+      bottom: 10px;
+      transform: translate(90%, 55%);
+      height: calc(var(--input-icon-size) * 0.9);
+      width: calc(var(--input-icon-size) * 0.9);
+    }
   }
 }

@@ -305,14 +305,26 @@ export const InputControlSet: iFormGroupNode = {
         {
           content: {
             type: "dropdown", id: "src-lang", label: "Source Language",
-            options: ["Indonesia", "English", "Japanese", "France"]
+            options: [
+              { icon: "id flag icon", value: "id", label: "Indonesia" },
+              { icon: "us flag icon", value: "en", label: "English" },
+              { icon: "jp flag icon", value: "jp", label: "Japanese" },
+              { icon: "fr flag icon", value: "fr", label: "France" },
+              { icon: "ru flag icon", value: "ru", label: "Russia" }
+            ]
           }, config: { wide: 30 }
         },
         // Cascade inside a locked scope: appears once SKU has a value, i.e. after Edit.
         {
           content: {
             type: "dropdown", id: "target-lang", label: "Target Language",
-            options: ["Indonesia", "English", "Japanese", "France"]
+            options: [
+              { icon: "id flag icon", value: "id", label: "Indonesia" },
+              { icon: "us flag icon", value: "en", label: "English" },
+              { icon: "jp flag icon", value: "jp", label: "Japanese" },
+              { icon: "fr flag icon", value: "fr", label: "France" },
+              { icon: "ru flag icon", value: "ru", label: "Russia" }
+            ]
           }, config: { wide: 40 }
         },
       ],

@@ -8,7 +8,7 @@ import { InputBuilder } from "../../Input";
 
 /**
  * The picker is a grid behind one control. Two looks share one tree, so the tests drive
- * the popover look (trigger + panel) and the expanded look (grid inline), and assert the
+ * the popover look (trigger + menu) and the expanded look (grid inline), and assert the
  * single source of truth: `#selected` reaches cells, trigger and the hidden input together.
  *
  * The sheet is read from disk so a rule the build silently drops cannot hide from here.
@@ -96,17 +96,17 @@ describe("picker", () => {
     expect(events.sort()).toEqual(["change", "picker:change"]);
   });
 
-  it("keeps the panel open for a multiple picker and joins the values", () => {
+  it("keeps the menu open for a multiple picker and joins the values", () => {
     // `multiple` is part of the picker's content — the same door `options` and `value` use.
     const root = build({}, { multiple: true });
     root.querySelector<HTMLElement>(".trigger")!.click();
-    expect(root.querySelector<HTMLElement>(".panel")!.dataset.open).toBe("true");
+    expect(root.querySelector<HTMLElement>(".menu")!.dataset.open).toBe("true");
 
     cell(root, "gear").click();
     cell(root, "user").click();
 
     expect(root.querySelector<HTMLInputElement>(".value")!.value).toBe("gear,user");
-    expect(root.querySelector<HTMLElement>(".panel")!.dataset.open).toBe("true");
+    expect(root.querySelector<HTMLElement>(".menu")!.dataset.open).toBe("true");
     expect(root.querySelector(".trigger .label")?.textContent).toBe("gear +1");
 
     // A second press on the same cell deselects it instead of adding a duplicate.
@@ -119,7 +119,7 @@ describe("picker", () => {
     root.querySelector<HTMLElement>(".trigger")!.click();
     cell(root, "plus").click();
 
-    expect(root.querySelector<HTMLElement>(".panel")!.dataset.open).toBeUndefined();
+    expect(root.querySelector<HTMLElement>(".menu")!.dataset.open).toBeUndefined();
   });
 
   it("filters the grid and surfaces the empty note only when nothing matches", () => {
@@ -143,7 +143,7 @@ describe("picker", () => {
 
     expect(root.querySelector(".trigger")).toBeNull();
     expect(inner(root).dataset.expanded).toBe("true");
-    expect(root.querySelector(".panel")?.hasAttribute("popover")).toBe(false);
+    expect(root.querySelector(".menu")?.hasAttribute("popover")).toBe(false);
     expect(root.querySelectorAll(".cell")).toHaveLength(ICONS.length);
   });
 
@@ -226,12 +226,12 @@ describe("picker sheet", () => {
     expect(derived.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("shows the panel only for its open, expanded or non-popover states", () => {
+  it("shows the menu only for its open, expanded or non-popover states", () => {
     expect(sheet).toMatch(/\[data-open="true"\]\s*\{\s*display:\s*block/);
-    expect(sheet).toMatch(/\[data-expanded="true"\]\s*\.panel/);
+    expect(sheet).toMatch(/\[data-expanded="true"\]\s*\.menu/);
   });
 
-  it("flips the panel when the trigger sits near the viewport edge", () => {
+  it("flips the menu when the trigger sits near the viewport edge", () => {
     expect(sheet).toContain("position-try-fallbacks: --flip-top, flip-block;");
   });
 

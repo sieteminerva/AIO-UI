@@ -191,9 +191,7 @@
 fieldset .controls button,
 fieldset button.controls {
   padding: 6px 1em;
-
-  min-height: calc(var(--input-min-height) * 2);
-  font-size: /* var(--input-font-size, 0.75rem) */ smaller;
+  font-size: var(--input-font-size, 0.75rem);
   letter-spacing: 0.015rem;
   text-transform: uppercase;
   font-weight: 400;
@@ -208,7 +206,7 @@ fieldset button.controls {
   gap: 0.35em;
   border-radius: 0; /* Reset default radius */
 
-  color: color-mix(in srgb, light-dark(var(--app-surface-strong, white), var(--input-text-color)) 60%, var(--app-text-on-accent) 10%);
+  color: color-mix(in srgb, var(--input-accent-color) 25%, var(--input-paper));
   border: 1px solid var(--input-border-color);
   border-bottom: none;
   background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-primary-color) 5%);
@@ -217,7 +215,12 @@ fieldset button.controls {
      `border-right` of any button that has a neighbour; re-adding the shorthand (1px) on
      hover restored that width and grew the row by a pixel, which is what shifted it. */
   &:hover {
-    color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+    color: color-mix(
+      in srgb,
+      light-dark(var(--app-surface-strong, white), var(--input-text-color)) 85%,
+      var(--input-text-color) 30%
+    );
+
     background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-paper-soft));
     border-color: var(--input-border-color);
   }

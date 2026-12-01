@@ -59,7 +59,7 @@
   --input-placeholder-color: color-mix(in srgb, var(--app-text-accent-color) 15%, var(--input-text-color) 30%);
 
   --input-background-color: light-dark(
-    color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong) 100%),
+    color-mix(in srgb, color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong)) 80%, transparent),
     transparent
   );
   --input-background-color-hover: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);

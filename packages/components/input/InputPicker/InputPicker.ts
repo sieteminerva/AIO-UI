@@ -25,13 +25,13 @@ export const PICKER_KEYS = [
   "@picker>trigger",
   "@picker>trigger>preview",
   "@picker>trigger>label",
-  "@picker>panel",
-  "@picker>panel>search",
-  "@picker>panel>grid",
-  "@picker>panel>grid>option",
-  "@picker>panel>grid>option>preview",
-  "@picker>panel>grid>option>name",
-  "@picker>panel>empty",
+  "@picker>menu",
+  "@picker>menu>search",
+  "@picker>menu>grid",
+  "@picker>menu>grid>option",
+  "@picker>menu>grid>option>preview",
+  "@picker>menu>grid>option>name",
+  "@picker>menu>empty",
   "@picker>value",
   "@picker>visual>icon",
   "@picker>visual>image",
@@ -87,13 +87,13 @@ export const PICKER_SELECTORS: iBuilderConfig<PickerElementType>["selectors"] = 
   "@picker>trigger": { tagName: "button", className: "trigger", attrs: { type: "button" } },
   "@picker>trigger>preview": { tagName: "span", className: "preview" },
   "@picker>trigger>label": { tagName: "span", className: "label" },
-  "@picker>panel": { tagName: "div", className: "panel" },
-  "@picker>panel>search": { tagName: "input", className: "search" },
-  "@picker>panel>grid": { tagName: "div", className: "grid" },
-  "@picker>panel>grid>option": { tagName: "button", className: "cell", attrs: { type: "button" } },
-  "@picker>panel>grid>option>preview": { tagName: "span", className: "preview" },
-  "@picker>panel>grid>option>name": { tagName: "span", className: "name" },
-  "@picker>panel>empty": { tagName: "p", className: "empty" },
+  "@picker>menu": { tagName: "div", className: "menu" },
+  "@picker>menu>search": { tagName: "input", className: "search" },
+  "@picker>menu>grid": { tagName: "div", className: "grid" },
+  "@picker>menu>grid>option": { tagName: "button", className: "cell", attrs: { type: "button" } },
+  "@picker>menu>grid>option>preview": { tagName: "span", className: "preview" },
+  "@picker>menu>grid>option>name": { tagName: "span", className: "name" },
+  "@picker>menu>empty": { tagName: "p", className: "empty" },
   "@picker>value": { tagName: "input", className: "value", attrs: { type: "hidden" } },
   "@picker>visual>icon": { tagName: "i", className: "icon" },
   "@picker>visual>image": { tagName: "img", className: "image" },
@@ -146,7 +146,7 @@ export class PickerBuilder extends Builder<PickerElementType, iPickerConfig> {
         expanded: false,
         searchable: true,
         columns: 6,
-        placeholder: "Pilih…",
+        placeholder: "Choose…",
       },
       config,
     );
@@ -185,7 +185,7 @@ export class PickerBuilder extends Builder<PickerElementType, iPickerConfig> {
       root.appendChild(trigger);
     }
 
-    const panel = this.render("@picker>panel", data)!;
+    const panel = this.render("@picker>menu", data)!;
     this.#panel = panel;
 
     if (!this.config.expanded && this.#trigger) {
@@ -199,22 +199,22 @@ export class PickerBuilder extends Builder<PickerElementType, iPickerConfig> {
     }
 
     if (this.config.searchable) {
-      const search = this.render("@picker>panel>search", data)! as HTMLInputElement;
+      const search = this.render("@picker>menu>search", data)! as HTMLInputElement;
       search.type = "search";
-      search.placeholder = "Filter…";
+      search.placeholder = "Search here…";
       search.setAttribute("aria-label", `${data.title ?? "Pilihan"}: filter`);
       this.#search = search;
       panel.appendChild(search);
     }
 
-    const grid = this.render("@picker>panel>grid", data)!;
+    const grid = this.render("@picker>menu>grid", data)!;
     for (const option of this.#options) {
-      const cell = this.render("@picker>panel>grid>option", option)!;
+      const cell = this.render("@picker>menu>grid>option", option)!;
       cell.dataset.value = option.value;
       cell.setAttribute("role", "option");
 
-      const visual = this.render("@picker>panel>grid>option>preview", option)!;
-      const name = this.render("@picker>panel>grid>option>name", option)!;
+      const visual = this.render("@picker>menu>grid>option>preview", option)!;
+      const name = this.render("@picker>menu>grid>option>name", option)!;
       visual.appendChild(this.#visual(option));
       cell.append(visual, name);
 
@@ -224,8 +224,8 @@ export class PickerBuilder extends Builder<PickerElementType, iPickerConfig> {
       grid.appendChild(cell);
     }
 
-    const empty = this.render("@picker>panel>empty", data)!;
-    empty.textContent = "Tidak ada pilihan.";
+    const empty = this.render("@picker>menu>empty", data)!;
+    empty.textContent = "No item found.";
     empty.hidden = true;
     this.#empty = empty;
 
@@ -251,11 +251,11 @@ export class PickerBuilder extends Builder<PickerElementType, iPickerConfig> {
         el.style.setProperty("--picker-columns", String(this.config.columns));
         break;
 
-      case "@picker>panel>grid>option>name":
+      case "@picker>menu>grid>option>name":
         el.textContent = payload?.label ?? payload?.value ?? "";
         break;
 
-      case "@picker>panel>grid>option>preview": {
+      case "@picker>menu>grid>option>preview": {
         const option = payload as iPickerOption;
         if (option?.label) el.setAttribute("aria-label", option.label);
         el.setAttribute("aria-hidden", "true");

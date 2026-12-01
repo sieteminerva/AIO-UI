@@ -69,6 +69,7 @@
   .paper {
     margin: 0 0 0.5em;
     padding: 0.9rem 1rem;
+    min-width: min-content;
     background: var(--code-block-background);
     color: var(--code-block-text-color);
     border: 1px solid var(--code-block-label-background);
@@ -122,12 +123,13 @@
     }
   }
 
-  &.compact {
+  &:is(.compact) {
     gap: 0.35rem;
 
     &.frame,
     .frame {
       gap: 0.2rem;
+      margin: 0;
     }
 
     .label {
@@ -141,8 +143,17 @@
     }
 
     .paper {
-      padding: 0.4rem 0.55rem;
       font-size: 0.68rem;
+      min-width: 100px;
+      padding: 0.1rem 0.35rem;
+      overflow: auto;
+      scrollbar-width: none;
+      padding-bottom: -6px;
+      /* scrollbar-gutter: stable; */
+      &:hover,
+      &:focus-within {
+        scrollbar-width: thin;
+      }
     }
 
     .actions {
@@ -152,6 +163,14 @@
         padding: 0.2rem 0.45rem;
         font-size: 0.6rem;
         border-radius: 0.175em;
+        background-color: var(--code-block-label-background);
+        color: var(--code-block-label-color);
+        &:is(:hover, :active) {
+          color: light-dark(var(--code-block-text-color), white);
+        }
+        &:active {
+          transform: scale(0.98);
+        }
       }
     }
   }

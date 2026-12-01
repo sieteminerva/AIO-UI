@@ -81,7 +81,7 @@ section {
 }
 
 /* ─── Cards (Feature, Trust, Generic) ─── */
-.card {
+.card:not(i.card) {
   position: relative;
   background: var(--app-surface-background-color);
   border: 1px solid var(--app-border-color);

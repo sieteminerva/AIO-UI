@@ -8,6 +8,7 @@
  */
 import { DEMO, DEMO_TIERS, TIER_COST, TIER_LABELS } from "./manifest";
 import type { DemoTier, iDemoEntry, iDemoVariant } from "./manifest";
+import { AIO_VERSION } from "./version";
 
 /** Label/value pair rendered as one line of a list or table. Values are strings on purpose. */
 export interface iApiRow {
@@ -78,15 +79,50 @@ export function variantsOf(entry: iDemoEntry): iDemoVariant[] {
   return [{ label: "payload tabel", payload: entry.payload }];
 }
 
+/** Where a component can be installed from, in the release the demo is running beside. */
+export interface iInstallView {
+  version: string;
+  /** The GitHub release asset, i.e. `npm install` without a registry. */
+  tgz: string;
+  /** The ES module the CDN serves (jsDelivr reads the tag). */
+  cdn: string;
+  /** The component sheet on the same tag, when the package ships one. */
+  css: string | null;
+}
+
+/**
+ * The install addresses for one row.
+ *
+ * `version` is injected by `vite.config.ts` from the root `package.json`, so a release bump is
+ * one edit and these URLs follow it. `entry.path` is `@aio-ui/<name>`; every kitchen row lives
+ * under `packages/components/<name>`, which is the truth the release layout already uses.
+ */
+export function installOf(entry: iDemoEntry): iInstallView {
+  const name = entry.path.replace(/^@aio-ui\//, "");
+  const dist = `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v${AIO_VERSION}/packages/components/${name}/dist`;
+  const sheet = entry.stylesheet?.split("/").pop();
+
+  return {
+    version: AIO_VERSION,
+    tgz: `https://github.com/sieteminerva/AIO-UI/releases/download/v${AIO_VERSION}/aio-ui-${name}-${AIO_VERSION}.tgz`,
+    cdn: `${dist}/index.js`,
+    css: sheet ? `${dist}/${sheet}` : null,
+  };
+}
+
 /** Tab "Cara Penggunaan": summary, the four facts you need, one snippet, and the limits. */
 export function usageOf(entry: iDemoEntry): iUsageView {
   const configKeys = Object.keys(entry.config ?? {});
+  const install = installOf(entry);
 
   return {
     summary: `${entry.name} · komponen ${entry.category} tingkat ${entry.tier} — ${TIER_COST[entry.tier]}.`,
     fields: [
       { label: "Path", value: entry.path },
       { label: "Stylesheet", value: entry.stylesheet ?? "—" },
+      { label: "Install (.tgz)", value: install.tgz },
+      { label: "CDN (ESM)", value: install.cdn },
+      ...(install.css ? [{ label: "CDN (CSS)", value: install.css }] : []),
       { label: "Builder", value: `build("${entry.name}", { content: payload })` },
       { label: "Hasil", value: RESULT_OF_KIND[entry.kind] },
       { label: "Config", value: configKeys.length ? configKeys.join(", ") : "—" },

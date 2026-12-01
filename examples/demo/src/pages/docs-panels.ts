@@ -8,9 +8,11 @@
  * as-is (see `TabBuilder._renderPanelContent`), which is the only way to put a real mounted
  * component and a real table inside a panel.
  */
+import { releaseBuilders } from "@aio-ui/core";
+
 import { apiOf, entryHash, tierGroups, usageOf, variantsOf } from "../docs";
 import { mountInto, node } from "../dom";
-import type { iDemoEntry } from "../manifest";
+import type { iDemoEntry, iDemoVariant } from "../manifest";
 import { readmeFor, sectionOf } from "../readme";
 import type { iReadmeDoc } from "../readme";
 
@@ -43,63 +45,262 @@ function factList(fields: { label: string; value: string }[]): HTMLElement {
   return list;
 }
 
-/** Display: every declared variant, built for real. A failure is shown, never thrown. */
-export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
-  const panel = node("div", "preview-panel");
+/**
+ * Config keys the toolkit leaves alone: identity and wiring, not behaviour.
+ * They are still passed to the builder through `entry.config`; they are just not editable.
+ */
+const TOOLKIT_SKIP = new Set([
+  "id",
+  "element",
+  "namespace",
+  "themeId",
+  "selectors",
+  "actions",
+  "onReady",
+  "onOpen",
+  "onClose",
+  "onNavigate",
+]);
 
-  for (const variant of variantsOf(entry)) {
-    const block = node("article", "preview-variant");
-    const frame = node("div", "preview-frame");
-    const note = node("p", "stage-note");
-    // Assembled up front so `stage()` can fill the note from anywhere, and a frame that
-    // fails later still appears in its final position.
-    block.append(node("p", "eyebrow", variant.label), frame, note);
-    let opener: HTMLElement | null = null;
+/** Config keys whose value is a closed set; a form `select` replaces the free text input. */
+const TOOLKIT_CHOICES: Record<string, string[]> = {
+  appearance: ["default", "compact"],
+  position: ["top", "bottom", "left", "right", "left sticky", "right sticky"],
+  menuPosition: ["top", "bottom"],
+  tabStyle: ["folder", "underline"],
+  size: ["small", "medium", "large"],
+  shape: ["round", "square"],
+};
 
-    try {
-      const built = build(entry.name, {
-        builder: entry.name,
-        content: variant.payload,
-        // A variant may override the row's config (the message toast keys on `id`).
-        config: { ...entry.config, ...variant.config },
-      });
-      mountInto(frame, built);
-      block.dataset.status = "ok";
+/** A component pinned to the viewport cannot be duplicated meaningfully. */
+function maxInstances(entry: iDemoEntry): number {
+  return entry.kind === "modal" || entry.name === "fab-menu" ? 1 : 4;
+}
 
-      // A component that positions itself out of flow (`fab`) or renders nothing until it
-      // is opened (`modal`) has no height of its own, so a frame sized by content would be
-      // an empty strip. The table says which rows those are (`stage`) — nothing is measured
-      // here, because computed style on a detached panel is meaningless.
-      if (entry.stage) {
-        frame.classList.add("is-stage");
-        note.textContent =
-          entry.kind === "modal"
-            ? "dialog tampil sebagai overlay di dalam frame ini begitu dibuka"
-            : "komponen memosisikan dirinya sendiri; frame ini menjadi containing block";
-      }
+/** The editable subset of a config: booleans, numbers and strings only. */
+function editableConfig(config: Record<string, any> | undefined): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const [key, value] of Object.entries(config ?? {})) {
+    if (TOOLKIT_SKIP.has(key)) continue;
+    const type = typeof value;
+    if (type === "boolean" || type === "number" || type === "string") out[key] = value;
+  }
+  return out;
+}
 
-      // A modal renders nothing until it is opened, so the display would show an empty
-      // frame. `build()` hands back the element here, while the control handle arrives
-      // through the builder's `onReady` config — so the opener accepts either one.
-      if (entry.kind === "modal") {
-        const controls = built as any;
-        const button = node("button", "open-modal", "open modal") as HTMLButtonElement;
-        button.type = "button";
-        button.addEventListener("click", () => {
-          const handle = typeof controls?.open === "function" ? controls : (globalThis as any).__demoModal;
-          handle?.open?.();
-        });
-        opener = button;
-      }
-    } catch (error) {
-      block.dataset.status = "error";
-      frame.append(node("p", "error", `✖ ${(error as Error).message}`));
+/** One form field per editable config key, typed by its current value. */
+function configNodes(entry: iDemoEntry, config: Record<string, any>): any[] {
+  return Object.entries(config).map(([key, value]) => {
+    const id = `tk-${entry.name}-${key}`;
+    if (typeof value === "boolean") {
+      return { content: { type: "checkbox", id, label: key, checked: value }, config: { view: "toggle" } };
+    }
+    if (typeof value === "number") {
+      return { content: { type: "number", id, label: key, value }, config: {} };
+    }
+    const options = TOOLKIT_CHOICES[key];
+    return options
+      ? { content: { type: "select", id, label: key, value, options }, config: {} }
+      : { content: { type: "text", id, label: key, value }, config: {} };
+  });
+}
+
+interface iPreviewState {
+  /** Toolkit-owned config overrides, merged over `entry.config` on every build. */
+  config: Record<string, any>;
+  /** One flag per declared variant; the first is always kept so the stage is never empty. */
+  variants: boolean[];
+  /** How many copies of each chosen variant are mounted. */
+  count: number;
+}
+
+/** One mounted instance — the block the old static preview rendered, now reusable. */
+function renderInstance(
+  entry: iDemoEntry,
+  variant: iDemoVariant,
+  state: iPreviewState,
+  build: BuildFn,
+  index: number,
+): HTMLElement {
+  const block = node("article", "preview-variant");
+  const frame = node("div", "preview-frame");
+  const note = node("p", "stage-note");
+  const label = state.count > 1 ? `${variant.label} · ${index + 1}` : variant.label;
+  block.append(node("p", "eyebrow", label), frame, note);
+  let opener: HTMLElement | null = null;
+
+  try {
+    const built = build(entry.name, {
+      builder: entry.name,
+      content: variant.payload,
+      // Toolkit overrides on top; a variant's own config (a toast `id`) still wins where the
+      // toolkit cannot touch it, because those keys live in `TOOLKIT_SKIP`.
+      config: { ...entry.config, ...variant.config, ...state.config },
+    });
+    mountInto(frame, built);
+    block.dataset.status = "ok";
+
+    // Out-of-flow (`fab`) and open-on-demand (`modal`) components need a containing block:
+    // the table says which rows those are (`stage`) — nothing is measured here.
+    if (entry.stage) {
+      frame.classList.add("is-stage");
+      note.textContent =
+        entry.kind === "modal"
+          ? "dialog tampil sebagai overlay di dalam frame ini begitu dibuka"
+          : "komponen memosisikan dirinya sendiri; frame ini menjadi containing block";
     }
 
-    if (opener) block.append(opener);
-    panel.append(block);
+    // A modal renders nothing until it is opened; the handle arrives through `onReady`.
+    if (entry.kind === "modal") {
+      const controls = built as any;
+      const button = node("button", "open-modal", "open modal") as HTMLButtonElement;
+      button.type = "button";
+      button.addEventListener("click", () => {
+        const handle = typeof controls?.open === "function" ? controls : (globalThis as any).__demoModal;
+        handle?.open?.();
+      });
+      opener = button;
+    }
+  } catch (error) {
+    block.dataset.status = "error";
+    frame.append(node("p", "error", `✖ ${(error as Error).message}`));
   }
 
+  if (opener) block.append(opener);
+  return block;
+}
+
+/** Rebuild the whole stage from the current state; old builders are released first. */
+function renderStage(
+  stage: HTMLElement,
+  entry: iDemoEntry,
+  variants: iDemoVariant[],
+  state: iPreviewState,
+  build: BuildFn,
+): void {
+  releaseBuilders(stage);
+  stage.replaceChildren();
+
+  const chosen = variants.filter((_variant, index) => state.variants[index] !== false);
+  const list = chosen.length ? chosen : [variants[0]];
+  for (const variant of list) {
+    for (let index = 0; index < state.count; index += 1) {
+      stage.append(renderInstance(entry, variant, state, build, index));
+    }
+  }
+}
+
+/** Read the generated form back into the state (the form only holds strings and booleans). */
+function readToolkit(entry: iDemoEntry, form: HTMLElement, state: iPreviewState, max: number): void {
+  const read = (id: string) =>
+    form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`);
+
+  if (max > 1) {
+    const value = Number(read(`tk-${entry.name}-instances`)?.value);
+    state.count = Math.min(max, Math.max(1, Number.isFinite(value) ? value : 1));
+  } else {
+    state.count = 1;
+  }
+
+  entry.variants?.forEach((_variant, index) => {
+    const control = read(`tk-${entry.name}-variant-${index}`) as HTMLInputElement | null;
+    state.variants[index] = control ? control.checked : true;
+  });
+
+  for (const key of Object.keys(state.config)) {
+    const control = read(`tk-${entry.name}-${key}`);
+    const current = state.config[key];
+    if (typeof current === "boolean") {
+      state.config[key] = (control as HTMLInputElement | null)?.checked ?? current;
+    } else if (typeof current === "number") {
+      const value = Number(control?.value);
+      state.config[key] = Number.isFinite(value) ? value : current;
+    } else {
+      state.config[key] = control?.value ?? current;
+    }
+  }
+}
+
+/**
+ * Display: a live preview with a toolkit.
+ *
+ * The toolkit is the framework's own `accordion` (`appearance: compact`) holding a generated
+ * `form` — one field per editable config key: boolean → toggle, number → number input, a known
+ * closed set → select, any other string → text. Choosing a variant count or editing a value
+ * rebuilds only the stage, so focus stays in the form. `>1` instances sit in a responsive grid.
+ */
+export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
+  const panel = node("div", "preview-panel");
+  const variants = variantsOf(entry);
+  const max = maxInstances(entry);
+  const state: iPreviewState = {
+    config: editableConfig(entry.config),
+    variants: variants.map(() => true),
+    count: 1,
+  };
+
+  const stage = node("div", "preview-stage");
+  const toolkitHost = node("div", "preview-toolkit");
+
+  const rows: any[] = [];
+  if (max > 1) {
+    rows.push({
+      content: { type: "number", id: `tk-${entry.name}-instances`, label: "instances", value: state.count },
+      config: { min: 1, max },
+    });
+  }
+  if (variants.length > 1) {
+    for (const [index, variant] of variants.entries()) {
+      rows.push({
+        content: { type: "checkbox", id: `tk-${entry.name}-variant-${index}`, label: variant.label, checked: true },
+        config: { view: "toggle" },
+      });
+    }
+  }
+  rows.push(...configNodes(entry, state.config));
+
+  if (rows.length) {
+    const accordion = build("accordion", {
+      builder: "accordion",
+      content: [{ title: "Configure", description: "Ubah config atau jumlah instance — preview ikut diperbarui." }],
+      config: { appearance: "compact", expanded: true },
+    });
+    const form = build("form", {
+      builder: "form",
+      content: [{ id: `tk-group-${entry.name}`, column: 2, row: rows }],
+      config: { id: `tk-form-${entry.name}`, buttonText: "Rebuild" },
+    });
+
+    // The accordion payload is data, not a node; the form is injected into its content box.
+    const content = accordion.querySelector<HTMLElement>(".content");
+    if (content) {
+      content.replaceChildren();
+      mountInto(content, form);
+    } else {
+      mountInto(accordion, form);
+    }
+    mountInto(toolkitHost, accordion);
+    panel.append(toolkitHost);
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const apply = () => {
+      readToolkit(entry, form, state, max);
+      renderStage(stage, entry, variants, state, build);
+    };
+    const schedule = () => {
+      globalThis.clearTimeout(timer);
+      timer = globalThis.setTimeout(apply, 200);
+    };
+    form.addEventListener("input", schedule);
+    form.addEventListener("change", schedule);
+    form.addEventListener("formSubmit", (event) => {
+      event.preventDefault();
+      apply();
+    });
+  }
+
+  panel.append(stage);
+  renderStage(stage, entry, variants, state, build);
   return panel;
 }
 

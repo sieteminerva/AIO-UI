@@ -274,6 +274,39 @@ header.docs-head {
       }
     }
   }
+
+  /*
+   * Live toolkit: the framework's `accordion` (`appearance: compact`) holding a generated
+   * `form`. The accordion payload is data, so the caller injects the form into `.content`;
+   * padding here is the only thing this page adds.
+   */
+  & .preview-toolkit {
+    margin-bottom: 0.75rem;
+
+    & .content {
+      padding: 0.5rem 0.75rem;
+    }
+
+    & form {
+      width: 100%;
+    }
+  }
+
+  /*
+   * The stage. One instance fills the panel; >1 lays out in a responsive grid, so a wide
+   * component falls back to one column on its own.
+   */
+  & .preview-stage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+
+    /* The grid gap owns the spacing; the old flow margin would double it. */
+    & .preview-variant + .preview-variant {
+      margin-top: 0;
+    }
+  }
 }
 
 /*
@@ -638,7 +671,7 @@ section.icons {
     gap: 0.3rem;
     background: var(--app-surface-strong, #fff);
     border: 1px solid var(--app-border-color, #e2e2e6);
-    border-radius: var(--app-component-border-radius, 6px);
+    border-radius: calc(var(--app-component-border-radius, 6px) * 0.5);
 
     & > .icon {
       position: static !important;
@@ -671,12 +704,14 @@ section.icons {
         min-width: 0;
         max-width: none;
         margin-bottom: 0;
-        overflow: hidden;
+        border-top-left-radius: 0;
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
+        border-color: var(--app-border-color);
       }
       .actions button {
         border-radius: var(--code-block-border-radius);
+        border-top-right-radius: 0;
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
       }
@@ -686,8 +721,6 @@ section.icons {
       display: block;
       min-width: 0;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       text-align: center;
     }
   }

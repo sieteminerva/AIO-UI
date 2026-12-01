@@ -60,7 +60,8 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
       const built = build(entry.name, {
         builder: entry.name,
         content: variant.payload,
-        config: entry.config,
+        // A variant may override the row's config (the message toast keys on `id`).
+        config: { ...entry.config, ...variant.config },
       });
       mountInto(frame, built);
       block.dataset.status = "ok";

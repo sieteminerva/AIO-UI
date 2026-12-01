@@ -304,6 +304,47 @@ header.docs-head {
     position: absolute;
     z-index: 1;
   }
+
+  /*
+   * Demo-only: three components pin themselves to the viewport — the top `menu` bar
+   * (`Menu.css`), the `modal` overlay (`Modal.css`) and the `message` toast
+   * (`Message.css`). On display they belong to this frame, never the docs shell, so each
+   * one is re-based here:
+   *   - the nav returns to the flow (a fixed bar has no height, so the frame collapsed);
+   *   - the dialog fills the frame as an absolute overlay;
+   *   - the toast flows at the top of the frame.
+   * `.nav.nav` is deliberate: the sheet (`.nav:is([position^="top"])`) has equal
+   * specificity and is injected after this file.
+   */
+  & .nav.nav {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  & .dialog {
+    position: absolute;
+    inset: 0;
+    padding: 0.75rem;
+    background: color-mix(in srgb, var(--app-text-color, #1f1431) 55%, transparent);
+
+    & > .modal {
+      width: min(100%, 900px);
+      max-height: 100%;
+    }
+  }
+
+  & .toast {
+    position: static;
+    /* The sheet sizes with `width: 100%` but no `box-sizing`, so the padding pushed the
+       toast past the frame's inner width and `overflow: hidden` clipped its right edge. */
+    box-sizing: border-box;
+    margin: 0 0 0.5rem;
+    max-width: none;
+  }
 }
 
 /* ==========================================================================
@@ -574,50 +615,80 @@ section.icons {
   width: 100%;
   & .icons-grid {
     display: grid;
-    /* Six even columns; each tile keeps its own square height (aspect-ratio). */
     grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: start;
     gap: var(--app-gap, 0.75rem);
   }
 
   & .icon-tile {
+    /* The tile is a grid item in a `minmax(0, 1fr)` track: without `min-width: 0` a long
+       code line sets the track's content size and the whole tile overflows its column. */
+    min-width: 0;
+    overflow: hidden;
     display: grid;
-    /* Square card: the glyph takes the free row, the code block sits on the bottom edge. */
     box-sizing: border-box;
+    /* One full-width track: without it the implicit column is sized by the code-block's
+       max-content, so the block sat narrower than its tile and centred. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     align-items: center;
     justify-items: center;
+    justify-content: center;
     aspect-ratio: 1;
     gap: 0.3rem;
-    padding: 0.4rem 0.6rem;
     background: var(--app-surface-strong, #fff);
     border: 1px solid var(--app-border-color, #e2e2e6);
     border-radius: var(--app-component-border-radius, 6px);
 
-    /* The glyph is a mask fed by `currentColor`; three times the base icon size (1rem).
-       Tab's loading spinner is a bare `.spinner` inside `.tab`, and this glyph shares the
-       class, so it would leave the tile and centre itself on the tab — keep the tile's box. */
     & > .icon {
       position: static !important;
       inset: auto !important;
       transform: none;
-      width: 3rem;
-      height: 3rem;
+      width: 2rem;
+      height: 2rem;
       color: var(--app-primary-color, #111);
     }
 
-    /* The copyable name fills the bottom row of the square. A long name stays on one
-       line (the copy button still yields the full text), so no scrollbar grows the box. */
     & .code-block {
       width: 100%;
       min-width: 0;
+      max-width: 100%;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    & .code-block .frame {
+      display: grid;
+      /* The paper takes the leftover track and the actions keep their size — a
+         `minmax(0, 1fr)` column is what lets the paper shrink below its text width. */
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0;
+      min-width: 0;
+
+      .paper {
+        /* Override both the base `min-width: min-content` and the compact `min-width:
+           100px`: in a tile the code must never decide the width. */
+        min-width: 0;
+        max-width: none;
+        margin-bottom: 0;
+        overflow: hidden;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      .actions button {
+        border-radius: var(--code-block-border-radius);
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
     }
 
     & .code-block .body {
       display: block;
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-align: center;
     }
   }
 }

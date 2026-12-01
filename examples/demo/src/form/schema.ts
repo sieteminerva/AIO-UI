@@ -1,6 +1,7 @@
 import type { iComponentModuleRef } from "@aio-ui/core";
 import { FORM_ADAPTER_MANIFEST } from "@aio-ui/form";
 import type { FormNode, iFormGroupNode } from "@aio-ui/form";
+import type { iInputActionDefinition } from "@aio-ui/input";
 
 /**
  * The schemas the `#form` docs route builds — data only, no page wiring.
@@ -567,7 +568,7 @@ export const fieldTypesSchema: readonly FormNode[] = [
             "checkmark circle",
             "checkmark",
             "cross circle",
-            "close",
+            "cross",
             "edit",
             "plus",
             "plus circle",
@@ -649,7 +650,7 @@ export const fieldTypesSchema: readonly FormNode[] = [
         config: {
           view: "icon",
           column: 8,
-          expanded: true
+          // expanded: true
         }
       },
       {
@@ -875,3 +876,70 @@ export const layoutConfig = {
   // `footer` is the quiet note line under the actions (`@form>footer` → `.form-footer`).
   footer: "Dengan mengirim, kamu setuju pada ketentuan pemesanan.",
 };
+
+/**
+ * Field states — the `states` topic.
+ *
+ * The four "not normal" looks the input sheet owns, shown twice: once on a plain field and
+ * once with the per-field `actions` band, so a disabled control and its action buttons can
+ * be compared side by side.
+ *
+ * - `readonly` / `disabled` are native attributes (`iInputState`);
+ * - `error` is the host's `data-error` (red) with its message printed above the help text;
+ * - `invalid` is native validity (`:invalid`, amber) — here a value that misses `pattern`.
+ */
+const stateActions: iInputActionDefinition[] = [
+  { type: "copy", label: "copy", onClick: () => { } },
+  { type: "delete", label: "delete", onClick: () => { } },
+];
+
+export const statesSchema: readonly FormNode[] = [
+  {
+    id: "states-plain",
+    title: "Input",
+    description: "readonly · disabled · error · invalid, tanpa aksi.",
+    column: 2,
+    row: [
+      {
+        content: { type: "text", id: "st-readonly", label: "readonly", value: "Nilai terkunci" },
+        config: { wide: 50, readonly: true },
+      },
+      {
+        content: { type: "text", id: "st-disabled", label: "disabled", value: "Nilai nonaktif" },
+        config: { wide: 50, disabled: true },
+      },
+      {
+        content: { type: "text", id: "st-error", label: "error", value: "nilai salah" },
+        config: { wide: 50, error: "Nama wajib diisi" },
+      },
+      {
+        content: { type: "text", id: "st-invalid", label: "invalid (native)", value: "abc", placeholder: "INV-001" },
+        config: { wide: 50, pattern: "INV-[0-9]+" },
+      },
+    ],
+  },
+  {
+    id: "states-actions",
+    title: "Input + actions",
+    description: "Keadaan yang sama, dengan deretan tombol aksi.",
+    column: 2,
+    row: [
+      {
+        content: { type: "text", id: "sa-readonly", label: "readonly + actions", value: "Nilai terkunci" },
+        config: { wide: 50, readonly: true, actions: stateActions },
+      },
+      {
+        content: { type: "text", id: "sa-disabled", label: "disabled + actions", value: "Nilai nonaktif" },
+        config: { wide: 50, disabled: true, actions: stateActions },
+      },
+      {
+        content: { type: "text", id: "sa-error", label: "error + actions", value: "nilai salah" },
+        config: { wide: 50, error: "Nama wajib diisi", actions: stateActions },
+      },
+      {
+        content: { type: "text", id: "sa-invalid", label: "invalid + actions", value: "abc", placeholder: "INV-001" },
+        config: { wide: 50, pattern: "INV-[0-9]+", actions: stateActions },
+      },
+    ],
+  },
+];

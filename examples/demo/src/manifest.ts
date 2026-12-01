@@ -35,6 +35,13 @@ export interface iDemoVariant {
   /** Shown above the preview, e.g. `2 slide per view`. */
   label: string;
   payload: unknown;
+  /**
+   * Config merged over the row's `config` for this variant only.
+   *
+   * A toast is keyed by `config.id` and destroys the previous node with the same id, so
+   * three message variants share no state only because each carries its own id.
+   */
+  config?: Record<string, unknown>;
 }
 
 /**
@@ -451,9 +458,9 @@ export const DEMO: iDemoEntry[] = [
     // `persist: true` also renders the close button and skips the auto-close timer.
     config: { element: "panel-display", persist: true, duration: 0 },
     variants: [
-      { label: "success", payload: { header: "Berhasil", message: "Pesanan dikirim.", type: "success" } },
-      { label: "error", payload: { header: "Gagal", message: "Koneksi terputus.", type: "error" } },
-      { label: "warning", payload: { header: "Perhatian", message: "Kuota hampir habis.", type: "warning" } },
+      { label: "success", payload: { header: "Berhasil", message: "Pesanan dikirim.", type: "success" }, config: { id: "demo-message-success" } },
+      { label: "error", payload: { header: "Gagal", message: "Koneksi terputus.", type: "error" }, config: { id: "demo-message-error" } },
+      { label: "warning", payload: { header: "Perhatian", message: "Kuota hampir habis.", type: "warning" }, config: { id: "demo-message-warning" } },
     ],
     note: "config: { element: <dom id>, persist: true } — without `element` the toast mounts on document.body",
   },

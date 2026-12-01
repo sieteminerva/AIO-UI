@@ -37,9 +37,9 @@ function markerRoles(text: string): Map<string, string> {
 }
 
 describe("form docs topics", () => {
-  it("declares the hub plus nine topics, with unique ids", () => {
+  it("declares the hub plus ten topics, with unique ids", () => {
     expect(OVERVIEW_ID).toBe("overview");
-    expect(FORM_TOPICS).toHaveLength(10);
+    expect(FORM_TOPICS).toHaveLength(11);
 
     const ids = FORM_TOPICS.map((topic) => topic.id);
     expect(new Set(ids).size).toBe(ids.length);

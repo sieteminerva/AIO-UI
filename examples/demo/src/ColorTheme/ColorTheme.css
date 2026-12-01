@@ -453,7 +453,7 @@
   }
 
   /* ---------- Contrast report ---------- */
-  & .report {
+  & .report:not(i.report.icon, .icon.report) {
     display: grid;
     gap: 0.35rem;
     margin-block-end: 1.25rem;

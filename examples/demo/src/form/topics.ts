@@ -37,6 +37,7 @@ import {
   multiStepConfig,
   multiStepSchema,
   orderSchema,
+  statesSchema,
   validationSchema,
 } from "./schema";
 
@@ -187,6 +188,18 @@ export const FORM_TOPICS: readonly iFormTopic[] = [
       note: "per-field actions, then the two dropdown modes",
       schema: [InputControlSet, DropdownSet],
       config: { id: "demo-input-controls" },
+    },
+  },
+  {
+    id: "states",
+    label: "Field states",
+    group: "Inputs",
+    source: "@aio-ui/input",
+    parts: ["#payload"],
+    demo: {
+      note: "readonly · disabled · error · invalid — plain, then with the action band",
+      schema: statesSchema,
+      config: { id: "demo-field-states" },
     },
   },
   {

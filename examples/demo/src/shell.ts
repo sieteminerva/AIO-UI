@@ -70,9 +70,11 @@ function mountTopMenu(host: HTMLElement, build: BuildFn): void {
     })),
   }));
 
+  const actions = [{ title: "Project repository", label: "Repo", icon: "icon github logo", href: "https://sieteminerva.github.io/AIO-UI/#kitchen/carousel?theme=default" }]
+
   const child = build("menu", {
     builder: "menu",
-    content: { brand: TOP_BRAND, navigations },
+    content: { brand: TOP_BRAND, navigations, actions },
     // `menu` swallows clicks by default; here its own navigation is exactly right — it
     // sets the hash and the router follows.
     config: {

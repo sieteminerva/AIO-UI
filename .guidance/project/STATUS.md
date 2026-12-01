@@ -2,7 +2,17 @@
 
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
-### 1. b115 landed — Input.css split into blocks + UI-state tokens
+
+### 1. b116 landed — demo frames contained, icon tiles fit, field states
+
+`menu` / `message` / `modal` previews are re-based to their `.preview-frame` (nav static, dialog
+absolute, toast in flow; message variants keyed by their own `config.id`); the `#icons`
+code-block spans its tile (0 of 112 overflow); `#form` gains a **Field states** topic
+(readonly · disabled · error · invalid, plain and with actions). Commits `b7eae62` (packages) +
+`d01de0f` (demo). `npm run verify` → 1167 pass / 1 skip.
+→ `examples/demo/src/style.css` · `examples/demo/src/form/topics.ts`
+
+### 2. b115 landed — Input.css split into blocks + UI-state tokens
 
 `Input.css` split into **COLORING / BASE / STATES** blocks (loading + inline-style left in
 place); dropdown chrome lives in `Dropdown.css`; colour dark-derivations folded into
@@ -10,7 +20,8 @@ place); dropdown chrome lives in `Dropdown.css`; colour dark-derivations folded 
 / `-readonly` (alpha srgb) + `--input-invalid/-disabled/-readonly-*`; `invalid` reads the warning
 (amber) while `.error`/`data-error` stay red. `npm run verify` → 1167 pass / 1 skip.
 → `packages/components/input/README.md` · `docs/framework/APP-TOKENS.md`
-### 2. b114 landed — token slimming, the picked glyph, the flag set
+
+### 3. b114 landed — token slimming, the picked glyph, the flag set
 
 `code-block` now reads the `--app-*` contract directly (5 tokens left); the dropdown mirrors the
 picked option's glyph into the closed control (`@dropdown>icon`, one `glyph()` factory); the seven
@@ -18,7 +29,7 @@ flag glyphs ship in `flags.css` and the demo's language dropdowns use them; `mod
 importer is marked `@vite-ignore`. `npm run verify` → 1167 pass / 1 skip.
 → `packages/components/code-block/README.md` · `.guidance/project/framework.md`
 
-### 3. Open task notes — the queue b111 left behind
+### 4. Open task notes — the queue b111 left behind
 
 Three `TASK.md` files carry it: `scripts/TASK.md` (surface generator + last two wildcard rows),
 `packages/styles/TASK.md`, `packages/components/header/TASK.md`. The item that needs a person is
@@ -28,7 +39,7 @@ pass now carries the **demo-page touch-up** (`#menu`, `#message`, … — the ho
 the CSS from b114 (accordion, form, modal, tab, file-uploader).
 → `packages/styles/TASK.md` (the others sit beside their package)
 
-### 4. Landed — one line each, prose in `.guidance/project/framework.md`
+### 5. Landed — one line each, prose in `.guidance/project/framework.md`
 
 - **v0.3.0** published — dropdown option icons, composite field states, public form aliases → `docs/releases/v0.3.0.md`
 - **v0.2.9** published — the b112/b113 tree on the CDN, `v0.2.8` left as served → `docs/releases/v0.2.9.md`

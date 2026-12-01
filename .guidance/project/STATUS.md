@@ -12,6 +12,7 @@ a copy control: accordion shows compact + default, carousel shows fade 1-up + sl
 the stage **stacks** them in one column. Usage tab gained `Install (.tgz)`, `CDN (ESM)` and
 `CDN (CSS)`, versioned from the root `package.json` via Vite `define` (`__AIO_VERSION__`).
 `npm run verify` → 1170 pass / 1 skip.
+**Open:** focus `packages/components/code-block` next.
 → `examples/demo/src/pages/docs-panels.ts` · `examples/demo/src/docs.ts` · `examples/demo/src/manifest.ts`
 
 ### 2. b116 landed — demo frames contained, icon tiles fit, field states
@@ -31,32 +32,6 @@ place); dropdown chrome lives in `Dropdown.css`; colour dark-derivations folded 
 / `-readonly` (alpha srgb) + `--input-invalid/-disabled/-readonly-*`; `invalid` reads the warning
 (amber) while `.error`/`data-error` stay red. `npm run verify` → 1167 pass / 1 skip.
 → `packages/components/input/README.md` · `docs/framework/APP-TOKENS.md`
-
-### 4. b114 landed — token slimming, the picked glyph, the flag set
-
-`code-block` now reads the `--app-*` contract directly (5 tokens left); the dropdown mirrors the
-picked option's glyph into the closed control (`@dropdown>icon`, one `glyph()` factory); the seven
-flag glyphs ship in `flags.css` and the demo's language dropdowns use them; `module-loader`'s host
-importer is marked `@vite-ignore`. `npm run verify` → 1167 pass / 1 skip.
-→ `packages/components/code-block/README.md` · `.guidance/project/framework.md`
-
-### 5. Open task notes — the queue b111 left behind
-
-Three `TASK.md` files carry it: `scripts/TASK.md` (surface generator + last two wildcard rows),
-`packages/styles/TASK.md`, `packages/components/header/TASK.md`. The item that needs a person is
-the **owner taste pass** over the component look — the plumbing (T1–T5, one `light-dark()` root,
-4.5:1 ink floor, the literal lint) is shipped, but "this grey is right" cannot be tested. The same
-pass now carries the **demo-page touch-up** (`#menu`, `#message`, … — the host lays them out) and
-the CSS from b114 (accordion, form, modal, tab, file-uploader).
-→ `packages/styles/TASK.md` (the others sit beside their package)
-
-### 6. Landed — one line each, prose in `.guidance/project/framework.md`
-
-- **v0.3.0** published — dropdown option icons, composite field states, public form aliases → `docs/releases/v0.3.0.md`
-- **v0.2.9** published — the b112/b113 tree on the CDN, `v0.2.8` left as served → `docs/releases/v0.2.9.md`
-- **b112/b113** icon channel + `iFieldNode` + one tab id pair → `packages/styles/icons/README.md` · `docs/framework/FIELD-TYPES.md`
-
-_No landed card without a pointer: the prose lives in its doc and the commit that landed it._
 
 ## Map
 

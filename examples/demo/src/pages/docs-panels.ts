@@ -72,16 +72,18 @@ const TOOLKIT_CHOICES: Record<string, string[]> = {
   shape: ["round", "square"],
 };
 
-/** A component pinned to the viewport cannot be duplicated meaningfully. */
-function maxInstances(entry: iDemoEntry): number {
-  return entry.kind === "modal" || entry.name === "fab-menu" ? 1 : 4;
-}
-
-/** The editable subset of a config: booleans, numbers and strings only. */
-function editableConfig(config: Record<string, any> | undefined): Record<string, any> {
+/**
+ * The editable subset of a config: booleans, numbers and strings only.
+ *
+ * A key any declared variant pins in its own `config` is left out: showing a control that
+ * every variant then overrides would be a lie. `appearance` on the two-accordion row, for
+ * example, is what makes the two instances look different — it is not a shared knob.
+ */
+function editableConfig(entry: iDemoEntry): Record<string, any> {
+  const pinned = new Set(entry.variants?.flatMap((variant) => Object.keys(variant.config ?? {})) ?? []);
   const out: Record<string, any> = {};
-  for (const [key, value] of Object.entries(config ?? {})) {
-    if (TOOLKIT_SKIP.has(key)) continue;
+  for (const [key, value] of Object.entries(entry.config ?? {})) {
+    if (TOOLKIT_SKIP.has(key) || pinned.has(key)) continue;
     const type = typeof value;
     if (type === "boolean" || type === "number" || type === "string") out[key] = value;
   }
@@ -110,8 +112,6 @@ interface iPreviewState {
   config: Record<string, any>;
   /** One flag per declared variant; the first is always kept so the stage is never empty. */
   variants: boolean[];
-  /** How many copies of each chosen variant are mounted. */
-  count: number;
 }
 
 /** One mounted instance — the block the old static preview rendered, now reusable. */
@@ -120,22 +120,20 @@ function renderInstance(
   variant: iDemoVariant,
   state: iPreviewState,
   build: BuildFn,
-  index: number,
 ): HTMLElement {
   const block = node("article", "preview-variant");
   const frame = node("div", "preview-frame");
   const note = node("p", "stage-note");
-  const label = state.count > 1 ? `${variant.label} · ${index + 1}` : variant.label;
-  block.append(node("p", "eyebrow", label), frame, note);
+  block.append(node("p", "eyebrow", variant.label), frame, note);
   let opener: HTMLElement | null = null;
 
   try {
     const built = build(entry.name, {
       builder: entry.name,
       content: variant.payload,
-      // Toolkit overrides on top; a variant's own config (a toast `id`) still wins where the
-      // toolkit cannot touch it, because those keys live in `TOOLKIT_SKIP`.
-      config: { ...entry.config, ...variant.config, ...state.config },
+      // Order: row → toolkit → variant. A variant is the more specific declaration (its own
+      // `appearance`, a toast's `id`), so it wins over a shared toolkit knob.
+      config: { ...entry.config, ...state.config, ...variant.config },
     });
     mountInto(frame, built);
     block.dataset.status = "ok";
@@ -183,24 +181,13 @@ function renderStage(
 
   const chosen = variants.filter((_variant, index) => state.variants[index] !== false);
   const list = chosen.length ? chosen : [variants[0]];
-  for (const variant of list) {
-    for (let index = 0; index < state.count; index += 1) {
-      stage.append(renderInstance(entry, variant, state, build, index));
-    }
-  }
+  for (const variant of list) stage.append(renderInstance(entry, variant, state, build));
 }
 
 /** Read the generated form back into the state (the form only holds strings and booleans). */
-function readToolkit(entry: iDemoEntry, form: HTMLElement, state: iPreviewState, max: number): void {
+function readToolkit(entry: iDemoEntry, form: HTMLElement, state: iPreviewState): void {
   const read = (id: string) =>
     form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`);
-
-  if (max > 1) {
-    const value = Number(read(`tk-${entry.name}-instances`)?.value);
-    state.count = Math.min(max, Math.max(1, Number.isFinite(value) ? value : 1));
-  } else {
-    state.count = 1;
-  }
 
   entry.variants?.forEach((_variant, index) => {
     const control = read(`tk-${entry.name}-variant-${index}`) as HTMLInputElement | null;
@@ -226,33 +213,31 @@ function readToolkit(entry: iDemoEntry, form: HTMLElement, state: iPreviewState,
  *
  * The toolkit is the framework's own `accordion` (`appearance: compact`) holding a generated
  * `form` — one field per editable config key: boolean → toggle, number → number input, a known
- * closed set → select, any other string → text. Choosing a variant count or editing a value
- * rebuilds only the stage, so focus stays in the form. `>1` instances sit in a responsive grid.
+ * closed set → select, any other string → text. Editing a value rebuilds only the stage, so
+ * focus stays in the form. Multiple instances are declared in the manifest as `variants`
+ * (one component each); the stage lays them in a responsive grid, never a copy control.
  */
 export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
   const panel = node("div", "preview-panel");
   const variants = variantsOf(entry);
-  const max = maxInstances(entry);
   const state: iPreviewState = {
-    config: editableConfig(entry.config),
+    config: editableConfig(entry),
     variants: variants.map(() => true),
-    count: 1,
   };
 
   const stage = node("div", "preview-stage");
   const toolkitHost = node("div", "preview-toolkit");
 
   const rows: any[] = [];
-  if (max > 1) {
-    rows.push({
-      content: { type: "number", id: `tk-${entry.name}-instances`, label: "instances", value: state.count },
-      config: { min: 1, max },
-    });
-  }
   if (variants.length > 1) {
     for (const [index, variant] of variants.entries()) {
       rows.push({
-        content: { type: "checkbox", id: `tk-${entry.name}-variant-${index}`, label: variant.label, checked: true },
+        content: {
+          type: "checkbox",
+          id: `tk-${entry.name}-variant-${index}`,
+          label: variant.label,
+          checked: true
+        },
         config: { view: "toggle" },
       });
     }
@@ -262,13 +247,14 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
   if (rows.length) {
     const accordion = build("accordion", {
       builder: "accordion",
-      content: [{ title: "Configure", description: "Ubah config atau jumlah instance — preview ikut diperbarui." }],
+      content: [{ title: "Configure", description: "Ubah config — preview ikut diperbarui." }],
       config: { appearance: "compact", expanded: true },
     });
+
     const form = build("form", {
       builder: "form",
       content: [{ id: `tk-group-${entry.name}`, column: 2, row: rows }],
-      config: { id: `tk-form-${entry.name}`, buttonText: "Rebuild" },
+      config: { id: `tk-form-${entry.name}`, submitButton: false },
     });
 
     // The accordion payload is data, not a node; the form is injected into its content box.
@@ -284,7 +270,7 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const apply = () => {
-      readToolkit(entry, form, state, max);
+      readToolkit(entry, form, state);
       renderStage(stage, entry, variants, state, build);
     };
     const schedule = () => {

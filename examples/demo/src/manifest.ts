@@ -114,6 +114,20 @@ const image = (label: string) => {
   return `https://placehold.co/${shuffle(size)}/${shuffle(C)}/fff?text=${encodeURIComponent(label)}`
 };
 
+/** Accordion FAQ items, shared by the row and its two appearance variants. */
+const accordionItems = [
+  { title: "Apakah ada batas minimal peserta?", description: "Tidak. Kami siap membantu rombongan kecil maupun besar." },
+  { title: "Apakah bisa reschedule?", description: "Ya, jika operasional dibatalkan karena cuaca." },
+];
+
+/** Carousel slides, shared by the row and its two motion variants. */
+const carouselSlides = [
+  { title: "Eksplorasi Keindahan", description: "Perjalanan privat yang tenang.", image: image("Slide 1") },
+  { title: "Pantai Pasir Putih", description: "Pemandangan sunset yang luar biasa.", image: image("Slide 2") },
+  { title: "Aktivitas Menyenangkan", description: "Snorkeling untuk semua umur.", image: image("Slide 3") },
+  { title: "Pulau Pramuka", description: "Penangkaran penyu dan mangrove.", image: image("Slide 4") },
+];
+
 export const DEMO: iDemoEntry[] = [
   {
     // First row is the output of `node scripts/new-component.mjs badge` — kept in the
@@ -160,12 +174,15 @@ export const DEMO: iDemoEntry[] = [
     kind: "element",
     // Shape from `.archives/travel-trip/content.ts:308` — items are `title` + `description`,
     // and the payload is the item list directly (no `{ content }` envelope).
-    payload: [
-      { title: "Apakah ada batas minimal peserta?", description: "Tidak. Kami siap membantu rombongan kecil maupun besar." },
-      { title: "Apakah bisa reschedule?", description: "Ya, jika operasional dibatalkan karena cuaca." },
-    ],
+    payload: accordionItems,
     config: { appearance: "compact", autoClose: true, expanded: true },
-    note: "config: { appearance: compact, autoClose: true, expanded: true } → one open row at a time",
+    // Two instances, declared here on purpose: `appearance` is a per-instance decision, so
+    // the stage shows both looks instead of a control that could only make them equal.
+    variants: [
+      { label: "compact — satu terbuka", payload: accordionItems, config: { appearance: "compact" } },
+      { label: "default — kartu bertumpuk", payload: accordionItems, config: { appearance: "default" } },
+    ],
+    note: "two instances declare their own appearance; autoClose/expanded stay shared knobs",
   },
   {
     name: "carousel",
@@ -176,16 +193,14 @@ export const DEMO: iDemoEntry[] = [
     kind: "element",
     // Shape from `content.ts:37` — slides are `title` + `description` + `image`, and the
     // payload is the slide array directly (no `{ content }` envelope).
-    payload: [
-      { title: "Eksplorasi Keindahan", description: "Perjalanan privat yang tenang.", image: image("Slide 1") },
-      { title: "Pantai Pasir Putih", description: "Pemandangan sunset yang luar biasa.", image: image("Slide 2") },
-      { title: "Aktivitas Menyenangkan", description: "Snorkeling untuk semua umur.", image: image("Slide 3") },
-      { title: "Pulau Pramuka", description: "Penangkaran penyu dan mangrove.", image: image("Slide 4") },
-    ],
-    // Two slides per view, so the sliding path and the reduced dot count are exercised
-    // instead of the default single-slide fade.
+    payload: carouselSlides,
     config: { slidesPerView: 1, animation: "slide-left", showControl: true, showNavigation: true, vertical: false },
-    note: "config: { slidesPerView: 2, animation: slide-left } → maxIndex = slides - perView",
+    // Motion is the visible difference here: a one-slide fade beside a two-slide track.
+    variants: [
+      { label: "fade · 1 per view", payload: carouselSlides, config: { animation: "fade", slidesPerView: 1 } },
+      { label: "slide-left · 2 per view", payload: carouselSlides, config: { animation: "slide-left", slidesPerView: 2 } },
+    ],
+    note: "two instances: animation + slidesPerView are per-variant; controls stay shared",
   },
   {
     name: "code-block",

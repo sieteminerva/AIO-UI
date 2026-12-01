@@ -3,15 +3,16 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. b117 landed — kitchen live toolkit, >1 instance, Usage install URLs
+### 1. b117 landed — kitchen live toolkit, declared variants, Usage install URLs
 
 Display tab carries an accordion (`appearance: compact`) with a generated `form` — boolean →
-toggle, number → input, closed set → select, other string → text — plus an instance count (1–4)
-and a variant checklist; each change rebuilds only the stage. Usage tab gained `Install (.tgz)`,
-`CDN (ESM)` and `CDN (CSS)`, versioned from the root `package.json` via Vite `define`
-(`__AIO_VERSION__`). Measured: badge at 3 instances → 2 columns, no overflow. `npm run verify`
-→ 1170 pass / 1 skip.
-→ `examples/demo/src/pages/docs-panels.ts` · `examples/demo/src/docs.ts`
+toggle, number → input, closed set → select, other string → text — and a variant checklist; each
+change rebuilds only the stage (no submit button). Instances are **declared in the manifest**, not
+a copy control: accordion shows compact + default, carousel shows fade 1-up + slide-left 2-up, and
+the stage **stacks** them in one column. Usage tab gained `Install (.tgz)`, `CDN (ESM)` and
+`CDN (CSS)`, versioned from the root `package.json` via Vite `define` (`__AIO_VERSION__`).
+`npm run verify` → 1170 pass / 1 skip.
+→ `examples/demo/src/pages/docs-panels.ts` · `examples/demo/src/docs.ts` · `examples/demo/src/manifest.ts`
 
 ### 2. b116 landed — demo frames contained, icon tiles fit, field states
 

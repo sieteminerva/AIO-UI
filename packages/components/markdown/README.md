@@ -17,12 +17,12 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.0` (tag `v0.3.0`)
+Version — `0.3.1` (tag `v0.3.1`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-markdown-0.3.0.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-markdown-0.3.1.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/markdown/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/markdown/dist/Markdown.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/Markdown.css`
 <!-- install:end -->
 
 ## Payload

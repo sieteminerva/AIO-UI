@@ -7,11 +7,11 @@ under `default` comes from `@aio-ui/styles` and the components themselves.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.0` (tag `v0.3.0`)
+Version — `0.3.1` (tag `v0.3.1`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-theme-default-0.3.0.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-theme-default-0.3.1.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/themes/default/dist/index.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/themes/default/dist/index.js`
 <!-- install:end -->
 
 ## Hooks

@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/table",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "files": [
     "dist",
@@ -9,11 +9,11 @@
     "adapters"
   ],
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.0",
-    "@aio-ui/core": "^0.3.0",
-    "@aio-ui/form": "^0.3.0",
-    "@aio-ui/module-loader": "^0.3.0",
-    "@aio-ui/utilities": "^0.3.0"
+    "@aio-ui/base": "^0.3.1",
+    "@aio-ui/core": "^0.3.1",
+    "@aio-ui/form": "^0.3.1",
+    "@aio-ui/module-loader": "^0.3.1",
+    "@aio-ui/utilities": "^0.3.1"
   },
   "exports": {
     ".": {

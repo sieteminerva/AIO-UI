@@ -7,11 +7,11 @@ The `events` slot — one synchronous bus for two layers: component events (`ele
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.0` (tag `v0.3.0`)
+Version — `0.3.1` (tag `v0.3.1`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-event-emitter-0.3.0.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-event-emitter-0.3.1.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/modules/event-emitter/dist/index.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/modules/event-emitter/dist/index.js`
 <!-- install:end -->
 
 ## Payload

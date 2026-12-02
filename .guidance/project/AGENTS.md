@@ -6,9 +6,8 @@
 
 ## Live claims
 
-| Agent        | Band      | Task                                                             | Write scope                                                                                                                                                            | Started    | Checkpoint                     | State  |
-| ------------ | --------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------ | ------ |
-| copilot b120 | Framework | commit b118+b119 as v0.3.1 content, publish, reset logbook        | `packages/components/{code-block,footer}/**`, `examples/demo/**`, `docs/framework/*.json`, `docs/releases/v0.3.1.md`, `.guidance/project/STATUS.md`                    | 2026-12-03 | `.guidance/project/STATUS.md`  | active |
+| Agent | Band | Task | Write scope | Started | Checkpoint | State |
+| ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
 
 ## Row shape
 

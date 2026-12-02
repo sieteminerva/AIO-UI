@@ -30,16 +30,42 @@
   &.frame,
   .frame {
     display: grid;
-    gap: 0.35rem;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.35rem;
     margin-block: 0.5em;
 
     &:has(.label) {
       row-gap: 0;
     }
 
+    /* Hidden by default, revealed on hover / keyboard focus, and kept visible while the
+       panel is in editable mode so `Save` never disappears mid-edit. */
+    .actions {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .actions,
+    &:focus-within .actions,
+    &.editing .actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     &.editing .paper {
       outline: var(--code-block-edit-outline);
       outline-offset: 2px;
+    }
+
+    /* Editable shorthand: `Edit` swaps to `Save` while editing. Scoped to frames that
+       actually carry both, so a lone `save` (or lone `edit`) keeps its own behaviour. */
+    &:not(.editing):has([data-action="edit"]) .actions [data-action="save"] {
+      display: none;
+    }
+
+    &.editing .actions [data-action="edit"] {
+      display: none;
     }
   }
 
@@ -67,6 +93,7 @@
   }
 
   .paper {
+    position: relative;
     margin: 0 0 0.5em;
     padding: 0.9rem 1rem;
     min-width: min-content;
@@ -100,35 +127,52 @@
   }
 
   .actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
     display: flex;
     justify-content: flex-end;
     gap: 0.35rem;
+    padding: 0.25em;
 
     button {
-      padding: 0.3rem 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.3rem;
       border: 0;
       border-radius: var(--code-block-border-radius);
-      background: color-mix(in srgb, var(--code-block-text-color) 8%, transparent);
-      color: color-mix(in srgb, var(--code-block-text-color) 80%, transparent);
+      background: var(--code-block-accent);
+      color: var(--code-block-label-color, #1a140e);
       font: inherit;
       font-size: small;
       text-transform: uppercase;
       cursor: pointer;
 
+      /* An optional glyph rides the same `--icon-size` knob as `i.icon`. */
+      & > .icon {
+        --icon-size: 1.1em;
+        aspect-ratio: 1/1;
+        width: var(--icon-size);
+        flex: none;
+      }
+
       &:hover,
       &:focus-visible {
-        background: color-mix(in srgb, var(--code-block-text-color) 16%, transparent);
-        color: var(--code-block-text-color);
+        background: color-mix(in srgb, var(--code-block-accent) 82%, #ffffff);
+        color: var(--app-text-on-accent, #1a140e);
       }
     }
   }
 
   &:is(.compact) {
     gap: 0.35rem;
+    row-gap: 0;
 
     &.frame,
     .frame {
-      gap: 0.2rem;
       margin: 0;
     }
 
@@ -146,7 +190,8 @@
       font-size: 0.68rem;
       min-width: 100px;
       padding: 0.1rem 0.35rem;
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
       scrollbar-width: none;
       padding-bottom: -6px;
       /* scrollbar-gutter: stable; */
@@ -157,16 +202,19 @@
     }
 
     .actions {
-      gap: 0.25rem;
-
+      /* Compact is for one-line sources: the panel is short, so a stacked column of
+         buttons fits its corner better than a wide row, and the padding is tightened. */
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0;
+      gap: 0;
       button {
-        padding: 0.2rem 0.45rem;
+        padding: 0.3rem;
         font-size: 0.6rem;
-        border-radius: 0.175em;
-        background-color: var(--code-block-label-background);
-        color: var(--code-block-label-color);
+        border-radius: 0;
         &:is(:hover, :active) {
-          color: light-dark(var(--code-block-text-color), white);
+          color: var(--code-block-label-color, #1a140e);
         }
         &:active {
           transform: scale(0.98);

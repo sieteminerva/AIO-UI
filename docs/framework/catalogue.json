@@ -847,8 +847,12 @@
           ]
         },
         "Config": {
-          "text": "### Actions\n\nSame shape as an input field's action set: the callback **is** the emitter, there is no\nevent name to learn.\n\n`onClick(parentElement, context)` receives `parentElement` (the `<figure>`) and a context with\n`action`, `element` (the `<code>`), `value`, `label?`, `language?`, `index`, `button`, `event`\n— the same vocabulary as `iInputActionContext`. A returned promise is awaited only far enough\nto swallow its rejection: a failing save never breaks the click.\n\nEditing is an attribute, not a swapped control: `edit` flips `contentEditable` on the panel's\n`<code>`, `save` commits through `textContent`. Source that looks like markup is therefore\nstill printed, never parsed.",
+          "text": "The action row is anchored to the top-right corner of the `pre.paper` panel (padding `0.25em`) —\na caption above never drags it up. It is **hidden by default** and fades in on hover or keyboard\nfocus (and stays visible while editing). Under `compact` (meant for short one-line sources) the\nbuttons stack **vertically** with tighter padding.\n\n### Actions\n\nSame shape as an input field's action set: the callback **is** the emitter, there is no\nevent name to learn.\n\nTwo shorthands turn the common cases on without listing actions:\n\n`editable` behaves like an `input` control: only `Edit` shows, and `Save` replaces it while the\npanel is being edited. `copy` and `editable` can be combined; a type already present in\n`actions` wins, so the shorthand never duplicates a button you configured yourself.\n\n`onClick(parentElement, context)` receives `parentElement` (the `<figure>`) and a context with\n`action`, `element` (the `<code>`), `value`, `label?`, `language?`, `index`, `button`, `event`\n— the same vocabulary as `iInputActionContext`. A returned promise is awaited only far enough\nto swallow its rejection: a failing save never breaks the click.\n\nAn action may also carry `icon` — a glyph class list such as `\"copy file\"` (the `icon` class is\nappended when missing), rendered as `<i class=\"copy file icon\" aria-hidden=\"true\">` before the\nlabel. With no `label` the button is **icon-only**; its `title` falls back to the default type\nname so hover and assistive tech still name it.\n\nEditing is an attribute, not a swapped control: `edit` flips `contentEditable` on the panel's\n`<code>`, `save` commits through `textContent`. Source that looks like markup is therefore\nstill printed, never parsed.",
           "examples": [
+            {
+              "lang": "ts",
+              "code": "const block = new CodeBlockBuilder({ copy: true, editable: true });"
+            },
             {
               "lang": "ts",
               "code": "const block = new CodeBlockBuilder({\n  actions: [\n    { type: \"copy\", onClick: (_panel, { value }) => navigator.clipboard.writeText(value) },\n    { type: \"edit\", onClick: () => undefined },\n    {\n      type: \"save\",\n      label: \"Simpan\",\n      onClick: (panel, { value, index }) => persist(panel.dataset.id, value, index),\n    },\n  ],\n});"
@@ -881,6 +885,16 @@
                   "option": "`actions`",
                   "default": "`[]`",
                   "meaning": "Action buttons under every panel; empty keeps it read-only"
+                },
+                {
+                  "option": "`copy`",
+                  "default": "`false`",
+                  "meaning": "Shorthand: a built-in `Copy` on every panel; combines with `editable`"
+                },
+                {
+                  "option": "`editable`",
+                  "default": "`false`",
+                  "meaning": "Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`"
                 },
                 {
                   "option": "`appearance`",
@@ -926,11 +940,11 @@
           ]
         },
         "Nodes": {
-          "text": "### Structure\n\nOne `figure` per block; `figcaption` is omitted when there is no label.",
+          "text": "### Structure\n\nOne `figure` per block; `figcaption` is omitted when there is no label. The action row lives\n**inside** the `pre.paper`, so it aligns to the panel's corner with `position: absolute` and\nnever has to fight the caption above it.",
           "examples": [
             {
               "lang": "html",
-              "code": "<section class=\"code-block\">\n  <figure class=\"frame\">\n    <figcaption class=\"label\">ts · mount</figcaption>\n    <pre class=\"paper\"><code class=\"body\">const app = new AioApp({ container: \"#app\" });</code></pre>\n  </figure>\n</section>"
+              "code": "<div class=\"code-block\">\n  <figure class=\"frame\">\n    <figcaption class=\"label\">ts · mount</figcaption>\n    <pre class=\"paper\">\n      <code class=\"body\">const app = new AioApp({ container: \"#app\" });</code>\n      <div class=\"actions\"><button class=\"copy\">Copy</button></div>\n    </pre>\n  </figure>\n</div>"
             }
           ],
           "tables": [
@@ -943,7 +957,7 @@
               "rows": [
                 {
                   "key": "`@container`",
-                  "defaultTag": "`section`",
+                  "defaultTag": "`div`",
                   "classNote": "`code-block` — holds all"
                 },
                 {
@@ -967,27 +981,27 @@
                   "classNote": "`body` — the text"
                 },
                 {
-                  "key": "`@container>figure>actions`",
+                  "key": "`@container>figure>block>actions`",
                   "defaultTag": "`div`",
                   "classNote": "`actions` — only if configured"
                 },
                 {
-                  "key": "`@container>figure>actions>copy`",
+                  "key": "`@container>figure>block>actions>copy`",
                   "defaultTag": "`button`",
                   "classNote": "`copy`"
                 },
                 {
-                  "key": "`@container>figure>actions>edit`",
+                  "key": "`@container>figure>block>actions>edit`",
                   "defaultTag": "`button`",
                   "classNote": "`edit`"
                 },
                 {
-                  "key": "`@container>figure>actions>save`",
+                  "key": "`@container>figure>block>actions>save`",
                   "defaultTag": "`button`",
                   "classNote": "`save`"
                 },
                 {
-                  "key": "`@container>figure>actions>custom`",
+                  "key": "`@container>figure>block>actions>custom`",
                   "defaultTag": "`button`",
                   "classNote": "`custom`"
                 }
@@ -1176,25 +1190,25 @@
     "footer": {
       "package": "@aio-ui/footer",
       "title": "Footer",
-      "lead": "A two-row page footer: an auto-fitted grid of link columns, then a copyright line separated by a\nhairline. The column count is not configured — `auto-fit` fits as many ~14rem columns as the width\nallows and wraps the rest.\n\n**The builder is an element factory.** It assembles the markup below, and `Footer.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--footer-*` token for this component only).\n\n<!-- install:begin -->",
+      "lead": "A page footer: an auto-fitted grid of brand / contact / navigation columns, an optional row of\nsocial icon links, then a copyright line separated by a hairline. The column count is not\nconfigured — `auto-fit` fits as many ~14rem columns as the width allows and wraps the rest.\n`appearance` (`default` · `simple` · `formal` · `details`) changes the layout without changing the\npayload.\n\n**The builder is an element factory.** It assembles the markup below, and `Footer.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--footer-*` token for this component only).\n\n<!-- install:begin -->",
       "sections": {
         "Install": {
-          "text": "Version — `0.3.0` (tag `v0.3.0`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-footer-0.3.0.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/footer/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/footer/dist/Footer.css`\n<!-- install:end -->",
+          "text": "Version — `0.3.0` (tag `v0.3.0`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.0/aio-ui-footer-0.3.0.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/footer/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.0/packages/components/footer/dist/Footer.css`\n\n<!-- install:end -->",
           "examples": [],
           "tables": []
         },
         "Payload": {
-          "text": "A footer without `columns[]` falls back to the flat shape (`title`, `description`, `actions`), so a\nsingle-column payload needs no array of one. `copyright` accepts `{year}` and `{company}`\nplaceholders; `company` is the flat fallback for the company name.",
+          "text": "A footer without `columns[]` falls back to the flat shape (`logo`, `title`, `description`,\n`contacts`), so a single brand column needs no array of one. `columns[]` entries may carry\n`logo`, `title`, `description` and `contacts`; anything absent is not rendered.\n\n`navigations` is a directory — `{ \"Group name\": links[] }` — and each group becomes one extra\nlink column titled after its key. `socials` is one icon-link row (`icon`, `label` used as\n`aria-label`, `href`/`value`). `copyright` accepts `{year}` and `{company}` placeholders;\n`company` is the flat fallback for the company name.",
           "examples": [
             {
               "lang": "ts",
-              "code": "{\n  columns: [\n    {\n      title: \"Product\",\n      description: \"Built for teams\",\n      actions: [{ label: \"Docs\", href: \"#docs\" }],\n    },\n  ],\n  copyright: \"© 2026 AIO\",\n}"
+              "code": "{\n  logo: \"/brand.svg\",\n  title: \"AIO\",\n  description: \"Automating Input Output\",\n  contacts: [{ icon: \"inbox\", value: \"halo@aio.dev\" }],\n  navigations: {\n    Product: [{ label: \"Docs\", href: \"#docs\" }],\n  },\n  socials: [{ icon: \"github logo\", label: \"GitHub\", href: \"https://github.com/aio\" }],\n  copyright: \"© {year} {company}\",\n}"
             }
           ],
           "tables": []
         },
         "Config": {
-          "text": "",
+          "text": "`appearance` is written as `data-appearance` on the root and decides **which blocks render** as\nwell as the layout — matching four reference formats:",
           "examples": [],
           "tables": [
             {
@@ -1215,6 +1229,11 @@
                   "meaning": "Render the bottom row"
                 },
                 {
+                  "option": "`appearance`",
+                  "default": "`\"default\"`",
+                  "meaning": "`default` · `simple` · `formal` · `details` (see below)"
+                },
+                {
                   "option": "`selectors`",
                   "default": "see defaults",
                   "meaning": "Per-key tag/class override"
@@ -1225,15 +1244,44 @@
                   "meaning": "Passed through to the theme"
                 }
               ]
+            },
+            {
+              "columns": [
+                "Appearance",
+                "Shows",
+                "Layout"
+              ],
+              "rows": [
+                {
+                  "appearance": "`simple`",
+                  "shows": "socials, horizontal nav, copyright",
+                  "layout": "centred"
+                },
+                {
+                  "appearance": "`default`",
+                  "shows": "company + tagline, socials, copyright + nav in the bottom bar",
+                  "layout": "centred"
+                },
+                {
+                  "appearance": "`formal`",
+                  "shows": "logo, navigation groups, contacts, socials, copyright",
+                  "layout": "left-aligned, divided"
+                },
+                {
+                  "appearance": "`details`",
+                  "shows": "everything: brand (logo/title/description/contacts), groups, socials",
+                  "layout": "full directory"
+                }
+              ]
             }
           ]
         },
         "Nodes": {
-          "text": "### Structure\n\nOptional parts are not appended, so a column may hold only a title, only actions, or both.",
+          "text": "### Structure\n\nOptional parts are not appended, so a column may hold only a logo, only actions, or any mix.",
           "examples": [
             {
               "lang": "html",
-              "code": "<footer class=\"footer\">\n  <div class=\"row\">\n    <div class=\"column\">\n      <h2 class=\"header\">Product</h2>\n      <p class=\"desc\">Built for teams</p>\n      <ul class=\"unstyled-list\">\n        <li class=\"item\"><a href=\"#docs\">Docs</a></li>\n      </ul>\n    </div>\n  </div>\n  <div class=\"row bottom\">\n    <p>© 2026 AIO</p>\n  </div>\n</footer>"
+              "code": "<footer class=\"footer\" data-appearance=\"default\">\n  <div class=\"row\">\n    <div class=\"column\">\n      <img class=\"logo\" src=\"/brand.svg\" alt=\"AIO\" />\n      <h2 class=\"header\">Product</h2>\n      <p class=\"desc\">Built for teams</p>\n      <ul class=\"unstyled-list\">\n        <li class=\"item\"><a href=\"#docs\">Docs</a></li>\n      </ul>\n    </div>\n  </div>\n  <div class=\"socials\">\n    <a class=\"social\" href=\"https://github.com/aio\" aria-label=\"GitHub\"><i class=\"github logo icon\"></i></a>\n  </div>\n  <div class=\"row bottom\">\n    <p>© 2026 AIO</p>\n  </div>\n</footer>"
             }
           ],
           "tables": [
@@ -1250,14 +1298,24 @@
                   "classNote": "`footer`"
                 },
                 {
-                  "key": "`@footer>row`",
-                  "defaultTag": "`div`",
-                  "classNote": "`row`"
+                  "key": "`@footer>brand>header`",
+                  "defaultTag": "`h2`",
+                  "classNote": "`header`"
+                },
+                {
+                  "key": "`@footer>brand>desc`",
+                  "defaultTag": "`p`",
+                  "classNote": "`desc`"
                 },
                 {
                   "key": "`@footer>row>column`",
                   "defaultTag": "`div`",
                   "classNote": "`column`"
+                },
+                {
+                  "key": "`@footer>row>column>logo`",
+                  "defaultTag": "`img`",
+                  "classNote": "`logo`"
                 },
                 {
                   "key": "`@footer>row>column>header`",
@@ -1280,9 +1338,19 @@
                   "classNote": "`item`"
                 },
                 {
-                  "key": "`@footer>copyright`",
+                  "key": "`@footer>socials`",
                   "defaultTag": "`div`",
-                  "classNote": "`row bottom`"
+                  "classNote": "`socials`"
+                },
+                {
+                  "key": "`@footer>socials>item`",
+                  "defaultTag": "`a`",
+                  "classNote": "`social`"
+                },
+                {
+                  "key": "`@footer>nav>item`",
+                  "defaultTag": "`a`",
+                  "classNote": "`nav-link`"
                 }
               ]
             }

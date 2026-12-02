@@ -943,3 +943,146 @@ export const statesSchema: readonly FormNode[] = [
     ],
   },
 ];
+
+
+export const layoutSchema2 = [
+  {
+    "column": 2,
+    "row": [
+      {
+        "content": {
+          "type": "select",
+          "id": "tk-fab-menu-position",
+          "label": "position",
+          "value": "bottom-left",
+          "options": [
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right",
+            "middle"
+          ]
+        },
+        "config": {}
+      },
+      {
+        "content": {
+          "type": "number",
+          "id": "tk-fab-menu-duration",
+          "label": "duration",
+          "value": 10000
+        },
+        "config": {}
+      },
+      {
+        "content": {
+          "type": "text",
+          "id": "tk-fab-menu-closeicon",
+          "label": "closeIcon",
+          "value": "✕"
+        },
+        "config": {}
+      },
+      {
+        "content": {
+          "type": "text",
+          "id": "tk-fab-menu-displayicon",
+          "label": "displayIcon",
+          "value": "⚙️"
+        },
+        "config": {}
+      },
+      {
+        "content": {
+          "type": "url",
+          "id": "tk-fab-menu-xda",
+          "label": "xda",
+          "value": ""
+        },
+        "config": {}
+      },
+    ]
+  },
+  {
+    "column": 3,
+    "row": [
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected1",
+          "label": "closeOnSelected1",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected2",
+          "label": "closeOnSelected2",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected3",
+          "label": "closeOnSelected3",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected4",
+          "label": "closeOnSelected4",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected5",
+          "label": "closeOnSelected5",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected6",
+          "label": "closeOnSelected6",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      },
+      {
+        "content": {
+          "type": "checkbox",
+          "id": "tk-fab-menu-closeonselected7",
+          "label": "closeOnSelected7",
+          "checked": true
+        },
+        "config": {
+          "view": "toggle"
+        }
+      }
+    ]
+  }
+]

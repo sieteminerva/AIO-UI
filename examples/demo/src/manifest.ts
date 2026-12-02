@@ -76,6 +76,12 @@ export interface iDemoEntry {
   /** Config merged into the builder (selectors, callbacks, per-build options). */
   config?: Record<string, any>;
   /**
+   * Closed-set choices per config key, written by hand for each component. A key listed here
+   * renders the toolkit control as a `select` of its allowed values (e.g. a component's
+   * `appearance` may be `normal | compact`, which the shared global table cannot know).
+   */
+  choices?: Record<string, string[]>;
+  /**
    * Extra Display variants. Declared, never derived: a row only adds one when it really has
    * a different configuration, so the Display panel cannot show a variant that does not exist.
    */
@@ -164,6 +170,11 @@ export const DEMO: iDemoEntry[] = [
       },
     },
     config: { useDivider: false, size: "medium", alignment: "left", iconPosition: "left" },
+    choices: {
+      size: ["huge", "medium", "normal", "small"],
+      alignment: ["left", "center", "right", "justify"],
+      iconPosition: ["top", "left", "right", "bottom"],
+    },
   },
   {
     name: "accordion",
@@ -176,6 +187,7 @@ export const DEMO: iDemoEntry[] = [
     // and the payload is the item list directly (no `{ content }` envelope).
     payload: accordionItems,
     config: { appearance: "compact", autoClose: true, expanded: true },
+    choices: { appearance: ["compact", "default"] },
     // Two instances, declared here on purpose: `appearance` is a per-instance decision, so
     // the stage shows both looks instead of a control that could only make them equal.
     variants: [
@@ -195,6 +207,7 @@ export const DEMO: iDemoEntry[] = [
     // payload is the slide array directly (no `{ content }` envelope).
     payload: carouselSlides,
     config: { slidesPerView: 1, animation: "slide-left", showControl: true, showNavigation: true, vertical: false },
+    choices: { animation: ["fade", "slide-left", "slide-right", "slide-up", "slide-down"] },
     // Motion is the visible difference here: a one-slide fade beside a two-slide track.
     variants: [
       { label: "fade · 1 per view", payload: carouselSlides, config: { animation: "fade", slidesPerView: 1 } },
@@ -220,6 +233,10 @@ export const DEMO: iDemoEntry[] = [
         { code: "npm run verify", label: "shell · gate" },
       ],
     },
+    // Display/behaviour knobs: `appearance` is the panel shape; `copy`/`editable` are the
+    // built-in action shorthands.
+    config: { appearance: "normal", copy: true, editable: true },
+    choices: { appearance: ["normal", "compact"] },
   },
   {
     name: "tab",
@@ -234,8 +251,12 @@ export const DEMO: iDemoEntry[] = [
     },
     // The docs shell already shows the default look on every page, so the demo shows the
     // other one: folder tabs on a ruled edge.
-    config: { menuPosition: "top", tabStyle: "folder" },
-    note: "config: { tabStyle: \"folder\" } draws folder tabs on a ruled edge (top position only)",
+    config: { menuPosition: "top", appearance: "folder" },
+    choices: {
+      menuPosition: ["top", "left", "bottom", "right"],
+      appearance: ["folder", "underline", "segmented", "default"],
+    },
+    note: "config: { appearance: \"folder\" } draws folder tabs along the rule; menuPosition picks the edge",
   },
   {
     name: "section",
@@ -275,27 +296,40 @@ export const DEMO: iDemoEntry[] = [
     category: "layout",
     tier: "basic",
     kind: "element",
-    // Row 1 = `columns` (any count), row 2 = copyright. Columns are free-form:
-    // the first carries title + description, the second only actions.
+    // Each appearance shows only the blocks its reference design shows (see `choices`):
+    // simple = socials + nav + copyright, default = company + tagline + socials + bottom nav,
+    // formal = logo + nav groups + contacts, details = everything.
     payload: {
       id: "contact-section",
       company: "Agen Wisata SeribuTrip",
-      columns: [
-        {
-          title: "Agen Wisata SeribuTrip",
-          description: "Operator lokal resmi yang mengedepankan kenyamanan dan ketepatan.",
-        },
-        {
-          title: "Kontak & Informasi",
-          actions: [
-            { label: "email", href: "halo@seributrip.id" },
-            { label: "phone", href: "+628123456789" },
-            { label: "address", href: "Dermaga 16 Marina Ancol, Jakarta" },
-          ],
-        },
+      copyright: "© {year} {company}. Seluruh hak cipta dilindungi.",
+      logo: "favicon.svg",
+      title: "Agen Wisata SeribuTrip",
+      description: "Operator lokal resmi yang mengedepankan kenyamanan dan ketepatan.",
+      contacts: [
+        { icon: "inbox", label: "halo@seributrip.id", href: "halo@seributrip.id" },
+        { icon: "phone", label: "+628123456789", href: "+628123456789" },
+        { icon: "home", label: "Dermaga 16 Marina Ancol, Jakarta" },
+      ],
+      contactsTitle: "Kontak",
+      navigations: {
+        Menu: [
+          { label: "Beranda", href: "#product" },
+          { label: "Paket wisata", href: "#product" },
+          { label: "Galeri", href: "#gallery" },
+          { label: "Tentang", href: "#article" },
+        ],
+      },
+      socials: [
+        { icon: "instagram logo", label: "Instagram", href: "https://instagram.com/seributrip" },
+        { icon: "github logo", label: "GitHub", href: "https://github.com/sieteminerva" },
+        { icon: "google logo", label: "Google", href: "https://google.com" },
+        { icon: "phone", label: "WhatsApp", value: "+628123456789" },
       ],
     },
-    note: "row 1 = columns[] (dynamic), row 2 = copyright",
+    note: "appearance picks both the layout and the content subset each reference shows",
+    config: { useInfo: true, useCopyright: true, appearance: "default" },
+    choices: { appearance: ["default", "simple", "formal", "details"] },
   },
   {
     name: "menu",
@@ -314,7 +348,10 @@ export const DEMO: iDemoEntry[] = [
         { href: "#form", label: "Pesan", className: "button" },
       ],
     },
-    config: { type: "top" },
+    config: { position: "top" },
+    choices: {
+      position: ["top", "top sticky", "left", "left sticky", "right", "right sticky", "bottom", "bottom sticky"],
+    },
     note: "default onNavigate swallows every click; the navigations id is forced to primary-navigations, so this preview duplicates the shell's id",
   },
   {
@@ -330,6 +367,11 @@ export const DEMO: iDemoEntry[] = [
     payload: {
       title: "Actions",
       actions: [{ label: "Satu" }, { label: "Dua" }, { label: "Tiga" }],
+    },
+    // Display/behaviour knobs (`container` is wiring and is skipped by the toolkit).
+    config: { position: "bottom-left", closeOnSelected: true, duration: 10000, closeIcon: "✕", displayIcon: "⚙️" },
+    choices: {
+      position: ["top-left", "top-right", "bottom-left", "bottom-right", "middle"]
     },
   },
   {
@@ -497,7 +539,21 @@ export const DEMO: iDemoEntry[] = [
       ],
       footer: null,
     },
-    config: { sortable: true, pageSize: 5 },
+    config: {
+      sortable: true,
+      pageSize: 5,
+      selectable: false,
+      editable: true,
+      autoNumbering: false,
+      renderAsCard: false,
+      disableSubRow: false,
+      textAlign: "left",
+    },
+    choices: {
+      size: ["small", "large", "compact", "very compact"],
+      type: ["basic", "collapsing", "striped", "inverted", "fixed", "padded", "celled"],
+      textAlign: ["left", "center", "right"],
+    },
     note: "config: { sortable, pageSize }; `editable` is on by default, so every row carries edit/remove actions",
   },
   {

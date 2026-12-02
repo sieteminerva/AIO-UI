@@ -578,3 +578,13 @@ i.icon.display.list,
 i.display.list.icon {
   mask-image: url("imgs/display-list.svg");
 }
+
+i.icon.home,
+i.home.icon {
+  mask-image: url("imgs/home.svg");
+}
+
+i.icon.phone,
+i.phone.icon {
+  mask-image: url("imgs/phone.svg");
+}

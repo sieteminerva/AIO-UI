@@ -394,7 +394,7 @@ aside:has(> .nav[data-position*="sticky"]) {
    * class settles it by specificity instead of by source order.
    */
   .nav.nav,
-  .nav.nav:is([data-position^="left"], [data-position^="right"]) {
+  .nav:is([data-position^="left"], [data-position^="right"]) {
     /* The column rule above forces `column !important`; in compact the bar is a row again
        and the strip wraps under it. */
     flex-direction: row !important;

@@ -90,17 +90,26 @@ function editableConfig(entry: iDemoEntry): Record<string, any> {
   return out;
 }
 
+/**
+ * The form control id for one config key. The form lowercases `id` attributes, so the id is
+ * lowercased here too; otherwise `querySelector("#tk-x-menuPosition")` misses the rendered
+ * `#tk-x-menuposition` and a camelCase key looks like it has no effect.
+ */
+function fieldId(entry: iDemoEntry, key: string): string {
+  return `tk-${entry.name}-${key}`.toLowerCase();
+}
+
 /** One form field per editable config key, typed by its current value. */
 function configNodes(entry: iDemoEntry, config: Record<string, any>): any[] {
   return Object.entries(config).map(([key, value]) => {
-    const id = `tk-${entry.name}-${key}`;
+    const id = fieldId(entry, key);
     if (typeof value === "boolean") {
       return { content: { type: "checkbox", id, label: key, checked: value }, config: { view: "toggle" } };
     }
     if (typeof value === "number") {
       return { content: { type: "number", id, label: key, value }, config: {} };
     }
-    const options = TOOLKIT_CHOICES[key];
+    const options = entry.choices?.[key] ?? TOOLKIT_CHOICES[key];
     return options
       ? { content: { type: "select", id, label: key, value, options }, config: {} }
       : { content: { type: "text", id, label: key, value }, config: {} };
@@ -190,12 +199,12 @@ function readToolkit(entry: iDemoEntry, form: HTMLElement, state: iPreviewState)
     form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`);
 
   entry.variants?.forEach((_variant, index) => {
-    const control = read(`tk-${entry.name}-variant-${index}`) as HTMLInputElement | null;
+    const control = read(fieldId(entry, `variant-${index}`)) as HTMLInputElement | null;
     state.variants[index] = control ? control.checked : true;
   });
 
   for (const key of Object.keys(state.config)) {
-    const control = read(`tk-${entry.name}-${key}`);
+    const control = read(fieldId(entry, key));
     const current = state.config[key];
     if (typeof current === "boolean") {
       state.config[key] = (control as HTMLInputElement | null)?.checked ?? current;
@@ -244,6 +253,35 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
   }
   rows.push(...configNodes(entry, state.config));
 
+  const schemaConfigurator = rows.reduce((acc, item) => {
+    const isCheckbox = item.content.type === "checkbox";
+
+    // 1. Tentukan target column & nilai wide
+    const targetColumn = isCheckbox ? 2 : 2;
+    const targetWide = isCheckbox ? 50 : 50;
+
+    // 2. Buat salinan item dengan tambahan config.wide
+    const itemBaru = {
+      ...item,
+      config: {
+        ...item.config,
+        wide: targetWide
+      }
+    };
+
+    // 3. Cari atau buat grup berdasarkan targetColumn
+    let grup = acc.find((g: any) => g.column === targetColumn);
+    if (!grup) {
+      grup = { column: targetColumn, row: [] };
+      acc.push(grup);
+    }
+
+    // 4. Masukkan item yang sudah dimodifikasi ke dalam row
+    grup.row.push(itemBaru);
+
+    return acc;
+  }, []);
+
   if (rows.length) {
     const accordion = build("accordion", {
       builder: "accordion",
@@ -253,8 +291,8 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
 
     const form = build("form", {
       builder: "form",
-      content: [{ id: `tk-group-${entry.name}`, column: 2, row: rows }],
-      config: { id: `tk-form-${entry.name}`, submitButton: false },
+      content: schemaConfigurator,
+      config: { id: `tk-form-${entry.name}`, submitButton: false, minHeight: "auto" },
     });
 
     // The accordion payload is data, not a node; the form is injected into its content box.
@@ -418,3 +456,5 @@ export function mountSidebar(host: HTMLElement, build: BuildFn, activeName: stri
 
   openTiers(host);
 }
+
+

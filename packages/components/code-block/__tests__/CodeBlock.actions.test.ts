@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ACTION_LABELS, CodeBlockBuilder } from "../CodeBlock";
+import { CodeBlockBuilder } from "../CodeBlock";
 import type { iCodeBlockActionContext } from "../CodeBlock";
 
 /**
@@ -50,7 +50,10 @@ describe("Code Block actions", () => {
     }
 
     expect(root.querySelector('[data-action="save"]')?.textContent).toBe("Simpan");
-    expect(root.querySelector('[data-action="copy"]')?.textContent).toBe(ACTION_LABELS.copy);
+    // No declared label → icon-only, never a default word.
+    const copy = root.querySelector('[data-action="copy"]') as HTMLElement;
+    expect(copy.querySelector("i.icon")).not.toBeNull();
+    expect(copy.textContent).toBe("");
   });
 
   it("turns the panel into an editor on edit and commits on save", () => {
@@ -133,6 +136,95 @@ describe("Code Block actions", () => {
 
     expect(() => (root.querySelector('[data-action="save"]') as HTMLButtonElement).click()).not.toThrow();
     await Promise.resolve();
+  });
+});
+
+describe("Code Block action shorthand", () => {
+  it("adds a working Copy button for `copy: true`", () => {
+    const root = build({ copy: true }, { code: "npm run check" });
+
+    const button = root.querySelector('[data-action="copy"]') as HTMLButtonElement;
+    expect(button).not.toBeNull();
+    // Shorthand copy is icon-only (default glyph), no text until a label is declared.
+    expect(button.textContent).toBe("");
+    expect(button.querySelector("i.icon")).not.toBeNull();
+    expect(button.title).toBe("Copy");
+
+    button.click();
+    expect(clipboard.writeText).toHaveBeenCalledWith("npm run check");
+  });
+
+  it("renders an Edit/Save pair for `editable: true` and swaps via `.editing`", () => {
+    const root = build({ editable: true }, { code: "draft\n" });
+
+    const figure = root.querySelector("figure.frame") as HTMLElement;
+    const code = figure.querySelector("code") as HTMLElement;
+    const types = Array.from(figure.querySelectorAll<HTMLButtonElement>(".actions button")).map(
+      (button) => button.dataset.action,
+    );
+    expect(types).toEqual(["edit", "save"]);
+
+    (figure.querySelector('[data-action="edit"]') as HTMLButtonElement).click();
+    expect(code.contentEditable).toBe("true");
+    expect(figure.classList.contains("editing")).toBe(true);
+
+    code.textContent = "draft edited   \n\n";
+    (figure.querySelector('[data-action="save"]') as HTMLButtonElement).click();
+    expect(code.textContent).toBe("draft edited");
+    expect(code.contentEditable).toBe("false");
+    expect(figure.classList.contains("editing")).toBe(false);
+  });
+
+  it("combines `copy` and `editable`", () => {
+    const root = build({ copy: true, editable: true }, { code: "x" });
+
+    const types = Array.from(root.querySelectorAll<HTMLButtonElement>(".actions button")).map(
+      (button) => button.dataset.action,
+    );
+    expect(types).toEqual(["copy", "edit", "save"]);
+  });
+
+  it("does not duplicate an action already declared in `actions`", () => {
+    const root = build(
+      { copy: true, editable: true, actions: [{ type: "edit", label: "Ubah", onClick: () => undefined }] },
+      { code: "x" },
+    );
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>(".actions button"));
+    expect(buttons.map((button) => button.dataset.action)).toEqual(["edit", "copy", "save"]);
+    // The caller's own label wins over the shorthand's default.
+    expect(root.querySelector('[data-action="edit"]')?.textContent).toBe("Ubah");
+  });
+});
+
+describe("Code Block action icons", () => {
+  it("draws a glyph and stays icon-only when no label is given", () => {
+    const root = build(
+      { actions: [{ type: "custom", icon: "copy file", onClick: () => undefined }] },
+      { code: "x" },
+    );
+
+    const button = root.querySelector('[data-action="custom"]') as HTMLButtonElement;
+    const glyph = button.querySelector("i.icon") as HTMLElement;
+    expect(glyph).not.toBeNull();
+    // `icon` is appended when the string does not already carry it.
+    for (const cls of ["copy", "file", "icon"]) expect(glyph.classList.contains(cls)).toBe(true);
+    expect(glyph.getAttribute("aria-hidden")).toBe("true");
+    // Icon-only: no default text, but the default type name is the tooltip.
+    expect(button.textContent).toBe("");
+    expect(button.title).toBe("Custom");
+  });
+
+  it("keeps an explicit label beside the icon and never doubles the icon class", () => {
+    const root = build(
+      { actions: [{ type: "copy", label: "Salin", icon: "icon copy file", onClick: () => undefined }] },
+      { code: "x" },
+    );
+
+    const button = root.querySelector('[data-action="copy"]') as HTMLButtonElement;
+    expect(button.querySelector("i")).not.toBeNull();
+    expect(button.textContent).toContain("Salin");
+    expect((button.querySelector("i") as HTMLElement).className).toBe("icon copy file");
   });
 });
 

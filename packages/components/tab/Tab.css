@@ -496,8 +496,9 @@
     animation: none;
   }
 
-  /* FOOTER STYLING */
-  & .footer {
+  /* FOOTER STYLING — direct child only: a nested `<footer>` (a component preview, a page
+     footer inside a panel) must keep its own sheet, not inherit the tab footer look. */
+  & > .footer {
     padding: 1rem 0;
     border-top: 1px solid var(--tab-divider-color);
     font-size: 0.85rem;
@@ -519,7 +520,7 @@
     mask-repeat: no-repeat;
     mask-position: center;
     mask-mode: alpha;
-    background-color: var(--app-primary-color);
+    background-color: var(--app-accent-color);
     z-index: 10;
     transition: opacity 0.2s ease;
 

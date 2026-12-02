@@ -273,7 +273,6 @@
         "FooterBuilder"
       ],
       "types": [
-        "iFooterAction",
         "iFooterColumn",
         "iFooterConfig",
         "iFooterContent"

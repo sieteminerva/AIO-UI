@@ -289,6 +289,10 @@ header.docs-head {
 
     & form {
       width: 100%;
+
+      /* Booleans arrive as one nested row (`configNodes` → `.tk-toggles`). The form row's
+         own 100-unit spans are neutralised so this grid is the only one in charge: three
+         across by default, two on a narrow viewport (see the media query below). */
     }
   }
 
@@ -306,6 +310,14 @@ header.docs-head {
     & .preview-variant + .preview-variant {
       margin-top: 0;
     }
+  }
+}
+
+/* The grouped boolean toggles drop to two across on a narrow viewport. Selector matches the
+   nested rule above (and outranks the form's own 640px collapse) so the change lands. */
+@media (max-width: 640px) {
+  .preview-panel .preview-toolkit form .tk-toggles[data-column] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -120,6 +120,8 @@ export const ICON_NAMES: readonly string[] = [
   "weburl",
   "download.file",
   "display.list",
+  "home",
+  "phone",
 ];
 
 /** `i.icon.user.list` → `user.list`. Non-anchored: a minified sheet has no line starts. */

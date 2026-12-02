@@ -8,7 +8,7 @@
   --table-primary-color: var(--app-primary-color);
   --table-accent-color: var(--app-accent-subtle);
   --table-border-color: var(--app-border-color);
-  scrollbar-color: var(--app-primary-ui) var(--app-surface-muted);
+  scrollbar-color: var(--app-primary-accent) var(--app-surface-muted);
 }
 
 .table-container {
@@ -22,7 +22,7 @@ table.table,
 .table {
   /* --- Color Variables --- */
   --table-primary-color: var(--app-primary-color);
-  --table-accent-color: var(--app-accent-subtle);
+  --table-accent-color: var(--app-accent-color);
   --table-border-color: var(--app-border-color);
 
   --table-text-color: var(--app-text-color);
@@ -30,7 +30,7 @@ table.table,
   --table-text-color-darken: var(--app-text-accent-color);
 
   --table-background-color: var(--app-surface-strong);
-  --table-background-color-darken: color-mix(in srgb, var(--app-primary-color) 26%, var(--app-surface-background-color));
+  --table-background-color-darken: color-mix(in srgb, var(--table-accent-color) 26%, var(--app-surface-background-color));
   --table-background-color-lighten: color-mix(in srgb, var(--app-primary-color) 8%, var(--app-surface-strong));
   --table-background-color-darken-row: color-mix(in srgb, var(--app-primary-color) 18%, var(--app-surface-background-color));
 
@@ -368,18 +368,22 @@ table.table,
         display: inline-flex;
 
         & .item {
+          text-align: center;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-width: 2.2rem;
-          height: 2.2rem;
-          padding: 0 0.6rem;
+          aspect-ratio: 1/1;
+          width: 2.2rem;
+          padding: 0.3rem;
           border: 1px solid var(--table-border-color);
           /* border-radius: var(--table-border-radius); */
           color: var(--table-text-color);
           text-decoration: none;
           /* background: var(--surface-muted); */
           cursor: pointer;
+          & i.icon {
+            margin: 0;
+          }
 
           &:hover {
             border: 1px solid var(--table-border-color);

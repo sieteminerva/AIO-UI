@@ -51,13 +51,30 @@ not highlight anything, it only reserves the hook a highlighter would use.
 | `themeId`    | `"default"`  | Passed through to the theme                                                    |
 | `namespace`  | `null`       | Prefix for generated ids                                                       |
 | `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
+| `copy`       | `false`      | Shorthand: a built-in `Copy` on every panel; combines with `editable`          |
+| `editable`   | `false`      | Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`          |
 | `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
 | `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
+
+The action row is anchored to the top-right corner of the `pre.paper` panel (padding `0.25em`) —
+a caption above never drags it up. It is **hidden by default** and fades in on hover or keyboard
+focus (and stays visible while editing). Under `compact` (meant for short one-line sources) the
+buttons stack **vertically** with tighter padding.
 
 ### Actions
 
 Same shape as an input field's action set: the callback **is** the emitter, there is no
 event name to learn.
+
+Two shorthands turn the common cases on without listing actions:
+
+```ts
+const block = new CodeBlockBuilder({ copy: true, editable: true });
+```
+
+`editable` behaves like an `input` control: only `Edit` shows, and `Save` replaces it while the
+panel is being edited. `copy` and `editable` can be combined; a type already present in
+`actions` wins, so the shorthand never duplicates a button you configured yourself.
 
 ```ts
 const block = new CodeBlockBuilder({
@@ -85,36 +102,46 @@ const block = new CodeBlockBuilder({
 — the same vocabulary as `iInputActionContext`. A returned promise is awaited only far enough
 to swallow its rejection: a failing save never breaks the click.
 
+An action may also carry `icon` — a glyph class list such as `"copy file"` (the `icon` class is
+appended when missing), rendered as `<i class="copy file icon" aria-hidden="true">` before the
+label. With no `label` the button is **icon-only**; its `title` falls back to the default type
+name so hover and assistive tech still name it.
+
 Editing is an attribute, not a swapped control: `edit` flips `contentEditable` on the panel's
 `<code>`, `save` commits through `textContent`. Source that looks like markup is therefore
 still printed, never parsed.
 
 ## Nodes
 
-| Key                                | Default tag  | Class / note                   |
-| ---------------------------------- | ------------ | ------------------------------ |
-| `@container`                       | `section`    | `code-block` — holds all       |
-| `@container>figure`                | `figure`     | `frame` — one block            |
-| `@container>figure>label`          | `figcaption` | `label`, only if set           |
-| `@container>figure>block`          | `pre`        | `paper` — the panel            |
-| `@container>figure>block>source`   | `code`       | `body` — the text              |
-| `@container>figure>actions`        | `div`        | `actions` — only if configured |
-| `@container>figure>actions>copy`   | `button`     | `copy`                         |
-| `@container>figure>actions>edit`   | `button`     | `edit`                         |
-| `@container>figure>actions>save`   | `button`     | `save`                         |
-| `@container>figure>actions>custom` | `button`     | `custom`                       |
+| Key                                      | Default tag  | Class / note                   |
+| ---------------------------------------- | ------------ | ------------------------------ |
+| `@container`                             | `div`        | `code-block` — holds all       |
+| `@container>figure`                      | `figure`     | `frame` — one block            |
+| `@container>figure>label`                | `figcaption` | `label`, only if set           |
+| `@container>figure>block`                | `pre`        | `paper` — the panel            |
+| `@container>figure>block>source`         | `code`       | `body` — the text              |
+| `@container>figure>block>actions`        | `div`        | `actions` — only if configured |
+| `@container>figure>block>actions>copy`   | `button`     | `copy`                         |
+| `@container>figure>block>actions>edit`   | `button`     | `edit`                         |
+| `@container>figure>block>actions>save`   | `button`     | `save`                         |
+| `@container>figure>block>actions>custom` | `button`     | `custom`                       |
 
 ### Structure
 
-One `figure` per block; `figcaption` is omitted when there is no label.
+One `figure` per block; `figcaption` is omitted when there is no label. The action row lives
+**inside** the `pre.paper`, so it aligns to the panel's corner with `position: absolute` and
+never has to fight the caption above it.
 
 ```html
-<section class="code-block">
+<div class="code-block">
   <figure class="frame">
     <figcaption class="label">ts · mount</figcaption>
-    <pre class="paper"><code class="body">const app = new AioApp({ container: "#app" });</code></pre>
+    <pre class="paper">
+      <code class="body">const app = new AioApp({ container: "#app" });</code>
+      <div class="actions"><button class="copy">Copy</button></div>
+    </pre>
   </figure>
-</section>
+</div>
 ```
 
 ## Tokens

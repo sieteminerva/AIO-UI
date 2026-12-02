@@ -18,7 +18,7 @@ import { Builder } from "@aio-ui/base";
 import type { iModuleDefinition } from "@aio-ui/module-loader";
 import { type iInputAdapter, type iInputModuleContext } from "../InputModuleTypes";
 /** Every node this component can render. Order is documentation, not behaviour. */
-export declare const PICKER_KEYS: readonly ["@picker", "@picker>trigger", "@picker>trigger>preview", "@picker>trigger>label", "@picker>panel", "@picker>panel>search", "@picker>panel>grid", "@picker>panel>grid>option", "@picker>panel>grid>option>preview", "@picker>panel>grid>option>name", "@picker>panel>empty", "@picker>value", "@picker>visual>icon", "@picker>visual>image", "@picker>visual>swatch"];
+export declare const PICKER_KEYS: readonly ["@picker", "@picker>trigger", "@picker>trigger>preview", "@picker>trigger>label", "@picker>menu", "@picker>menu>search", "@picker>menu>grid", "@picker>menu>grid>option", "@picker>menu>grid>option>preview", "@picker>menu>grid>option>name", "@picker>menu>empty", "@picker>value", "@picker>visual>icon", "@picker>visual>image", "@picker>visual>swatch"];
 export type PickerElementType = (typeof PICKER_KEYS)[number];
 /** Which visual a cell draws. */
 export type PickerKind = "icon" | "image" | "media" | "swatch";

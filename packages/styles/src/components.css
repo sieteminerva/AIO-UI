@@ -81,7 +81,7 @@ section {
 }
 
 /* ─── Cards (Feature, Trust, Generic) ─── */
-.card {
+.card:not(i.card) {
   position: relative;
   background: var(--app-surface-background-color);
   border: 1px solid var(--app-border-color);
@@ -213,42 +213,6 @@ details {
     color: var(--app-text-accent-color);
     font-size: var(--app-font-size-base);
     line-height: 1.65;
-  }
-}
-
-/* ─── Footer ─── */
-footer {
-  padding: 4rem var(--app-padding-layout) 3rem;
-  /* margin-top: 4rem; */
-  background: var(--app-surface-muted);
-  border-top: 1px solid var(--app-border-color);
-  & .inner {
-    max-width: 800px;
-    margin: 0 auto;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    & .brand {
-      font-size: var(--app-font-size-xl);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--app-text-heading-color);
-    }
-    & .tagline {
-      color: var(--app-text-accent-color);
-      font-size: var(--app-font-size-base);
-      max-width: 55ch;
-      line-height: 1.6;
-      margin: 0;
-    }
-    & .legal {
-      color: var(--app-text-accent-color);
-      font-size: var(--app-font-size-xs);
-      opacity: 0.8;
-      margin: 0;
-    }
   }
 }
 

@@ -213,12 +213,14 @@ export class MenuBuilder extends Builder {
                     const img = document.createElement("img");
                     img.src = payload.src;
                     img.alt = payload.label || "logo";
-                    img.className = "brand-image";
+                    img.className = "logo";
                     el.appendChild(img);
                 }
                 else if (payload?.label) {
                     el.textContent = payload.label;
                 }
+                if (payload.title)
+                    el.title = payload.title;
                 if (payload?.icon) {
                     const icon = this.render("@menu>item>icon", payload.icon);
                     el.appendChild(icon);
@@ -250,6 +252,8 @@ export class MenuBuilder extends Builder {
                 for (const action of actions) {
                     const link = this.render("@menu>item>link", action);
                     if (link) {
+                        if (action.title)
+                            link.title = action.title;
                         link.classList.add("item");
                         el.appendChild(link);
                     }

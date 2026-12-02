@@ -19,16 +19,14 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 `--input-*` token for this component only). Nothing here is scoped under `.form`.
 
 <!-- install:begin -->
-
 ## Install
 
-Version — `0.2.9` (tag `v0.2.9`)
+Version — `0.3.1` (tag `v0.3.1`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-input-0.2.9.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-input-0.3.1.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/input/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/input/dist/Input.css`
-
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/input/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/input/dist/Input.css`
 <!-- install:end -->
 
 ## Payload
@@ -278,30 +276,37 @@ alone.
 
 **Colour** (derived from `--app-*`)
 
-| Token                              | Derives from                                              |
-| ---------------------------------- | --------------------------------------------------------- |
-| `--input-primary-color`            | `--app-primary-color`                                     |
-| `--input-accent-color`             | `--app-accent-color`                                      |
-| `--input-border-color`             | `--input-primary-color` (dark: `--app-border-color`)      |
-| `--input-text-color`               | mix of accent + primary (dark: `--app-text-color`)        |
-| `--input-label-color`              | `--input-accent-color` (dark: `--app-text-accent-color`)  |
-| `--input-text-color-light`         | mix of primary + white                                    |
-| `--input-text-color-hover`         | mix of primary + black                                    |
-| `--input-placeholder-color`        | mix of grey + `--input-text-color`                        |
-| `--input-background-color`         | mix of accent + white (dark: `transparent`)               |
-| `--input-background-color-hover`   | mix of accent + white                                     |
-| `--input-picker-background`        | `--input-background-color` (dark: `--app-surface-strong`) |
-| `--input-popover-background-color` | `--app-surface-strong`                                    |
-| `--input-tag-background`           | `--app-surface-muted`                                     |
-| `--input-tag-text-color`           | `--app-text-color`                                        |
-| `--input-error-color`              | `--app-status-error`                                      |
-| `--input-error-text-color`         | `--app-status-error-soft`                                 |
-| `--input-error-background-color`   | `--app-status-error-surface`                              |
-| `--input-text-on-primary`          | `--app-text-on-primary`                                   |
+| Token                               | Derives from                                              |
+| ----------------------------------- | --------------------------------------------------------- |
+| `--input-primary-color`             | `--app-primary-color`                                     |
+| `--input-accent-color`              | `--app-accent-color`                                      |
+| `--input-border-color`              | `--input-primary-color` (dark: `--app-border-color`)      |
+| `--input-text-color`                | mix of accent + primary (dark: `--app-text-color`)        |
+| `--input-label-color`               | `--input-accent-color` (dark: `--app-text-accent-color`)  |
+| `--input-text-color-light`          | mix of primary + white                                    |
+| `--input-text-color-hover`          | mix of primary + black                                    |
+| `--input-placeholder-color`         | mix of grey + `--input-text-color`                        |
+| `--input-background-color`          | mix of accent + white (dark: `transparent`)               |
+| `--input-background-color-hover`    | mix of accent + white                                     |
+| `--input-picker-background`         | `--input-background-color` (dark: `--app-surface-strong`) |
+| `--input-popover-background-color`  | `--app-surface-strong`                                    |
+| `--input-tag-background`            | `--app-surface-muted`                                     |
+| `--input-tag-text-color`            | `--app-text-color`                                        |
+| `--input-error-color`               | `--app-status-error`                                      |
+| `--input-error-text-color`          | `--app-status-error-soft`                                 |
+| `--input-error-background-color`    | `--app-status-error-surface`                              |
+| `--input-invalid-color`             | `--app-status-warning`                                    |
+| `--input-invalid-background-color`  | mix of `--app-status-warning` (12% alpha)                 |
+| `--input-disabled-color`            | `--app-status-disabled`                                   |
+| `--input-disabled-background-color` | `--app-status-disabled-surface`                           |
+| `--input-readonly-color`            | `--app-status-readonly`                                   |
+| `--input-readonly-background-color` | `--app-status-readonly-surface`                           |
+| `--input-text-on-primary`           | `--app-text-on-primary`                                   |
 
-Dark mode re-derives seven of them in the same file, because the palette inverts the field
-(solid border becomes translucent, tinted surface becomes flat) and no single formula
-covers both modes.
+Colour tokens flip through `light-dark()` in a single declaration (the `--app-*` layer already
+emits light/dark pairs), so there is no separate dark rule for them. The one exception is
+`--input-number-spin-image`: it is a `url()`, and `light-dark()` takes a `<color>` only — it
+keeps an explicit `@media (prefers-color-scheme: dark)` / `[data-mode="dark"]` branch.
 
 **File module** (`FileUploader/FileUploader.css`)
 

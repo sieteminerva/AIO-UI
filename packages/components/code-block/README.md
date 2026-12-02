@@ -11,16 +11,14 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--code-block-*` token for this component only).
 
 <!-- install:begin -->
-
 ## Install
 
-Version — `0.2.9` (tag `v0.2.9`)
+Version — `0.3.1` (tag `v0.3.1`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.9/aio-ui-code-block-0.2.9.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-code-block-0.3.1.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.9/packages/components/code-block/dist/CodeBlock.css`
-
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/code-block/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/code-block/dist/CodeBlock.css`
 <!-- install:end -->
 
 ## Payload
@@ -51,13 +49,30 @@ not highlight anything, it only reserves the hook a highlighter would use.
 | `themeId`    | `"default"`  | Passed through to the theme                                                    |
 | `namespace`  | `null`       | Prefix for generated ids                                                       |
 | `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
+| `copy`       | `false`      | Shorthand: a built-in `Copy` on every panel; combines with `editable`          |
+| `editable`   | `false`      | Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`          |
 | `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
 | `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
+
+The action row is anchored to the top-right corner of the `pre.paper` panel (padding `0.25em`) —
+a caption above never drags it up. It is **hidden by default** and fades in on hover or keyboard
+focus (and stays visible while editing). Under `compact` (meant for short one-line sources) the
+buttons stack **vertically** with tighter padding.
 
 ### Actions
 
 Same shape as an input field's action set: the callback **is** the emitter, there is no
 event name to learn.
+
+Two shorthands turn the common cases on without listing actions:
+
+```ts
+const block = new CodeBlockBuilder({ copy: true, editable: true });
+```
+
+`editable` behaves like an `input` control: only `Edit` shows, and `Save` replaces it while the
+panel is being edited. `copy` and `editable` can be combined; a type already present in
+`actions` wins, so the shorthand never duplicates a button you configured yourself.
 
 ```ts
 const block = new CodeBlockBuilder({
@@ -85,67 +100,67 @@ const block = new CodeBlockBuilder({
 — the same vocabulary as `iInputActionContext`. A returned promise is awaited only far enough
 to swallow its rejection: a failing save never breaks the click.
 
+An action may also carry `icon` — a glyph class list such as `"copy file"` (the `icon` class is
+appended when missing), rendered as `<i class="copy file icon" aria-hidden="true">` before the
+label. With no `label` the button is **icon-only**; its `title` falls back to the default type
+name so hover and assistive tech still name it.
+
 Editing is an attribute, not a swapped control: `edit` flips `contentEditable` on the panel's
 `<code>`, `save` commits through `textContent`. Source that looks like markup is therefore
 still printed, never parsed.
 
 ## Nodes
 
-| Key                                | Default tag  | Class / note                   |
-| ---------------------------------- | ------------ | ------------------------------ |
-| `@container`                       | `section`    | `code-block` — holds all       |
-| `@container>figure`                | `figure`     | `frame` — one block            |
-| `@container>figure>label`          | `figcaption` | `label`, only if set           |
-| `@container>figure>block`          | `pre`        | `paper` — the panel            |
-| `@container>figure>block>source`   | `code`       | `body` — the text              |
-| `@container>figure>actions`        | `div`        | `actions` — only if configured |
-| `@container>figure>actions>copy`   | `button`     | `copy`                         |
-| `@container>figure>actions>edit`   | `button`     | `edit`                         |
-| `@container>figure>actions>save`   | `button`     | `save`                         |
-| `@container>figure>actions>custom` | `button`     | `custom`                       |
+| Key                                      | Default tag  | Class / note                   |
+| ---------------------------------------- | ------------ | ------------------------------ |
+| `@container`                             | `div`        | `code-block` — holds all       |
+| `@container>figure`                      | `figure`     | `frame` — one block            |
+| `@container>figure>label`                | `figcaption` | `label`, only if set           |
+| `@container>figure>block`                | `pre`        | `paper` — the panel            |
+| `@container>figure>block>source`         | `code`       | `body` — the text              |
+| `@container>figure>block>actions`        | `div`        | `actions` — only if configured |
+| `@container>figure>block>actions>copy`   | `button`     | `copy`                         |
+| `@container>figure>block>actions>edit`   | `button`     | `edit`                         |
+| `@container>figure>block>actions>save`   | `button`     | `save`                         |
+| `@container>figure>block>actions>custom` | `button`     | `custom`                       |
 
 ### Structure
 
-One `figure` per block; `figcaption` is omitted when there is no label.
+One `figure` per block; `figcaption` is omitted when there is no label. The action row lives
+**inside** the `pre.paper`, so it aligns to the panel's corner with `position: absolute` and
+never has to fight the caption above it.
 
 ```html
-<section class="code-block">
+<div class="code-block">
   <figure class="frame">
     <figcaption class="label">ts · mount</figcaption>
-    <pre class="paper"><code class="body">const app = new AioApp({ container: "#app" });</code></pre>
+    <pre class="paper">
+      <code class="body">const app = new AioApp({ container: "#app" });</code>
+      <div class="actions"><button class="copy">Copy</button></div>
+    </pre>
   </figure>
-</section>
+</div>
 ```
 
 ## Tokens
 
-Declared once on `:root, [data-theme]` in `CodeBlock.css`. The two base colours are **literal on
-purpose**: a code block is dark paper in light and dark mode alike, so deriving them from
-`--app-surface-*` would turn it into a second card that inverts with the theme. Only the radius
-joins the app contract.
+Only the per-part colours are component tokens, declared once on `:root, [data-theme]` in
+`CodeBlock.css`. `config.color` writes them on the root, and `@aio-ui/markdown` reuses the mono
+stack for its fences.
 
-| Token                                  | Derives from                      | Used for                 |
-| -------------------------------------- | --------------------------------- | ------------------------ |
-| `--code-block-background`              | literal `#14100c`                 | Panel surface            |
-| `--code-block-text-color`              | literal `#e9e2d8`                 | Source text              |
-| `--code-block-label-color`             | literal `rgba(233,226,216,.62)`   | Caption text             |
-| `--code-block-radius`                  | `--app-component-border-radius`   | Panel corner radius      |
-| `--code-block-padding`                 | literal `0.9rem 1rem`             | Panel inner spacing      |
-| `--code-block-font-family`             | literal `ui-monospace, monospace` | Source and caption type  |
-| `--code-block-font-size`               | literal `0.72rem`                 | Source text size         |
-| `--code-block-line-height`             | literal `1.5`                     | Source line spacing      |
-| `--code-block-label-font-size`         | literal `0.68rem`                 | Caption size             |
-| `--code-block-label-letter-spacing`    | literal `0.08em`                  | Caption tracking         |
-| `--code-block-gap`                     | literal `0.5rem`                  | Distance between blocks  |
-| `--code-block-label-gap`               | literal `0.35rem`                 | Caption to panel         |
-| `--code-block-action-color`            | literal `rgba(233,226,216,.7)`    | Action button text       |
-| `--code-block-action-hover-color`      | literal `#e9e2d8`                 | Action button on hover   |
-| `--code-block-action-background`       | literal `rgba(233,226,216,.08)`   | Action button fill       |
-| `--code-block-action-hover-background` | literal `rgba(233,226,216,.16)`   | Action button hover fill |
-| `--code-block-action-padding`          | literal `0.3rem 0.6rem`           | Action button padding    |
-| `--code-block-action-gap`              | literal `0.35rem`                 | Spacing between buttons  |
-| `--code-block-action-radius`           | `calc(--code-block-radius * .5)`  | Action button corner     |
-| `--code-block-edit-outline`            | literal `1px solid rgba(…,.45)`   | Hairline while editing   |
+| Token                            | Derives from                      | Used for             |
+| -------------------------------- | --------------------------------- | -------------------- |
+| `--code-block-label-color`       | `--app-text-on-primary`           | Caption text         |
+| `--code-block-text-color`        | `--app-text-color`                | Panel text           |
+| `--code-block-code-color`        | `--code-block-text-color`         | Source text          |
+| `--code-block-description-color` | `--app-text-accent-color`         | Prose note           |
+| `--code-block-font-family`       | literal `ui-monospace, monospace` | Panel and fence type |
+
+Everything else reads the `--app-*` contract directly, each with a literal fallback: the panel is
+a `10%` wash of `--app-primary-color` over `--app-surface-strong` (the `.lite` variant uses
+`--app-accent-color`), the caption is `--app-primary-color`, and radius, padding and type come
+from `--app-component-border-radius`, `--app-padding-component` and `--app-font-size-sm` /
+`-xs`. A theme retunes the block with no `--code-block-*` override.
 
 ## Wiring checklist
 

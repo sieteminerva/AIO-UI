@@ -1,4 +1,4 @@
-import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract } from "@aio-ui/core";
+import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract, iElementProperty } from "@aio-ui/core";
 import { Builder } from "@aio-ui/base";
 /**
  * Code Block — one or more dark "paper" panels holding source text.
@@ -19,15 +19,8 @@ import { Builder } from "@aio-ui/base";
  * never executed.
  */
 /** Every node this component can render. Order is documentation, not behaviour. */
-export declare const ELEMENT_KEYS: readonly ["@container", "@container>figure", "@container>figure>label", "@container>figure>block", "@container>figure>block>source", "@container>figure>description", "@container>figure>actions", "@container>figure>actions>copy", "@container>figure>actions>edit", "@container>figure>actions>save", "@container>figure>actions>custom"];
+export declare const ELEMENT_KEYS: readonly ["@container", "@container>figure", "@container>figure>label", "@container>figure>block", "@container>figure>block>source", "@container>figure>description", "@container>figure>block>actions", "@container>figure>block>actions>copy", "@container>figure>block>actions>edit", "@container>figure>block>actions>save", "@container>figure>block>actions>custom"];
 export type CodeBlockElementType = (typeof ELEMENT_KEYS)[number];
-/**
- * Default shape per key. The root is a real `div` — a code block is not a page section,
- * and the styles layer gives every `section` page padding. The panel itself is a real
- * `pre`, so a caller that only knows "this is code" still gets a correct element even
- * when it overrides the wrapper.
- */
-export declare const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType>;
 /** One panel of source text. `label` prints above it, `description` below it. */
 export interface iCodeBlockEntry {
     code: string;
@@ -78,7 +71,7 @@ export interface iCodeBlockActionContext {
 /** Emitter for an action: the callback in the config IS the event sink. */
 export type iCodeBlockActionHandler = (parentElement: HTMLElement, context: iCodeBlockActionContext) => void | Promise<void>;
 /**
- * One button printed under the panel.
+ * One button printed at the panel's top-right corner.
  *
  * `copy` / `edit` / `save` are wired here and need nothing from the caller; `custom` is a
  * plain button whose only behaviour is `onClick`. Editable mode is a `contentEditable`
@@ -87,16 +80,32 @@ export type iCodeBlockActionHandler = (parentElement: HTMLElement, context: iCod
  */
 export interface iCodeBlockAction {
     type: iCodeBlockActionType;
-    /** Button text. Defaults to the capitalised type (`Copy`, `Edit`, `Save`, `Run`). */
+    /** Button text. Omitted → the button is icon-only (no default word is printed). */
     label?: string;
+    /**
+     * Glyph class list drawn inside the button, e.g. `"copy file"` or `"icon edit"` (the
+     * `icon` class is appended when missing). With no `label` the button is icon-only; the
+     * default type name still becomes its `title` for hover and assistive tech.
+     */
+    icon?: string | boolean;
     onClick: iCodeBlockActionHandler;
 }
-/** Default button text per action type. */
-export declare const ACTION_LABELS: Record<iCodeBlockActionType, string>;
 /** Component options. Add only what a caller genuinely needs to change per instance. */
 export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
     /** Buttons under every panel. Empty (the default) keeps the block read-only. */
     actions?: iCodeBlockAction[];
+    /**
+     * Shorthand: add a built-in `Copy` button to every panel. Combines with `editable`.
+     * A `copy` action already declared in `config.actions` wins, so the shorthand never
+     * duplicates a button the caller tuned itself.
+     */
+    copy?: boolean;
+    /**
+     * Shorthand: editable mode, shaped like `input` control — only an `Edit` button shows,
+     * and `Save` replaces it while the panel is being edited. Combines with `copy`.
+     * An `edit` / `save` action already declared in `config.actions` wins.
+     */
+    editable?: boolean;
     /**
      * Panel shape. `compact` is a tighter panel for short, one-line sources (an icon class,
      * a file name): the builder adds the `compact` class and `CodeBlock.css` retunes its
@@ -119,6 +128,13 @@ export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
  *   - `{}` / `null` / `undefined`     nothing
  */
 export declare function normalizePayload(data: any): iCodeBlockEntry[];
+/**
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
+ */
+export declare const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType>;
 export declare class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockConfig> {
     #private;
     readonly builderId: keyof iBuilderRegistry;
@@ -147,9 +163,10 @@ export declare class CodeBlockBuilder extends Builder<CodeBlockElementType, iCod
      * Hydration valve. Text and attributes only — `textContent`, never `innerHTML`, so
      * source that happens to contain markup is printed instead of parsed.
      */
-    protected template(typeKey: CodeBlockElementType, el: HTMLElement, payload?: any): void;
+    protected template(typeKey: CodeBlockElementType, el: HTMLElement, payload: any, props: iElementProperty): void;
     /**
-     * Wire the action buttons — one listener per button, resolved against `config.actions`.
+     * Wire the action buttons — one listener per button, resolved against the action set
+     * returned by `#actions()` (declared actions plus the shorthands).
      *
      * `edit` / `save` only flip the `contentEditable` attribute on the panel's `<code>`; the
      * committed text goes back through `textContent`, so nothing is ever parsed as HTML.

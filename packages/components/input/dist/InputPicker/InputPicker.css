@@ -37,7 +37,6 @@
   inline-size: 100%;
   font-size: var(--input-font-size);
   color: var(--picker-text-color);
-
   /* ---- trigger ------------------------------------------------------- */
   & .trigger {
     box-sizing: border-box;
@@ -46,9 +45,10 @@
     gap: 0.5em;
     inline-size: 100%;
     margin: 0;
-    padding: 0.5em 0.75em;
+    padding: 0.15em 0.75em;
     font: inherit;
     text-align: start;
+    min-height: var(--input-min-height);
     color: inherit;
     background: var(--input-background-color);
     border: 1px solid var(--picker-border-color);
@@ -98,28 +98,125 @@
   }
 
   /* ---- panel --------------------------------------------------------- */
-  & .panel {
+  & .menu {
     display: none;
     box-sizing: border-box;
     position: fixed;
     inset: auto;
-    margin: 0;
+    margin-block: 0.5em;
     padding: 0.5rem;
     inline-size: min(22rem, calc(100vw - 2rem));
     background: var(--picker-surface);
     border: 1px solid var(--picker-border-color);
     border-radius: var(--picker-radius);
     box-shadow: 0 18px 38px -18px rgb(0 0 0 / 0.45);
-
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform-origin: top center;
     &[data-open="true"] {
       display: block;
+      /* Menggunakan @keyframes menjamin animasi selalu jalan meski dari display: none */
+      animation: menu-pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    input[type="search"]::-webkit-search-cancel-button {
+      cursor: pointer;
+      filter: hue-rotate(140deg) saturate(5) brightness(0.9);
+    }
+
+    /* ---- filter -------------------------------------------------------- */
+    & .search {
+      font-size: 0.75em;
+      box-sizing: border-box;
+      inline-size: 100%;
+      margin: 0 0 0.5rem auto;
+      padding: 0.4em 0.6em;
+      font: inherit;
+      color: inherit;
+      background: var(--input-background-color);
+      border: 1px solid var(--picker-border-color);
+      border-radius: calc(var(--picker-radius) * 0.8);
+
+      &:focus-visible {
+        outline: 2px solid var(--picker-accent-color);
+        outline-offset: 1px;
+      }
+    }
+
+    /* ---- grid ---------------------------------------------------------- */
+    & .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--picker-columns, 6), minmax(0, 1fr));
+      gap: var(--picker-gap);
+      max-block-size: var(--picker-panel-max-height);
+      overflow: auto;
+      padding-right: 0.5em;
+      padding-top: 0.3em;
+    }
+
+    & .cell {
+      box-sizing: border-box;
+      display: grid;
+      justify-items: center;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.4rem 0.25rem;
+      font: inherit;
+      color: inherit;
+      background: var(--picker-surface);
+      border: 1px solid var(--picker-border-color);
+      border-radius: calc(var(--picker-radius) * 0.7);
+      cursor: pointer;
+      aspect-ratio: 1/1;
+      transition:
+        border-color var(--picker-duration) ease,
+        background var(--picker-duration) ease,
+        transform var(--picker-duration) ease;
+
+      &:hover {
+        border-color: var(--picker-accent-color);
+        transform: translateY(-1px);
+        box-shadow: 1px 4px 4px 1px color-mix(in srgb, var(--picker-text-color) 12%, transparent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--picker-accent-color);
+        outline-offset: 1px;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[aria-selected="true"] {
+        border-color: var(--picker-accent-color);
+        background: color-mix(in srgb, var(--picker-accent-color) 10%, transparent);
+        box-shadow: inset 0 0 0 1px var(--picker-accent-color);
+      }
+
+      & .preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+      }
+
+      & .name {
+        max-inline-size: 100%;
+        font-size: 0.7em;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 
   /* Inline look: the grid belongs to the page, so the panel becomes a framed box — a
      header row with the filter at the end, then a scrolling grid of quiet cells. Active
      keeps the accent border, the way the reference icon picker does. */
-  &[data-expanded="true"] .panel {
+  &[data-expanded="true"] .menu {
     position: static;
     display: block;
     inline-size: 100%;
@@ -130,123 +227,33 @@
     box-shadow: none;
     overflow: hidden;
     scrollbar-gutter: stable;
-  }
 
-  &[data-expanded="true"] .search {
-    inline-size: 50%;
-    margin: 0 0 0.5rem auto;
-    padding: 0.25em 0.5em;
-    font-size: 0.75em;
-  }
-
-  &[data-expanded="true"] .grid {
-    gap: 0.35rem;
-    max-block-size: 9.4rem;
-    padding-right: 0.5em;
-  }
-
-  &[data-expanded="true"] .cell {
-    display: flex;
-    background: color-mix(in srgb, var(--picker-surface) 94%, var(--picker-text-color));
-    border-color: transparent;
-    border-radius: calc(var(--picker-radius) * 0.65);
-    aspect-ratio: 1/1;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      background: color-mix(in srgb, var(--picker-surface) 88%, var(--picker-text-color));
-      border-color: transparent;
-      transform: none;
+    & .grid {
+      gap: 0.35rem;
+      max-block-size: 9.4rem;
+      padding-right: 0.5em;
     }
 
-    &[aria-selected="true"] {
-      border-color: var(--picker-accent-color);
-      background: color-mix(in srgb, var(--picker-accent-color) 10%, var(--picker-surface));
-      box-shadow: none;
-    }
-  }
-
-  /* ---- filter -------------------------------------------------------- */
-  & .search {
-    box-sizing: border-box;
-    inline-size: 100%;
-    margin: 0 0 0.5rem auto;
-    padding: 0.4em 0.6em;
-    font: inherit;
-    color: inherit;
-    background: var(--input-background-color);
-    border: 1px solid var(--picker-border-color);
-    border-radius: calc(var(--picker-radius) * 0.8);
-
-    &:focus-visible {
-      outline: 2px solid var(--picker-accent-color);
-      outline-offset: 1px;
-    }
-  }
-
-  /* ---- grid ---------------------------------------------------------- */
-  & .grid {
-    display: grid;
-    grid-template-columns: repeat(var(--picker-columns, 6), minmax(0, 1fr));
-    gap: var(--picker-gap);
-    max-block-size: var(--picker-panel-max-height);
-    overflow: auto;
-  }
-
-  & .cell {
-    box-sizing: border-box;
-    display: grid;
-    justify-items: center;
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0.4rem 0.25rem;
-    font: inherit;
-    color: inherit;
-    background: var(--picker-surface);
-    border: 1px solid var(--picker-border-color);
-    border-radius: calc(var(--picker-radius) * 0.7);
-    cursor: pointer;
-    transition:
-      border-color var(--picker-duration) ease,
-      background var(--picker-duration) ease,
-      transform var(--picker-duration) ease;
-
-    &:hover {
-      border-color: var(--picker-accent-color);
-      transform: translateY(-1px);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--picker-accent-color);
-      outline-offset: 1px;
-    }
-
-    &[hidden] {
-      display: none;
-    }
-
-    &[aria-selected="true"] {
-      border-color: var(--picker-accent-color);
-      background: color-mix(in srgb, var(--picker-accent-color) 10%, transparent);
-      box-shadow: inset 0 0 0 1px var(--picker-accent-color);
-    }
-
-    & .preview {
+    & .cell {
       display: flex;
+      background: color-mix(in srgb, var(--picker-surface) 94%, var(--picker-text-color));
+      border-color: transparent;
+      border-radius: calc(var(--picker-radius) * 0.65);
+      aspect-ratio: 1/1;
       align-items: center;
       justify-content: center;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-    }
 
-    & .name {
-      max-inline-size: 100%;
-      font-size: 0.7em;
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      &:hover {
+        background: color-mix(in srgb, var(--picker-surface) 88%, var(--picker-text-color));
+        border-color: transparent;
+        transform: none;
+      }
+
+      &[aria-selected="true"] {
+        border-color: var(--picker-accent-color);
+        background: color-mix(in srgb, var(--picker-accent-color) 10%, var(--picker-surface));
+        box-shadow: none;
+      }
     }
   }
 
@@ -310,7 +317,7 @@
    them the panel is a fixed box and the host's own layout decides where it lands.
    The flip names live in `Input.css` (`@position-try --flip-top`). */
 @supports (anchor-name: --picker) {
-  .field .picker[data-kind] .panel {
+  .field .picker[data-kind] .menu {
     inset-block-start: anchor(bottom);
     inset-inline-start: anchor(left);
     inline-size: anchor-size(width);
@@ -322,9 +329,22 @@
   .field .picker[data-kind] .trigger,
   .field .picker[data-kind] .cell {
     transition: none;
+    animation: none;
   }
 
   .field .picker[data-kind] .cell:hover {
     transform: none;
+    animation: none;
+  }
+}
+
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

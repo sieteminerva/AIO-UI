@@ -7465,65 +7465,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	// packages/components/carousel/index.ts
 	var carousel_exports = /* @__PURE__ */ __exportAll({ CarouselBuilder: () => CarouselBuilder });
 	// packages/components/code-block/CodeBlock.ts
-	/**
-	* Default shape per key. The root is a real `div` — a code block is not a page section,
-	* and the styles layer gives every `section` page padding. The panel itself is a real
-	* `pre`, so a caller that only knows "this is code" still gets a correct element even
-	* when it overrides the wrapper.
-	*/
-	var DEFAULT_SELECTORS$5 = {
-		"@container": {
-			tagName: "div",
-			className: "code-block"
-		},
-		"@container>figure": {
-			tagName: "figure",
-			className: "frame"
-		},
-		"@container>figure>label": {
-			tagName: "figcaption",
-			className: "label"
-		},
-		"@container>figure>block": {
-			tagName: "pre",
-			className: "paper"
-		},
-		"@container>figure>block>source": {
-			tagName: "code",
-			className: "body"
-		},
-		"@container>figure>description": {
-			tagName: "p",
-			className: "description"
-		},
-		"@container>figure>actions": {
-			tagName: "div",
-			className: "actions"
-		},
-		"@container>figure>actions>copy": {
-			tagName: "button",
-			className: "copy"
-		},
-		"@container>figure>actions>edit": {
-			tagName: "button",
-			className: "edit"
-		},
-		"@container>figure>actions>save": {
-			tagName: "button",
-			className: "save"
-		},
-		"@container>figure>actions>custom": {
-			tagName: "button",
-			className: "custom"
-		}
-	};
-	/** Default button text per action type. */
-	var ACTION_LABELS$2 = {
-		copy: "Copy",
-		edit: "Edit",
-		save: "Save",
-		custom: "Run"
-	};
+	/** One glyph class list: `icon` is appended unless the string already carries it. */
+	function glyphClass(icon) {
+		return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+	}
 	/**
 	* Payload normalizer.
 	*
@@ -7561,6 +7506,64 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		if (typeof data.code === "string") return collect(data);
 		return [];
 	}
+	/**
+	* Default shape per key. The root is a real `div` — a code block is not a page section,
+	* and the styles layer gives every `section` page padding. The panel itself is a real
+	* `pre`, so a caller that only knows "this is code" still gets a correct element even
+	* when it overrides the wrapper.
+	*/
+	var DEFAULT_SELECTORS$5 = {
+		"@container": {
+			tagName: "div",
+			className: "code-block"
+		},
+		"@container>figure": {
+			tagName: "figure",
+			className: "frame"
+		},
+		"@container>figure>label": {
+			tagName: "figcaption",
+			className: "label"
+		},
+		"@container>figure>block": {
+			tagName: "pre",
+			className: "paper"
+		},
+		"@container>figure>block>source": {
+			tagName: "code",
+			className: "body"
+		},
+		"@container>figure>description": {
+			tagName: "p",
+			className: "description"
+		},
+		"@container>figure>block>actions": {
+			tagName: "div",
+			className: "actions"
+		},
+		"@container>figure>block>actions>copy": {
+			tagName: "button",
+			className: "copy",
+			icon: "copy file",
+			textContent: "copy"
+		},
+		"@container>figure>block>actions>edit": {
+			tagName: "button",
+			className: "edit",
+			icon: "edit round",
+			textContent: "edit"
+		},
+		"@container>figure>block>actions>save": {
+			tagName: "button",
+			className: "save",
+			icon: "checkmark circle",
+			textContent: "save"
+		},
+		"@container>figure>block>actions>custom": {
+			tagName: "button",
+			className: "custom"
+		}
+	};
 	var _CodeBlockBuilder_brand = /* @__PURE__ */ new WeakSet();
 	var CodeBlockBuilder = class extends Builder$1 {
 		/**
@@ -7611,6 +7614,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				emit: () => {},
 				selectors: DEFAULT_SELECTORS$5,
 				actions: [],
+				copy: false,
+				editable: false,
 				appearance: "normal",
 				color: {}
 			};
@@ -7644,15 +7649,15 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const description = this.render("@container>figure>description", entry);
 					if (description) figure.appendChild(description);
 				}
-				const actions = this.config.actions ?? [];
-				if (actions.length) {
-					const row = this.render("@container>figure>actions", { count: actions.length });
+				const actions = _assertClassBrand(_CodeBlockBuilder_brand, this, _actions).call(this);
+				if (actions.length && block) {
+					const row = this.render("@container>figure>block>actions", { count: actions.length });
 					for (const action of actions) {
-						const key = `@container>figure>actions>${action.type}`;
+						const key = `@container>figure>block>actions>${action.type}`;
 						const button = this.render(key, action);
 						if (button) row?.appendChild(button);
 					}
-					if (row) figure.appendChild(row);
+					if (row) block.appendChild(row);
 				}
 				container?.appendChild(figure);
 			}
@@ -7662,7 +7667,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* Hydration valve. Text and attributes only — `textContent`, never `innerHTML`, so
 		* source that happens to contain markup is printed instead of parsed.
 		*/
-		template(typeKey, el, payload) {
+		template(typeKey, el, payload, props) {
 			switch (typeKey) {
 				case "@container>figure>label":
 					el.textContent = payload?.label ?? "";
@@ -7676,23 +7681,32 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				case "@container>figure>description":
 					el.textContent = payload?.description ?? "";
 					break;
-				case "@container>figure>actions>copy":
-				case "@container>figure>actions>edit":
-				case "@container>figure>actions>save":
-				case "@container>figure>actions>custom": {
+				case "@container>figure>block>actions>copy":
+				case "@container>figure>block>actions>edit":
+				case "@container>figure>block>actions>save":
+				case "@container>figure>block>actions>custom": {
 					const button = el;
 					const type = typeKey.split(">").pop();
-					const label = payload?.label ?? ACTION_LABELS$2[type];
+					const label = payload?.label;
+					const icon = payload?.icon === false ? void 0 : typeof payload?.icon === "string" ? payload.icon : props?.icon;
+					button.textContent = "";
 					button.type = "button";
 					button.dataset.action = type;
-					button.textContent = label;
-					button.title = label;
+					button.title = label ?? type.charAt(0).toUpperCase() + type.slice(1);
+					if (icon) {
+						const glyph = document.createElement("i");
+						glyph.className = glyphClass(String(icon));
+						glyph.setAttribute("aria-hidden", "true");
+						button.appendChild(glyph);
+					}
+					if (label) button.append(document.createTextNode(String(label)));
 					break;
 				}
 			}
 		}
 		/**
-		* Wire the action buttons — one listener per button, resolved against `config.actions`.
+		* Wire the action buttons — one listener per button, resolved against the action set
+		* returned by `#actions()` (declared actions plus the shorthands).
 		*
 		* `edit` / `save` only flip the `contentEditable` attribute on the panel's `<code>`; the
 		* committed text goes back through `textContent`, so nothing is ever parsed as HTML.
@@ -7726,10 +7740,36 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			if (value) container.style.setProperty(token, value);
 		}
 	}
+	/**
+	* The action set actually rendered: `config.actions` plus the `copy` / `editable`
+	* shorthands. A shorthand never duplicates a type the caller already declared, so an
+	* explicit action keeps its own label and handler. Built-in behaviour is wired in
+	* `#runAction`; the shorthand's `onClick` is inert because there is nothing to report.
+	*/
+	function _actions() {
+		const list = [...this.config.actions ?? []];
+		const has = (type) => list.some((entry) => entry.type === type);
+		const inert = () => void 0;
+		if (this.config.copy && !has("copy")) list.push({
+			type: "copy",
+			onClick: inert
+		});
+		if (this.config.editable) {
+			if (!has("edit")) list.push({
+				type: "edit",
+				onClick: inert
+			});
+			if (!has("save")) list.push({
+				type: "save",
+				onClick: inert
+			});
+		}
+		return list;
+	}
 	function _runAction(event, button) {
 		event.preventDefault();
 		const type = button.dataset.action;
-		const action = (this.config.actions ?? []).find((entry) => entry.type === type);
+		const action = _assertClassBrand(_CodeBlockBuilder_brand, this, _actions).call(this).find((entry) => entry.type === type);
 		if (!type || !action || !button.closest("figure")) return;
 		const figure = button.closest("figure");
 		const code = figure.querySelector("code") ?? null;
@@ -10415,6 +10455,18 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "footer",
 						className: "footer"
 					},
+					"@footer>brand": {
+						tagName: "div",
+						className: "brand"
+					},
+					"@footer>brand>header": {
+						tagName: "h2",
+						className: "header"
+					},
+					"@footer>brand>desc": {
+						tagName: "p",
+						className: "desc"
+					},
 					"@footer>row": {
 						tagName: "div",
 						className: "row"
@@ -10422,6 +10474,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					"@footer>row>column": {
 						tagName: "div",
 						className: "column"
+					},
+					"@footer>row>column>logo": {
+						tagName: "img",
+						className: "logo"
 					},
 					"@footer>row>column>header": {
 						tagName: "h2",
@@ -10439,56 +10495,157 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						tagName: "li",
 						className: "item"
 					},
+					"@footer>socials": {
+						tagName: "div",
+						className: "socials"
+					},
+					"@footer>socials>item": {
+						tagName: "a",
+						className: "item"
+					},
+					"@footer>nav": {
+						tagName: "nav",
+						className: "navigations"
+					},
+					"@footer>nav>item": {
+						tagName: "a",
+						className: "link"
+					},
 					"@footer>copyright": {
 						tagName: "div",
 						className: "row bottom"
 					}
 				},
 				namespace: null,
+				appearance: "default",
 				emit: () => {}
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
 		}
 		prepare(data) {
 			const content = data ?? {};
-			const columns = Array.isArray(content.columns) && content.columns.length ? content.columns : content.title || content.description || content.actions ? [{
-				title: content.title,
-				description: content.description,
-				actions: content.actions
-			}] : [];
+			const appearance = this.config.appearance ?? "default";
 			const footer = this.render("@footer", content);
-			if (this.config.useInfo && columns.length) {
+			const contacts = Array.isArray(content.contacts) ? content.contacts : [];
+			const groups = Object.entries(content.navigations ?? {}).filter((entry) => Array.isArray(entry[1]) && entry[1].length > 0);
+			/** One column: any of logo / header / description / list may be absent and is skipped. */
+			const buildColumn = (col) => {
+				const column = this.render("@footer>row>column", col);
+				if (!column) return null;
+				if (col.logo) {
+					const logo = this.render("@footer>row>column>logo", col);
+					if (logo) column.appendChild(logo);
+				}
+				if (col.title) {
+					const header = this.render("@footer>row>column>header", col);
+					if (header) column.appendChild(header);
+				}
+				if (col.description) {
+					const desc = this.render("@footer>row>column>desc", col);
+					if (desc) column.appendChild(desc);
+				}
+				const items = Array.isArray(col.contacts) ? col.contacts : [];
+				if (items.length) {
+					const list = this.render("@footer>row>column>list", col);
+					if (list) {
+						for (const item of items) {
+							const li = this.render("@footer>row>column>list>item", item);
+							if (li) list.appendChild(li);
+						}
+						column.appendChild(list);
+					}
+				}
+				return column;
+			};
+			const appendRow = (columns) => {
+				if (!columns.length) return;
 				const row = this.render("@footer>row", content);
+				if (!row) return;
 				for (const col of columns) {
-					const column = this.render("@footer>row>column", col);
-					if (!column) continue;
-					if (col.title) {
-						const header = this.render("@footer>row>column>header", col);
-						if (header) column.appendChild(header);
-					}
-					if (col.description) {
-						const desc = this.render("@footer>row>column>desc", col);
-						if (desc) column.appendChild(desc);
-					}
-					const actions = Array.isArray(col.actions) ? col.actions : [];
-					if (actions.length) {
-						const list = this.render("@footer>row>column>list", col);
-						if (list) {
-							for (const action of actions) {
-								const item = this.render("@footer>row>column>list>item", action);
-								if (item) list.appendChild(item);
+					const column = buildColumn(col);
+					if (column) row.appendChild(column);
+				}
+				footer?.appendChild(row);
+			};
+			const navColumns = groups.map(([title, links]) => ({
+				title,
+				contacts: links
+			}));
+			if (this.config.useInfo) {
+				if (appearance === "formal") {
+					const columns = [];
+					if (content.logo) columns.push({ logo: content.logo });
+					columns.push(...navColumns);
+					if (contacts.length) columns.push({
+						title: content.contactsTitle ?? "Contact",
+						contacts
+					});
+					appendRow(columns);
+				} else if (appearance === "details") {
+					const columns = [];
+					if (content.logo || content.title || content.description || contacts.length) columns.push({
+						logo: content.logo,
+						title: content.title,
+						description: content.description,
+						contacts
+					});
+					if (Array.isArray(content.columns)) columns.push(...content.columns);
+					columns.push(...navColumns);
+					appendRow(columns);
+				} else if (appearance === "default") {
+					const company = (content.company ?? content.title ?? "").trim();
+					if (company || content.description) {
+						const brand = this.render("@footer>brand", content);
+						if (brand) {
+							if (company) {
+								const header = this.render("@footer>brand>header", {
+									...content,
+									title: company
+								});
+								if (header) brand.appendChild(header);
 							}
-							column.appendChild(list);
+							if (content.description) {
+								const desc = this.render("@footer>brand>desc", content);
+								if (desc) brand.appendChild(desc);
+							}
+							footer?.appendChild(brand);
 						}
 					}
-					row?.appendChild(column);
 				}
-				if (row) footer?.appendChild(row);
+			}
+			const socials = Array.isArray(content.socials) ? content.socials : [];
+			let socialRow;
+			if (this.config.useInfo && socials.length) {
+				socialRow = this.render("@footer>socials", content);
+				if (socialRow) {
+					for (const social of socials) {
+						const item = this.render("@footer>socials>item", social);
+						if (item) socialRow.appendChild(item);
+					}
+					if (appearance === "details" && groups.length) (this.load("@footer>row")?.lastElementChild)?.appendChild(socialRow);
+					else if (appearance !== "formal") footer?.appendChild(socialRow);
+				}
+			}
+			let nav;
+			if (this.config.useInfo && (appearance === "default" || appearance === "simple") && groups.length) {
+				nav = this.render("@footer>nav", content);
+				if (nav) {
+					for (const [, links] of groups) for (const link of links) {
+						const item = this.render("@footer>nav>item", link);
+						if (item) nav.appendChild(item);
+					}
+					if (appearance === "simple") footer?.appendChild(nav);
+				}
 			}
 			if (this.config.useCopyright) {
 				const row = this.render("@footer>copyright", content);
-				if (row) footer?.appendChild(row);
-			}
+				if (row) {
+					if (socialRow && appearance === "formal") row.appendChild(socialRow);
+					if (nav && appearance === "default") row.appendChild(nav);
+					footer?.appendChild(row);
+				}
+			} else if (socialRow && appearance === "formal") footer?.appendChild(socialRow);
+			else if (nav && appearance === "default") footer?.appendChild(nav);
 			return this.load("@footer");
 		}
 		/**
@@ -10500,8 +10657,43 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			switch (typeKey) {
 				case "@footer":
 					if (payload.id) el.id = payload.id;
-					if (payload.className) el.className = payload.className;
+					if (payload.className) el.classList.add(...String(payload.className).split(/\s+/).filter(Boolean));
+					el.dataset.appearance = this.config.appearance ?? "default";
 					break;
+				case "@footer>brand>header":
+					el.textContent = payload.title || payload.header || "";
+					break;
+				case "@footer>brand>desc":
+					el.textContent = payload.description || "";
+					break;
+				case "@footer>nav>item": {
+					const a = el;
+					a.href = resolveHref(payload.href ?? payload.value);
+					a.textContent = String(payload.label ?? payload.value ?? payload.href ?? "");
+					break;
+				}
+				case "@footer>row>column>logo": {
+					const logo = el;
+					logo.src = String(payload.logo ?? "");
+					logo.alt = String(payload.title ?? "");
+					logo.loading = "lazy";
+					logo.decoding = "async";
+					break;
+				}
+				case "@footer>socials>item": {
+					const a = el;
+					a.href = resolveHref(payload.href ?? payload.value);
+					const label = String(payload.label ?? payload.title ?? payload.value ?? "");
+					if (label) a.setAttribute("aria-label", label);
+					if (payload.title) a.title = String(payload.title);
+					if (payload.icon) {
+						const icon = document.createElement("i");
+						icon.className = `${payload.icon} icon`;
+						icon.setAttribute("aria-hidden", "true");
+						a.appendChild(icon);
+					} else if (label) a.textContent = label;
+					break;
+				}
 				case "@footer>row>column>header":
 					el.textContent = payload.title || payload.header || "";
 					break;
@@ -10513,8 +10705,15 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (payload.id) a.id = payload.id;
 					if (payload.className) a.className = payload.className;
 					a.href = resolveHref(payload.href ?? payload.value);
-					const value = payload.value ?? payload.href;
-					a.textContent = [payload.label, value].filter(Boolean).join(" ").trim();
+					const label = payload.label ?? payload.value ?? payload.href ?? "";
+					a.textContent = String(label);
+					if (label) a.title = String(label);
+					if (payload.icon) {
+						const icon = document.createElement("i");
+						icon.className = `${payload.icon} icon`;
+						icon.setAttribute("aria-hidden", "true");
+						a.prepend(icon);
+					}
 					el.appendChild(a);
 					break;
 				}
@@ -10546,10 +10745,15 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			columns: [{
 				title: "Product",
 				description: "Built for teams",
-				actions: [{
+				contacts: [{
 					label: "Docs",
 					href: "#docs"
 				}]
+			}],
+			socials: [{
+				icon: "instagram logo",
+				label: "Instagram",
+				href: "https://instagram.com"
 			}],
 			copyright: "© 2026 AIO"
 		}
@@ -10592,7 +10796,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	};
 	// packages/components/input/dist/Dropdown/Dropdown.js
 	var _state$1 = /* @__PURE__ */ new WeakMap();
-	var DropdownBuilder$1 = class extends Builder$1 {
+	var DropdownBuilder$1 = class DropdownBuilder$1 extends Builder$1 {
 		constructor(config) {
 			super();
 			_defineProperty(this, "builderId", "dropdown");
@@ -10616,6 +10820,14 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					"@dropdown": {
 						tagName: "div",
 						className: "dropdown"
+					},
+					"@dropdown>icon": {
+						tagName: "i",
+						className: "icon",
+						attrs: {
+							"aria-hidden": "true",
+							hidden: ""
+						}
 					},
 					"@dropdown>label": {
 						tagName: "label",
@@ -10675,20 +10887,43 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
 		}
+		/** One glyph class list: `icon` is appended unless the string already carries it. */
+		static glyphClass(icon) {
+			return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+		}
+		/** `<i class="… icon" aria-hidden="true">` — the one way this builder draws a glyph. */
+		static glyph(icon) {
+			const el = document.createElement("i");
+			el.className = DropdownBuilder$1.glyphClass(icon);
+			el.setAttribute("aria-hidden", "true");
+			return el;
+		}
 		template(typeKey, el, payload) {
 			switch (typeKey) {
 				case "@dropdown":
 					el.dataset.style = this.config.style || "select";
+					const selected = !this.multiple && payload?.value != null ? payload?.options?.find((option) => String(option.id) === String(payload.value) || option.label === String(payload.value)) : void 0;
+					const icon = this.render("@dropdown>icon", selected ?? null);
 					const hidden = this.render("@dropdown>hidden", payload);
 					const input = this.render("@dropdown>input", payload);
 					const options = this.config.style === "datalist" ? this.render("@dropdown>list", payload?.options || []) : this.render("@dropdown>menu", payload?.options || []);
 					const tags = this.render("@dropdown>tags", payload?.selectedMultiItems || []);
 					el.append(...[
+						icon,
 						tags,
 						input,
 						hidden,
 						options
 					].filter(Boolean));
+					break;
+				case "@dropdown>icon":
+					if (payload?.icon) {
+						el.className = DropdownBuilder$1.glyphClass(payload.icon);
+						el.removeAttribute("hidden");
+					} else {
+						el.className = "icon";
+						el.setAttribute("hidden", "");
+					}
 					break;
 				case "@dropdown>input":
 					if (payload?.id) el.id = String(payload.id);
@@ -10752,13 +10987,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						el.setAttribute("data-label", String(payload.label));
 						if (payload.icon) {
 							el.setAttribute("data-icon", payload.icon);
-							const icon = document.createElement("i");
-							icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-							icon.setAttribute("aria-hidden", "true");
 							const text = document.createElement("span");
 							text.className = "text";
 							text.textContent = payload.label;
-							el.append(icon, text);
+							el.append(DropdownBuilder$1.glyph(payload.icon), text);
 						} else el.textContent = payload.label;
 					}
 					break;
@@ -10769,12 +11001,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					}
 					break;
 				case "@dropdown>tags>item": if (payload) {
-					if (payload.icon) {
-						const icon = document.createElement("i");
-						icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-						icon.setAttribute("aria-hidden", "true");
-						el.append(icon);
-					}
+					if (payload.icon) el.append(DropdownBuilder$1.glyph(payload.icon));
 					const text = document.createElement("span");
 					text.className = "text";
 					text.textContent = payload.label;
@@ -10827,6 +11054,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state$1, this).value = "";
 					const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hid) hid.value = "";
+					this.setControlIcon(input.closest(".dropdown"), null);
 					if (this.config.onSelect) this.config.onSelect("", null);
 					this.emitChange(hid ?? input, prevValue);
 					return;
@@ -10837,6 +11065,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state$1, this).value = "";
 					const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hid) hid.value = "";
+					this.setControlIcon(input.closest(".dropdown"), null);
 					if (this.config.onSelect) this.config.onSelect("", null);
 					this.emitChange(hid ?? input, prevValue);
 					this.renderOptions(datalist);
@@ -10982,6 +11211,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (hidden) hidden.value = id;
 					input.value = label;
 					_classPrivateFieldGet2(_state$1, this).keyword = "";
+					this.setControlIcon(input.closest(".dropdown"), item.getAttribute("data-icon"));
 					if (this.config.onSelect) this.config.onSelect(label, id);
 					close();
 				}
@@ -11064,6 +11294,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state$1, this).value = selectedId;
 					const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hidden) hidden.value = selectedId;
+					this.setControlIcon(input.closest(".dropdown"), matchedOption.getAttribute("data-icon"));
 					if (this.config.onSelect) this.config.onSelect(value, selectedId);
 				}
 				if (this.multiple) this.renderOptions(datalist);
@@ -11116,6 +11347,24 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		renderTags(tagsContainerEl) {
 			tagsContainerEl.innerHTML = "";
 			this.template("@dropdown>tags", tagsContainerEl, _classPrivateFieldGet2(_state$1, this).selectedMultiItems);
+		}
+		/**
+		* Mirrors the picked option's glyph into the closed control.
+		*
+		* `@dropdown>icon` is one `<i>` rendered first inside `.dropdown`; this swaps its class
+		* set and hides it again when the option carries no glyph. Multi mode never calls it —
+		* each badge owns its own icon — so the control stays clean there.
+		*/
+		setControlIcon(control, icon) {
+			const el = control?.querySelector(":scope > i.icon");
+			if (!el) return;
+			if (!icon) {
+				el.className = "icon";
+				el.setAttribute("hidden", "");
+				return;
+			}
+			el.className = DropdownBuilder$1.glyphClass(icon);
+			el.removeAttribute("hidden");
 		}
 		renderInputState(inputEl) {
 			inputEl.classList.toggle("loading", _classPrivateFieldGet2(_state$1, this).isLoading);
@@ -13588,32 +13837,32 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			tagName: "span",
 			className: "label"
 		},
-		"@picker>panel": {
+		"@picker>menu": {
 			tagName: "div",
-			className: "panel"
+			className: "menu"
 		},
-		"@picker>panel>search": {
+		"@picker>menu>search": {
 			tagName: "input",
 			className: "search"
 		},
-		"@picker>panel>grid": {
+		"@picker>menu>grid": {
 			tagName: "div",
 			className: "grid"
 		},
-		"@picker>panel>grid>option": {
+		"@picker>menu>grid>option": {
 			tagName: "button",
 			className: "cell",
 			attrs: { type: "button" }
 		},
-		"@picker>panel>grid>option>preview": {
+		"@picker>menu>grid>option>preview": {
 			tagName: "span",
 			className: "preview"
 		},
-		"@picker>panel>grid>option>name": {
+		"@picker>menu>grid>option>name": {
 			tagName: "span",
 			className: "name"
 		},
-		"@picker>panel>empty": {
+		"@picker>menu>empty": {
 			tagName: "p",
 			className: "empty"
 		},
@@ -13700,7 +13949,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				expanded: false,
 				searchable: true,
 				columns: 6,
-				placeholder: "Pilih…"
+				placeholder: "Choose…"
 			}, config);
 		}
 		/** The selection as plain strings — what the hidden input and the form see. */
@@ -13731,7 +13980,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				_classPrivateFieldSet2(_trigger$1, this, trigger);
 				root.appendChild(trigger);
 			}
-			const panel = this.render("@picker>panel", data);
+			const panel = this.render("@picker>menu", data);
 			_classPrivateFieldSet2(_panel$1, this, panel);
 			if (!this.config.expanded && _classPrivateFieldGet2(_trigger$1, this)) {
 				panel.setAttribute("popover", "manual");
@@ -13740,28 +13989,28 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				panel.style.setProperty("position-anchor", anchor);
 			}
 			if (this.config.searchable) {
-				const search = this.render("@picker>panel>search", data);
+				const search = this.render("@picker>menu>search", data);
 				search.type = "search";
-				search.placeholder = "Filter…";
+				search.placeholder = "Search here…";
 				search.setAttribute("aria-label", `${data.title ?? "Pilihan"}: filter`);
 				_classPrivateFieldSet2(_search$1, this, search);
 				panel.appendChild(search);
 			}
-			const grid = this.render("@picker>panel>grid", data);
+			const grid = this.render("@picker>menu>grid", data);
 			for (const option of _classPrivateFieldGet2(_options$1, this)) {
-				const cell = this.render("@picker>panel>grid>option", option);
+				const cell = this.render("@picker>menu>grid>option", option);
 				cell.dataset.value = option.value;
 				cell.setAttribute("role", "option");
-				const visual = this.render("@picker>panel>grid>option>preview", option);
-				const name = this.render("@picker>panel>grid>option>name", option);
+				const visual = this.render("@picker>menu>grid>option>preview", option);
+				const name = this.render("@picker>menu>grid>option>name", option);
 				visual.appendChild(_assertClassBrand(_PickerBuilder_brand$1, this, _visual$1).call(this, option));
 				cell.append(visual, name);
 				if (option.label || option.value) cell.title = option.label ?? option.value;
 				_classPrivateFieldGet2(_cells$1, this).set(option.value, cell);
 				grid.appendChild(cell);
 			}
-			const empty = this.render("@picker>panel>empty", data);
-			empty.textContent = "Tidak ada pilihan.";
+			const empty = this.render("@picker>menu>empty", data);
+			empty.textContent = "No item found.";
 			empty.hidden = true;
 			_classPrivateFieldSet2(_empty$1, this, empty);
 			panel.append(grid, empty);
@@ -13781,10 +14030,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					el.dataset.expanded = String(this.config.expanded);
 					el.style.setProperty("--picker-columns", String(this.config.columns));
 					break;
-				case "@picker>panel>grid>option>name":
+				case "@picker>menu>grid>option>name":
 					el.textContent = payload?.label ?? payload?.value ?? "";
 					break;
-				case "@picker>panel>grid>option>preview": {
+				case "@picker>menu>grid>option>preview": {
 					const option = payload;
 					if (option?.label) el.setAttribute("aria-label", option.label);
 					el.setAttribute("aria-hidden", "true");
@@ -23854,7 +24103,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	};
 	// packages/components/input/Dropdown/Dropdown.ts
 	var _state = /* @__PURE__ */ new WeakMap();
-	var DropdownBuilder = class extends Builder$1 {
+	var DropdownBuilder = class DropdownBuilder extends Builder$1 {
 		constructor(config) {
 			super();
 			_defineProperty(this, "builderId", "dropdown");
@@ -23878,6 +24127,14 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					"@dropdown": {
 						tagName: "div",
 						className: "dropdown"
+					},
+					"@dropdown>icon": {
+						tagName: "i",
+						className: "icon",
+						attrs: {
+							"aria-hidden": "true",
+							hidden: ""
+						}
 					},
 					"@dropdown>label": {
 						tagName: "label",
@@ -23937,20 +24194,43 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
 		}
+		/** One glyph class list: `icon` is appended unless the string already carries it. */
+		static glyphClass(icon) {
+			return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+		}
+		/** `<i class="… icon" aria-hidden="true">` — the one way this builder draws a glyph. */
+		static glyph(icon) {
+			const el = document.createElement("i");
+			el.className = DropdownBuilder.glyphClass(icon);
+			el.setAttribute("aria-hidden", "true");
+			return el;
+		}
 		template(typeKey, el, payload) {
 			switch (typeKey) {
 				case "@dropdown":
 					el.dataset.style = this.config.style || "select";
+					const selected = !this.multiple && payload?.value != null ? (payload?.options)?.find((option) => String(option.id) === String(payload.value) || option.label === String(payload.value)) : void 0;
+					const icon = this.render("@dropdown>icon", selected ?? null);
 					const hidden = this.render("@dropdown>hidden", payload);
 					const input = this.render("@dropdown>input", payload);
 					const options = this.config.style === "datalist" ? this.render("@dropdown>list", payload?.options || []) : this.render("@dropdown>menu", payload?.options || []);
 					const tags = this.render("@dropdown>tags", payload?.selectedMultiItems || []);
 					el.append(...[
+						icon,
 						tags,
 						input,
 						hidden,
 						options
 					].filter(Boolean));
+					break;
+				case "@dropdown>icon":
+					if (payload?.icon) {
+						el.className = DropdownBuilder.glyphClass(payload.icon);
+						el.removeAttribute("hidden");
+					} else {
+						el.className = "icon";
+						el.setAttribute("hidden", "");
+					}
 					break;
 				case "@dropdown>input":
 					if (payload?.id) el.id = String(payload.id);
@@ -24014,13 +24294,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						el.setAttribute("data-label", String(payload.label));
 						if (payload.icon) {
 							el.setAttribute("data-icon", payload.icon);
-							const icon = document.createElement("i");
-							icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-							icon.setAttribute("aria-hidden", "true");
 							const text = document.createElement("span");
 							text.className = "text";
 							text.textContent = payload.label;
-							el.append(icon, text);
+							el.append(DropdownBuilder.glyph(payload.icon), text);
 						} else el.textContent = payload.label;
 					}
 					break;
@@ -24031,12 +24308,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					}
 					break;
 				case "@dropdown>tags>item": if (payload) {
-					if (payload.icon) {
-						const icon = document.createElement("i");
-						icon.className = /(^|\s)icon(\s|$)/.test(payload.icon) ? payload.icon : `${payload.icon} icon`;
-						icon.setAttribute("aria-hidden", "true");
-						el.append(icon);
-					}
+					if (payload.icon) el.append(DropdownBuilder.glyph(payload.icon));
 					const text = document.createElement("span");
 					text.className = "text";
 					text.textContent = payload.label;
@@ -24089,6 +24361,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state, this).value = "";
 					const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hid) hid.value = "";
+					this.setControlIcon(input.closest(".dropdown"), null);
 					if (this.config.onSelect) this.config.onSelect("", null);
 					this.emitChange(hid ?? input, prevValue);
 					return;
@@ -24099,6 +24372,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state, this).value = "";
 					const hid = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hid) hid.value = "";
+					this.setControlIcon(input.closest(".dropdown"), null);
 					if (this.config.onSelect) this.config.onSelect("", null);
 					this.emitChange(hid ?? input, prevValue);
 					this.renderOptions(datalist);
@@ -24244,6 +24518,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (hidden) hidden.value = id;
 					input.value = label;
 					_classPrivateFieldGet2(_state, this).keyword = "";
+					this.setControlIcon(input.closest(".dropdown"), item.getAttribute("data-icon"));
 					if (this.config.onSelect) this.config.onSelect(label, id);
 					close();
 				}
@@ -24326,6 +24601,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					_classPrivateFieldGet2(_state, this).value = selectedId;
 					const hidden = input.closest(".dropdown")?.querySelector("input[type='hidden']");
 					if (hidden) hidden.value = selectedId;
+					this.setControlIcon(input.closest(".dropdown"), matchedOption.getAttribute("data-icon"));
 					if (this.config.onSelect) this.config.onSelect(value, selectedId);
 				}
 				if (this.multiple) this.renderOptions(datalist);
@@ -24378,6 +24654,24 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		renderTags(tagsContainerEl) {
 			tagsContainerEl.innerHTML = "";
 			this.template("@dropdown>tags", tagsContainerEl, _classPrivateFieldGet2(_state, this).selectedMultiItems);
+		}
+		/**
+		* Mirrors the picked option's glyph into the closed control.
+		*
+		* `@dropdown>icon` is one `<i>` rendered first inside `.dropdown`; this swaps its class
+		* set and hides it again when the option carries no glyph. Multi mode never calls it —
+		* each badge owns its own icon — so the control stays clean there.
+		*/
+		setControlIcon(control, icon) {
+			const el = control?.querySelector(":scope > i.icon");
+			if (!el) return;
+			if (!icon) {
+				el.className = "icon";
+				el.setAttribute("hidden", "");
+				return;
+			}
+			el.className = DropdownBuilder.glyphClass(icon);
+			el.removeAttribute("hidden");
 		}
 		renderInputState(inputEl) {
 			inputEl.classList.toggle("loading", _classPrivateFieldGet2(_state, this).isLoading);
@@ -26835,32 +27129,32 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			tagName: "span",
 			className: "label"
 		},
-		"@picker>panel": {
+		"@picker>menu": {
 			tagName: "div",
-			className: "panel"
+			className: "menu"
 		},
-		"@picker>panel>search": {
+		"@picker>menu>search": {
 			tagName: "input",
 			className: "search"
 		},
-		"@picker>panel>grid": {
+		"@picker>menu>grid": {
 			tagName: "div",
 			className: "grid"
 		},
-		"@picker>panel>grid>option": {
+		"@picker>menu>grid>option": {
 			tagName: "button",
 			className: "cell",
 			attrs: { type: "button" }
 		},
-		"@picker>panel>grid>option>preview": {
+		"@picker>menu>grid>option>preview": {
 			tagName: "span",
 			className: "preview"
 		},
-		"@picker>panel>grid>option>name": {
+		"@picker>menu>grid>option>name": {
 			tagName: "span",
 			className: "name"
 		},
-		"@picker>panel>empty": {
+		"@picker>menu>empty": {
 			tagName: "p",
 			className: "empty"
 		},
@@ -26947,7 +27241,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				expanded: false,
 				searchable: true,
 				columns: 6,
-				placeholder: "Pilih…"
+				placeholder: "Choose…"
 			}, config);
 		}
 		/** The selection as plain strings — what the hidden input and the form see. */
@@ -26978,7 +27272,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				_classPrivateFieldSet2(_trigger, this, trigger);
 				root.appendChild(trigger);
 			}
-			const panel = this.render("@picker>panel", data);
+			const panel = this.render("@picker>menu", data);
 			_classPrivateFieldSet2(_panel, this, panel);
 			if (!this.config.expanded && _classPrivateFieldGet2(_trigger, this)) {
 				panel.setAttribute("popover", "manual");
@@ -26987,28 +27281,28 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				panel.style.setProperty("position-anchor", anchor);
 			}
 			if (this.config.searchable) {
-				const search = this.render("@picker>panel>search", data);
+				const search = this.render("@picker>menu>search", data);
 				search.type = "search";
-				search.placeholder = "Filter…";
+				search.placeholder = "Search here…";
 				search.setAttribute("aria-label", `${data.title ?? "Pilihan"}: filter`);
 				_classPrivateFieldSet2(_search, this, search);
 				panel.appendChild(search);
 			}
-			const grid = this.render("@picker>panel>grid", data);
+			const grid = this.render("@picker>menu>grid", data);
 			for (const option of _classPrivateFieldGet2(_options, this)) {
-				const cell = this.render("@picker>panel>grid>option", option);
+				const cell = this.render("@picker>menu>grid>option", option);
 				cell.dataset.value = option.value;
 				cell.setAttribute("role", "option");
-				const visual = this.render("@picker>panel>grid>option>preview", option);
-				const name = this.render("@picker>panel>grid>option>name", option);
+				const visual = this.render("@picker>menu>grid>option>preview", option);
+				const name = this.render("@picker>menu>grid>option>name", option);
 				visual.appendChild(_assertClassBrand(_PickerBuilder_brand, this, _visual).call(this, option));
 				cell.append(visual, name);
 				if (option.label || option.value) cell.title = option.label ?? option.value;
 				_classPrivateFieldGet2(_cells, this).set(option.value, cell);
 				grid.appendChild(cell);
 			}
-			const empty = this.render("@picker>panel>empty", data);
-			empty.textContent = "Tidak ada pilihan.";
+			const empty = this.render("@picker>menu>empty", data);
+			empty.textContent = "No item found.";
 			empty.hidden = true;
 			_classPrivateFieldSet2(_empty, this, empty);
 			panel.append(grid, empty);
@@ -27028,10 +27322,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					el.dataset.expanded = String(this.config.expanded);
 					el.style.setProperty("--picker-columns", String(this.config.columns));
 					break;
-				case "@picker>panel>grid>option>name":
+				case "@picker>menu>grid>option>name":
 					el.textContent = payload?.label ?? payload?.value ?? "";
 					break;
-				case "@picker>panel>grid>option>preview": {
+				case "@picker>menu>grid>option>preview": {
 					const option = payload;
 					if (option?.label) el.setAttribute("aria-label", option.label);
 					el.setAttribute("aria-hidden", "true");
@@ -30476,9 +30770,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						const img = document.createElement("img");
 						img.src = payload.src;
 						img.alt = payload.label || "logo";
-						img.className = "brand-image";
+						img.className = "logo";
 						el.appendChild(img);
 					} else if (payload?.label) el.textContent = payload.label;
+					if (payload.title) el.title = payload.title;
 					if (payload?.icon) {
 						const icon = this.render("@menu>item>icon", payload.icon);
 						el.appendChild(icon);
@@ -30499,6 +30794,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					for (const action of actions) {
 						const link = this.render("@menu>item>link", action);
 						if (link) {
+							if (action.title) link.title = action.title;
 							link.classList.add("item");
 							el.appendChild(link);
 						}
@@ -31535,7 +31831,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	* const form = new FormBuilder({ modules: new ModuleLoader("form", definitions) });
 	*/
 	async function resolveModuleDefinitions(refs, options = {}) {
-		const load = options.import ?? ((specifier) => import(specifier));
+		const load = options.import ?? ((specifier) => import(
+			/* @vite-ignore */
+			specifier
+));
 		return (await Promise.all(refs.map(async (ref) => {
 			if (!ref.export) throw new RegistryError$1("INVALID_DEFINITION", `Module ref "${ref.id}" names no "export". A ref must say which symbol it wants (for example export: "validationFormAdapter") — this resolver does not guess.`, {
 				scope: "module-loader",
@@ -33329,11 +33628,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					el.style.minHeight = this.config.minHeight;
 					if (this.config.container instanceof HTMLElement) el.id = this.config.container.id || el.id;
 					const fragment = document.createDocumentFragment();
-					const spinner = this.render("@tab>spinner", null);
-					if (spinner) fragment.appendChild(spinner);
 					let menuElement = null;
 					if (payload.menu && Array.isArray(payload.menu)) menuElement = this.render("@tab>menu", payload.menu);
 					const bodyElement = this.render("@tab>body", _classPrivateFieldGet2(_items, this));
+					const spinner = this.render("@tab>spinner", null);
+					if (spinner) bodyElement.appendChild(spinner);
 					let footerElement = null;
 					if (payload.footer) footerElement = this.render("@tab>footer", payload.footer);
 					if (this.config.menuPosition === "bottom") {
@@ -36827,7 +37126,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	}
 	// temp/bundle/entry.js
 	var AioUI = {
-		version: "0.3.0",
+		version: "0.3.1",
 		packages: {
 			accordion: accordion_exports,
 			animations: animations_exports,

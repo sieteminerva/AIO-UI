@@ -101,6 +101,17 @@
   --app-status-info: light-dark(#1a6fb5, #4aa3e8);
   --app-status-info-fill: light-dark(rgba(33, 133, 208, 0.854), rgba(33, 133, 208, 0.72));
 
+  /* UI-state colours for a control that is not "normal" (distinct from the four status
+     tones above). `invalid` deliberately reads as the WARNING hue, so a failed check is
+     amber while a hard `error` keeps the red; those two are consumed as-is, no new tokens.
+     `disabled` / `readonly` are alpha layers over the muted surface + accent ink (srgb,
+     alpha only for now), derived here so every theme inherits them — tune the alpha.
+     `--input-invalid-*` in the input layer points straight at `--app-status-warning*`. */
+  --app-status-disabled: color-mix(in srgb, var(--app-text-accent-color) 55%, transparent);
+  --app-status-disabled-surface: color-mix(in srgb, var(--app-surface-muted) 70%, transparent);
+  --app-status-readonly: color-mix(in srgb, var(--app-text-accent-color) 70%, transparent);
+  --app-status-readonly-surface: color-mix(in srgb, var(--app-surface-muted) 45%, transparent);
+
   /* Foreground for text and icons that sit on a solid brand fill.
      Picked by WCAG contrast against the fill, never by taste:
        primary #925408 → white 6.0:1 (dark text only 3.0:1)

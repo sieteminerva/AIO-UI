@@ -24,7 +24,10 @@ import { RegistryError } from "@aio-ui/core";
  * const form = new FormBuilder({ modules: new ModuleLoader("form", definitions) });
  */
 export async function resolveModuleDefinitions(refs, options = {}) {
-    const load = options.import ?? ((specifier) => import(specifier));
+    // The default importer is the host's, not the bundler's: a ref carries a runtime
+    // specifier (`@aio-ui/form/validation-adapter`), resolved by an import map or a CDN shim
+    // at load time. `@vite-ignore` says exactly that — do not analyse it, leave it as-is.
+    const load = options.import ?? ((specifier) => import(/* @vite-ignore */ specifier));
     // Step 1: Import in parallel, then pick the named symbol — one failed ref must not hide another.
     const resolved = await Promise.all(refs.map(async (ref) => {
         if (!ref.export) {

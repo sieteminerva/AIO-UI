@@ -192,6 +192,8 @@ fieldset .controls button,
 fieldset button.controls {
   padding: 6px 1em;
   font-size: var(--input-font-size, 0.75rem);
+  letter-spacing: 0.015rem;
+  text-transform: uppercase;
   font-weight: 400;
   cursor: pointer;
   transition:
@@ -204,17 +206,23 @@ fieldset button.controls {
   gap: 0.35em;
   border-radius: 0; /* Reset default radius */
 
-  color: color-mix(in srgb, var(--input-text-color) 20%, var(--app-surface-strong) 70%);
-  border: 1px solid var(--input-accent-color);
+  color: color-mix(in srgb, var(--input-accent-color) 25%, var(--input-paper));
+  border: 1px solid var(--input-border-color);
+  border-bottom: none;
   background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-primary-color) 5%);
 
   /* Recolour only — never re-declare the `border` shorthand here. A joined set drops the
      `border-right` of any button that has a neighbour; re-adding the shorthand (1px) on
      hover restored that width and grew the row by a pixel, which is what shifted it. */
   &:hover {
-    color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+    color: color-mix(
+      in srgb,
+      light-dark(var(--app-surface-strong, white), var(--input-text-color)) 85%,
+      var(--input-text-color) 30%
+    );
+
     background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-paper-soft));
-    border-color: var(--input-primary-color) !important;
+    border-color: var(--input-border-color);
   }
 
   &:active {
@@ -259,20 +267,22 @@ fieldset,
     z-index: 1;
     display: inline-flex;
 
-    /* Same join as a right-hand `.field.actions` set, so the group reads as one control:
-       round the outer LEFT (first) and RIGHT (last) corners, and drop only the RIGHT
-       border of a button that still has a neighbour. One hairline per seam, and no button
-       changes width between resting and hover, so the row never shifts. */
-    & button:not([hidden]):first-child {
-      border-top-left-radius: var(--input-border-radius, 4px);
-      border-bottom-left-radius: 0;
-    }
-    & button:not([hidden]):has(~ button:not([hidden])) {
-      border-right: none;
-    }
-    & button:not([hidden]):not(:has(~ button:not([hidden]))) {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: var(--input-border-radius, 4px);
+    & button {
+      /* Same join as a right-hand `.field.actions` set, so the group reads as one control:
+         round the outer LEFT (first) and RIGHT (last) corners, and drop only the RIGHT
+         border of a button that still has a neighbour. One hairline per seam, and no button
+         changes width between resting and hover, so the row never shifts. */
+      &:not([hidden]):first-child {
+        border-top-left-radius: var(--input-border-radius, 4px);
+        border-bottom-left-radius: 0;
+      }
+      &:not([hidden]):has(~ button:not([hidden])) {
+        border-right: none;
+      }
+      &:not([hidden]):not(:has(~ button:not([hidden]))) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: var(--input-border-radius, 4px);
+      }
     }
   }
 }
@@ -313,19 +323,17 @@ fieldset,
   &:has(.dropdown[data-style]:has(> input:disabled)) {
     cursor: not-allowed;
     opacity: 0.6;
-    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
+    background-color: var(--input-disabled-background-color);
   }
 
-  /* Read-only — same shape, no edit affordance. A fill mixed from `--input-background-color`
-     is invisible when that token is `transparent` (the dark themes) and `--app-surface-muted`
-     matches the card, so the tint is built from the INK instead: `--app-text-color` always
-     contrasts its surface, in both modes. The control also dims, so the state reads at a
-     glance without relying on a lucky surface. */
+  /* Read-only — same shape, no edit affordance. The tint comes from the shared
+     `--input-readonly-*` tokens (alpha over the muted surface), and the control also dims
+     so the state reads at a glance without relying on a lucky surface. */
   &:has(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea)[readonly],
   &:has(.dropdown[data-style]:has(> input[readonly])) {
     cursor: default;
     opacity: 0.55;
-    background-color: color-mix(in srgb, var(--app-text-color) 10%, transparent);
+    background-color: var(--input-readonly-background-color);
     border-color: var(--input-text-color-light);
   }
 
@@ -334,14 +342,18 @@ fieldset,
     opacity: 0.6;
   }
 
-  /* Error / invalid — the host's `data-error`, a native `:invalid` control and an `.error`
-     message child share one tint; the `.dropdown` frame is included because that is where
-     a select-style control draws its box. */
+  /* Error / invalid — `data-error` and an `.error` message child read as the hard error
+     red; a native `:invalid` control reads as the amber warning tint instead. The
+     `.dropdown` frame is included because that is where a select-style control draws. */
   &[data-error] :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea),
-  &[data-error] .dropdown[data-style],
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+  &[data-error] .dropdown[data-style] {
     border-color: var(--input-error-color);
     background-color: var(--input-error-background-color);
+  }
+
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+    border-color: var(--input-invalid-color);
+    background-color: var(--input-invalid-background-color);
   }
 
   &:has(.error) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea),
@@ -353,8 +365,8 @@ fieldset,
 
   /* The loud state while typing: required + focused + invalid. */
   & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
-    border-color: var(--input-error-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-error-color) 25%, transparent);
+    border-color: var(--input-invalid-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-invalid-color) 25%, transparent);
   }
 
   /* The quiet state: a valid control keeps the brand focus edge. */

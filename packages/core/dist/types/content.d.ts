@@ -39,6 +39,7 @@ export interface iElementProperty {
     type?: "button" | "submit" | "reset" | InputType | InputControlsType;
     /** The element's own ink. Applied as an inline `color`, so it overrides the sheet. */
     color?: string;
+    title?: string;
     onClick?: (event: MouseEvent) => void;
 }
 export interface iHeaderProperty extends iElementProperty {

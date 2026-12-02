@@ -1,184 +1,225 @@
-/* ==========================================================================
-   Code Block (.code-block)
-   One lilac "paper" panel per source snippet: a pill caption, then `pre > code`.
-
-   The paper is a light wash in both modes (`light-dark()`), edged with the app border and
-   inked with the app accent. A caller that needs a different surface retunes one
-   `--code-block-*` token; the panel itself is not a page section.
-   ========================================================================== */
-
 :root,
 [data-theme] {
-  /* Paper. `light-dark()` needs `color-scheme`, which the app shell sets. The tint is
-     mixed with the SOLID surface — `--app-page-background` is a gradient, and `color-mix()`
-     cannot blend a gradient, so mixing with it would make the declaration invalid. */
-  --code-block-paper-tint: light-dark(#e4ddf0, #d5c9ec);
-  --code-block-paper-lite-tint: light-dark(#e9e8eb, #d5c9ec);
+  /* Core Palette Tokens */
+  --code-block-primary: light-dark(#e4ddf0, var(--app-primary-color, #b47828));
+  --code-block-primary-light: light-dark(#e9e8eb, var(--app-primary-color, #b47828));
+  --code-block-accent: var(--app-accent-color, #b47828);
   --code-block-surface: var(--app-surface-strong, #ffffff);
-  --code-block-background: color-mix(in srgb, var(--code-block-paper-tint) 96%, var(--code-block-surface) 50%);
-  --code-block-background-lite: color-mix(in srgb, var(--code-block-paper-lite-tint) 96%, var(--code-block-surface) 50%);
 
-  /* Ink and edges follow the app layer. */
-  --code-block-text-color: var(--app-accent-color, #b47828);
-  --code-block-code-color: var(--code-block-text-color);
-  --code-block-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
-  --code-block-label-background: var(--app-primary-color, #b47828);
-  --code-block-label-color: var(--app-text-on-accent, #1a140e);
+  /* Derived Surface & Ink Tokens */
+  --code-block-background: color-mix(in srgb, var(--code-block-primary) 56%, var(--code-block-surface) 70%);
+  --code-block-background-light: color-mix(in srgb, var(--code-block-primary-light) 96%, var(--code-block-surface) 50%);
+  --code-block-text-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 55%, var(--code-block-primary) 80%);
+  --code-block-border-color: var(--app-border-color, color-mix(in srgb, var(--code-block-accent) 30%, transparent));
   --code-block-description-color: color-mix(in srgb, var(--code-block-text-color) 72%, var(--code-block-surface));
 
-  /* sizing */
-  --code-block-radius: 0;
-  --code-block-label-radius: 0.5em;
-  --code-block-padding: 0.9rem 1rem;
-  --code-block-font-family: ui-monospace, monospace;
-  --code-block-font-size: smaller;
-  --code-block-line-height: 1.5;
-  --code-block-label-font-size: small;
-  --code-block-label-padding: 0.25em 1em;
-  --code-block-gap: 0.5rem;
-  --code-block-label-gap: 0.35rem;
-  --code-block-action-color: color-mix(in srgb, var(--code-block-text-color) 80%, transparent);
-  --code-block-action-hover-color: var(--code-block-text-color);
-  --code-block-action-background: color-mix(in srgb, var(--code-block-text-color) 8%, transparent);
-  --code-block-action-hover-background: color-mix(in srgb, var(--code-block-text-color) 16%, transparent);
-  --code-block-action-padding: 0.3rem 0.6rem;
-  --code-block-action-gap: 0.35rem;
-  --code-block-action-radius: calc(var(--code-block-label-radius) * 0.5);
+  /* Label & State Tokens */
+  --code-block-label-background: color-mix(in srgb, light-dark(#e9e8eb, #2a282e) 15%, var(--code-block-accent, #1a140e) 60%);
+  --code-block-label-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 65%, var(--code-block-text-color, #1a140e) 60%);
   --code-block-edit-outline: 1px solid color-mix(in srgb, var(--code-block-text-color) 45%, transparent);
+  --code-block-border-radius: calc(var(--app-component-border-radius) / 3);
 }
 
-/* Several labelled blocks in one call: they stack, they do not touch. */
 .code-block {
   display: grid;
-  gap: var(--code-block-gap);
+  gap: 0.5rem;
   margin: 0;
-  /* A code block owns its box; it is not a page section, so the styles layer's page
-     padding must not leak in through the root element. */
   padding: 0;
+  font-family: ui-monospace, monospace;
 
-  /* Short, one-line sources (an icon class, a file name). Retune the same tokens the
-     panel already reads, so a compact block keeps the paper and only loses air. */
-  &.compact {
-    --code-block-padding: 0.4rem 0.55rem;
-    --code-block-label-radius: 0.35em;
-    --code-block-font-size: 0.68rem;
-    --code-block-gap: 0.35rem;
-    --code-block-label-gap: 0.2rem;
-    --code-block-label-font-size: 0.6rem;
-    --code-block-label-padding: 0.15em 0.6em;
-    --code-block-action-padding: 0.2rem 0.45rem;
-    --code-block-action-gap: 0.25rem;
-  }
-
-  /* One labelled panel. A Markdown fence is a single panel, so it is the root AND its own
-     frame (`figure.code-block.frame`) instead of nesting one more wrapper. Nested frames
-     lean on the grid gap; the root frame carries the block's outside margin. */
-  & .frame {
+  &.frame,
+  .frame {
     display: grid;
-    gap: var(--code-block-label-gap);
-    margin: 0;
-  }
-
-  &.frame {
-    display: grid;
-    gap: var(--code-block-label-gap);
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.35rem;
     margin-block: 0.5em;
+
+    &:has(.label) {
+      row-gap: 0;
+    }
+
+    /* Hidden by default, revealed on hover / keyboard focus, and kept visible while the
+       panel is in editable mode so `Save` never disappears mid-edit. */
+    .actions {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .actions,
+    &:focus-within .actions,
+    &.editing .actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &.editing .paper {
+      outline: var(--code-block-edit-outline);
+      outline-offset: 2px;
+    }
+
+    /* Editable shorthand: `Edit` swaps to `Save` while editing. Scoped to frames that
+       actually carry both, so a lone `save` (or lone `edit`) keeps its own behaviour. */
+    &:not(.editing):has([data-action="edit"]) .actions [data-action="save"] {
+      display: none;
+    }
+
+    &.editing .actions [data-action="edit"] {
+      display: none;
+    }
   }
 
-  /* A caption sits flush on the panel it names: no gap row above it. */
-  & .frame:has(.label),
-  &.frame:has(.label) {
-    row-gap: 0;
-  }
-
-  & .label {
+  .label {
+    line-height: 1;
     width: max-content;
     margin: 0;
-    padding: var(--code-block-label-padding);
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
+    padding: 0.25em 0.75em;
+    font-size: small;
     font-weight: 100;
     color: var(--code-block-label-color);
     background-color: var(--code-block-label-background);
-    border-start-start-radius: var(--code-block-label-radius);
-    border-start-end-radius: var(--code-block-label-radius);
+    border-radius: var(--code-block-border-radius) var(--code-block-border-radius) 0 0;
   }
 
-  /* The prose note under a panel. */
-  & .description {
+  .description {
     margin: 0 0 0.5em;
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
-    line-height: var(--code-block-line-height);
+    font-size: small;
+    line-height: 1.5;
     color: var(--code-block-description-color);
   }
 
-  & .paper {
+  &:has(.label) .paper {
+    border-top-left-radius: 0;
+  }
+
+  .paper {
+    position: relative;
     margin: 0 0 0.5em;
-    padding: var(--code-block-padding);
+    padding: 0.9rem 1rem;
+    min-width: min-content;
     background: var(--code-block-background);
     color: var(--code-block-text-color);
-    border: 1px solid var(--code-block-border-color);
-    border-radius: var(--code-block-radius);
+    border: 1px solid var(--code-block-label-background);
+    border-radius: var(--code-block-border-radius);
+    font-size: smaller;
+    line-height: 1.5;
     white-space: normal;
     word-spacing: normal;
     word-break: normal;
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-font-size);
-    line-height: var(--code-block-line-height);
     overflow-x: auto;
 
-    /* A quieter paper for a caller that wants the same shape without the lilac. */
     &.lite {
-      background: var(--code-block-background-lite);
+      background: var(--code-block-background-light);
     }
 
-    /* `code` carries no look of its own here: the panel owns the type, the element is
-       the hook a highlighter would decorate. */
-    & .body {
+    .body {
       font: inherit;
-      color: var(--code-block-code-color);
+      color: inherit;
       white-space: pre-wrap;
       scrollbar-width: thin;
-      scrollbar-color: var(--code-block-code-color) transparent;
+      scrollbar-color: var(--code-block-text-color) transparent;
     }
 
-    /* In edit mode the panel itself is the editor: no outline of the browser's own. */
-    & [contenteditable="true"] {
+    [contenteditable="true"] {
       outline: none;
       cursor: text;
     }
   }
 
-  /* Action row. Only rendered when the caller configures `actions`, so a read-only block
-     keeps the exact DOM it always had. */
-  & .actions {
+  .actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
     display: flex;
-    gap: var(--code-block-action-gap);
     justify-content: flex-end;
-  }
+    gap: 0.35rem;
+    padding: 0.25em;
 
-  & .actions button {
-    padding: var(--code-block-action-padding);
-    border: 0;
-    border-radius: var(--code-block-action-radius);
-    background: var(--code-block-action-background);
-    color: var(--code-block-action-color);
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
-    text-transform: uppercase;
-    cursor: pointer;
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.3rem;
+      border: 0;
+      border-radius: var(--code-block-border-radius);
+      background: var(--code-block-accent);
+      color: var(--code-block-label-color, #1a140e);
+      font: inherit;
+      font-size: small;
+      text-transform: uppercase;
+      cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      background: var(--code-block-action-hover-background);
-      color: var(--code-block-action-hover-color);
+      /* An optional glyph rides the same `--icon-size` knob as `i.icon`. */
+      & > .icon {
+        --icon-size: 1.1em;
+        aspect-ratio: 1/1;
+        width: var(--icon-size);
+        flex: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: color-mix(in srgb, var(--code-block-accent) 82%, #ffffff);
+        color: var(--app-text-on-accent, #1a140e);
+      }
     }
   }
 
-  /* The panel being edited: a hairline so it reads as a field, not as paper. */
-  & .frame.editing .paper {
-    outline: var(--code-block-edit-outline);
-    outline-offset: 2px;
+  &:is(.compact) {
+    gap: 0.35rem;
+    row-gap: 0;
+
+    &.frame,
+    .frame {
+      margin: 0;
+    }
+
+    .label {
+      padding: 0.15em 0.6em;
+      font-size: 0.6rem;
+      border-radius: 0.35em 0.35em 0 0;
+    }
+
+    .description {
+      font-size: 0.6rem;
+    }
+
+    .paper {
+      font-size: 0.68rem;
+      min-width: 100px;
+      padding: 0.1rem 0.35rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding-bottom: -6px;
+      /* scrollbar-gutter: stable; */
+      &:hover,
+      &:focus-within {
+        scrollbar-width: thin;
+      }
+    }
+
+    .actions {
+      /* Compact is for one-line sources: the panel is short, so a stacked column of
+         buttons fits its corner better than a wide row, and the padding is tightened. */
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0;
+      gap: 0;
+      button {
+        padding: 0.3rem;
+        font-size: 0.6rem;
+        border-radius: 0;
+        &:is(:hover, :active) {
+          color: var(--code-block-label-color, #1a140e);
+        }
+        &:active {
+          transform: scale(0.98);
+        }
+      }
+    }
   }
 }

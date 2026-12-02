@@ -10,7 +10,7 @@ import type { iBuilderConfig, iBuilderRegistry } from "@aio-ui/core";
 import { Builder } from "@aio-ui/base";
 import type { iModuleDefinition } from "@aio-ui/module-loader";
 import { type iInputAdapter, type iInputModuleContext } from "../InputModuleTypes";
-export type DropdownElementType = "@dropdown" | "@dropdown>label" | "@dropdown>input" | "@dropdown>hidden" | "@dropdown>list" | "@dropdown>list>option" | "@dropdown>menu" | "@dropdown>menu>item" | "@dropdown>menu>empty" | "@dropdown>tags" | "@dropdown>tags>item";
+export type DropdownElementType = "@dropdown" | "@dropdown>icon" | "@dropdown>label" | "@dropdown>input" | "@dropdown>hidden" | "@dropdown>list" | "@dropdown>list>option" | "@dropdown>menu" | "@dropdown>menu>item" | "@dropdown>menu>empty" | "@dropdown>tags" | "@dropdown>tags>item";
 export interface iDropdownOption {
     id: string | number;
     label: string;
@@ -68,6 +68,10 @@ export declare class DropdownBuilder extends Builder<DropdownElementType, iDropd
     /** Set from `content.multiple` on every prepare: one field, one schema object. */
     private multiple;
     constructor(config: Partial<iDropdownConfig>);
+    /** One glyph class list: `icon` is appended unless the string already carries it. */
+    private static glyphClass;
+    /** `<i class="… icon" aria-hidden="true">` — the one way this builder draws a glyph. */
+    private static glyph;
     protected template(typeKey: DropdownElementType, el: HTMLElement, payload?: any): void;
     prepare(content: any, _config?: Required<iDropdownConfig> | undefined): HTMLElement;
     initialize(el?: HTMLElement, _payload?: any, _context?: any): void;
@@ -79,6 +83,14 @@ export declare class DropdownBuilder extends Builder<DropdownElementType, iDropd
     renderOptions(listEl: HTMLElement): void;
     private renderLocalOptions;
     renderTags(tagsContainerEl: HTMLDivElement): void;
+    /**
+     * Mirrors the picked option's glyph into the closed control.
+     *
+     * `@dropdown>icon` is one `<i>` rendered first inside `.dropdown`; this swaps its class
+     * set and hides it again when the option carries no glyph. Multi mode never calls it —
+     * each badge owns its own icon — so the control stays clean there.
+     */
+    private setControlIcon;
     private renderInputState;
     /**
      * 🔔 Event `change` BAWAAN (default) — meniru semantik <select>/<input> native:

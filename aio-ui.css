@@ -101,6 +101,17 @@
   --app-status-info: light-dark(#1a6fb5, #4aa3e8);
   --app-status-info-fill: light-dark(rgba(33, 133, 208, 0.854), rgba(33, 133, 208, 0.72));
 
+  /* UI-state colours for a control that is not "normal" (distinct from the four status
+     tones above). `invalid` deliberately reads as the WARNING hue, so a failed check is
+     amber while a hard `error` keeps the red; those two are consumed as-is, no new tokens.
+     `disabled` / `readonly` are alpha layers over the muted surface + accent ink (srgb,
+     alpha only for now), derived here so every theme inherits them — tune the alpha.
+     `--input-invalid-*` in the input layer points straight at `--app-status-warning*`. */
+  --app-status-disabled: color-mix(in srgb, var(--app-text-accent-color) 55%, transparent);
+  --app-status-disabled-surface: color-mix(in srgb, var(--app-surface-muted) 70%, transparent);
+  --app-status-readonly: color-mix(in srgb, var(--app-text-accent-color) 70%, transparent);
+  --app-status-readonly-surface: color-mix(in srgb, var(--app-surface-muted) 45%, transparent);
+
   /* Foreground for text and icons that sit on a solid brand fill.
      Picked by WCAG contrast against the fill, never by taste:
        primary #925408 → white 6.0:1 (dark text only 3.0:1)
@@ -294,7 +305,7 @@ section {
 }
 
 /* ─── Cards (Feature, Trust, Generic) ─── */
-.card {
+.card:not(i.card) {
   position: relative;
   background: var(--app-surface-background-color);
   border: 1px solid var(--app-border-color);
@@ -426,42 +437,6 @@ details {
     color: var(--app-text-accent-color);
     font-size: var(--app-font-size-base);
     line-height: 1.65;
-  }
-}
-
-/* ─── Footer ─── */
-footer {
-  padding: 4rem var(--app-padding-layout) 3rem;
-  /* margin-top: 4rem; */
-  background: var(--app-surface-muted);
-  border-top: 1px solid var(--app-border-color);
-  & .inner {
-    max-width: 800px;
-    margin: 0 auto;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    & .brand {
-      font-size: var(--app-font-size-xl);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--app-text-heading-color);
-    }
-    & .tagline {
-      color: var(--app-text-accent-color);
-      font-size: var(--app-font-size-base);
-      max-width: 55ch;
-      line-height: 1.6;
-      margin: 0;
-    }
-    & .legal {
-      color: var(--app-text-accent-color);
-      font-size: var(--app-font-size-xs);
-      opacity: 0.8;
-      margin: 0;
-    }
   }
 }
 
@@ -649,750 +624,536 @@ i.icon.spinner {
 i.icon.add.cart,
 i.add.cart.icon {
   mask-image: url("./imgs/add-cart.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.add.file.circle,
 i.add.file.circle.icon {
   mask-image: url("./imgs/add-file-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.add.file,
 i.add.file.icon {
   mask-image: url("./imgs/add-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.add.folder.circle,
 i.add.folder.circle.icon {
   mask-image: url("./imgs/add-folder-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.add.folder,
 i.add.folder.icon {
   mask-image: url("./imgs/add-folder.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.adobe.illustrator.file,
 i.adobe.illustrator.file.icon {
   mask-image: url("./imgs/adobe-illustrator-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.adobe.illustrator.logo,
 i.adobe.illustrator.logo.icon {
   mask-image: url("./imgs/adobe-illustrator-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.adobe.pdf.file,
 i.adobe.pdf.file.icon {
   mask-image: url("./imgs/adobe-pdf-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.adobe.photoshop.file,
 i.adobe.photoshop.file.icon {
   mask-image: url("./imgs/adobe-photoshop-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.adobe.photoshop.logo,
 i.adobe.photoshop.logo.icon {
   mask-image: url("./imgs/adobe-photoshop-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.api,
 i.api.icon {
   mask-image: url("./imgs/api.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.arrow.left.circle,
 i.arrow.left.circle.icon {
   mask-image: url("./imgs/arrow-left-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.arrow.left,
 i.arrow.left.icon {
   mask-image: url("./imgs/arrow-left.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.arrow.right.circle,
 i.arrow.right.circle.icon {
   mask-image: url("./imgs/arrow-right-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.arrow.right,
 i.arrow.right.icon {
   mask-image: url("./imgs/arrow-right.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.barcode,
 i.barcode.icon {
   mask-image: url("./imgs/barcode.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.bell.warning,
 i.bell.warning.icon {
   mask-image: url("./imgs/bell-warning.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.bell,
 i.bell.icon {
   mask-image: url("./imgs/bell.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.cart,
 i.cart.icon {
   mask-image: url("./imgs/cart.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.checklist.todo,
 i.checklist.todo.icon {
   mask-image: url("./imgs/checklist-todo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.checkmark.circle,
 i.checkmark.circle.icon {
   mask-image: url("./imgs/checkmark-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.checkmark,
 i.checkmark.icon {
   mask-image: url("./imgs/checkmark.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.copy.file.round,
 i.copy.file.round.icon {
   mask-image: url("./imgs/copy-file-round.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.copy.file,
 i.copy.file.icon {
   mask-image: url("./imgs/copy-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.cross.circle,
 i.cross.circle.icon {
   mask-image: url("./imgs/cross-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.cross,
 i.cross.icon {
   mask-image: url("./imgs/cross.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.css.file,
 i.css.file.icon {
   mask-image: url("./imgs/css-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.csv.file,
 i.csv.file.icon {
   mask-image: url("./imgs/csv-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.doc.file,
 i.doc.file.icon {
   mask-image: url("./imgs/doc-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.double.arrow.left,
 i.double.arrow.left.icon {
   mask-image: url("./imgs/double-arrow-left.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.double.arrow.right,
 i.double.arrow.right.icon {
   mask-image: url("./imgs/double-arrow-right.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.edit.file.round,
 i.edit.file.round.icon {
   mask-image: url("./imgs/edit-file-round.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.edit.file,
 i.edit.file.icon {
   mask-image: url("./imgs/edit-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.edit,
 i.edit.icon {
   mask-image: url("./imgs/edit.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.editor.component,
 i.editor.component.icon {
   mask-image: url("./imgs/editor-component.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.editor.form,
 i.editor.form.icon {
   mask-image: url("./imgs/editor-form.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.editor.report,
 i.editor.report.icon {
   mask-image: url("./imgs/editor-report.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.error,
 i.error.icon {
   mask-image: url("./imgs/error.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.expand.arrow,
 i.expand.arrow.icon {
   mask-image: url("./imgs/expand-arrow.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.expand,
 i.expand.icon {
   mask-image: url("./imgs/expand.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.file.download,
 i.file.download.icon {
   mask-image: url("./imgs/file-download.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.file.edit,
 i.file.edit.icon {
   mask-image: url("./imgs/file-edit.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.file.outline.dotted,
 i.file.outline.dotted.icon {
   mask-image: url("./imgs/file-outline-dotted.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.file.sheets,
 i.file.sheets.icon {
   mask-image: url("./imgs/file-sheets.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.file,
 i.file.icon {
   mask-image: url("./imgs/file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.floppy.disk,
 i.floppy.disk.icon {
   mask-image: url("./imgs/floppy-disk.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.folder,
 i.folder.icon {
   mask-image: url("./imgs/folder.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.form,
 i.form.icon {
   mask-image: url("./imgs/form.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.gear,
 i.gear.icon {
   mask-image: url("./imgs/gear.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.github.logo,
 i.github.logo.icon {
   mask-image: url("./imgs/github-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.google.logo,
 i.google.logo.icon {
   mask-image: url("./imgs/google-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.hand.swipe,
 i.hand.swipe.icon {
   mask-image: url("./imgs/hand-swipe.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.html.file,
 i.html.file.icon {
   mask-image: url("./imgs/html-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.inbox,
 i.inbox.icon {
   mask-image: url("./imgs/inbox.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.info,
 i.info.icon {
   mask-image: url("./imgs/info.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.input.search,
 i.input.search.icon {
   mask-image: url("./imgs/input-search.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.instagram.logo,
 i.instagram.logo.icon {
   mask-image: url("./imgs/instagram-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.itunes.logo,
 i.itunes.logo.icon {
   mask-image: url("./imgs/itunes-logo.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.javascript.file,
 i.javascript.file.icon {
   mask-image: url("./imgs/javascript-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.jpg.file,
 i.jpg.file.icon {
   mask-image: url("./imgs/jpg-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.json.file,
 i.json.file.icon {
   mask-image: url("./imgs/json-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.mixer,
 i.mixer.icon {
   mask-image: url("./imgs/mixer.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.moon.dark,
 i.moon.dark.icon {
   mask-image: url("./imgs/moon-dark.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.moon.sleep,
 i.moon.sleep.icon {
   mask-image: url("./imgs/moon-sleep.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.moon.sun,
 i.moon.sun.icon {
   mask-image: url("./imgs/moon-sun.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.mp3.file,
 i.mp3.file.icon {
   mask-image: url("./imgs/mp3-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.mp4.file,
 i.mp4.file.icon {
   mask-image: url("./imgs/mp4-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.notification,
 i.notification.icon {
   mask-image: url("./imgs/notification.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.paper.clip,
 i.paper.clip.icon {
   mask-image: url("./imgs/paper-clip.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.plus.circle,
 i.plus.circle.icon {
   mask-image: url("./imgs/plus-circle.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.plus.square,
 i.plus.square.icon {
   mask-image: url("./imgs/plus-square.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.plus,
 i.plus.icon {
   mask-image: url("./imgs/plus.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.png.file,
 i.png.file.icon {
   mask-image: url("./imgs/png-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.programming,
 i.programming.icon {
   mask-image: url("./imgs/programming.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.qrcode,
 i.qrcode.icon {
   mask-image: url("./imgs/qrcode.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.recycled,
 i.recycled.icon {
   mask-image: url("./imgs/recycled.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.report.card,
 i.report.card.icon {
   mask-image: url("./imgs/report-card.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.responsive.design,
 i.responsive.design.icon {
   mask-image: url("./imgs/responsive-design.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.rotate,
 i.rotate.icon {
   mask-image: url("./imgs/rotate.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.scan.qrcode,
 i.scan.qrcode.icon {
   mask-image: url("./imgs/scan-qrcode.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.search,
 i.search.icon {
   mask-image: url("./imgs/search.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.server.gear,
 i.server.gear.icon {
   mask-image: url("./imgs/server-gear.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.sunrise,
 i.sunrise.icon {
   mask-image: url("./imgs/sunrise.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.svg.file,
 i.svg.file.icon {
   mask-image: url("./imgs/svg-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.template,
 i.template.icon {
   mask-image: url("./imgs/template.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.text.edit,
 i.text.edit.icon {
   mask-image: url("./imgs/text-edit.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.three.dots.framed,
 i.three.dots.framed.icon {
   mask-image: url("./imgs/three-dots-framed.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.three.dots.horizontal,
 i.three.dots.horizontal.icon {
   mask-image: url("./imgs/three-dots-horizontal.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.three.dots.square.vertical,
 i.three.dots.square.vertical.icon {
   mask-image: url("./imgs/three-dots-square-vertical.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.three.dots.vertical,
 i.three.dots.vertical.icon {
   mask-image: url("./imgs/three-dots-vertical.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.tools,
 i.tools.icon {
   mask-image: url("./imgs/tools.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.translate,
 i.translate.icon {
   mask-image: url("./imgs/translate.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.trash,
 i.trash.icon {
   mask-image: url("./imgs/trash.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.tree.structure,
 i.tree.structure.icon {
   mask-image: url("./imgs/tree-structure.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.txt.file,
 i.txt.file.icon {
   mask-image: url("./imgs/txt-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.user.list,
 i.user.list.icon {
   mask-image: url("./imgs/user-list.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.user.settings,
 i.user.settings.icon {
   mask-image: url("./imgs/user-settings.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.user,
 i.user.icon {
   mask-image: url("./imgs/user.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.web.content,
 i.web.content.icon {
   mask-image: url("./imgs/web-content.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.web.layout,
 i.web.layout.icon {
   mask-image: url("./imgs/web-layout.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.web.profile,
 i.web.profile.icon {
   mask-image: url("./imgs/web-profile.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.web.url,
 i.web.url.icon {
   mask-image: url("./imgs/web-url.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.web.wireframe.layered,
 i.web.wireframe.layered.icon {
   mask-image: url("./imgs/web-wireframe-layered.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.website,
 i.website.icon {
   mask-image: url("./imgs/website.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.write.mail,
 i.write.mail.icon {
   mask-image: url("./imgs/write-mail.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.xls.file,
 i.xls.file.icon {
   mask-image: url("./imgs/xls-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.zip.file,
 i.zip.file.icon {
   mask-image: url("./imgs/zip-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 /* The glyphs that used to be inline data-URIs in the old base sheet, now files like every
@@ -1402,36 +1163,36 @@ i.zip.file.icon {
 i.icon.spinner,
 i.spinner.icon {
   mask-image: url("./imgs/spinner.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.hamburger,
 i.hamburger.icon {
   mask-image: url("./imgs/hamburger.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.weburl,
 i.weburl.icon {
   mask-image: url("./imgs/weburl.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.download.file,
 i.download.file.icon {
   mask-image: url("./imgs/download-file.svg");
-  display: inline-block;
-  color: currentColor;
 }
 
 i.icon.display.list,
 i.display.list.icon {
   mask-image: url("./imgs/display-list.svg");
-  display: inline-block;
-  color: currentColor;
+}
+
+i.icon.home,
+i.home.icon {
+  mask-image: url("./imgs/home.svg");
+}
+
+i.icon.phone,
+i.phone.icon {
+  mask-image: url("./imgs/phone.svg");
 }
 
 /* ==========================================================================
@@ -1660,19 +1421,26 @@ body:has([data-theme="cyberpunk"]) {
      frame sits on the root, hairlines divide the rows, the shadow is gone, and the `+`/`−`
      marker becomes a chevron that turns as the row opens. */
   &[data-appearance="compact"] {
-    /* border: 1px solid var(--accordion-border-color); */
-    border: 1px solid transparent;
-    border-radius: calc(var(--accordion-radius) * 0.6);
     background: var(--accordion-background);
+    border: 1px solid var(--accordion-border-color);
+    border-radius: calc(var(--accordion-radius) * 0.6);
     overflow: hidden;
 
+    /* Rows lose their own frame: the root draws it, one hairline divides the rows. */
     & details {
-      margin-bottom: 0;
       border: 0;
-      border-radius: 0;
+      margin-bottom: 0;
       box-shadow: none;
       background: transparent;
-      border: 1px solid var(--accordion-border-color);
+
+      &:first-child {
+        border-radius: calc(var(--accordion-radius) * 0.6) calc(var(--accordion-radius) * 0.6) 0 0;
+      }
+
+      &:last-child {
+        border-radius: 0 0 calc(var(--accordion-radius) * 0.6) calc(var(--accordion-radius) * 0.6);
+      }
+
       & + details {
         border-top: 1px solid var(--accordion-border-color);
       }
@@ -1683,9 +1451,10 @@ body:has([data-theme="cyberpunk"]) {
     }
 
     & summary {
-      padding: 0.7rem 0.9rem;
+      padding: 0.25rem 0.9rem;
       font-size: calc(var(--accordion-font-size) * 0.92);
-
+      color: var(--accordion-accent-color);
+      font-size: medium;
       /* The global `arrow.left` icon, masked so it takes the accent colour. It points down
          while the row is closed (its content is below) and left once the row is open. */
       &::after {
@@ -1700,35 +1469,41 @@ body:has([data-theme="cyberpunk"]) {
         transform: rotate(-90deg);
         transition: transform 0.2s ease;
       }
-    }
-
-    &::before {
-      content: "Click to open";
-      position: absolute;
-      right: clamp(3em, 13vw, 6em);
-      font-size: smaller;
-      font-style: italic;
+      &::before {
+        content: "Click to open";
+        position: absolute;
+        right: clamp(3em, 13vw, 4em);
+        font-size: smaller;
+        font-style: italic;
+        color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 85%, var(--accordion-text-color) 50%);
+      }
     }
 
     /* An open row turns the arrow to the left; the base `−` content is cleared here because
        the default sheet is more specific about it than the plain `summary::after` rule. */
     & details[open] summary::after {
       content: "";
-      transform: rotate(0deg);
+      transform: rotate(90deg);
     }
 
     & details:is(:open) summary {
       border-bottom: 1px solid var(--accordion-border-color);
     }
 
-    /* The accent tint on a closed row replaces the card's hover hairline. */
+    /* The accent tint on a closed row replaces the card's hover hairline. The edge is an
+       inset shadow, not a border: a real border here added 2px the moment the pointer
+       entered, so the row grew and the whole list shifted under the cursor. */
     & details:hover:not([open]) {
       background: color-mix(in srgb, var(--accordion-accent-color) 4%, transparent);
+      box-shadow: inset 0 0 0 1px var(--accordion-accent-color);
+      & summary::before {
+        color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 35%, var(--accordion-text-color) 70%);
+      }
     }
 
     & .content,
     & p {
-      padding: 0 0.9rem 0.7rem;
+      padding: 0.3rem 0.6rem 0.4rem;
       font-size: calc(var(--accordion-font-size) * 0.9);
       line-height: 1.55;
     }
@@ -2791,14 +2566,10 @@ section:is(.article) {
   }
 }
 /* ==========================================================================
-   FOOTER — two rows
-   row 1: dynamic columns (any count, auto-fitted)
-   row 2: copyright line
+   FOOTER — brand/columns, socials, copyright
+   appearance: default · simple · formal · details (`data-appearance` on the root)
    ========================================================================== */
 
-/* Component layer: declared once per document, each token deriving from an
-   app token. `[data-theme]` is included because a theme puts `--app-*` on the
-   shell element and a custom property is substituted where it is declared. */
 :root,
 [data-theme] {
   --footer-gap: var(--app-gap, clamp(1rem, 2.5vw, 2rem));
@@ -2813,104 +2584,434 @@ section:is(.article) {
 }
 
 .footer {
+  box-sizing: border-box;
   display: grid;
   gap: var(--footer-gap);
-  margin-top: var(--footer-margin-top);
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  padding: 1.5rem 1.5rem 1rem;
   background: var(--footer-background);
   color: var(--footer-text-color);
-  border: 1px solid var(--footer-border-color);
-  border-radius: var(--footer-radius);
-}
+  border-top: 3px solid var(--footer-border-color);
+  overflow: hidden;
 
-/* ROW 1 — the column grid. `auto-fit` keeps the column count dynamic: 1 to n columns
-   share the row and wrap to a new line only when a column would go under ~14rem.
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: inherit;
+  }
 
-   The columns are centred, and the row is `justify-content: center` so the leftover space
-   splits evenly outside the tracks instead of piling up to the right. The old layout
-   left-aligned the columns under a centred copyright line, which read as two grids.
-   `auto-fit` collapses the tracks it cannot fill to 0, so no empty column is visible. */
-.footer > .row:not(.bottom) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  justify-content: center;
-  justify-items: center;
-  align-items: start;
-  gap: var(--footer-gap);
-  text-align: center;
-}
+  /* ROW 1 — column grid */
+  & > .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: var(--footer-gap);
 
-.footer .column {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  text-align: center;
-}
+    & > .column {
+      display: grid;
+      align-content: start;
+      gap: 0.5rem;
+      min-width: 0;
+      height: 100%;
+    }
+  }
 
-.footer .header {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--footer-heading-color);
-}
+  & .logo:is(img) {
+    display: block;
+    width: clamp(2.25rem, 8vw, 3.5rem);
+    height: auto;
+    flex: none;
+    object-fit: contain;
+  }
 
-.footer .desc {
-  margin: 0;
-  font-size: 0.925rem;
-  line-height: 1.6;
-  color: var(--footer-muted-color);
-}
+  & .header {
+    margin: 0 0 0.25em;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--footer-heading-color);
+  }
 
-.footer .unstyled-list {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.925rem;
-}
+  & .desc {
+    margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.6;
+    color: var(--footer-muted-color);
+  }
 
-.footer .unstyled-list .item a {
-  display: inline-block;
-  color: var(--footer-muted-color);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  transition:
-    color 180ms ease,
-    transform 180ms ease;
-}
+  /* BRAND */
+  & > .brand {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    max-width: 42rem;
+    text-align: center;
 
-.footer .unstyled-list .item a:hover,
-.footer .unstyled-list .item a:focus-visible {
-  color: var(--footer-accent-color);
-  transform: translateX(2px);
-}
+    & .header {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+    }
+  }
 
-/* ROW 2 — copyright: separated by a hairline, never part of the column grid. */
-.footer > .row.bottom {
-  display: flex;
-  justify-content: center;
-  padding-top: 1rem;
-  border-top: 1px solid var(--footer-border-color);
-  font-size: 0.85rem;
-  color: var(--footer-muted-color);
-}
+  /* NAV */
+  & > .navigations,
+  & .socials {
+    display: flex;
+    flex-wrap: wrap;
+  }
 
-.footer > .row.bottom p {
-  margin: 0;
-  text-align: center;
+  & > .navigations {
+    gap: 0.5rem 1.25rem;
+
+    & .link {
+      color: var(--footer-muted-color);
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: color 180ms ease;
+
+      &:is(:hover, :focus-visible) {
+        color: var(--footer-accent-color);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+  }
+
+  & .unstyled-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.925rem;
+
+    & > .item a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--footer-muted-color);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      transition:
+        color 180ms ease,
+        transform 180ms ease;
+
+      & .icon {
+        width: 1em;
+        height: 1em;
+        flex: none;
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--footer-accent-color);
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  /* SOCIALS */
+  & > .socials,
+  & .socials {
+    gap: 0.6rem;
+
+    & .item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      aspect-ratio: 1/1;
+      border: 1px solid var(--footer-border-color);
+      border-radius: 50%;
+      color: var(--footer-muted-color);
+      text-decoration: none;
+      padding: 0.15em;
+      transition:
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+
+      & .icon {
+        width: 1.05rem;
+        height: 1.05rem;
+        margin-right: 0;
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--footer-accent-color);
+        border-color: currentColor;
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  /* ROW 2 — copyright */
+  & > .row.bottom {
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0.3rem 0;
+    border-top: 1px solid var(--footer-border-color);
+    font-size: 0.85rem;
+    color: var(--footer-muted-color);
+
+    & p {
+      margin: 0;
+      text-align: center;
+    }
+  }
+
+  &:has(> .bottom:only-child) {
+    padding-block: 0.25rem;
+    border-top: none;
+
+    & > .row.bottom {
+      padding-top: 0.25rem;
+    }
+  }
+
+  /* ── Shared alignment rules for `default` & `simple` ── */
+  &:is([data-appearance="default"], [data-appearance="simple"]) {
+    justify-items: center;
+
+    & > .socials {
+      justify-content: center;
+    }
+  }
+
+  /* ── Shared bottom bar alignment for `default` & `formal` ── */
+  &:is([data-appearance="default"], [data-appearance="formal"]) > .row.bottom {
+    align-items: center;
+    justify-content: space-between;
+
+    & p {
+      text-align: left;
+    }
+  }
+
+  /* ── default ── */
+  &[data-appearance="default"] > .row.bottom {
+    align-self: stretch;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    & .navigations {
+      display: inline-flex;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 1em;
+
+      & link,
+      & a {
+        padding: 0.15em 0;
+      }
+    }
+  }
+
+  /* ── simple ── */
+  &[data-appearance="simple"] {
+    text-align: center;
+
+    & > .navigations {
+      justify-content: center;
+    }
+  }
+
+  /* ── formal ── */
+  &[data-appearance="formal"] {
+    row-gap: 1rem;
+
+    & > .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      width: 100%;
+
+      & > .column {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 0.6rem;
+        min-width: 8rem;
+
+        &:has(> .logo:is(img)) {
+          flex: 0 0 auto;
+          min-width: 0;
+          gap: 0;
+          justify-content: center;
+        }
+
+        &:has(.unstyled-list) {
+          padding-left: 1rem;
+          max-width: max-content;
+        }
+
+        &:last-child {
+          flex-grow: 1;
+        }
+      }
+    }
+
+    & .logo:is(img) {
+      height: 100%;
+      width: 100%;
+      max-height: 100px;
+      aspect-ratio: 1/1;
+      justify-self: center;
+    }
+
+    & .header {
+      margin: 0 0 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--footer-muted-color);
+    }
+
+    & .unstyled-list {
+      gap: 0;
+      font-size: 1rem;
+
+      & > .item a {
+        padding: 0.3rem 0;
+        color: var(--footer-text-color);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.32em;
+        text-decoration-color: var(--footer-border-color);
+        line-height: 1.1;
+
+        & .icon {
+          color: var(--footer-muted-color);
+        }
+
+        &:is(:hover, :focus-visible) {
+          color: var(--footer-accent-color);
+          text-decoration-color: currentColor;
+          transform: none;
+        }
+      }
+    }
+
+    & > .row.bottom {
+      gap: 1.5rem;
+      padding: 0.5rem 0 0;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    & .socials {
+      align-items: center;
+      gap: 0.75rem;
+
+      & .item {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+
+        & .icon {
+          width: 1.15rem;
+          height: 1.15rem;
+        }
+      }
+    }
+  }
+
+  /* ── details ── */
+  &[data-appearance="details"] {
+    --footer-gap: clamp(1.25rem, 1.2vw, 2.5rem);
+    gap: var(--footer-gap);
+
+    & > .row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+
+      & > .column {
+        border-right: 1px solid var(--footer-border-color);
+
+        &:not(:first-child) {
+          padding-left: 1em;
+        }
+
+        &:last-child {
+          border-right: none;
+        }
+
+        &:has(.socials) {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-evenly;
+        }
+      }
+    }
+
+    & .logo:is(img) {
+      width: clamp(3rem, 6vw, 4rem);
+      height: clamp(3rem, 6vw, 4rem);
+      margin-bottom: 0.25rem;
+    }
+
+    & .header {
+      margin: 0 0 0.4rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px dashed var(--footer-border-color);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    & > .row > .column:has(> .logo:is(img)) .header {
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    & .desc {
+      max-width: 34ch;
+      font-size: 0.9rem;
+    }
+
+    & .unstyled-list {
+      gap: 0.45rem;
+      font-size: 0.9rem;
+
+      & > .item a {
+        gap: 0.5rem;
+        padding: 0.1rem 0;
+
+        & .icon {
+          color: var(--footer-accent-color);
+        }
+      }
+    }
+
+    & .column > .socials {
+      display: inline-flex;
+      justify-content: flex-start;
+      margin-top: 0.5rem;
+
+      & > a.item i.icon {
+        --icon-size: 1.2rem;
+      }
+    }
+
+    & > .row.bottom {
+      padding-top: 1.25rem;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer .unstyled-list .item a {
+  .footer .unstyled-list .item a,
+  .footer > .socials > .item,
+  .footer > .navigations .link {
     transition: none;
   }
 
-  .footer .unstyled-list .item a:hover {
+  .footer .unstyled-list .item a:hover,
+  .footer > .socials > .item:hover {
     transform: none;
   }
 }
@@ -2934,6 +3035,40 @@ section:is(.article) {
   initial-value: 100;
 }
 
+form.loading,
+.form.loading:is(form, .form) {
+  &::after {
+    content: "";
+    mask-image: var(--app-spinner-content);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-mode: alpha;
+    background-color: var(--input-accent-color);
+    width: calc(var(--input-icon-size) * 1);
+    height: calc(var(--input-icon-size) * 1);
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    visibility: visible;
+  }
+  &::before {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(--app-page-background);
+  }
+  visibility: hidden;
+  transition: 200ms ease-in-out;
+}
+
+form:not(.loading),
+.form:is(form, .form):not(.loading) {
+  visibility: visible;
+}
+
 /* 4. Native Fieldset & Structural Legends */
 .form > fieldset,
 .form > fieldset > fieldset {
@@ -2953,9 +3088,6 @@ section:is(.article) {
   }
   & .field:last-child {
     margin-bottom: 1em;
-  }
-  & .field {
-    width: 100%;
   }
 }
 
@@ -3035,12 +3167,23 @@ section:is(.article) {
     margin: 0;
     min-inline-size: 0;
   }
+
+  &:has(> :only-child) {
+    margin-bottom: 0.5em;
+  }
 }
 
 /* A row keeps its bottom margin; a column group keeps the fieldset's padding. */
 .field.group[data-column] {
   width: 100%;
   margin-bottom: 1em;
+
+  &:only-child {
+    margin-bottom: 0.25em;
+    &:is(:first-child:has(.switch.control > input[type="checkbox"])) {
+      margin-top: 0.25em;
+    }
+  }
 }
 
 @media (max-width: 640px) {
@@ -3074,11 +3217,23 @@ section:is(.article) {
    quiet, right-aligned, and separated by a hairline from the actions above.
    Component tokens stay `--form-*` and derive from the app layer.
    ========================================================================== */
-.form,
-form.form {
+.form:not(i.form),
+form.form:not(i.form) {
+  display: flex;
+  flex-direction: column;
   --form-footer-border: var(--app-border-color);
   --form-footer-text: var(--app-text-accent-color);
   min-height: var(--form-min-height, 400px);
+  &:has(> .form-footer) {
+    padding-bottom: 0.75em;
+  }
+  & button.submit {
+    margin-top: 1em;
+    align-self: flex-end;
+  }
+  & h2 {
+    text-transform: capitalize;
+  }
 }
 
 .form > .form-footer {
@@ -3501,7 +3656,7 @@ form.form {
       mask-size: contain;
       mask-repeat: no-repeat;
       mask-mode: alpha;
-      background-color: var(--input-primary-color);
+      background-color: var(--input-accent-color);
       width: calc(var(--input-icon-size) * 0.8);
       height: calc(var(--input-icon-size) * 0.8);
       display: block;
@@ -4165,6 +4320,7 @@ header.header {
       }
 
       & > .text {
+        margin-left: 0.75em;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -4190,6 +4346,371 @@ header.header {
           color: var(--input-error-color, #fd5b5b); /* Berubah merah saat mau dihapus */
         }
       }
+    }
+  }
+}
+
+/* ==========================================================================
+   2. `.dropdown` — moved out of `Input.css`
+
+   Only the dropdown's own chrome lives here. The shared control box, the popup /
+   option surface and the arrow glyph stay in `Input.css` because a native `select`
+   consumes the same rules ("basic" styling). Everything below is what a dropdown
+   adds on top: the framed container, the menu placement, and the datalist picker.
+   ========================================================================== */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  /* ------------------------------------------------------------------
+      2.1 DATALIST MODE — native picker indicator + spinner
+      (properti basis input tetap dari aturan inti § Shared Core di Input.css)
+    ------------------------------------------------------------------ */
+  & input[list]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 1em;
+    top: 50%;
+    transform: translateY(-4px) scaleY(0%);
+    transition: all 150ms ease;
+    transition-behavior: allow-discrete;
+    transition-delay: var(--input-dropdown-transition-delay, 30ms);
+    cursor: pointer;
+    color: var(--input-border-color);
+    transition:
+      transform 200ms,
+      opacity 200ms;
+    opacity: 0.7;
+  }
+
+  & input[list]:focus::-webkit-calendar-picker-indicator,
+  & input[list]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  /* Saat memanggil API / debounce: sembunyikan panah asli, tampilkan spinner (§7) */
+  & input[list].loading::-webkit-calendar-picker-indicator {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  & span.spinner {
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------------------
+      2.2 SELECT MODE — container (.dropdown) memegang label, tags,
+      input, hidden input, dan menu.
+    ------------------------------------------------------------------ */
+  & .dropdown[data-style] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    width: 100%;
+    clear: both;
+    /* padding: 0.2em 0.3em; */
+    background-color: var(--input-background-color);
+    border: 1px solid var(--input-text-color-light);
+    border-radius: var(--input-border-radius);
+    cursor: pointer;
+    transition: 200ms;
+    min-height: var(--input-min-height);
+
+    /* Interactive chrome only: the frame's border and fill are already the resting
+       values, so a state adds the shadow/outline reset alone. */
+    &:is(:hover, :active, :focus, :focus-visible) {
+      box-shadow: none;
+      outline: none;
+      border: 1px solid var(--input-border-color);
+    }
+
+    /* Open = the control and the popup are one box. Each placement squares ONLY the edge
+       it shares with the popup, so it never has to "restore" the opposite edge. */
+    &:has(.menu.visible[data-placement="below"]) {
+      border-color: var(--input-border-color);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    &:has(.menu.visible[data-placement="above"]) {
+      border-color: var(--input-border-color);
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    &:has(> .tags > .badge) > input[type="text"]::placeholder {
+      visibility: hidden;
+    }
+
+    &:has(> i.icon:not([class="icon"])):has(> input[type="hidden"][value]:not([value=""])) > input[type="text"] {
+      padding-left: 0.25em;
+    }
+
+    /* The picked option's glyph, mirrored into the closed control (single select). Plain
+       flex sibling; `nowrap` below keeps it on the input's line — the search box's 160px
+       basis plus the glyph used to overflow a narrow frame and wrap the control taller. */
+    & > .icon {
+      --icon-size: 1em;
+      flex: 0 0 auto;
+      margin-inline-start: 0.7em;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    & > .icon[hidden] {
+      display: none;
+    }
+
+    &[data-style="select"]:has(> .icon:not([hidden])) {
+      flex-wrap: nowrap;
+    }
+
+    /* `datalist` has no frame of its own: the input IS the box, so the glyph overlays its
+       start edge and the input gains the matching inset. */
+    &[data-style="datalist"] > .icon {
+      position: absolute;
+      inset-inline-start: 0.9em;
+      top: 50%;
+      transform: translateY(-50%);
+      margin: 0;
+      z-index: 2;
+    }
+
+    &[data-style="datalist"]:has(> .icon:not([hidden])) > input[type="text"] {
+      padding-inline-start: 2.4em;
+    }
+
+    /* The frame is the control in select mode, so the search box inside it must not draw a
+       second box: no border, no fill, no radius. Chips need a horizontal inset of their own,
+       otherwise the first one sits on the frame's left border. Vertical padding stays 0: the
+       frame is `min-height` tall and a padded box would sit taller than its single-select
+       sibling. */
+    &:is([data-style="select"]):has(> .tags > .badge) {
+      padding: 0 0.4em;
+    }
+
+    & > input[type="text"] {
+      z-index: 1;
+      flex: 1 1 160px;
+      min-width: 60px;
+      max-width: 100%;
+      width: auto;
+      min-height: var(--input-min-height);
+      max-height: var(--input-min-height);
+      height: auto;
+      box-shadow: none;
+      outline: none;
+      border-color: transparent;
+      background-color: transparent;
+      border-width: 0px;
+      font-size: var(--input-font-size);
+      line-height: calc(var(--input-line-height) * 0.9383);
+      padding: 0 0.7em;
+      margin: 0;
+      color: var(--input-text-color);
+      text-align: left;
+      direction: ltr;
+      cursor: text;
+      pointer-events: none;
+
+      &::-webkit-calendar-picker-indicator {
+        display: none;
+      }
+
+      &:is(:hover, :active, :focus, :focus-visible) {
+        border-width: 0px;
+        border-style: solid;
+        border-color: transparent;
+        box-shadow: none;
+        outline: none;
+        background-color: transparent;
+      }
+    }
+
+    /* Height parity: the frame carries the box (1px each side) in `select` mode, so the
+       search box inside it must be two pixels shorter or the control measures taller than
+       the plain input beside it. In `datalist` mode the input *is* the box, so the frame
+       draws nothing — otherwise the field shows a box inside a box. */
+    &[data-style="select"] > input[type="text"] {
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+      min-height: calc(var(--input-min-height) - 2px);
+      max-height: calc(var(--input-min-height) - 2px);
+    }
+
+    &[data-style="datalist"] {
+      border: 0;
+      background: none;
+      min-height: 0;
+    }
+
+    /*
+     * In `datalist` mode the input *is* the box, so the shared `[data-style]` rules above
+     * (written for the framed `select` flavour, where the frame draws the box and the inner
+     * text line must stay flat) have to be undone here: without this the field lost both its
+     * fill and its border as soon as it was hovered, focused or pressed.
+     *
+     * It must also keep `pointer-events: auto`: the flat `[data-style]` rules set `none` for
+     * `style: "select"` (where the box handles the click), which would make this input
+     * impossible to focus, so the native picker would never open and the field looks dead.
+     */
+    &[data-style="datalist"] > input[type="text"] {
+      border: 1px solid var(--input-text-color-light);
+      border-radius: var(--input-border-radius);
+      background-color: var(--input-background-color);
+      min-height: var(--input-min-height);
+      max-height: var(--input-min-height);
+      padding: 0 1em;
+      pointer-events: auto;
+      cursor: text;
+
+      &:is(:hover, :active, :focus, :focus-visible) {
+        border-color: var(--input-border-color);
+        /* background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%); */
+      }
+    }
+
+    & > input[type="hidden"] {
+      display: none;
+    }
+
+    &:has(> .tags > .badge) > input[type="text"] {
+      flex: 1 1 120px;
+      min-width: 60px;
+      padding-left: 0;
+    }
+
+    & > .menu {
+      position: fixed;
+      overflow-y: auto;
+      /* ONE arbiter of placement: `Dropdown` writes `data-placement` from the space it has,
+         and the attribute decides every edge. Leaving `position-try-fallbacks` on as well
+         meant the platform could move the sheet while the attribute styled the other side —
+         the "sometimes flush, sometimes shifted" seam. */
+      position-try-fallbacks: none;
+      box-shadow: var(--input-popup-shadow);
+      pointer-events: none;
+      opacity: 0;
+      /* Unrolls from the seam (§5.2 sets the origin): a slide would show a gap under an
+         attached sheet, so the growth IS the animation. */
+      transform: scaleY(0);
+      transition: all var(--input-popup-duration, 150ms) var(--input-popup-easing, ease);
+      transition-delay: var(--input-dropdown-transition-delay, 30ms);
+
+      &:is(.visible) {
+        opacity: 1;
+        transform: scaleY(1);
+        pointer-events: auto;
+        padding: 0;
+      }
+
+      & .no-results {
+        padding: 0.5em 1em;
+        color: var(--input-placeholder-color, #888);
+        font-style: italic;
+        cursor: default;
+        user-select: none;
+      }
+    }
+
+    & > .tags {
+      display: contents;
+
+      & > .badge {
+        display: inline-flex;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        align-items: center;
+        gap: 0.4em;
+        background-color: color-mix(in srgb, var(--input-primary-color) 14%, transparent);
+        color: var(--input-text-color);
+        font-size: calc(var(--input-font-size) * 0.7);
+        padding: 0.1em 0.7em;
+        border-radius: var(--input-border-radius, 4px);
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        & .remove {
+          pointer-events: auto;
+          background: none;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          font-size: 1rem;
+          line-height: 1;
+          padding: 0;
+          opacity: 0.55;
+
+          &:hover {
+            color: var(--input-error-color);
+            opacity: 1;
+          }
+        }
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+      2.3 MENU PLACEMENT — the dropdown-only half of the shared popup
+      surface (§5.2 in Input.css owns the box/edge; these rules decide the
+      seam side and the item layout).
+    ------------------------------------------------------------------ */
+  /* MENU-ONLY seam (dropdown below): drop the shared border edge and square the corners on
+       that side, so menu + control read as one box. */
+  & .dropdown[data-style] > .menu {
+    border-block-start: var(--input-popup-seam);
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  /* Opened upward: mirror the seam (square bottom corners, no bottom border) and keep the
+       outer top edge closed. `.menu` carries `data-placement` written by `Dropdown`; the
+       native `::picker(select)` has no such hook, so it keeps the downward seam and lets
+       `--flip-top` move it (the platform picker rarely flips). */
+  & .dropdown[data-style] > .menu[data-placement="above"] {
+    top: auto;
+    bottom: calc(anchor(top) - 1px);
+    position-try-fallbacks: none;
+    border-block-start: 1px solid var(--input-border-color);
+    border-block-end: var(--input-popup-seam);
+    border-start-start-radius: var(--input-border-radius);
+    border-start-end-radius: var(--input-border-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    /* grows upward out of the seam it shares with the control's top edge */
+    transform-origin: bottom;
+  }
+
+  & .dropdown[data-style] > .menu > .item {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--input-min-height);
+
+    &:is(.selected) {
+      font-weight: 600;
+    }
+
+    /* Option icon: `iDropdownOption.icon` → `<i class="icon …">` before the label. Size
+       travels through `--icon-size` (the one knob `i.icon` reads), so width/height stay
+       one source; the label takes the ellipsis (the row is `nowrap`). */
+    & > .icon {
+      flex: 0 0 auto;
+      --icon-size: 1.1em;
+      opacity: 0.85;
+    }
+
+    & > .text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 }
@@ -4653,8 +5174,9 @@ header.header {
     border: 1px solid var(--input-text-color-light);
     border-radius: var(--input-border-radius);
     background-color: var(--input-background-color);
-    color: var(--input-text-color);
+    color: var(--input-accent-color) !important;
     transition: 200ms;
+
     &:is(:hover, :active, :focus, :focus-visible) {
       border-color: var(--input-border-color);
       outline: none;
@@ -4668,18 +5190,21 @@ header.header {
       line-height: 1;
       padding: 2px 0.7em;
       border-radius: var(--input-border-radius);
-      font-weight: 600;
+      font-weight: 400;
       transition: 30ms;
       align-self: center;
       outline: none;
-      color: color-mix(in srgb, var(--input-text-color) 30%, var(--app-text-color) 30%);
-      border: 2px solid var(--input-accent-color);
-      background-color: color-mix(in srgb, var(--input-primary-color) 50%, var(--input-accent-color) 5%);
-      box-shadow: 0 2px 3px 0 color-mix(in srgb, var(--input-accent-color) 30%, var(--input-primary-color) 45%);
+      color: var(--app-text-color, #2c251e);
+      border: 1px solid var(--input-border-color);
+      background-color: color-mix(in srgb, var(--input-primary-color) 20%, var(--input-accent-color) 5%);
+      box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--input-accent-color) 30%, var(--input-primary-color) 45%);
     }
 
     &::file-selector-button:hover {
-      color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+      color: light-dark(
+        color-mix(in srgb, var(--input-primary-color) 55%, var(--input-paper)),
+        color-mix(in srgb, white 45%, var(--input-primary-color) 15%)
+      );
       background-color: color-mix(in srgb, var(--input-primary-color) 90%, var(--input-paper-soft));
     }
 
@@ -4710,6 +5235,9 @@ fieldset.inline-style .field:has(input[type="file"]),
    actions, multistep) stayed in the form package's Form.css.
    ========================================================================== */
 
+/* ==========================================================================
+   COLORING — tokens (declared once per document)
+   ========================================================================== */
 /* --------------------------------------------------------------------------
    Tokens are declared ONCE per document, never per `.field`: 22 declarations
    on every field would be inherited by its whole subtree (dropdown, popover,
@@ -4738,8 +5266,13 @@ fieldset.inline-style .field:has(input[type="file"]),
   --input-paper-soft: color-mix(in srgb, var(--app-surface-strong, #ffffff) 80%, transparent);
 
   /* A 1px stroke is non-text UI (WCAG 1.4.11): read the UI-safe shade of the brand, not the
-     fill colour — a light primary teal is ~2.5:1 on a light surface and disappears. */
-  --input-border-color: var(--app-primary-ui, var(--input-primary-color));
+     fill colour — a light primary teal is ~2.5:1 on a light surface and disappears.
+     `light-dark()` covers both modes in one declaration: the app layer already emits
+     light/dark pairs, so a colour token needs no separate dark rule. */
+  --input-border-color: light-dark(
+    var(--app-primary-ui, var(--input-primary-color)),
+    var(--app-border-color, rgba(229, 164, 67, 0.22))
+  );
 
   /* Text is not decoration: the ink stays the theme's text colour with a brand whisper
      (22%), so a pale brand cannot paint body text below 4.5:1. The label is small caps, so
@@ -4754,9 +5287,15 @@ fieldset.inline-style .field:has(input[type="file"]),
   --input-text-color-hover: color-mix(in srgb, var(--input-primary-color) 40%, var(--app-text-color) 30%);
   --input-placeholder-color: color-mix(in srgb, var(--app-text-accent-color) 15%, var(--input-text-color) 30%);
 
-  --input-background-color: color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong) 100%);
+  --input-background-color: light-dark(
+    color-mix(in srgb, color-mix(in srgb, var(--input-accent-color) 30%, var(--app-surface-strong)) 80%, transparent),
+    transparent
+  );
   --input-background-color-hover: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
-  --input-picker-background: color-mix(in srgb, var(--input-background-color) 100%, var(--app-surface-strong) 90%);
+  --input-picker-background: light-dark(
+    color-mix(in srgb, var(--input-background-color) 100%, var(--app-surface-strong) 90%),
+    var(--app-surface-strong, #231b14)
+  );
   /* tag chips printed inside a multi-select field (Dropdown.css) */
   --input-tag-background: var(--app-surface-muted, #e0e1e2);
   --input-tag-text-color: var(--app-text-color, rgba(0, 0, 0, 0.6));
@@ -4811,42 +5350,45 @@ fieldset.inline-style .field:has(input[type="file"]),
   /* The custom menu's entrance (the select keeps its own, authored in `& select`). */
   --input-popup-enter-origin: top;
 
-  /* error state — derived from the app layer so a theme can retheme it */
+  /* error state — the hard "broken" red (the `.error` child), derived from the app layer */
   --input-error-color: var(--app-status-error, #ff114d);
   --input-error-text-color: var(--app-status-error-soft, #ff93ae);
   --input-error-background-color: var(--app-status-error-surface, #fff6f6);
+
+  /* invalid — native validity reads as the WARNING hue (amber), not the error red.
+     No `-soft`: invalid is a border + field tint, never small text. */
+  --input-invalid-color: var(--app-status-warning, #b07c00);
+  --input-invalid-background-color: color-mix(in srgb, var(--app-status-warning, #b07c00) 12%, transparent);
+
+  /* disabled / readonly — alpha layers from the app status set */
+  --input-disabled-color: var(--app-status-disabled, rgba(110, 95, 81, 0.55));
+  --input-disabled-background-color: var(--app-status-disabled-surface, rgba(244, 238, 226, 0.7));
+  --input-readonly-color: var(--app-status-readonly, rgba(110, 95, 81, 0.7));
+  --input-readonly-background-color: var(--app-status-readonly-surface, rgba(244, 238, 226, 0.45));
   /* text/icons placed on a filled control (primary button, filesize chip) */
   --input-text-on-primary: var(--app-text-on-primary, #fff);
 }
 
 /* --------------------------------------------------------------------------
-   Dark derivations. These seven tokens are not one formula across modes (the
-   dark palette inverts the field: solid border → translucent, tinted surface →
-   flat surface), so they are re-derived here instead of inherited from the
-   light block. Values come from app tokens only; the literals are the same
-   numbers the app sheet used, kept as no-theme fallbacks.
-
-   Selectors mirror the app sheet exactly (`:root` only, never `[data-theme]`):
-   inside a themed shell the light formula is still the effective one, and this
-   pass must not change that. `--input-popover-background-color` is not repeated
-   here — it already derives from `--app-surface-strong`, which flips by itself.
+   The only token that still needs an explicit dark branch: `--input-number-spin-image`
+   is a `url()`, and `light-dark()` accepts a `<color>` only. Every colour token above
+   flips by itself through `light-dark()` (the app layer already emits pairs), so border /
+   background / picker no longer carry a second declaration.
+   Selectors mirror the app sheet exactly (`:root` only, never `[data-theme]`).
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
-    --input-border-color: var(--app-border-color, rgba(229, 164, 67, 0.22));
-    --input-background-color: transparent;
-    --input-picker-background: var(--app-surface-strong, #231b14);
     --input-number-spin-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M6 1 10 7H2z' fill='%23bfaea0'/%3E%3Cpath d='M6 19 2 13h8z' fill='%23bfaea0'/%3E%3C/svg%3E");
   }
 }
 
 :root[data-mode="dark"] {
-  --input-border-color: var(--app-border-color, rgba(229, 164, 67, 0.22));
-  --input-background-color: transparent;
-  --input-picker-background: var(--app-surface-strong, #231b14);
   --input-number-spin-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M6 1 10 7H2z' fill='%23bfaea0'/%3E%3Cpath d='M6 19 2 13h8z' fill='%23bfaea0'/%3E%3C/svg%3E");
 }
 
+/* ==========================================================================
+   BASE — field wrapper, labels, control boxes, popup surface, toggle/choice
+   ========================================================================== */
 /* Focus rings inside a field are replaced by the field's own border/box-shadow. Scoped to
    the field so this reset never strips focus outlines from controls outside a field. */
 .field,
@@ -4949,45 +5491,8 @@ fieldset.inline-style .field:has(input[type="file"]),
     line-height: 1.3;
   }
 
-  /* Validation / error styling is consolidated in the STATE block near the end of this
-     file — one source for `data-error`, native `:invalid` and the `.error` child. */
-
-  /* Disabled / read-only: the control keeps its shape but loses its invitation. */
-  & :is(input, select, textarea):disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
-  }
-
-  & :is(input, select, textarea)[readonly] {
-    cursor: default;
-    background-color: color-mix(in srgb, var(--input-background-color) 70%, var(--app-surface-muted, #e0e1e2) 30%);
-  }
-
-  /* A field whose only control is disabled dims its caption too, so the label does not
-     read brighter than the dead box it names. */
-  &:has(> input:disabled, > select:disabled, > textarea:disabled) > label {
-    opacity: 0.6;
-  }
-
-  /* Dirty: the visitor has changed the value since it was loaded. A dot after the caption
-     is a marker, not text, so it is drawn with `content` and never announced. */
-  &[data-dirty="true"] > label::after,
-  &.dirty > label::after {
-    content: "•";
-    margin-left: 0.3em;
-    color: var(--input-primary-color);
-  }
-
-  /* Required mark: a red superscript beside the caption, not part of its text. */
-  & > label .required {
-    margin-left: 0.15em;
-    color: var(--input-error-color);
-    font-size: 0.9em;
-    font-weight: 700;
-    line-height: 0;
-    vertical-align: super;
-  }
+  /* State styling (disabled / read-only / dirty / required / error / invalid) lives in the
+     STATES block near the end of this file — one source for every "not normal" look. */
 
   /* 3. Labels & Base Form Controls */
   & label {
@@ -5040,7 +5545,7 @@ fieldset.inline-style .field:has(input[type="file"]),
     font-size: var(--input-font-size);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--input-border-color);
+    border-color: var(--input-text-color-light);
     border-radius: var(--input-border-radius);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -5106,7 +5611,7 @@ fieldset.inline-style .field:has(input[type="file"]),
      for every control, untouched or not: `--input-border-color`. */
   & select:not(:open),
   & select:not(:open):is(:focus-visible) {
-    border-color: var(--input-border-color);
+    border-color: var(--input-text-color-light);
   }
 
   /* Open Select Special Rounding Layer Override */
@@ -5231,31 +5736,6 @@ fieldset.inline-style .field:has(input[type="file"]),
     position-try-fallbacks: --flip-top, flip-block;
   }
 
-  /* MENU-ONLY seam (dropdown below): drop the shared border edge and square the corners on
-       that side, so menu + control read as one box. */
-  & .dropdown[data-style] > .menu {
-    border-block-start: var(--input-popup-seam);
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
-  }
-
-  /* Opened upward: mirror the seam (square bottom corners, no bottom border) and keep the
-       outer top edge closed. `.menu` carries `data-placement` written by `Dropdown`; the
-       native `::picker(select)` has no such hook, so it keeps the downward seam and lets
-       `--flip-top` move it (the platform picker rarely flips). */
-  & .dropdown[data-style] > .menu[data-placement="above"] {
-    top: auto;
-    bottom: calc(anchor(top) - 1px);
-    position-try-fallbacks: none;
-    border-block-start: 1px solid var(--input-border-color);
-    border-block-end: var(--input-popup-seam);
-    border-start-start-radius: var(--input-border-radius);
-    border-start-end-radius: var(--input-border-radius);
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    /* grows upward out of the seam it shares with the control's top edge */
-    transform-origin: bottom;
-  }
   & select option,
   & .dropdown[data-style] > .menu > .item {
     color: var(--input-text-color);
@@ -5266,7 +5746,7 @@ fieldset.inline-style .field:has(input[type="file"]),
     display: block;
     outline: none;
     line-height: var(--input-line-height);
-    padding: 0.31em 0.5em;
+    padding: 0.31em 0.8em;
     border: none;
     width: auto;
     cursor: pointer;
@@ -5284,488 +5764,10 @@ fieldset.inline-style .field:has(input[type="file"]),
     color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
     background-color: color-mix(in srgb, var(--input-primary-color) 80%, var(--input-paper-soft));
   }
-
-  & .dropdown[data-style] > .menu > .item {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: var(--input-min-height);
-
-    &:is(.selected) {
-      font-weight: 600;
-    }
-
-    /* Option icon: `iDropdownOption.icon` → `<i class="icon …">` before the label. Size
-       travels through `--icon-size` (the one knob `i.icon` reads), so width/height stay
-       one source; the label takes the ellipsis (the row is `nowrap`). */
-    & > .icon {
-      flex: 0 0 auto;
-      --icon-size: 1.1em;
-      opacity: 0.85;
-    }
-
-    & > .text {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-
-  /* ==================================================================
-     STATE — validation / error
-     One place for the three ways a field reads "wrong": the host's
-     `data-error` attribute, a native `:invalid` control, and an `.error`
-     message child. They share a tint and a message line, so they cannot
-     drift apart.
-     ================================================================== */
-
-  /* the message line, printed above the help text */
-  & > .error {
-    display: block;
-    width: 100%;
-    grid-column: 1 / -1;
-    margin-top: 0.35em;
-    color: var(--input-error-color);
-    font-size: calc(var(--input-font-size) * 0.85);
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  /* the tint: the host attribute and native validity share one rule */
-  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea),
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
-    border-color: var(--input-error-color);
-    background-color: var(--input-error-background-color);
-  }
-
-  /* the loud state while typing: required + focused + invalid */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
-    border-color: var(--input-error-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-error-color) 25%, transparent);
-  }
-
-  /* the quiet state: a valid control keeps the brand focus edge */
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus:not(:invalid) {
-    border-color: var(--input-primary-color);
-    outline: none;
-  }
-
-  /* an `.error` child re-tints the field's label, control and picker */
-  &:has(.error) {
-    & label {
-      color: var(--input-error-text-color);
-    }
-    & input,
-    & select {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-color);
-      box-shadow: none;
-    }
-    /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
-           "border-top: none" yang perlu ditekan ulang */
-    & select:open::picker(select) {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-color);
-      box-shadow: none;
-    }
-    & input::placeholder,
-    & select option {
-      border: none;
-      color: var(--input-error-color);
-    }
-    & select option:first-child:checked,
-    & select option[value=""]:checked,
-    & select option.placeholder:checked {
-      border: 1px solid var(--input-error-color);
-      color: var(--input-error-background-color);
-      background-color: var(--input-error-color);
-    }
-  }
-}
-
-.field,
-.field:is(.group),
-.field:is(.group) .field {
-  /* ------------------------------------------------------------------
-      10.1 DATALIST MODE — penanda picker bawaan webkit + spinner
-      (properti basis input sudah diutamakan oleh aturan inti § Shared Core)
-    ------------------------------------------------------------------ */
-  & input[list]::-webkit-calendar-picker-indicator {
-    position: absolute;
-    right: 1em;
-    top: 50%;
-    transform: translateY(-4px) scaleY(0%);
-    transition: all 150ms ease;
-    transition-behavior: allow-discrete;
-    transition-delay: var(--input-dropdown-transition-delay, 30ms);
-    cursor: pointer;
-    color: var(--input-border-color);
-    transition:
-      transform 200ms,
-      opacity 200ms;
-    opacity: 0.7;
-  }
-
-  & input[list]:focus::-webkit-calendar-picker-indicator,
-  & input[list]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-  }
-
-  /* Saat memanggil API / debounce: sembunyikan panah asli, tampilkan spinner (§7) */
-  & input[list].loading::-webkit-calendar-picker-indicator {
-    visibility: hidden;
-    opacity: 0;
-  }
-
-  & span.spinner {
-    pointer-events: none;
-  }
-
-  /* ------------------------------------------------------------------
-      10.2 SELECT MODE — container (.dropdown) memegang label, tags,
-      input, hidden input, dan menu.
-    ------------------------------------------------------------------ */
-  & .dropdown[data-style] {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    box-sizing: border-box;
-    width: 100%;
-    clear: both;
-    /* padding: 0.2em 0.3em; */
-    background-color: var(--input-background-color);
-    border: 1px solid var(--input-border-color);
-    border-radius: var(--input-border-radius);
-    cursor: pointer;
-    transition: 200ms;
-    min-height: var(--input-min-height);
-
-    /* Interactive chrome only: the frame's border and fill are already the resting
-       values, so a state adds the shadow/outline reset alone. */
-    &:is(:hover, :active, :focus, :focus-visible) {
-      box-shadow: none;
-      outline: none;
-    }
-
-    /* Open = the control and the popup are one box. Each placement squares ONLY the edge
-       it shares with the popup, so it never has to "restore" the opposite edge. That
-       restore used to fight the attached-side rules in `InputControls.css`: an upward menu
-       forced `border-bottom-right-radius` back to full, rounding the corner the action
-       button needs square (the open-up rule outranked the position rule). Touching one
-       edge here means the attached side is decided solely by `InputControls.css`. */
-    &:has(.menu.visible[data-placement="below"]) {
-      border-color: var(--input-border-color);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    &:has(.menu.visible[data-placement="above"]) {
-      border-color: var(--input-border-color);
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-
-    &:has(> .tags > .badge) > input[type="text"]::placeholder {
-      visibility: hidden;
-    }
-
-    /* The frame is the control in select mode, so the search box inside it must not draw a
-       second box: no border, no fill, no radius. Chips need a horizontal inset of their own,
-       otherwise the first one sits on the frame's left border. Vertical padding stays 0: the
-       frame is `min-height` tall and a padded box would sit taller than its single-select
-       sibling. */
-    &:is([data-style="select"]):has(> .tags > .badge) {
-      padding: 0 0.4em;
-    }
-
-    & > input[type="text"] {
-      z-index: 1;
-      flex: 1 1 160px;
-      min-width: 60px;
-      max-width: 100%;
-      width: auto;
-      min-height: var(--input-min-height);
-      max-height: var(--input-min-height);
-      height: auto;
-      box-shadow: none;
-      outline: none;
-      border-color: transparent;
-      background-color: transparent;
-      border-width: 0px;
-      font-size: var(--input-font-size);
-      line-height: calc(var(--input-line-height) * 0.9383);
-      padding: 0 0.7em;
-      margin: 0;
-      color: var(--input-text-color);
-      text-align: left;
-      direction: ltr;
-      cursor: text;
-      pointer-events: none;
-
-      &::-webkit-calendar-picker-indicator {
-        display: none;
-      }
-
-      &:is(:hover, :active, :focus, :focus-visible) {
-        border-width: 0px;
-        border-style: solid;
-        border-color: transparent;
-        box-shadow: none;
-        outline: none;
-        background-color: transparent;
-      }
-    }
-
-    /* Height parity: the frame carries the box (1px each side) in `select` mode, so the
-       search box inside it must be two pixels shorter or the control measures taller than
-       the plain input beside it. In `datalist` mode the input *is* the box, so the frame
-       draws nothing — otherwise the field shows a box inside a box. */
-    &[data-style="select"] > input[type="text"] {
-      border: 0;
-      border-radius: 0;
-      background-color: transparent;
-      box-shadow: none;
-      min-height: calc(var(--input-min-height) - 2px);
-      max-height: calc(var(--input-min-height) - 2px);
-    }
-
-    &[data-style="datalist"] {
-      border: 0;
-      background: none;
-      min-height: 0;
-    }
-
-    /*
-     * In `datalist` mode the input *is* the box, so the shared `[data-style]` rules above
-     * (written for the framed `select` flavour, where the frame draws the box and the inner
-     * text line must stay flat) have to be undone here: without this the field lost both its
-     * fill and its border as soon as it was hovered, focused or pressed.
-     *
-     * It must also keep `pointer-events: auto`: the flat `[data-style]` rules set `none` for
-     * `style: "select"` (where the box handles the click), which would make this input
-     * impossible to focus, so the native picker would never open and the field looks dead.
-     */
-    &[data-style="datalist"] > input[type="text"] {
-      border: 1px solid var(--input-text-color-light);
-      border-radius: var(--input-border-radius);
-      background-color: var(--input-background-color);
-      min-height: var(--input-min-height);
-      max-height: var(--input-min-height);
-      padding: 0 1em;
-      pointer-events: auto;
-      cursor: text;
-
-      &:is(:hover, :active, :focus, :focus-visible) {
-        border-color: var(--input-border-color);
-        background-color: color-mix(in srgb, var(--input-accent-color) 50%, var(--app-surface-strong) 15%);
-      }
-    }
-
-    & > input[type="hidden"] {
-      display: none;
-    }
-
-    &:has(> .tags > .badge) > input[type="text"] {
-      flex: 1 1 120px;
-      min-width: 60px;
-      padding-left: 0;
-    }
-
-    & > .menu {
-      position: fixed;
-      overflow-y: auto;
-      /* ONE arbiter of placement: `Dropdown` writes `data-placement` from the space it has,
-         and the attribute decides every edge. Leaving `position-try-fallbacks` on as well
-         meant the platform could move the sheet while the attribute styled the other side —
-         the "sometimes flush, sometimes shifted" seam. */
-      position-try-fallbacks: none;
-      box-shadow: var(--input-popup-shadow);
-      pointer-events: none;
-      opacity: 0;
-      /* Unrolls from the seam (§5.2 sets the origin): a slide would show a gap under an
-         attached sheet, so the growth IS the animation. */
-      transform: scaleY(0);
-      transition: all var(--input-popup-duration, 150ms) var(--input-popup-easing, ease);
-      transition-delay: var(--input-dropdown-transition-delay, 30ms);
-
-      &:is(.visible) {
-        opacity: 1;
-        transform: scaleY(1);
-        pointer-events: auto;
-        padding: 0;
-      }
-
-      & .no-results {
-        padding: 0.5em 1em;
-        color: var(--input-placeholder-color, #888);
-        font-style: italic;
-        cursor: default;
-        user-select: none;
-      }
-    }
-
-    & > .tags {
-      display: contents;
-
-      & > .badge {
-        display: inline-flex;
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: 100%;
-        align-items: center;
-        gap: 0.4em;
-        background-color: color-mix(in srgb, var(--input-primary-color) 14%, transparent);
-        color: var(--input-text-color);
-        font-size: calc(var(--input-font-size) * 0.7);
-        padding: 0.1em 0.7em;
-        border-radius: var(--input-border-radius, 4px);
-        font-weight: 500;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-
-        & .remove {
-          pointer-events: auto;
-          background: none;
-          border: none;
-          color: inherit;
-          cursor: pointer;
-          font-size: 1rem;
-          line-height: 1;
-          padding: 0;
-          opacity: 0.55;
-
-          &:hover {
-            color: var(--input-error-color);
-            opacity: 1;
-          }
-        }
-      }
-    }
-  }
-}
-
-/* 7. Spinner Icons & Dynamic Indicators */
-.field,
-.field:is(.group),
-.field:is(.group) .field {
-  & select:is(.loading)::picker-icon {
-    right: 2px;
-  }
-  & select::picker-icon,
-  & select:is(.loading)::picker-icon,
-  & span.spinner,
-  & > .dropdown[data-style]::after,
-  &.loading:has(input:not([type="checkbox"]))::after {
-    content: "";
-    mask-size: contain;
-    mask-repeat: no-repeat;
-    mask-mode: alpha;
-    background-color: var(--input-primary-color);
-    display: inherit;
-    box-sizing: border-box;
-    position: relative;
-    bottom: var(--input-min-height);
-    justify-self: right;
-    text-align: right;
-    z-index: 7;
-  }
-
-  &.loading > select::picker-icon,
-  & select:is(.loading)::picker-icon,
-  & span.spinner,
-  &.loading:has(input:not([type="checkbox"]))::after,
-  & > .dropdown[data-style].loading::after {
-    mask-image: var(--app-spinner-content);
-    width: calc(var(--input-icon-size) * 0.8);
-    height: calc(var(--input-icon-size) * 0.8);
-  }
-
-  & select::picker-icon,
-  & > .dropdown[data-style]::after {
-    mask-image: var(--input-dropdown-arrow-content);
-    width: calc(var(--input-icon-size));
-    height: calc(var(--input-icon-size));
-    transition: rotate 200ms;
-    transform-origin: center center;
-  }
-
-  & > .dropdown[data-style]::after,
-  &.loading:has(input:not([type="checkbox"]))::after {
-    display: block;
-    position: absolute;
-    right: 21px;
-    z-index: 7;
-  }
-
-  & > .dropdown[data-style].loading::after {
-    transform: translateY(-25%);
-    right: 22.5px;
-  }
-
-  &.loading:has(input:not([type="checkbox"]))::after {
-    bottom: calc(var(--input-icon-size) - 0.83em);
-    visibility: hidden;
-  }
-
-  & > .dropdown[data-style]::after {
-    /* top: calc(var(--input-icon-size) + 0.35em); */
-    bottom: calc(var(--input-min-height) * -0.25);
-    translate: 0 -50%;
-  }
-
-  & select::picker-icon {
-    bottom: calc(var(--input-min-height) * 0.82);
-  }
-
-  & select:open::picker-icon,
-  .dropdown[data-style]:has(> .menu.visible)::after {
-    rotate: 90deg;
-  }
-
-  & select:is(.loading)::picker-icon,
-  &.loading > select::picker-icon {
-    bottom: calc(var(--input-min-height) - 8px);
-  }
-
-  &.loading:has(input:not([type="checkbox"])) {
-    position: relative;
-  }
-
-  & input:not([type="checkbox"]) ~ span.spinner {
-    visibility: hidden;
-  }
-
-  & input:not([type="checkbox"]).loading ~ span.spinner,
-  &.loading:has(input:not([type="checkbox"])):after {
-    visibility: visible;
-  }
-
-  &:is(.inline-style > .field) {
-    &:is(.loading)::after {
-      display: inline-block;
-      position: initial;
-      transform: translate(-7px, -2px);
-      vertical-align: middle;
-      height: calc(var(--input-icon-size) * 0.9);
-      width: calc(var(--input-icon-size) * 0.9);
-    }
-    & input:not([type="checkbox"]).loading ~ span.spinner {
-      display: inline-block;
-      position: relative;
-      bottom: 10px;
-      transform: translate(90%, 55%);
-      height: calc(var(--input-icon-size) * 0.9);
-      width: calc(var(--input-icon-size) * 0.9);
-    }
-  }
 }
 
 /* ==========================================================================
-   8. Toggle Switch Components
+   8. Toggle Switch Components  (masih BASE)
    ========================================================================== */
 .field,
 .field:is(.group) {
@@ -5815,6 +5817,7 @@ fieldset.inline-style .field:has(input[type="file"]),
         margin-top: 0.25em;
       }
     }
+
     /* A toggle's caption is a field label, so it reads exactly like one: same size, weight,
        colour and leading. It used to be a 0.7em caption with its own padding, which made a
        `top` toggle taller than every field beside it. */
@@ -5891,7 +5894,7 @@ fieldset.inline-style .field:has(input[type="file"]),
       }
 
       & > input:is([type="checkbox"], [type="radio"]):checked ~ .slider {
-        background-color: color-mix(in hsl, var(--input-background-color) 30%, var(--app-text-accent-color) 40%);
+        background-color: color-mix(in hsl, var(--input-background-color) 16%, var(--app-text-accent-color) 18%);
         box-shadow: 0px 0px 2px 1px inset var(--app-border-color);
         /* border: 1px solid var(--input-border-color); */
       }
@@ -5905,6 +5908,10 @@ fieldset.inline-style .field:has(input[type="file"]),
           1px 0px 1px 1px color-mix(in srgb, var(--app-text-color) 12%, transparent),
           2px 0px 1px 0px color-mix(in srgb, var(--app-text-color) 12%, transparent);
         transform: translateX(20px);
+      }
+
+      & > input:is([type="checkbox"], [type="radio"]):is(:hover, :active, :focus-visible) ~ .slider {
+        border: 1px solid var(--input-border-color);
       }
     }
   }
@@ -5951,6 +5958,9 @@ fieldset.inline-style .field:has(input[type="file"]),
   display: grid;
 }
 
+/* ==========================================================================
+   BASE — popup opening choreography
+   ========================================================================== */
 @starting-style {
   .field,
   .field:is(.group),
@@ -5978,6 +5988,259 @@ fieldset.inline-style .field:has(input[type="file"]),
   left: anchor(left);
   width: anchor-size(width);
   bottom: calc(anchor(top) + var(--input-popup-distance, 4px));
+}
+
+/* ==========================================================================
+   STATES — disabled / read-only / dirty / required / error / invalid
+   One source for every "not normal" look. Moved out of the base block.
+   ========================================================================== */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  /* Disabled / read-only: the control keeps its shape but loses its invitation. */
+  & :is(input, select, textarea):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: var(--input-disabled-background-color);
+    color: var(--input-disabled-color);
+  }
+
+  & :is(input, select, textarea)[readonly] {
+    cursor: default;
+    background-color: var(--input-readonly-background-color);
+    color: var(--input-readonly-color);
+  }
+
+  /* A field whose only control is disabled dims its caption too, so the label does not
+     read brighter than the dead box it names. */
+  &:has(> input:disabled, > select:disabled, > textarea:disabled) > label {
+    opacity: 0.6;
+  }
+
+  /* Dirty: the visitor has changed the value since it was loaded. A dot after the caption
+     is a marker, not text, so it is drawn with `content` and never announced. */
+  &[data-dirty="true"] > label::after,
+  &.dirty > label::after {
+    content: "•";
+    margin-left: 0.3em;
+    color: var(--input-primary-color);
+  }
+
+  /* Required mark: a red superscript beside the caption, not part of its text. */
+  & > label .required {
+    margin-left: 0.15em;
+    color: var(--input-error-color);
+    font-size: 0.9em;
+    font-weight: 700;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  /* ==================================================================
+     STATE — validation / error
+     `data-error` and the `.error` child read as the hard error red; a
+     native `:invalid` control reads as the amber warning tint. Kept in one
+     place, so the two "wrong" looks cannot drift apart.
+     ================================================================== */
+
+  /* the message line, printed above the help text */
+  & > .error {
+    display: block;
+    width: 100%;
+    grid-column: 1 / -1;
+    margin-top: 0.35em;
+    color: var(--input-error-color);
+    font-size: calc(var(--input-font-size) * 0.85);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* error tint — the host's `data-error` attribute (red) */
+  &[data-error] :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+    border-color: var(--input-error-color);
+    background-color: var(--input-error-background-color);
+  }
+
+  /* invalid tint — native validity reads amber (warning), never the error red */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+    border-color: var(--input-invalid-color);
+    background-color: var(--input-invalid-background-color);
+  }
+
+  /* the loud state while typing: required + focused + invalid (amber) */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
+    border-color: var(--input-invalid-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-invalid-color) 25%, transparent);
+  }
+
+  /* the quiet state: a valid control keeps the brand focus edge */
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus:not(:invalid) {
+    border-color: var(--input-primary-color);
+    outline: none;
+  }
+
+  /* an `.error` child re-tints the field's label, control and picker */
+  &:has(.error) {
+    & label {
+      color: var(--input-error-text-color);
+    }
+    & input,
+    & select {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    /* border kini utuh di semua sisi (shared popup surface §5.2), jadi tidak ada
+           "border-top: none" yang perlu ditekan ulang */
+    & select:open::picker(select) {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-color);
+      box-shadow: none;
+    }
+    & input::placeholder,
+    & select option {
+      border: none;
+      color: var(--input-error-color);
+    }
+    & select option:first-child:checked,
+    & select option[value=""]:checked,
+    & select option.placeholder:checked {
+      border: 1px solid var(--input-error-color);
+      color: var(--input-error-background-color);
+      background-color: var(--input-error-color);
+    }
+  }
+
+  /* A locked dropdown's inner input is not `:disabled`/`[readonly]` — tint it like disabled. */
+  & .dropdown:has(> input[type="text"])[data-locked=""] input[type="text"] {
+    background-color: var(--input-disabled-background-color);
+    color: var(--input-disabled-color);
+  }
+}
+
+/* ==========================================================================
+   LOADING — spinner & dynamic indicators
+   Intentionally left in place (do not edit here): a candidate for its own
+   stylesheet later, not part of the base/coloring/states split yet.
+   ========================================================================== */
+/* 7. Spinner Icons & Dynamic Indicators */
+.field,
+.field:is(.group),
+.field:is(.group) .field {
+  &:is(.loading) input[type="number"] {
+    background: transparent;
+  }
+  & select:is(.loading)::picker-icon {
+    right: 2px;
+  }
+  & select::picker-icon,
+  & select:is(.loading)::picker-icon,
+  & span.spinner,
+  & > .dropdown[data-style]::after,
+  &.loading:has(input:not([type="checkbox"]))::after {
+    content: "";
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-mode: alpha;
+    background-color: var(--input-primary-color);
+    display: inherit;
+    box-sizing: border-box;
+    position: relative;
+    bottom: var(--input-min-height);
+    justify-self: right;
+    text-align: right;
+    z-index: 7;
+  }
+
+  &.loading > select::picker-icon,
+  & select:is(.loading)::picker-icon,
+  & span.spinner,
+  &.loading:has(input:not([type="checkbox"]))::after,
+  & > .dropdown[data-style].loading::after {
+    mask-image: var(--app-spinner-content);
+    width: calc(var(--input-icon-size) * 0.8);
+    height: calc(var(--input-icon-size) * 0.8);
+  }
+
+  & select::picker-icon,
+  & > .dropdown[data-style]::after {
+    mask-image: var(--input-dropdown-arrow-content);
+    width: calc(var(--input-icon-size));
+    height: calc(var(--input-icon-size));
+    transition: rotate 200ms;
+    transform-origin: center center;
+  }
+
+  & > .dropdown[data-style]::after,
+  &.loading:has(input:not([type="checkbox"]))::after {
+    display: block;
+    position: absolute;
+    right: 18px;
+    z-index: 2;
+  }
+
+  & > .dropdown[data-style].loading::after {
+    transform: translateY(-30%);
+    right: 20px;
+  }
+
+  &.loading:has(input:not([type="checkbox"]))::after {
+    right: 20px;
+    bottom: calc(var(--input-icon-size) - 0.85em);
+    visibility: hidden;
+  }
+
+  & > .dropdown[data-style]::after {
+    /* top: calc(var(--input-icon-size) + 0.35em); */
+    bottom: calc(var(--input-min-height) * -0.25);
+    translate: 0 -50%;
+  }
+
+  & select::picker-icon {
+    bottom: calc(var(--input-min-height) * 0.82);
+  }
+
+  & select:open::picker-icon,
+  .dropdown[data-style]:has(> .menu.visible)::after {
+    rotate: 90deg;
+  }
+
+  & select:is(.loading)::picker-icon,
+  &.loading > select::picker-icon {
+    bottom: calc(var(--input-min-height) - 8px);
+  }
+
+  &.loading:has(input:not([type="checkbox"])) {
+    position: relative;
+  }
+
+  & input:not([type="checkbox"]) ~ span.spinner {
+    visibility: hidden;
+  }
+
+  & input:not([type="checkbox"]).loading ~ span.spinner,
+  &.loading:has(input:not([type="checkbox"])):after {
+    visibility: visible;
+  }
+
+  &:is(.inline-style > .field) {
+    &:is(.loading)::after {
+      display: inline-block;
+      position: initial;
+      transform: translate(-7px, -2px);
+      vertical-align: middle;
+      height: calc(var(--input-icon-size) * 0.9);
+      width: calc(var(--input-icon-size) * 0.9);
+    }
+    & input:not([type="checkbox"]).loading ~ span.spinner {
+      display: inline-block;
+      position: relative;
+      bottom: 10px;
+      transform: translate(90%, 55%);
+      height: calc(var(--input-icon-size) * 0.9);
+      width: calc(var(--input-icon-size) * 0.9);
+    }
+  }
 }
 /* ==========================================================================
    Input controls — the action set that sits beside (or above) a field.
@@ -6173,6 +6436,8 @@ fieldset .controls button,
 fieldset button.controls {
   padding: 6px 1em;
   font-size: var(--input-font-size, 0.75rem);
+  letter-spacing: 0.015rem;
+  text-transform: uppercase;
   font-weight: 400;
   cursor: pointer;
   transition:
@@ -6185,17 +6450,23 @@ fieldset button.controls {
   gap: 0.35em;
   border-radius: 0; /* Reset default radius */
 
-  color: color-mix(in srgb, var(--input-text-color) 20%, var(--app-surface-strong) 70%);
-  border: 1px solid var(--input-accent-color);
+  color: color-mix(in srgb, var(--input-accent-color) 25%, var(--input-paper));
+  border: 1px solid var(--input-border-color);
+  border-bottom: none;
   background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-primary-color) 5%);
 
   /* Recolour only — never re-declare the `border` shorthand here. A joined set drops the
      `border-right` of any button that has a neighbour; re-adding the shorthand (1px) on
      hover restored that width and grew the row by a pixel, which is what shifted it. */
   &:hover {
-    color: color-mix(in srgb, var(--input-accent-color) 15%, var(--input-paper));
+    color: color-mix(
+      in srgb,
+      light-dark(var(--app-surface-strong, white), var(--input-text-color)) 85%,
+      var(--input-text-color) 30%
+    );
+
     background-color: color-mix(in srgb, var(--input-accent-color) 90%, var(--input-paper-soft));
-    border-color: var(--input-primary-color) !important;
+    border-color: var(--input-border-color);
   }
 
   &:active {
@@ -6240,20 +6511,22 @@ fieldset,
     z-index: 1;
     display: inline-flex;
 
-    /* Same join as a right-hand `.field.actions` set, so the group reads as one control:
-       round the outer LEFT (first) and RIGHT (last) corners, and drop only the RIGHT
-       border of a button that still has a neighbour. One hairline per seam, and no button
-       changes width between resting and hover, so the row never shifts. */
-    & button:not([hidden]):first-child {
-      border-top-left-radius: var(--input-border-radius, 4px);
-      border-bottom-left-radius: 0;
-    }
-    & button:not([hidden]):has(~ button:not([hidden])) {
-      border-right: none;
-    }
-    & button:not([hidden]):not(:has(~ button:not([hidden]))) {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: var(--input-border-radius, 4px);
+    & button {
+      /* Same join as a right-hand `.field.actions` set, so the group reads as one control:
+         round the outer LEFT (first) and RIGHT (last) corners, and drop only the RIGHT
+         border of a button that still has a neighbour. One hairline per seam, and no button
+         changes width between resting and hover, so the row never shifts. */
+      &:not([hidden]):first-child {
+        border-top-left-radius: var(--input-border-radius, 4px);
+        border-bottom-left-radius: 0;
+      }
+      &:not([hidden]):has(~ button:not([hidden])) {
+        border-right: none;
+      }
+      &:not([hidden]):not(:has(~ button:not([hidden]))) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: var(--input-border-radius, 4px);
+      }
     }
   }
 }
@@ -6294,19 +6567,17 @@ fieldset,
   &:has(.dropdown[data-style]:has(> input:disabled)) {
     cursor: not-allowed;
     opacity: 0.6;
-    background-color: color-mix(in srgb, var(--input-background-color) 60%, var(--app-surface-muted, #e0e1e2) 40%);
+    background-color: var(--input-disabled-background-color);
   }
 
-  /* Read-only — same shape, no edit affordance. A fill mixed from `--input-background-color`
-     is invisible when that token is `transparent` (the dark themes) and `--app-surface-muted`
-     matches the card, so the tint is built from the INK instead: `--app-text-color` always
-     contrasts its surface, in both modes. The control also dims, so the state reads at a
-     glance without relying on a lucky surface. */
+  /* Read-only — same shape, no edit affordance. The tint comes from the shared
+     `--input-readonly-*` tokens (alpha over the muted surface), and the control also dims
+     so the state reads at a glance without relying on a lucky surface. */
   &:has(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea)[readonly],
   &:has(.dropdown[data-style]:has(> input[readonly])) {
     cursor: default;
     opacity: 0.55;
-    background-color: color-mix(in srgb, var(--app-text-color) 10%, transparent);
+    background-color: var(--input-readonly-background-color);
     border-color: var(--input-text-color-light);
   }
 
@@ -6315,14 +6586,18 @@ fieldset,
     opacity: 0.6;
   }
 
-  /* Error / invalid — the host's `data-error`, a native `:invalid` control and an `.error`
-     message child share one tint; the `.dropdown` frame is included because that is where
-     a select-style control draws its box. */
+  /* Error / invalid — `data-error` and an `.error` message child read as the hard error
+     red; a native `:invalid` control reads as the amber warning tint instead. The
+     `.dropdown` frame is included because that is where a select-style control draws. */
   &[data-error] :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea),
-  &[data-error] .dropdown[data-style],
-  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+  &[data-error] .dropdown[data-style] {
     border-color: var(--input-error-color);
     background-color: var(--input-error-background-color);
+  }
+
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):invalid {
+    border-color: var(--input-invalid-color);
+    background-color: var(--input-invalid-background-color);
   }
 
   &:has(.error) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea),
@@ -6334,8 +6609,8 @@ fieldset,
 
   /* The loud state while typing: required + focused + invalid. */
   & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):required:focus:invalid {
-    border-color: var(--input-error-color);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-error-color) 25%, transparent);
+    border-color: var(--input-invalid-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--input-invalid-color) 25%, transparent);
   }
 
   /* The quiet state: a valid control keeps the brand focus edge. */
@@ -6396,7 +6671,6 @@ fieldset,
   inline-size: 100%;
   font-size: var(--input-font-size);
   color: var(--picker-text-color);
-
   /* ---- trigger ------------------------------------------------------- */
   & .trigger {
     box-sizing: border-box;
@@ -6405,9 +6679,10 @@ fieldset,
     gap: 0.5em;
     inline-size: 100%;
     margin: 0;
-    padding: 0.5em 0.75em;
+    padding: 0.15em 0.75em;
     font: inherit;
     text-align: start;
+    min-height: var(--input-min-height);
     color: inherit;
     background: var(--input-background-color);
     border: 1px solid var(--picker-border-color);
@@ -6457,28 +6732,125 @@ fieldset,
   }
 
   /* ---- panel --------------------------------------------------------- */
-  & .panel {
+  & .menu {
     display: none;
     box-sizing: border-box;
     position: fixed;
     inset: auto;
-    margin: 0;
+    margin-block: 0.5em;
     padding: 0.5rem;
     inline-size: min(22rem, calc(100vw - 2rem));
     background: var(--picker-surface);
     border: 1px solid var(--picker-border-color);
     border-radius: var(--picker-radius);
     box-shadow: 0 18px 38px -18px rgb(0 0 0 / 0.45);
-
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform-origin: top center;
     &[data-open="true"] {
       display: block;
+      /* Menggunakan @keyframes menjamin animasi selalu jalan meski dari display: none */
+      animation: menu-pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    input[type="search"]::-webkit-search-cancel-button {
+      cursor: pointer;
+      filter: hue-rotate(140deg) saturate(5) brightness(0.9);
+    }
+
+    /* ---- filter -------------------------------------------------------- */
+    & .search {
+      font-size: 0.75em;
+      box-sizing: border-box;
+      inline-size: 100%;
+      margin: 0 0 0.5rem auto;
+      padding: 0.4em 0.6em;
+      font: inherit;
+      color: inherit;
+      background: var(--input-background-color);
+      border: 1px solid var(--picker-border-color);
+      border-radius: calc(var(--picker-radius) * 0.8);
+
+      &:focus-visible {
+        outline: 2px solid var(--picker-accent-color);
+        outline-offset: 1px;
+      }
+    }
+
+    /* ---- grid ---------------------------------------------------------- */
+    & .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--picker-columns, 6), minmax(0, 1fr));
+      gap: var(--picker-gap);
+      max-block-size: var(--picker-panel-max-height);
+      overflow: auto;
+      padding-right: 0.5em;
+      padding-top: 0.3em;
+    }
+
+    & .cell {
+      box-sizing: border-box;
+      display: grid;
+      justify-items: center;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.4rem 0.25rem;
+      font: inherit;
+      color: inherit;
+      background: var(--picker-surface);
+      border: 1px solid var(--picker-border-color);
+      border-radius: calc(var(--picker-radius) * 0.7);
+      cursor: pointer;
+      aspect-ratio: 1/1;
+      transition:
+        border-color var(--picker-duration) ease,
+        background var(--picker-duration) ease,
+        transform var(--picker-duration) ease;
+
+      &:hover {
+        border-color: var(--picker-accent-color);
+        transform: translateY(-1px);
+        box-shadow: 1px 4px 4px 1px color-mix(in srgb, var(--picker-text-color) 12%, transparent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--picker-accent-color);
+        outline-offset: 1px;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[aria-selected="true"] {
+        border-color: var(--picker-accent-color);
+        background: color-mix(in srgb, var(--picker-accent-color) 10%, transparent);
+        box-shadow: inset 0 0 0 1px var(--picker-accent-color);
+      }
+
+      & .preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+      }
+
+      & .name {
+        max-inline-size: 100%;
+        font-size: 0.7em;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 
   /* Inline look: the grid belongs to the page, so the panel becomes a framed box — a
      header row with the filter at the end, then a scrolling grid of quiet cells. Active
      keeps the accent border, the way the reference icon picker does. */
-  &[data-expanded="true"] .panel {
+  &[data-expanded="true"] .menu {
     position: static;
     display: block;
     inline-size: 100%;
@@ -6489,123 +6861,33 @@ fieldset,
     box-shadow: none;
     overflow: hidden;
     scrollbar-gutter: stable;
-  }
 
-  &[data-expanded="true"] .search {
-    inline-size: 50%;
-    margin: 0 0 0.5rem auto;
-    padding: 0.25em 0.5em;
-    font-size: 0.75em;
-  }
-
-  &[data-expanded="true"] .grid {
-    gap: 0.35rem;
-    max-block-size: 9.4rem;
-    padding-right: 0.5em;
-  }
-
-  &[data-expanded="true"] .cell {
-    display: flex;
-    background: color-mix(in srgb, var(--picker-surface) 94%, var(--picker-text-color));
-    border-color: transparent;
-    border-radius: calc(var(--picker-radius) * 0.65);
-    aspect-ratio: 1/1;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      background: color-mix(in srgb, var(--picker-surface) 88%, var(--picker-text-color));
-      border-color: transparent;
-      transform: none;
+    & .grid {
+      gap: 0.35rem;
+      max-block-size: 9.4rem;
+      padding-right: 0.5em;
     }
 
-    &[aria-selected="true"] {
-      border-color: var(--picker-accent-color);
-      background: color-mix(in srgb, var(--picker-accent-color) 10%, var(--picker-surface));
-      box-shadow: none;
-    }
-  }
-
-  /* ---- filter -------------------------------------------------------- */
-  & .search {
-    box-sizing: border-box;
-    inline-size: 100%;
-    margin: 0 0 0.5rem auto;
-    padding: 0.4em 0.6em;
-    font: inherit;
-    color: inherit;
-    background: var(--input-background-color);
-    border: 1px solid var(--picker-border-color);
-    border-radius: calc(var(--picker-radius) * 0.8);
-
-    &:focus-visible {
-      outline: 2px solid var(--picker-accent-color);
-      outline-offset: 1px;
-    }
-  }
-
-  /* ---- grid ---------------------------------------------------------- */
-  & .grid {
-    display: grid;
-    grid-template-columns: repeat(var(--picker-columns, 6), minmax(0, 1fr));
-    gap: var(--picker-gap);
-    max-block-size: var(--picker-panel-max-height);
-    overflow: auto;
-  }
-
-  & .cell {
-    box-sizing: border-box;
-    display: grid;
-    justify-items: center;
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0.4rem 0.25rem;
-    font: inherit;
-    color: inherit;
-    background: var(--picker-surface);
-    border: 1px solid var(--picker-border-color);
-    border-radius: calc(var(--picker-radius) * 0.7);
-    cursor: pointer;
-    transition:
-      border-color var(--picker-duration) ease,
-      background var(--picker-duration) ease,
-      transform var(--picker-duration) ease;
-
-    &:hover {
-      border-color: var(--picker-accent-color);
-      transform: translateY(-1px);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--picker-accent-color);
-      outline-offset: 1px;
-    }
-
-    &[hidden] {
-      display: none;
-    }
-
-    &[aria-selected="true"] {
-      border-color: var(--picker-accent-color);
-      background: color-mix(in srgb, var(--picker-accent-color) 10%, transparent);
-      box-shadow: inset 0 0 0 1px var(--picker-accent-color);
-    }
-
-    & .preview {
+    & .cell {
       display: flex;
+      background: color-mix(in srgb, var(--picker-surface) 94%, var(--picker-text-color));
+      border-color: transparent;
+      border-radius: calc(var(--picker-radius) * 0.65);
+      aspect-ratio: 1/1;
       align-items: center;
       justify-content: center;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-    }
 
-    & .name {
-      max-inline-size: 100%;
-      font-size: 0.7em;
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      &:hover {
+        background: color-mix(in srgb, var(--picker-surface) 88%, var(--picker-text-color));
+        border-color: transparent;
+        transform: none;
+      }
+
+      &[aria-selected="true"] {
+        border-color: var(--picker-accent-color);
+        background: color-mix(in srgb, var(--picker-accent-color) 10%, var(--picker-surface));
+        box-shadow: none;
+      }
     }
   }
 
@@ -6669,7 +6951,7 @@ fieldset,
    them the panel is a fixed box and the host's own layout decides where it lands.
    The flip names live in `Input.css` (`@position-try --flip-top`). */
 @supports (anchor-name: --picker) {
-  .field .picker[data-kind] .panel {
+  .field .picker[data-kind] .menu {
     inset-block-start: anchor(bottom);
     inset-inline-start: anchor(left);
     inline-size: anchor-size(width);
@@ -6681,10 +6963,23 @@ fieldset,
   .field .picker[data-kind] .trigger,
   .field .picker[data-kind] .cell {
     transition: none;
+    animation: none;
   }
 
   .field .picker[data-kind] .cell:hover {
     transform: none;
+    animation: none;
+  }
+}
+
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -6694,190 +6989,232 @@ fieldset,
    code panels that reuse the code-block sheet either side of this file.
    ========================================================================== */
 
-/* ==========================================================================
-   Code Block (.code-block)
-   One lilac "paper" panel per source snippet: a pill caption, then `pre > code`.
-
-   The paper is a light wash in both modes (`light-dark()`), edged with the app border and
-   inked with the app accent. A caller that needs a different surface retunes one
-   `--code-block-*` token; the panel itself is not a page section.
-   ========================================================================== */
-
 :root,
 [data-theme] {
-  /* Paper. `light-dark()` needs `color-scheme`, which the app shell sets. The tint is
-     mixed with the SOLID surface — `--app-page-background` is a gradient, and `color-mix()`
-     cannot blend a gradient, so mixing with it would make the declaration invalid. */
-  --code-block-paper-tint: light-dark(#e4ddf0, #d5c9ec);
-  --code-block-paper-lite-tint: light-dark(#e9e8eb, #d5c9ec);
+  /* Core Palette Tokens */
+  --code-block-primary: light-dark(#e4ddf0, var(--app-primary-color, #b47828));
+  --code-block-primary-light: light-dark(#e9e8eb, var(--app-primary-color, #b47828));
+  --code-block-accent: var(--app-accent-color, #b47828);
   --code-block-surface: var(--app-surface-strong, #ffffff);
-  --code-block-background: color-mix(in srgb, var(--code-block-paper-tint) 96%, var(--code-block-surface) 50%);
-  --code-block-background-lite: color-mix(in srgb, var(--code-block-paper-lite-tint) 96%, var(--code-block-surface) 50%);
 
-  /* Ink and edges follow the app layer. */
-  --code-block-text-color: var(--app-accent-color, #b47828);
-  --code-block-code-color: var(--code-block-text-color);
-  --code-block-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
-  --code-block-label-background: var(--app-primary-color, #b47828);
-  --code-block-label-color: var(--app-text-on-accent, #1a140e);
+  /* Derived Surface & Ink Tokens */
+  --code-block-background: color-mix(in srgb, var(--code-block-primary) 56%, var(--code-block-surface) 70%);
+  --code-block-background-light: color-mix(in srgb, var(--code-block-primary-light) 96%, var(--code-block-surface) 50%);
+  --code-block-text-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 55%, var(--code-block-primary) 80%);
+  --code-block-border-color: var(--app-border-color, color-mix(in srgb, var(--code-block-accent) 30%, transparent));
   --code-block-description-color: color-mix(in srgb, var(--code-block-text-color) 72%, var(--code-block-surface));
 
-  /* sizing */
-  --code-block-radius: 0;
-  --code-block-label-radius: 0.5em;
-  --code-block-padding: 0.9rem 1rem;
-  --code-block-font-family: ui-monospace, monospace;
-  --code-block-font-size: smaller;
-  --code-block-line-height: 1.5;
-  --code-block-label-font-size: small;
-  --code-block-label-padding: 0.25em 1em;
-  --code-block-gap: 0.5rem;
-  --code-block-label-gap: 0.35rem;
-  --code-block-action-color: color-mix(in srgb, var(--code-block-text-color) 80%, transparent);
-  --code-block-action-hover-color: var(--code-block-text-color);
-  --code-block-action-background: color-mix(in srgb, var(--code-block-text-color) 8%, transparent);
-  --code-block-action-hover-background: color-mix(in srgb, var(--code-block-text-color) 16%, transparent);
-  --code-block-action-padding: 0.3rem 0.6rem;
-  --code-block-action-gap: 0.35rem;
-  --code-block-action-radius: calc(var(--code-block-label-radius) * 0.5);
+  /* Label & State Tokens */
+  --code-block-label-background: color-mix(in srgb, light-dark(#e9e8eb, #2a282e) 15%, var(--code-block-accent, #1a140e) 60%);
+  --code-block-label-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 65%, var(--code-block-text-color, #1a140e) 60%);
   --code-block-edit-outline: 1px solid color-mix(in srgb, var(--code-block-text-color) 45%, transparent);
+  --code-block-border-radius: calc(var(--app-component-border-radius) / 3);
 }
 
-/* Several labelled blocks in one call: they stack, they do not touch. */
 .code-block {
   display: grid;
-  gap: var(--code-block-gap);
+  gap: 0.5rem;
   margin: 0;
-  /* A code block owns its box; it is not a page section, so the styles layer's page
-     padding must not leak in through the root element. */
   padding: 0;
+  font-family: ui-monospace, monospace;
 
-  /* Short, one-line sources (an icon class, a file name). Retune the same tokens the
-     panel already reads, so a compact block keeps the paper and only loses air. */
-  &.compact {
-    --code-block-padding: 0.4rem 0.55rem;
-    --code-block-label-radius: 0.35em;
-    --code-block-font-size: 0.68rem;
-    --code-block-gap: 0.35rem;
-    --code-block-label-gap: 0.2rem;
-    --code-block-label-font-size: 0.6rem;
-    --code-block-label-padding: 0.15em 0.6em;
-    --code-block-action-padding: 0.2rem 0.45rem;
-    --code-block-action-gap: 0.25rem;
-  }
-
-  /* One labelled panel. A Markdown fence is a single panel, so it is the root AND its own
-     frame (`figure.code-block.frame`) instead of nesting one more wrapper. Nested frames
-     lean on the grid gap; the root frame carries the block's outside margin. */
-  & .frame {
+  &.frame,
+  .frame {
     display: grid;
-    gap: var(--code-block-label-gap);
-    margin: 0;
-  }
-
-  &.frame {
-    display: grid;
-    gap: var(--code-block-label-gap);
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.35rem;
     margin-block: 0.5em;
+
+    &:has(.label) {
+      row-gap: 0;
+    }
+
+    /* Hidden by default, revealed on hover / keyboard focus, and kept visible while the
+       panel is in editable mode so `Save` never disappears mid-edit. */
+    .actions {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .actions,
+    &:focus-within .actions,
+    &.editing .actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &.editing .paper {
+      outline: var(--code-block-edit-outline);
+      outline-offset: 2px;
+    }
+
+    /* Editable shorthand: `Edit` swaps to `Save` while editing. Scoped to frames that
+       actually carry both, so a lone `save` (or lone `edit`) keeps its own behaviour. */
+    &:not(.editing):has([data-action="edit"]) .actions [data-action="save"] {
+      display: none;
+    }
+
+    &.editing .actions [data-action="edit"] {
+      display: none;
+    }
   }
 
-  /* A caption sits flush on the panel it names: no gap row above it. */
-  & .frame:has(.label),
-  &.frame:has(.label) {
-    row-gap: 0;
-  }
-
-  & .label {
+  .label {
+    line-height: 1;
     width: max-content;
     margin: 0;
-    padding: var(--code-block-label-padding);
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
+    padding: 0.25em 0.75em;
+    font-size: small;
     font-weight: 100;
     color: var(--code-block-label-color);
     background-color: var(--code-block-label-background);
-    border-start-start-radius: var(--code-block-label-radius);
-    border-start-end-radius: var(--code-block-label-radius);
+    border-radius: var(--code-block-border-radius) var(--code-block-border-radius) 0 0;
   }
 
-  /* The prose note under a panel. */
-  & .description {
+  .description {
     margin: 0 0 0.5em;
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
-    line-height: var(--code-block-line-height);
+    font-size: small;
+    line-height: 1.5;
     color: var(--code-block-description-color);
   }
 
-  & .paper {
+  &:has(.label) .paper {
+    border-top-left-radius: 0;
+  }
+
+  .paper {
+    position: relative;
     margin: 0 0 0.5em;
-    padding: var(--code-block-padding);
+    padding: 0.9rem 1rem;
+    min-width: min-content;
     background: var(--code-block-background);
     color: var(--code-block-text-color);
-    border: 1px solid var(--code-block-border-color);
-    border-radius: var(--code-block-radius);
+    border: 1px solid var(--code-block-label-background);
+    border-radius: var(--code-block-border-radius);
+    font-size: smaller;
+    line-height: 1.5;
     white-space: normal;
     word-spacing: normal;
     word-break: normal;
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-font-size);
-    line-height: var(--code-block-line-height);
     overflow-x: auto;
 
-    /* A quieter paper for a caller that wants the same shape without the lilac. */
     &.lite {
-      background: var(--code-block-background-lite);
+      background: var(--code-block-background-light);
     }
 
-    /* `code` carries no look of its own here: the panel owns the type, the element is
-       the hook a highlighter would decorate. */
-    & .body {
+    .body {
       font: inherit;
-      color: var(--code-block-code-color);
+      color: inherit;
       white-space: pre-wrap;
       scrollbar-width: thin;
-      scrollbar-color: var(--code-block-code-color) transparent;
+      scrollbar-color: var(--code-block-text-color) transparent;
     }
 
-    /* In edit mode the panel itself is the editor: no outline of the browser's own. */
-    & [contenteditable="true"] {
+    [contenteditable="true"] {
       outline: none;
       cursor: text;
     }
   }
 
-  /* Action row. Only rendered when the caller configures `actions`, so a read-only block
-     keeps the exact DOM it always had. */
-  & .actions {
+  .actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
     display: flex;
-    gap: var(--code-block-action-gap);
     justify-content: flex-end;
-  }
+    gap: 0.35rem;
+    padding: 0.25em;
 
-  & .actions button {
-    padding: var(--code-block-action-padding);
-    border: 0;
-    border-radius: var(--code-block-action-radius);
-    background: var(--code-block-action-background);
-    color: var(--code-block-action-color);
-    font-family: var(--code-block-font-family);
-    font-size: var(--code-block-label-font-size);
-    text-transform: uppercase;
-    cursor: pointer;
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.3rem;
+      border: 0;
+      border-radius: var(--code-block-border-radius);
+      background: var(--code-block-accent);
+      color: var(--code-block-label-color, #1a140e);
+      font: inherit;
+      font-size: small;
+      text-transform: uppercase;
+      cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      background: var(--code-block-action-hover-background);
-      color: var(--code-block-action-hover-color);
+      /* An optional glyph rides the same `--icon-size` knob as `i.icon`. */
+      & > .icon {
+        --icon-size: 1.1em;
+        aspect-ratio: 1/1;
+        width: var(--icon-size);
+        flex: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: color-mix(in srgb, var(--code-block-accent) 82%, #ffffff);
+        color: var(--app-text-on-accent, #1a140e);
+      }
     }
   }
 
-  /* The panel being edited: a hairline so it reads as a field, not as paper. */
-  & .frame.editing .paper {
-    outline: var(--code-block-edit-outline);
-    outline-offset: 2px;
+  &:is(.compact) {
+    gap: 0.35rem;
+    row-gap: 0;
+
+    &.frame,
+    .frame {
+      margin: 0;
+    }
+
+    .label {
+      padding: 0.15em 0.6em;
+      font-size: 0.6rem;
+      border-radius: 0.35em 0.35em 0 0;
+    }
+
+    .description {
+      font-size: 0.6rem;
+    }
+
+    .paper {
+      font-size: 0.68rem;
+      min-width: 100px;
+      padding: 0.1rem 0.35rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding-bottom: -6px;
+      /* scrollbar-gutter: stable; */
+      &:hover,
+      &:focus-within {
+        scrollbar-width: thin;
+      }
+    }
+
+    .actions {
+      /* Compact is for one-line sources: the panel is short, so a stacked column of
+         buttons fits its corner better than a wide row, and the padding is tightened. */
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0;
+      gap: 0;
+      button {
+        padding: 0.3rem;
+        font-size: 0.6rem;
+        border-radius: 0;
+        &:is(:hover, :active) {
+          color: var(--code-block-label-color, #1a140e);
+        }
+        &:active {
+          transform: scale(0.98);
+        }
+      }
+    }
   }
 }
+
 :root,
 [data-theme] {
   --markdown-gap: 0.85rem;
@@ -7452,6 +7789,8 @@ section:is(.masonry),
   transition: all 300ms ease-in;
 
   & .brand {
+    display: flex;
+    align-items: center;
     font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
     font-weight: 800;
     & > a {
@@ -7465,7 +7804,7 @@ section:is(.masonry),
     /* A logo is an icon, not a banner. Without this the <img> takes the width of its
        container — on a phone the brand column is the whole bar, so the favicon rendered
        square and hundreds of pixels wide. `height` in `em` follows the brand type size. */
-    & .brand-image {
+    & .logo {
       display: block;
       width: auto;
       height: 1.6em;
@@ -7497,6 +7836,12 @@ section:is(.masonry),
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    & a {
+      cursor: pointer;
+      i.icon {
+        margin-left: 0.5em;
+      }
+    }
   }
 
   /* `icon.css` owns the glyph box, so the blanket rule skips it: stretching an `i.icon` to
@@ -7785,7 +8130,7 @@ aside:has(> .nav[data-position*="sticky"]) {
    * class settles it by specificity instead of by source order.
    */
   .nav.nav,
-  .nav.nav:is([data-position^="left"], [data-position^="right"]) {
+  .nav:is([data-position^="left"], [data-position^="right"]) {
     /* The column rule above forces `column !important`; in compact the bar is a row again
        and the strip wraps under it. */
     flex-direction: row !important;
@@ -8055,69 +8400,66 @@ aside:has(> .nav[data-position*="sticky"]) {
   transition:
     opacity 180ms ease,
     visibility 180ms ease;
-}
 
-/* The structural layout wrapper inside the fixed view */
-.dialog .modal {
-  width: min(92vw, 900px);
-  max-height: 90vh;
-  overflow-y: auto;
+  /* The Atomic Hidden Utility Class */
+  &.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none; /* Stops any invisible unselectable selections */
+  }
 
-  padding: var(--modal-box-padding);
-  border: 1px solid var(--modal-border-color);
-  border-radius: var(--modal-border-radius);
-  background: var(--modal-surface);
-  box-shadow: var(--modal-shadow);
+  /* The structural layout wrapper inside the fixed view */
+  & .modal {
+    width: min(92vw, 900px);
+    max-height: 90vh;
+    overflow-y: auto;
 
-  scrollbar-color: var(--modal-scrollbar-thumb) transparent;
-  scrollbar-width: thin;
-}
+    padding: var(--modal-box-padding);
+    border: 1px solid var(--modal-border-color);
+    border-radius: var(--modal-border-radius);
+    background: var(--modal-surface);
+    box-shadow: var(--modal-shadow);
 
-/* The Atomic Hidden Utility Class */
-.dialog.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none; /* Stops any invisible unselectable selections */
-}
+    scrollbar-color: var(--modal-scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+  /* Shallow utility component rules */
+  & .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  & .title {
+    margin: 0;
+    color: var(--modal-title-color);
+    font-size: 1.2rem;
+  }
+  & .close {
+    /* A button centres its glyph, it does not `text-align` it: the × sat low because the
+       line box was taller than the cap height and nothing was centring it vertically. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0;
+    line-height: 1;
+    font-family: inherit;
+    text-align: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 999px;
+    background: rgba(91, 63, 134, 0.1);
+    color: var(--modal-close-color);
+    border: none;
+    cursor: pointer;
 
-/* Shallow utility component rules */
-.modal .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.modal .title {
-  margin: 0;
-  color: var(--modal-title-color);
-  font-size: 1.2rem;
-}
-
-.modal .close {
-  /* A button centres its glyph, it does not `text-align` it: the × sat low because the
-     line box was taller than the cap height and nothing was centring it vertically. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 0;
-  line-height: 1;
-  font-family: inherit;
-  text-align: center;
-  width: 2.3rem;
-  height: 2.3rem;
-  border-radius: 999px;
-  background: rgba(91, 63, 134, 0.1);
-  color: var(--modal-close-color);
-  border: none;
-  cursor: pointer;
-
-  /* The glyph comes from the icon channel (`i.cross.icon`), so its size is a box, not a
-     font-size — the button only centres it. */
-  & .icon {
-    inline-size: 1.1rem;
-    block-size: 1.1rem;
+    /* The glyph comes from the icon channel (`i.cross.icon`), so its size is a box, not a
+       font-size — the button only centres it. */
+    & .icon {
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+    }
   }
 }
 
@@ -9234,7 +9576,7 @@ aside:has(> .nav[data-position*="sticky"]) {
       & > .menu > .button {
         flex: 0 0 auto;
         border-radius: 0.75rem 0 0 0.75rem;
-
+        justify-content: right;
         &.active {
           border-right-color: var(--tab-folder-surface);
           margin-right: calc(var(--tab-border-width) * -1);
@@ -9259,6 +9601,7 @@ aside:has(> .nav[data-position*="sticky"]) {
       & > .menu > .button {
         flex: 0 0 auto;
         border-radius: 0 0.75rem 0.75rem 0;
+        justify-content: left;
 
         &.active {
           border-left-color: var(--tab-folder-surface);
@@ -9470,8 +9813,9 @@ aside:has(> .nav[data-position*="sticky"]) {
     animation: none;
   }
 
-  /* FOOTER STYLING */
-  & .footer {
+  /* FOOTER STYLING — direct child only: a nested `<footer>` (a component preview, a page
+     footer inside a panel) must keep its own sheet, not inherit the tab footer look. */
+  & > .footer {
     padding: 1rem 0;
     border-top: 1px solid var(--tab-divider-color);
     font-size: 0.85rem;
@@ -9493,7 +9837,7 @@ aside:has(> .nav[data-position*="sticky"]) {
     mask-repeat: no-repeat;
     mask-position: center;
     mask-mode: alpha;
-    background-color: var(--app-primary-color);
+    background-color: var(--app-accent-color);
     z-index: 10;
     transition: opacity 0.2s ease;
 
@@ -9536,7 +9880,7 @@ aside:has(> .nav[data-position*="sticky"]) {
   --table-primary-color: var(--app-primary-color);
   --table-accent-color: var(--app-accent-subtle);
   --table-border-color: var(--app-border-color);
-  scrollbar-color: var(--app-primary-ui) var(--app-surface-muted);
+  scrollbar-color: var(--app-primary-accent) var(--app-surface-muted);
 }
 
 .table-container {
@@ -9550,7 +9894,7 @@ table.table,
 .table {
   /* --- Color Variables --- */
   --table-primary-color: var(--app-primary-color);
-  --table-accent-color: var(--app-accent-subtle);
+  --table-accent-color: var(--app-accent-color);
   --table-border-color: var(--app-border-color);
 
   --table-text-color: var(--app-text-color);
@@ -9558,7 +9902,7 @@ table.table,
   --table-text-color-darken: var(--app-text-accent-color);
 
   --table-background-color: var(--app-surface-strong);
-  --table-background-color-darken: color-mix(in srgb, var(--app-primary-color) 26%, var(--app-surface-background-color));
+  --table-background-color-darken: color-mix(in srgb, var(--table-accent-color) 26%, var(--app-surface-background-color));
   --table-background-color-lighten: color-mix(in srgb, var(--app-primary-color) 8%, var(--app-surface-strong));
   --table-background-color-darken-row: color-mix(in srgb, var(--app-primary-color) 18%, var(--app-surface-background-color));
 
@@ -9896,18 +10240,22 @@ table.table,
         display: inline-flex;
 
         & .item {
+          text-align: center;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-width: 2.2rem;
-          height: 2.2rem;
-          padding: 0 0.6rem;
+          aspect-ratio: 1/1;
+          width: 2.2rem;
+          padding: 0.3rem;
           border: 1px solid var(--table-border-color);
           /* border-radius: var(--table-border-radius); */
           color: var(--table-text-color);
           text-decoration: none;
           /* background: var(--surface-muted); */
           cursor: pointer;
+          & i.icon {
+            margin: 0;
+          }
 
           &:hover {
             border: 1px solid var(--table-border-color);

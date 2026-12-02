@@ -159,19 +159,26 @@
      frame sits on the root, hairlines divide the rows, the shadow is gone, and the `+`/`−`
      marker becomes a chevron that turns as the row opens. */
   &[data-appearance="compact"] {
-    /* border: 1px solid var(--accordion-border-color); */
-    border: 1px solid transparent;
-    border-radius: calc(var(--accordion-radius) * 0.6);
     background: var(--accordion-background);
+    border: 1px solid var(--accordion-border-color);
+    border-radius: calc(var(--accordion-radius) * 0.6);
     overflow: hidden;
 
+    /* Rows lose their own frame: the root draws it, one hairline divides the rows. */
     & details {
-      margin-bottom: 0;
       border: 0;
-      border-radius: 0;
+      margin-bottom: 0;
       box-shadow: none;
       background: transparent;
-      border: 1px solid var(--accordion-border-color);
+
+      &:first-child {
+        border-radius: calc(var(--accordion-radius) * 0.6) calc(var(--accordion-radius) * 0.6) 0 0;
+      }
+
+      &:last-child {
+        border-radius: 0 0 calc(var(--accordion-radius) * 0.6) calc(var(--accordion-radius) * 0.6);
+      }
+
       & + details {
         border-top: 1px solid var(--accordion-border-color);
       }
@@ -182,9 +189,10 @@
     }
 
     & summary {
-      padding: 0.7rem 0.9rem;
+      padding: 0.25rem 0.9rem;
       font-size: calc(var(--accordion-font-size) * 0.92);
-
+      color: var(--accordion-accent-color);
+      font-size: medium;
       /* The global `arrow.left` icon, masked so it takes the accent colour. It points down
          while the row is closed (its content is below) and left once the row is open. */
       &::after {
@@ -199,35 +207,41 @@
         transform: rotate(-90deg);
         transition: transform 0.2s ease;
       }
-    }
-
-    &::before {
-      content: "Click to open";
-      position: absolute;
-      right: clamp(3em, 13vw, 6em);
-      font-size: smaller;
-      font-style: italic;
+      &::before {
+        content: "Click to open";
+        position: absolute;
+        right: clamp(3em, 13vw, 4em);
+        font-size: smaller;
+        font-style: italic;
+        color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 85%, var(--accordion-text-color) 50%);
+      }
     }
 
     /* An open row turns the arrow to the left; the base `−` content is cleared here because
        the default sheet is more specific about it than the plain `summary::after` rule. */
     & details[open] summary::after {
       content: "";
-      transform: rotate(0deg);
+      transform: rotate(90deg);
     }
 
     & details:is(:open) summary {
       border-bottom: 1px solid var(--accordion-border-color);
     }
 
-    /* The accent tint on a closed row replaces the card's hover hairline. */
+    /* The accent tint on a closed row replaces the card's hover hairline. The edge is an
+       inset shadow, not a border: a real border here added 2px the moment the pointer
+       entered, so the row grew and the whole list shifted under the cursor. */
     & details:hover:not([open]) {
       background: color-mix(in srgb, var(--accordion-accent-color) 4%, transparent);
+      box-shadow: inset 0 0 0 1px var(--accordion-accent-color);
+      & summary::before {
+        color: color-mix(in srgb, var(--app-surface-strong, #ffffff) 35%, var(--accordion-text-color) 70%);
+      }
     }
 
     & .content,
     & p {
-      padding: 0 0.9rem 0.7rem;
+      padding: 0.3rem 0.6rem 0.4rem;
       font-size: calc(var(--accordion-font-size) * 0.9);
       line-height: 1.55;
     }

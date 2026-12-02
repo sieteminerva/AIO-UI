@@ -142,14 +142,14 @@ export class TabBuilder extends Builder {
                     el.id = this.config.container.id || el.id;
                 }
                 const fragment = document.createDocumentFragment();
-                const spinner = this.render("@tab>spinner", null);
-                if (spinner)
-                    fragment.appendChild(spinner);
                 let menuElement = null;
                 if (payload.menu && Array.isArray(payload.menu)) {
                     menuElement = this.render("@tab>menu", payload.menu);
                 }
                 const bodyElement = this.render("@tab>body", this.#items);
+                const spinner = this.render("@tab>spinner", null);
+                if (spinner)
+                    bodyElement.appendChild(spinner);
                 let footerElement = null;
                 if (payload.footer) {
                     footerElement = this.render("@tab>footer", payload.footer);

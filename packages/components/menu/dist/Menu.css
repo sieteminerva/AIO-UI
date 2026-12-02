@@ -53,6 +53,8 @@
   transition: all 300ms ease-in;
 
   & .brand {
+    display: flex;
+    align-items: center;
     font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
     font-weight: 800;
     & > a {
@@ -66,7 +68,7 @@
     /* A logo is an icon, not a banner. Without this the <img> takes the width of its
        container — on a phone the brand column is the whole bar, so the favicon rendered
        square and hundreds of pixels wide. `height` in `em` follows the brand type size. */
-    & .brand-image {
+    & .logo {
       display: block;
       width: auto;
       height: 1.6em;
@@ -98,6 +100,12 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    & a {
+      cursor: pointer;
+      i.icon {
+        margin-left: 0.5em;
+      }
+    }
   }
 
   /* `icon.css` owns the glyph box, so the blanket rule skips it: stretching an `i.icon` to
@@ -386,7 +394,7 @@ aside:has(> .nav[data-position*="sticky"]) {
    * class settles it by specificity instead of by source order.
    */
   .nav.nav,
-  .nav.nav:is([data-position^="left"], [data-position^="right"]) {
+  .nav:is([data-position^="left"], [data-position^="right"]) {
     /* The column rule above forces `column !important`; in compact the bar is a row again
        and the strip wraps under it. */
     flex-direction: row !important;

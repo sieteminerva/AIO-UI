@@ -1,4 +1,4 @@
-import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract } from "@aio-ui/core";
+import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract, iElementProperty } from "@aio-ui/core";
 import { Builder } from "@aio-ui/base";
 import { Skeleton } from "@aio-ui/skeleton";
 
@@ -29,34 +29,15 @@ export const ELEMENT_KEYS = [
   "@container>figure>block",
   "@container>figure>block>source",
   "@container>figure>description",
-  "@container>figure>actions",
-  "@container>figure>actions>copy",
-  "@container>figure>actions>edit",
-  "@container>figure>actions>save",
-  "@container>figure>actions>custom",
+  "@container>figure>block>actions",
+  "@container>figure>block>actions>copy",
+  "@container>figure>block>actions>edit",
+  "@container>figure>block>actions>save",
+  "@container>figure>block>actions>custom",
 ] as const;
 
 export type CodeBlockElementType = (typeof ELEMENT_KEYS)[number];
 
-/**
- * Default shape per key. The root is a real `div` — a code block is not a page section,
- * and the styles layer gives every `section` page padding. The panel itself is a real
- * `pre`, so a caller that only knows "this is code" still gets a correct element even
- * when it overrides the wrapper.
- */
-export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType> = {
-  "@container": { tagName: "div", className: "code-block" },
-  "@container>figure": { tagName: "figure", className: "frame" },
-  "@container>figure>label": { tagName: "figcaption", className: "label" },
-  "@container>figure>block": { tagName: "pre", className: "paper" },
-  "@container>figure>block>source": { tagName: "code", className: "body" },
-  "@container>figure>description": { tagName: "p", className: "description" },
-  "@container>figure>actions": { tagName: "div", className: "actions" },
-  "@container>figure>actions>copy": { tagName: "button", className: "copy" },
-  "@container>figure>actions>edit": { tagName: "button", className: "edit" },
-  "@container>figure>actions>save": { tagName: "button", className: "save" },
-  "@container>figure>actions>custom": { tagName: "button", className: "custom" },
-};
 
 /** One panel of source text. `label` prints above it, `description` below it. */
 export interface iCodeBlockEntry {
@@ -116,7 +97,7 @@ export type iCodeBlockActionHandler = (
 ) => void | Promise<void>;
 
 /**
- * One button printed under the panel.
+ * One button printed at the panel's top-right corner.
  *
  * `copy` / `edit` / `save` are wired here and need nothing from the caller; `custom` is a
  * plain button whose only behaviour is `onClick`. Editable mode is a `contentEditable`
@@ -125,23 +106,40 @@ export type iCodeBlockActionHandler = (
  */
 export interface iCodeBlockAction {
   type: iCodeBlockActionType;
-  /** Button text. Defaults to the capitalised type (`Copy`, `Edit`, `Save`, `Run`). */
+  /** Button text. Omitted → the button is icon-only (no default word is printed). */
   label?: string;
+  /**
+   * Glyph class list drawn inside the button, e.g. `"copy file"` or `"icon edit"` (the
+   * `icon` class is appended when missing). With no `label` the button is icon-only; the
+   * default type name still becomes its `title` for hover and assistive tech.
+   */
+  icon?: string | boolean;
   onClick: iCodeBlockActionHandler;
 }
 
-/** Default button text per action type. */
-export const ACTION_LABELS: Record<iCodeBlockActionType, string> = {
-  copy: "Copy",
-  edit: "Edit",
-  save: "Save",
-  custom: "Run",
-};
+
+
+/** One glyph class list: `icon` is appended unless the string already carries it. */
+function glyphClass(icon: string): string {
+  return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+}
 
 /** Component options. Add only what a caller genuinely needs to change per instance. */
 export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
   /** Buttons under every panel. Empty (the default) keeps the block read-only. */
   actions?: iCodeBlockAction[];
+  /**
+   * Shorthand: add a built-in `Copy` button to every panel. Combines with `editable`.
+   * A `copy` action already declared in `config.actions` wins, so the shorthand never
+   * duplicates a button the caller tuned itself.
+   */
+  copy?: boolean;
+  /**
+   * Shorthand: editable mode, shaped like `input` control — only an `Edit` button shows,
+   * and `Save` replaces it while the panel is being edited. Combines with `copy`.
+   * An `edit` / `save` action already declared in `config.actions` wins.
+   */
+  editable?: boolean;
   /**
    * Panel shape. `compact` is a tighter panel for short, one-line sources (an icon class,
    * a file name): the builder adds the `compact` class and `CodeBlock.css` retunes its
@@ -194,6 +192,26 @@ export function normalizePayload(data: any): iCodeBlockEntry[] {
   return [];
 }
 
+/**
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
+ */
+export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<CodeBlockElementType> = {
+  "@container": { tagName: "div", className: "code-block" },
+  "@container>figure": { tagName: "figure", className: "frame" },
+  "@container>figure>label": { tagName: "figcaption", className: "label" },
+  "@container>figure>block": { tagName: "pre", className: "paper" },
+  "@container>figure>block>source": { tagName: "code", className: "body" },
+  "@container>figure>description": { tagName: "p", className: "description" },
+  "@container>figure>block>actions": { tagName: "div", className: "actions" },
+  "@container>figure>block>actions>copy": { tagName: "button", className: "copy", icon: "copy file", textContent: "copy" },
+  "@container>figure>block>actions>edit": { tagName: "button", className: "edit", icon: "edit round", textContent: "edit" },
+  "@container>figure>block>actions>save": { tagName: "button", className: "save", icon: "checkmark circle", textContent: "save" },
+  "@container>figure>block>actions>custom": { tagName: "button", className: "custom" },
+};
+
 export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockConfig> {
   readonly builderId: keyof iBuilderRegistry = "code-block";
   readonly name: keyof iBuilderRegistry = "code-block";
@@ -243,6 +261,8 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
       emit: () => { },
       selectors: DEFAULT_SELECTORS,
       actions: [],
+      copy: false,
+      editable: false,
       appearance: "normal",
       color: {},
     };
@@ -284,17 +304,18 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
         if (description) figure.appendChild(description);
       }
 
-      // Actions live per panel: every button acts on the `code` element of its own figure.
-      // Nothing is rendered when the caller configured none, so the read-only DOM is unchanged.
-      const actions = this.config.actions ?? [];
-      if (actions.length) {
-        const row = this.render("@container>figure>actions", { count: actions.length });
+      // Actions live inside the panel (`pre.paper`) so they align to its corner, not the
+      // figure — a caption above never offsets them. Every button acts on this panel's own
+      // `<code>`. Nothing is rendered when the caller configured none.
+      const actions = this.#actions();
+      if (actions.length && block) {
+        const row = this.render("@container>figure>block>actions", { count: actions.length });
         for (const action of actions) {
-          const key = `@container>figure>actions>${action.type}` as CodeBlockElementType;
+          const key = `@container>figure>block>actions>${action.type}` as CodeBlockElementType;
           const button = this.render(key, action);
           if (button) row?.appendChild(button);
         }
-        if (row) figure.appendChild(row);
+        if (row) block.appendChild(row);
       }
 
       container?.appendChild(figure);
@@ -307,7 +328,7 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
    * Hydration valve. Text and attributes only — `textContent`, never `innerHTML`, so
    * source that happens to contain markup is printed instead of parsed.
    */
-  protected template(typeKey: CodeBlockElementType, el: HTMLElement, payload?: any): void {
+  protected template(typeKey: CodeBlockElementType, el: HTMLElement, payload: any, props: iElementProperty): void {
     switch (typeKey) {
       case "@container>figure>label":
         el.textContent = payload?.label ?? "";
@@ -325,17 +346,35 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
         el.textContent = payload?.description ?? "";
         break;
 
-      case "@container>figure>actions>copy":
-      case "@container>figure>actions>edit":
-      case "@container>figure>actions>save":
-      case "@container>figure>actions>custom": {
+      case "@container>figure>block>actions>copy":
+      case "@container>figure>block>actions>edit":
+      case "@container>figure>block>actions>save":
+      case "@container>figure>block>actions>custom": {
         const button = el as HTMLButtonElement;
         const type = typeKey.split(">").pop() as iCodeBlockActionType;
-        const label = payload?.label ?? ACTION_LABELS[type];
+        const label = payload?.label;
+        // The selector's `textContent` is a default hint only: clear it so no word prints
+        // unless the caller declares a `label` in `config.actions`. `icon: false` drops the
+        // default glyph; a string names its own; otherwise the selector's glyph is used.
+        const icon =
+          payload?.icon === false
+            ? undefined
+            : typeof payload?.icon === "string"
+              ? payload.icon
+              : props?.icon;
+
+        button.textContent = "";
         button.type = "button";
         button.dataset.action = type;
-        button.textContent = label;
-        button.title = label;
+        button.title = label ?? type.charAt(0).toUpperCase() + type.slice(1);
+
+        if (icon) {
+          const glyph = document.createElement("i");
+          glyph.className = glyphClass(String(icon));
+          glyph.setAttribute("aria-hidden", "true");
+          button.appendChild(glyph);
+        }
+        if (label) button.append(document.createTextNode(String(label)));
         break;
       }
 
@@ -345,7 +384,8 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
   }
 
   /**
-   * Wire the action buttons — one listener per button, resolved against `config.actions`.
+   * Wire the action buttons — one listener per button, resolved against the action set
+   * returned by `#actions()` (declared actions plus the shorthands).
    *
    * `edit` / `save` only flip the `contentEditable` attribute on the panel's `<code>`; the
    * committed text goes back through `textContent`, so nothing is ever parsed as HTML.
@@ -382,11 +422,31 @@ export class CodeBlockBuilder extends Builder<CodeBlockElementType, iCodeBlockCo
     }
   }
 
+  /**
+   * The action set actually rendered: `config.actions` plus the `copy` / `editable`
+   * shorthands. A shorthand never duplicates a type the caller already declared, so an
+   * explicit action keeps its own label and handler. Built-in behaviour is wired in
+   * `#runAction`; the shorthand's `onClick` is inert because there is nothing to report.
+   */
+  #actions(): iCodeBlockAction[] {
+    const list = [...(this.config.actions ?? [])];
+    const has = (type: iCodeBlockActionType) => list.some((entry) => entry.type === type);
+    const inert = () => undefined;
+
+    if (this.config.copy && !has("copy")) list.push({ type: "copy", onClick: inert });
+    if (this.config.editable) {
+      if (!has("edit")) list.push({ type: "edit", onClick: inert });
+      if (!has("save")) list.push({ type: "save", onClick: inert });
+    }
+
+    return list;
+  }
+
   #runAction(event: MouseEvent, button: HTMLButtonElement): void {
     event.preventDefault();
 
     const type = button.dataset.action as iCodeBlockActionType | undefined;
-    const action = (this.config.actions ?? []).find((entry) => entry.type === type);
+    const action = this.#actions().find((entry) => entry.type === type);
     if (!type || !action || !button.closest("figure")) return;
 
     const figure = button.closest("figure") as HTMLElement;

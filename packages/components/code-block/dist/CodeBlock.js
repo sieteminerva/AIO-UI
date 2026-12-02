@@ -26,38 +26,16 @@ export const ELEMENT_KEYS = [
     "@container>figure>block",
     "@container>figure>block>source",
     "@container>figure>description",
-    "@container>figure>actions",
-    "@container>figure>actions>copy",
-    "@container>figure>actions>edit",
-    "@container>figure>actions>save",
-    "@container>figure>actions>custom",
+    "@container>figure>block>actions",
+    "@container>figure>block>actions>copy",
+    "@container>figure>block>actions>edit",
+    "@container>figure>block>actions>save",
+    "@container>figure>block>actions>custom",
 ];
-/**
- * Default shape per key. The root is a real `div` — a code block is not a page section,
- * and the styles layer gives every `section` page padding. The panel itself is a real
- * `pre`, so a caller that only knows "this is code" still gets a correct element even
- * when it overrides the wrapper.
- */
-export const DEFAULT_SELECTORS = {
-    "@container": { tagName: "div", className: "code-block" },
-    "@container>figure": { tagName: "figure", className: "frame" },
-    "@container>figure>label": { tagName: "figcaption", className: "label" },
-    "@container>figure>block": { tagName: "pre", className: "paper" },
-    "@container>figure>block>source": { tagName: "code", className: "body" },
-    "@container>figure>description": { tagName: "p", className: "description" },
-    "@container>figure>actions": { tagName: "div", className: "actions" },
-    "@container>figure>actions>copy": { tagName: "button", className: "copy" },
-    "@container>figure>actions>edit": { tagName: "button", className: "edit" },
-    "@container>figure>actions>save": { tagName: "button", className: "save" },
-    "@container>figure>actions>custom": { tagName: "button", className: "custom" },
-};
-/** Default button text per action type. */
-export const ACTION_LABELS = {
-    copy: "Copy",
-    edit: "Edit",
-    save: "Save",
-    custom: "Run",
-};
+/** One glyph class list: `icon` is appended unless the string already carries it. */
+function glyphClass(icon) {
+    return /(^|\s)icon(\s|$)/.test(icon) ? icon : `${icon} icon`;
+}
 /**
  * Payload normalizer.
  *
@@ -105,6 +83,25 @@ export function normalizePayload(data) {
         return collect(data);
     return [];
 }
+/**
+ * Default shape per key. The root is a real `div` — a code block is not a page section,
+ * and the styles layer gives every `section` page padding. The panel itself is a real
+ * `pre`, so a caller that only knows "this is code" still gets a correct element even
+ * when it overrides the wrapper.
+ */
+export const DEFAULT_SELECTORS = {
+    "@container": { tagName: "div", className: "code-block" },
+    "@container>figure": { tagName: "figure", className: "frame" },
+    "@container>figure>label": { tagName: "figcaption", className: "label" },
+    "@container>figure>block": { tagName: "pre", className: "paper" },
+    "@container>figure>block>source": { tagName: "code", className: "body" },
+    "@container>figure>description": { tagName: "p", className: "description" },
+    "@container>figure>block>actions": { tagName: "div", className: "actions" },
+    "@container>figure>block>actions>copy": { tagName: "button", className: "copy", icon: "copy file", textContent: "copy" },
+    "@container>figure>block>actions>edit": { tagName: "button", className: "edit", icon: "edit round", textContent: "edit" },
+    "@container>figure>block>actions>save": { tagName: "button", className: "save", icon: "checkmark circle", textContent: "save" },
+    "@container>figure>block>actions>custom": { tagName: "button", className: "custom" },
+};
 export class CodeBlockBuilder extends Builder {
     builderId = "code-block";
     name = "code-block";
@@ -150,6 +147,8 @@ export class CodeBlockBuilder extends Builder {
             emit: () => { },
             selectors: DEFAULT_SELECTORS,
             actions: [],
+            copy: false,
+            editable: false,
             appearance: "normal",
             color: {},
         };
@@ -188,19 +187,20 @@ export class CodeBlockBuilder extends Builder {
                 if (description)
                     figure.appendChild(description);
             }
-            // Actions live per panel: every button acts on the `code` element of its own figure.
-            // Nothing is rendered when the caller configured none, so the read-only DOM is unchanged.
-            const actions = this.config.actions ?? [];
-            if (actions.length) {
-                const row = this.render("@container>figure>actions", { count: actions.length });
+            // Actions live inside the panel (`pre.paper`) so they align to its corner, not the
+            // figure — a caption above never offsets them. Every button acts on this panel's own
+            // `<code>`. Nothing is rendered when the caller configured none.
+            const actions = this.#actions();
+            if (actions.length && block) {
+                const row = this.render("@container>figure>block>actions", { count: actions.length });
                 for (const action of actions) {
-                    const key = `@container>figure>actions>${action.type}`;
+                    const key = `@container>figure>block>actions>${action.type}`;
                     const button = this.render(key, action);
                     if (button)
                         row?.appendChild(button);
                 }
                 if (row)
-                    figure.appendChild(row);
+                    block.appendChild(row);
             }
             container?.appendChild(figure);
         }
@@ -210,7 +210,7 @@ export class CodeBlockBuilder extends Builder {
      * Hydration valve. Text and attributes only — `textContent`, never `innerHTML`, so
      * source that happens to contain markup is printed instead of parsed.
      */
-    template(typeKey, el, payload) {
+    template(typeKey, el, payload, props) {
         switch (typeKey) {
             case "@container>figure>label":
                 el.textContent = payload?.label ?? "";
@@ -225,17 +225,33 @@ export class CodeBlockBuilder extends Builder {
             case "@container>figure>description":
                 el.textContent = payload?.description ?? "";
                 break;
-            case "@container>figure>actions>copy":
-            case "@container>figure>actions>edit":
-            case "@container>figure>actions>save":
-            case "@container>figure>actions>custom": {
+            case "@container>figure>block>actions>copy":
+            case "@container>figure>block>actions>edit":
+            case "@container>figure>block>actions>save":
+            case "@container>figure>block>actions>custom": {
                 const button = el;
                 const type = typeKey.split(">").pop();
-                const label = payload?.label ?? ACTION_LABELS[type];
+                const label = payload?.label;
+                // The selector's `textContent` is a default hint only: clear it so no word prints
+                // unless the caller declares a `label` in `config.actions`. `icon: false` drops the
+                // default glyph; a string names its own; otherwise the selector's glyph is used.
+                const icon = payload?.icon === false
+                    ? undefined
+                    : typeof payload?.icon === "string"
+                        ? payload.icon
+                        : props?.icon;
+                button.textContent = "";
                 button.type = "button";
                 button.dataset.action = type;
-                button.textContent = label;
-                button.title = label;
+                button.title = label ?? type.charAt(0).toUpperCase() + type.slice(1);
+                if (icon) {
+                    const glyph = document.createElement("i");
+                    glyph.className = glyphClass(String(icon));
+                    glyph.setAttribute("aria-hidden", "true");
+                    button.appendChild(glyph);
+                }
+                if (label)
+                    button.append(document.createTextNode(String(label)));
                 break;
             }
             default:
@@ -243,7 +259,8 @@ export class CodeBlockBuilder extends Builder {
         }
     }
     /**
-     * Wire the action buttons — one listener per button, resolved against `config.actions`.
+     * Wire the action buttons — one listener per button, resolved against the action set
+     * returned by `#actions()` (declared actions plus the shorthands).
      *
      * `edit` / `save` only flip the `contentEditable` attribute on the panel's `<code>`; the
      * committed text goes back through `textContent`, so nothing is ever parsed as HTML.
@@ -279,10 +296,30 @@ export class CodeBlockBuilder extends Builder {
                 container.style.setProperty(token, value);
         }
     }
+    /**
+     * The action set actually rendered: `config.actions` plus the `copy` / `editable`
+     * shorthands. A shorthand never duplicates a type the caller already declared, so an
+     * explicit action keeps its own label and handler. Built-in behaviour is wired in
+     * `#runAction`; the shorthand's `onClick` is inert because there is nothing to report.
+     */
+    #actions() {
+        const list = [...(this.config.actions ?? [])];
+        const has = (type) => list.some((entry) => entry.type === type);
+        const inert = () => undefined;
+        if (this.config.copy && !has("copy"))
+            list.push({ type: "copy", onClick: inert });
+        if (this.config.editable) {
+            if (!has("edit"))
+                list.push({ type: "edit", onClick: inert });
+            if (!has("save"))
+                list.push({ type: "save", onClick: inert });
+        }
+        return list;
+    }
     #runAction(event, button) {
         event.preventDefault();
         const type = button.dataset.action;
-        const action = (this.config.actions ?? []).find((entry) => entry.type === type);
+        const action = this.#actions().find((entry) => entry.type === type);
         if (!type || !action || !button.closest("figure"))
             return;
         const figure = button.closest("figure");

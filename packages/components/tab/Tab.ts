@@ -213,15 +213,15 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
 
         const fragment = document.createDocumentFragment();
 
-        const spinner = this.render("@tab>spinner", null);
-        if (spinner) fragment.appendChild(spinner);
-
         let menuElement: HTMLElement | null = null;
         if (payload.menu && Array.isArray(payload.menu)) {
           menuElement = this.render("@tab>menu", payload.menu) as HTMLElement;
         }
 
         const bodyElement = this.render("@tab>body", this.#items) as HTMLElement;
+
+        const spinner = this.render("@tab>spinner", null);
+        if (spinner) bodyElement.appendChild(spinner);
 
         let footerElement: HTMLElement | null = null;
         if (payload.footer) {

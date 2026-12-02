@@ -1,0 +1,45 @@
+i.icon.flag,
+i.flag.icon {
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-color: transparent !important;
+  background-position: center;
+  height: 18px;
+  width: 24px;
+}
+
+i.icon.cn.flag,
+i.cn.flag.icon {
+  background-image: url("flags/cn-flag.svg");
+}
+
+i.icon.es.flag,
+i.es.flag.icon {
+  background-image: url("flags/es-flag.svg");
+}
+
+i.icon.fr.flag,
+i.fr.flag.icon {
+  background-image: url("flags/fr-flag.svg");
+}
+
+i.icon.id.flag,
+i.id.flag.icon {
+  background-image: url("flags/id-flag.svg");
+}
+
+i.icon.jp.flag,
+i.jp.flag.icon {
+  background-image: url("flags/jp-flag.svg");
+}
+
+i.icon.ru.flag,
+i.ru.flag.icon {
+  background-image: url("flags/ru-flag.svg");
+}
+
+i.icon.us.flag,
+i.us.flag.icon {
+  background-image: url("flags/us-flag.svg");
+}

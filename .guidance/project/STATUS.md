@@ -3,7 +3,13 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-_No active cards — the board is clear after `v0.3.1` (2026-12-03). Add a card when a batch lands._
+### 1. Next — refactor & restructure the demo (time for abstraction)
+
+`examples/demo/src` has grown messy: pages, panels and schema files mix layout, state and
+copy-paste, and the same shape is re-declared per component. Goal is a real restructuring pass
+with shared abstractions — a page/tab shell, one panel-builder contract, config helpers — before
+the surface grows further. Not started; this is the pickup.
+→ `examples/demo/AGENTS.md` · `examples/demo/src/**`
 
 ## Map
 

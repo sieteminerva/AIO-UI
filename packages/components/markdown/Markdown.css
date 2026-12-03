@@ -136,4 +136,10 @@
     position: relative;
     margin: 0 0 0.5em;
   }
+
+  /* The label already rounds its own top corners; without this the diagram below it keeps a
+     full radius and the seam shows. CodeBlock.css does the same for `.paper`. */
+  & .diagram-frame:has(.label) .diagram {
+    border-top-left-radius: 0;
+  }
 }

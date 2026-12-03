@@ -3,8 +3,8 @@
 Band: **Framework + Demo** (`packages/AGENTS.md` → `examples/demo/AGENTS.md`).
 Logbook card: `.guidance/project/STATUS.md` §1 _"Next — English everywhere, starting with demo copy (B1)"_.
 Status: **Part A landed** (5 batches, `pages/<Route>/{controller,view,config}` on `Base/`); **B1
-landed** (`docs(demo)` @ 94537ab — demo copy + fixtures translated, inventory grep 0) — next is tier
-B2 (`docs/generator/`).
+landed** (`docs(demo)` @ 94537ab — demo copy + fixtures translated, inventory grep 0). Internal tiers
+B2–B4 (docs/generator, package JSDoc, orchestrator) **deferred per owner** — visible sweep done.
 
 Two parts, separate commits on purpose: **A** restructures the demo source (5 batches, rendered
 output unchanged); **B** converts every Indonesian string still in the tree to English —

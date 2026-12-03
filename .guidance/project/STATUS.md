@@ -3,13 +3,14 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Next — English everywhere; B1 landed, B2 next
+### 1. Done — English everywhere (visible demo); B1 landed
 
 B1 landed (`docs(demo)` @ 94537ab): demo docs copy + sample payload translated, inventory grep 0
-across `examples/demo/src` (remaining on-screen Indonesian is package copy → B3). Next is tier B2 —
-`docs/generator/{apps-script-integration,presentation0}.md` (81 hits, docs only, no gate). Then B3
-package JSDoc, B4 orchestrator/rajutan, B5 gallery copy.
-→ `examples/demo/TASK.md` §Part B · `docs/generator/**`
+across `examples/demo/src`. The internal tiers (B2 `docs/generator/`, B3 package JSDoc, B4
+orchestrator) are **deferred** — consumed internally, no action per owner. Any lingering visible
+Indonesian now lives in package UI (`pricing-card` "Mulai dari", `input`/`id-address` "Pilih/Isi");
+touch only if asked.
+→ `examples/demo/TASK.md` §Part B
 
 ## Map
 

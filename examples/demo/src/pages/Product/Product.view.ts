@@ -1,18 +1,16 @@
-import type { iPageContent, iPageController, iPageContext } from "@aio-ui/core";
-
-import { pageHead, shellPage } from "../shell";
-import { stateBlock } from "../states";
-
 /**
- * Product page — filters + one composition.
+ * The product route's view: filters + one composition.
  *
  * The page owns what only a page can know: where the data came from, how the catalog is
  * narrowed, and what "add to cart" means. Everything else belongs to `product`:
  * `ProductBuilder` composes the grid and the detail view from its own sub-modules, so this
  * file never names either builder and never swaps them itself.
  */
+import type { iPageContext } from "@aio-ui/core";
 
-type BuildFn = (name: string, data?: any) => HTMLElement;
+import { stateBlock } from "../../states";
+import type { BuildFn } from "../Base/View";
+import { PRODUCT_LABELS } from "./Product.config";
 
 interface iProductRecord {
   uid?: string;
@@ -22,7 +20,8 @@ interface iProductRecord {
   color?: { name?: string };
 }
 
-function mountCatalog(host: HTMLElement, products: iProductRecord[], build: BuildFn): void {
+/** Filters chips plus the live catalog; rebuilt from scratch on each category change. */
+export function mountProductCatalog(host: HTMLElement, products: iProductRecord[], build: BuildFn): void {
   const categories = ["all", ...new Set(products.map((product) => product.category).filter(Boolean) as string[])];
 
   let activeCategory = "all";
@@ -56,7 +55,7 @@ function mountCatalog(host: HTMLElement, products: iProductRecord[], build: Buil
       content: { items: listOf() },
       config: {
         onAddToCart: ({ product, color }: { product: iProductRecord; color?: { name?: string } }) => {
-          announce(`Ditambahkan: ${product.title ?? product.name}${color?.name ? ` (${color.name})` : ""}`);
+          announce(PRODUCT_LABELS.added(product.title ?? product.name, color?.name));
         },
       },
     });
@@ -69,7 +68,7 @@ function mountCatalog(host: HTMLElement, products: iProductRecord[], build: Buil
     chip.type = "button";
     chip.className = "filter";
     chip.dataset.category = category;
-    chip.textContent = category === "all" ? "Semua" : category;
+    chip.textContent = category === "all" ? PRODUCT_LABELS.all : category;
     chip.setAttribute("aria-pressed", String(category === activeCategory));
     chip.classList.toggle("active", category === activeCategory);
 
@@ -98,13 +97,13 @@ function mountCatalog(host: HTMLElement, products: iProductRecord[], build: Buil
  * The three outcomes share one host: loading → catalog | empty | error. Nothing is thrown
  * out of here; a failed fetch is content, not a blank page.
  */
-async function hydrateCatalog(
+export async function hydrateProduct(
   host: HTMLElement,
   build: BuildFn,
   http: iPageContext["http"],
   signal: AbortSignal,
 ): Promise<void> {
-  host.append(stateBlock("loading", { title: "Memuat katalog…", detail: "GET mock/products.json" }));
+  host.append(stateBlock("loading", PRODUCT_LABELS.loading));
 
   try {
     const envelope = await http.get({ sheetName: "products" });
@@ -115,38 +114,16 @@ async function hydrateCatalog(
     const products: iProductRecord[] = Array.isArray(envelope?.data) ? envelope.data : [];
 
     if (!products.length) {
-      host.replaceChildren(
-        stateBlock("empty", {
-          title: "Katalog kosong",
-          detail: "Sumber data tidak berisi item, jadi filter dan grid tidak dirender.",
-        }),
-      );
+      host.replaceChildren(stateBlock("empty", PRODUCT_LABELS.empty));
       return;
     }
 
     const catalog = document.createElement("div");
     catalog.className = "catalog";
-    mountCatalog(catalog, products, build);
+    mountProductCatalog(catalog, products, build);
     host.replaceChildren(catalog);
   } catch (error) {
     if (signal.aborted) return;
-    host.replaceChildren(
-      stateBlock("error", { title: "Katalog gagal dimuat", detail: (error as Error).message }),
-    );
-  }
-}
-
-export class ProductPage implements iPageController {
-  async onPrepare({ http, signal }: iPageContext): Promise<iPageContent> {
-    return shellPage({
-      main: {
-        ...pageHead("Product", "page component · list + filter, komposisi di dalam builder"),
-        "div.product-host": {
-          onCreated: (host: HTMLElement, _render: any, build: BuildFn) => {
-            void hydrateCatalog(host, build, http, signal);
-          },
-        },
-      },
-    });
+    host.replaceChildren(stateBlock("error", PRODUCT_LABELS.error((error as Error).message)));
   }
 }

@@ -1,8 +1,3 @@
-import type { iPageContent, iPageController } from "@aio-ui/core";
-
-import { mountInto, node } from "../dom";
-import { pageHead, shellPage } from "../shell";
-
 /**
  * Data Binding — a reserved address for the guide, not a tutorial yet.
  *
@@ -11,18 +6,18 @@ import { pageHead, shellPage } from "../shell";
  * must satisfy, and none of them claims a method that already exists — section 6 says so
  * inside the page itself.
  */
+import { mountInto, node } from "../../dom";
 
-function section(title: string, summary: string, bullets: string[]): HTMLElement {
-  const block = node("section", "doc-section");
-  block.append(node("h2", undefined, title), node("p", "summary", summary));
+import { section } from "../Base/View";
 
+/** A bulleted section: title, one summary paragraph, then the list. */
+function bulletSection(title: string, summary: string, bullets: string[]): HTMLElement {
   const list = node("ul");
   for (const bullet of bullets) list.append(node("li", undefined, bullet));
-  block.append(list);
-  return block;
+  return section(title, summary, list);
 }
 
-function doc(): HTMLElement {
+export function dataBindingDoc(): HTMLElement {
   const panel = node("div", "doc-panel");
 
   panel.append(
@@ -34,7 +29,7 @@ function doc(): HTMLElement {
   );
 
   panel.append(
-    section(
+    bulletSection(
       "1 · The model",
       "model() is the only writable state a builder owns. It returns a plain object; the base turns it into the reactive proxy, so every read inside an effect and every write outside one share one identity.",
       [
@@ -46,7 +41,7 @@ function doc(): HTMLElement {
   );
 
   panel.append(
-    section(
+    bulletSection(
       "2 · Declaring a control",
       "A control states its intent in the DOM and nothing else. data-bind is the only attribute the framework reads; name is form semantics, never a binding path.",
       [
@@ -58,7 +53,7 @@ function doc(): HTMLElement {
   );
 
   panel.append(
-    section(
+    bulletSection(
       "3 · What the framework wires",
       "Wiring is automatic once model() exists — a builder never calls wire. The base wires every scope it hands to initialize(): the root from create(), the projected element from attach(), the mounted element from project().",
       [
@@ -71,7 +66,7 @@ function doc(): HTMLElement {
   );
 
   panel.append(
-    section(
+    bulletSection(
       "4 · Painting what is not a control",
       "paint(scope, model) is the other half of the mirror. Text, classes, tokens and derived markup cannot be expressed as a control value, so the builder draws them — once per scope, from the same model read.",
       [
@@ -83,7 +78,7 @@ function doc(): HTMLElement {
   );
 
   panel.append(
-    section(
+    bulletSection(
       "5 · Lifecycle vocabulary",
       "One word per direction: project() places a child into one of my slots, attach() and detach() are the guest side of a slot, and the binding adapter's own wire/unwire stay internal — a builder never calls them.",
       [
@@ -93,29 +88,17 @@ function doc(): HTMLElement {
     ),
   );
 
-  const status = node("section", "doc-section");
-  status.append(
-    node("h2", undefined, "6 · Status"),
-    node(
-      "p",
-      "summary",
+  panel.append(
+    section(
+      "6 · Status",
       "Shipped in @aio-ui/base: model(), paint(), the Binding adapter (wire/unwire/rescan/dispose) and four tests pinning hydration, both directions, per-scope repaint and teardown. First consumer migrated: the colouriser. Still open: model() defaulting to the normalised payload, and data-bind paths validated against the input contract.",
     ),
   );
-  panel.append(status);
 
   return panel;
 }
 
-export class DataBindingPage implements iPageController {
-  async onPrepare(): Promise<iPageContent> {
-    return shellPage({
-      main: {
-        ...pageHead("Data Binding", "model · data-bind · automatic wiring · paint · lifecycle"),
-        "div.doc-host": {
-          onCreated: (element: HTMLElement) => mountInto(element, doc()),
-        },
-      },
-    });
-  }
+/** Mount the guide into the route's host. */
+export function mountDataBinding(host: HTMLElement): void {
+  mountInto(host, dataBindingDoc());
 }

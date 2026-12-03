@@ -1,27 +1,28 @@
-import type { iPageContent, iPageController, iPageContext } from "@aio-ui/core";
+/**
+ * The article route's view: one builder that owns its own view composition.
+ *
+ * `ArticleBuilder` renders `controls` → `list` → `aside` and swaps `list` to `detail` on
+ * selection, so the page only supplies data and a config. The component communicates intent
+ * through the `navigate` callback, never by pushing history itself.
+ */
+import type { iPageContext } from "@aio-ui/core";
 
-import { pageHead, shellPage } from "../shell";
-import { stateBlock } from "../states";
-
-type BuildFn = (name: string, data?: any) => HTMLElement;
+import { stateBlock } from "../../states";
+import type { BuildFn } from "../Base/View";
+import { ARTICLE_LABELS } from "./Article.config";
 
 /**
- * Article page — view composition lives inside `ArticleBuilder`
- * (`controls` → `list` → `aside`, and `list` swaps to `detail` on selection), so the
- * page only supplies data and a config. Component communicates intent via callback/events,
- * not by pushing history directly.
- *
  * The shell paints first and the builder mounts once the data is there, so the loading
  * block is visible instead of the previous route lingering on screen.
  */
-async function hydrateArticle(
+export async function hydrateArticle(
   host: HTMLElement,
   build: BuildFn,
   http: iPageContext["http"],
   signal: AbortSignal,
   fragment: string,
 ): Promise<void> {
-  host.append(stateBlock("loading", { title: "Memuat artikel…", detail: "GET mock/articles.json" }));
+  host.append(stateBlock("loading", ARTICLE_LABELS.loading));
 
   try {
     const envelope = await http.get({ sheetName: "articles" });
@@ -31,12 +32,7 @@ async function hydrateArticle(
     const count = Array.isArray(envelope?.data) ? envelope.data.length : 0;
 
     if (!count) {
-      host.replaceChildren(
-        stateBlock("empty", {
-          title: "Belum ada artikel",
-          detail: "Sumber data tidak berisi artikel, jadi kontrol view dan daftar tidak dirender.",
-        }),
-      );
+      host.replaceChildren(stateBlock("empty", ARTICLE_LABELS.empty));
       return;
     }
 
@@ -70,23 +66,6 @@ async function hydrateArticle(
     );
   } catch (error) {
     if (signal.aborted) return;
-    host.replaceChildren(
-      stateBlock("error", { title: "Artikel gagal dimuat", detail: (error as Error).message }),
-    );
-  }
-}
-
-export class ArticlePage implements iPageController {
-  async onPrepare({ http, signal, fragment }: iPageContext): Promise<iPageContent> {
-    return shellPage({
-      main: {
-        ...pageHead("Article", "page component · view controls + list + aside + detail di dalam builder"),
-        ".article-host": {
-          onCreated: (host: HTMLElement, _render: any, build: BuildFn) => {
-            void hydrateArticle(host, build, http, signal, fragment);
-          },
-        },
-      },
-    });
+    host.replaceChildren(stateBlock("error", ARTICLE_LABELS.error((error as Error).message)));
   }
 }

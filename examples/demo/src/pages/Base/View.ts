@@ -181,7 +181,7 @@ export function rowsTable(headers: string[], rows: string[][]): HTMLElement {
 /** A `doc-section` with a title, an optional summary paragraph, then the children as-is. */
 export function section(
   title: string,
-  summary: string | null,
+  summary?: string | null,
   ...children: (HTMLElement | string)[]
 ): HTMLElement {
   const block = node("section", "doc-section");

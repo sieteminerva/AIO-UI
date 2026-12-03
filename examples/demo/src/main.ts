@@ -40,15 +40,15 @@ import './style.css';
 
 import { DEMO, manifestFor } from './manifest';
 import { bootTheme } from './theme-config';
-import { ArticlePage } from './pages/article';
-import { DataBindingPage } from './pages/data-binding';
+import { ArticlePage } from './pages/Article/Article.controller';
+import { DataBindingPage } from './pages/DataBinding/DataBinding.controller';
 import { FormPage } from './pages/Form/Form.controller';
 import { formManifest } from './form/schema';
-import { GettingStartedPage } from './pages/getting-started';
+import { GettingStartedPage } from './pages/GettingStarted/GettingStarted.controller';
 import { IconsPage } from './pages/Icons/Icons.controller';
 import { KitchenPage } from './pages/Kitchen/Kitchen.controller';
 import { ModulesPage } from './pages/Modules/Modules.controller';
-import { ProductPage } from './pages/product';
+import { ProductPage } from './pages/Product/Product.controller';
 import { componentAssets } from './registry.assets';
 
 /**

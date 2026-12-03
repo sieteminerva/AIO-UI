@@ -1,15 +1,3 @@
-import type { iPageContent, iPageController } from "@aio-ui/core";
-
-// The contract is not restated here: it is `docs/framework/APP.md`, imported as text at
-// build time. Only the demo-specific parts (install, import map, which module fills which
-// slot here, the gate commands) are written in this file.
-import appContract from "../../../../docs/framework/APP.md?raw";
-
-import { mountInto, node } from "../dom";
-import { pageHead, shellPage } from "../shell";
-
-type BuildFn = (name: string, data?: any) => HTMLElement;
-
 /**
  * Getting Started — setup, then the AioApp contract.
  *
@@ -20,35 +8,19 @@ type BuildFn = (name: string, data?: any) => HTMLElement;
  * update the contract section. The screenshots of "this demo" (install commands, import map,
  * the slot table, the gates) stay here because no package owns them.
  */
+import { mountInto, node } from "../../dom";
+
+import { rowsTable, section, type BuildFn } from "../Base/View";
+
+// The contract is not restated here: it is `docs/framework/APP.md`, imported as text at
+// build time. Only the demo-specific parts (install, import map, which module fills which
+// slot here, the gate commands) are written in this file.
+import appContract from "../../../../../docs/framework/APP.md?raw";
 
 /** The contract without its own `# AioApp — Framework Entry` title: the page head is the title. */
 const CONTRACT = appContract.replace(/^\s*#\s+.*\n/, "");
 
-function section(title: string, ...children: (HTMLElement | string)[]): HTMLElement {
-  const block = node("section", "doc-section");
-  block.append(node("h2", undefined, title));
-  for (const child of children) {
-    block.append(typeof child === "string" ? node("p", "summary", child) : child);
-  }
-  return block;
-}
-
-function table(headers: string[], rows: string[][]): HTMLElement {
-  const element = node("table", "api-config");
-  const head = node("tr");
-  for (const label of headers) head.append(node("th", undefined, label));
-  element.append(head);
-
-  for (const row of rows) {
-    const line = node("tr");
-    for (const cell of row) line.append(node("td", undefined, cell));
-    element.append(line);
-  }
-
-  return element;
-}
-
-function doc(build: BuildFn): HTMLElement {
+export function gettingStartedDoc(build: BuildFn): HTMLElement {
   // Every snippet on this page is the real `code-block` component: its look belongs to
   // the package, and this page only decides which text goes into it.
   const code = (snippet: string) => build("code-block", { code: snippet });
@@ -99,13 +71,13 @@ function doc(build: BuildFn): HTMLElement {
     ),
   );
 
-  panel.append(section("3 · The AioApp contract", build("markdown", { source: CONTRACT })));
+  panel.append(section("3 · The AioApp contract", null, build("markdown", { source: CONTRACT })));
 
   panel.append(
     section(
       "4 · Slots in this demo",
       "A module declares the slot it fills (static readonly slot), so registering it for the wrong role is a type error instead of a runtime surprise.",
-      table(
+      rowsTable(
         ["slot", "module in this demo", "config"],
         [
           ["registry", "ComponentRegistry (instance)", "asset map"],
@@ -138,15 +110,7 @@ function doc(build: BuildFn): HTMLElement {
   return panel;
 }
 
-export class GettingStartedPage implements iPageController {
-  async onPrepare(): Promise<iPageContent> {
-    return shellPage({
-      main: {
-        ...pageHead("Getting Started", "install · import map · the AioApp contract · slots · gates"),
-        "div.doc-host": {
-          onCreated: (element: HTMLElement, _render: any, build: BuildFn) => mountInto(element, doc(build)),
-        },
-      },
-    });
-  }
+/** Mount the document into the route's host. */
+export function mountGettingStarted(host: HTMLElement, build: BuildFn): void {
+  mountInto(host, gettingStartedDoc(build));
 }

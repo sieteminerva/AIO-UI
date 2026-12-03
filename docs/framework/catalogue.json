@@ -1056,6 +1056,143 @@
         }
       }
     },
+    "diagram": {
+      "package": "@aio-ui/diagram",
+      "title": "Diagram",
+      "lead": "A diagram rendered from a source language: file trees as DOM, sequence / flowchart / Gantt as\nSVG. The parsers are this package's own (`./Diagram.engine.ts` and `./engines/*`) with zero\nexternal dependencies; the builder routes an AST to a renderer and is the only place that\ncreates DOM or SVG elements. All source text is written with `textContent` and text nodes, so\na document containing `<script>` prints it instead of running it.\n\nIt is a Markdown extension as much as a component: `@aio-ui/markdown` delegates a fence whose\nlanguage names a diagram to this builder.",
+      "sections": {
+        "Install": {
+          "text": "",
+          "examples": [
+            {
+              "lang": "ts",
+              "code": "import { DiagramBuilder } from \"@aio-ui/diagram\";\nimport \"@aio-ui/diagram/Diagram.css\";"
+            }
+          ],
+          "tables": []
+        },
+        "Payload": {
+          "text": "A bare string is accepted as `{ source }`. With neither `type` nor `config.type`, the first\nline decides: `sequenceDiagram`, `graph TD` / `flowchart LR`, `gantt`, else the indentation\ntree.",
+          "examples": [],
+          "tables": [
+            {
+              "columns": [
+                "Field",
+                "Type",
+                "Meaning"
+              ],
+              "rows": [
+                {
+                  "field": "source",
+                  "type": "`string`",
+                  "meaning": "The diagram source. Required."
+                },
+                {
+                  "field": "type",
+                  "type": "`\"file-structure\" | \"sequence\" | \"flowchart\" | \"gantt\"`",
+                  "meaning": "Per-instance override of `config.type`."
+                },
+                {
+                  "field": "caption",
+                  "type": "`string`",
+                  "meaning": "Printed as `<figcaption class=\"diagram-caption\">`."
+                }
+              ]
+            }
+          ]
+        },
+        "Config": {
+          "text": "",
+          "examples": [],
+          "tables": [
+            {
+              "columns": [
+                "Key",
+                "Type",
+                "Default"
+              ],
+              "rows": [
+                {
+                  "key": "type",
+                  "type": "`DiagramType`",
+                  "default": "auto-detected from source"
+                },
+                {
+                  "key": "selectors",
+                  "type": "`Record<string, { tag?, className? }>`",
+                  "default": "`figure.diagram` / `figcaption.diagram-caption`"
+                },
+                {
+                  "key": "themeId",
+                  "type": "`string`",
+                  "default": "`\"default\"`"
+                },
+                {
+                  "key": "namespace",
+                  "type": "`string | null`",
+                  "default": "`null`"
+                }
+              ]
+            }
+          ]
+        },
+        "Supported syntax": {
+          "text": "",
+          "examples": [],
+          "tables": [
+            {
+              "columns": [
+                "Type",
+                "Declaration",
+                "Example line"
+              ],
+              "rows": [
+                {
+                  "type": "`file-structure`",
+                  "declaration": "none (indent 2 or 4 spaces)",
+                  "exampleLine": "`src/`, `  Diagram.ts # the builder`"
+                },
+                {
+                  "type": "`sequence`",
+                  "declaration": "`sequenceDiagram`",
+                  "exampleLine": "`A->>B: request`, `B-->>A: reply`"
+                },
+                {
+                  "type": "`flowchart`",
+                  "declaration": "`graph TD` / `flowchart LR`",
+                  "exampleLine": "`A[Start] -->|yes| B{Ready?}`"
+                },
+                {
+                  "type": "`gantt`",
+                  "declaration": "`gantt`",
+                  "exampleLine": "`Parser AST : 0, 35`"
+                }
+              ]
+            }
+          ]
+        },
+        "Nodes": {
+          "text": "",
+          "examples": [
+            {
+              "lang": "",
+              "code": "figure.diagram.diagram--<type>\n├─ ul.diagram-tree / svg.diagram-svg\n└─ figcaption.diagram-caption   (only when `caption` is set)"
+            }
+          ],
+          "tables": []
+        },
+        "Tokens": {
+          "text": "`--diagram-gap`, `--diagram-surface`, `--diagram-border-color`, `--diagram-text-color`,\n`--diagram-muted-color`, `--diagram-accent-color`, `--diagram-font-size`, `--diagram-radius` —\nall derived from the host's `--app-*` tokens, so light and dark mode follow the theme.",
+          "examples": [],
+          "tables": []
+        },
+        "Wiring checklist": {
+          "text": "- Register `\"diagram\"` in the host loader map (module + `Diagram.css`).\n- A Markdown host needs nothing beyond this package: the fence delegation ships in\n  `@aio-ui/markdown`.",
+          "examples": [],
+          "tables": []
+        }
+      }
+    },
     "fab-menu": {
       "package": "@aio-ui/fab-menu",
       "title": "FabMenu",

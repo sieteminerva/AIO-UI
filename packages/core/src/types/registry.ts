@@ -79,6 +79,8 @@ export interface iBuilderRegistry {
   "code-block": any;
   /** A Markdown document rendered to DOM — payload `{ source: string }`. */
   markdown: any;
+  /** A diagram rendered from a source language — payload `{ source, type?, caption? }`. */
+  diagram: any;
   // Untuk komponen baru nanti, cukup daftarkan jenis array atomnya di sini:
   // stats: iStatsProperty[];
 }

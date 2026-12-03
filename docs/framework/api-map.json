@@ -228,6 +228,19 @@
         "themeSwitcherPosition"
       ]
     },
+    "@aio-ui/diagram": {
+      "kind": "package",
+      "barrel": "./index.ts",
+      "values": [
+        "DiagramBuilder"
+      ],
+      "types": [
+        "DiagramConfig",
+        "DiagramElementType",
+        "DiagramPayload",
+        "DiagramType"
+      ]
+    },
     "@aio-ui/dom-renderer": {
       "kind": "package",
       "barrel": "./src/index.ts",

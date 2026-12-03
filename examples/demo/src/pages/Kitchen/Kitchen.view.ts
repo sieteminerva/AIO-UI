@@ -1,76 +1,30 @@
 /**
- * The three tab panels and the sidebar, assembled from builders.
+ * The elements route's view: sidebar, the three tab panels, and the live preview toolkit.
  *
- * Placement only: every string comes from `docs.ts`, every component from the registry via
- * `build`. Nothing here decides how it looks — that is phase 3, and it stays in `style.css`.
+ * Placement only: strings come from `Kitchen.model.ts`, literals from `Kitchen.config.ts`,
+ * components from the registry via `build`. The assembly itself (sidebar menu, tab, Markdown
+ * sink, fact list) is `Base/View.ts` — this file only supplies the data.
  *
- * Panels are plain elements on purpose: the tab builder appends an `HTMLElement` item
- * as-is (see `TabBuilder._renderPanelContent`), which is the only way to put a real mounted
+ * Panels are plain elements on purpose: the tab builder appends an `HTMLElement` item as-is
+ * (see `TabBuilder._renderPanelContent`), which is the only way to put a real mounted
  * component and a real table inside a panel.
  */
 import { releaseBuilders } from "@aio-ui/core";
 
-import { apiOf, entryHash, tierGroups, usageOf, variantsOf } from "../docs";
-import { mountInto, node } from "../dom";
-import type { iDemoEntry, iDemoVariant } from "../manifest";
-import { readmeFor, sectionOf } from "../readme";
-import type { iReadmeDoc } from "../readme";
+import { mountInto, node } from "../../dom";
+import type { iDemoEntry, iDemoVariant } from "../../manifest";
+import { readmeFor } from "../../readme";
 
-type BuildFn = (name: string, data?: any) => HTMLElement;
-
-/**
- * One README section as Markdown, heading included.
- *
- * The heading travels with the body so the rendered panel keeps the document's own structure,
- * and `null` is the signal that the README does not have this section at all.
- */
-function sectionMarkdown(doc: iReadmeDoc, heading: string): string | null {
-  const section = sectionOf(doc, heading);
-  if (!section) return null;
-  return `## ${section.heading}\n\n${section.body}`.trim();
-}
-
-/** Render Markdown with the `markdown` builder — the only sink, never `innerHTML`. */
-function renderMarkdown(host: HTMLElement, build: BuildFn, source: string): void {
-  if (!source.trim()) return;
-  mountInto(host, build("markdown", { source }));
-}
-
-/** `path`, `stylesheet`, `builder` … as a definition list, one pair per fact. */
-function factList(fields: { label: string; value: string }[]): HTMLElement {
-  const list = node("dl", "facts");
-  for (const field of fields) {
-    list.append(node("dt", undefined, field.label), node("dd", undefined, field.value));
-  }
-  return list;
-}
-
-/**
- * Config keys the toolkit leaves alone: identity and wiring, not behaviour.
- * They are still passed to the builder through `entry.config`; they are just not editable.
- */
-const TOOLKIT_SKIP = new Set([
-  "id",
-  "element",
-  "namespace",
-  "themeId",
-  "selectors",
-  "actions",
-  "onReady",
-  "onOpen",
-  "onClose",
-  "onNavigate",
-]);
-
-/** Config keys whose value is a closed set; a form `select` replaces the free text input. */
-const TOOLKIT_CHOICES: Record<string, string[]> = {
-  appearance: ["default", "compact"],
-  position: ["top", "bottom", "left", "right", "left sticky", "right sticky"],
-  menuPosition: ["top", "bottom"],
-  tabStyle: ["folder", "underline"],
-  size: ["small", "medium", "large"],
-  shape: ["round", "square"],
-};
+import {
+  factList,
+  mountSidebar,
+  mountTabs,
+  renderMarkdown,
+  sectionMarkdown,
+  type BuildFn,
+} from "../Base/View";
+import { TOOLKIT_CHOICES, TOOLKIT_DEBOUNCE, TOOLKIT_LABELS, TOOLKIT_SKIP } from "./Kitchen.config";
+import { apiOf, entryHash, tierGroups, usageOf, variantsOf } from "./Kitchen.model";
 
 /**
  * The editable subset of a config: booleans, numbers and strings only.
@@ -253,39 +207,13 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
   }
   rows.push(...configNodes(entry, state.config));
 
-  const schemaConfigurator = rows.reduce((acc, item) => {
-    const isCheckbox = item.content.type === "checkbox";
-
-    // 1. Tentukan target column & nilai wide
-    const targetColumn = isCheckbox ? 2 : 2;
-    const targetWide = isCheckbox ? 50 : 50;
-
-    // 2. Buat salinan item dengan tambahan config.wide
-    const itemBaru = {
-      ...item,
-      config: {
-        ...item.config,
-        wide: targetWide
-      }
-    };
-
-    // 3. Cari atau buat grup berdasarkan targetColumn
-    let grup = acc.find((g: any) => g.column === targetColumn);
-    if (!grup) {
-      grup = { column: targetColumn, row: [] };
-      acc.push(grup);
-    }
-
-    // 4. Masukkan item yang sudah dimodifikasi ke dalam row
-    grup.row.push(itemBaru);
-
-    return acc;
-  }, []);
+  // One two-column group holds the whole toolkit: toggles and fields line up in order.
+  const schemaConfigurator = rows.length ? [{ column: 2, row: rows }] : [];
 
   if (rows.length) {
     const accordion = build("accordion", {
       builder: "accordion",
-      content: [{ title: "Configure", description: "Ubah config — preview ikut diperbarui." }],
+      content: [{ title: TOOLKIT_LABELS.title, description: TOOLKIT_LABELS.description }],
       config: { appearance: "compact", expanded: true },
     });
 
@@ -313,7 +241,7 @@ export function previewPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
     };
     const schedule = () => {
       globalThis.clearTimeout(timer);
-      timer = globalThis.setTimeout(apply, 200);
+      timer = globalThis.setTimeout(apply, TOOLKIT_DEBOUNCE);
     };
     form.addEventListener("input", schedule);
     form.addEventListener("change", schedule);
@@ -410,52 +338,33 @@ export function apiPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
 }
 
 /**
- * The one sidebar.
+ * The sidebar data: one group per tier, one link per component in it.
  *
- * One `menu` with `position: "left sticky"` — the loop belongs inside the list
- * (`aside > .menus > .item`), not around the aside: three menus would nest three
- * `<aside class="sidebar">` and repeat `id="primary-navigations"` three times.
- *
- * The tier heading is no longer a fake link marked `.group`: it is an `li[data-submenu]`
- * whose children are the components of that tier, so the heading is the control and
- * `config.multilevel.property` says which key holds them. Activation is `click` at every
- * width: a docs column reads better with every tier open, so `openTiers()` clicks them once
- * after mount where the aside is really a column — and because the activation never changes
- * to `always`, a resize down to a phone keeps them closeable by tap.
+ * `#kitchen` is the brand, not a destination — the menu swallows its click.
  */
-const WIDE = "(min-width: 901px)";
-
-function openTiers(host: HTMLElement): void {
-  if (typeof window === "undefined" || !window.matchMedia(WIDE).matches) return;
-  host.querySelectorAll<HTMLElement>(".item.submenu > a").forEach((link) => link.click());
-}
-export function mountSidebar(host: HTMLElement, build: BuildFn, activeName: string): void {
-  const brand = { label: "Components", href: "#kitchen" };
-
-  const navigations = tierGroups().map((group) => ({
-    label: group.label,
-    children: group.rows.map((row) => ({
-      label: row.name,
-      href: entryHash(row.name),
-      className: `tier-${group.tier}${row.name === activeName ? " is-active" : ""}`,
+export function kitchenSidebar(host: HTMLElement, build: BuildFn, activeName: string): void {
+  mountSidebar(host, build, {
+    brand: { label: "Components", href: "#kitchen" },
+    groups: tierGroups().map((group) => ({
+      label: group.label,
+      children: group.rows.map((row) => ({
+        label: row.name,
+        href: entryHash(row.name),
+        className: `tier-${group.tier}${row.name === activeName ? " is-active" : ""}`,
+      })),
     })),
-  }));
-
-  mountInto(
-    host,
-    build("menu", {
-      builder: "menu",
-      content: { brand, navigations },
-      config: {
-        position: "left sticky",
-        multilevel: { activation: "click", property: "children", multicolumn: false },
-        // `#kitchen` is the brand, not a destination to jump to.
-        onNavigate: (href?: string) => href === "kitchen",
-      },
-    }),
-  );
-
-  openTiers(host);
+    swallow: (href) => href === "kitchen",
+  });
 }
 
-
+/** The main column: the three tabs, with the live preview filled once Display is attached. */
+export function kitchenTabs(host: HTMLElement, entry: iDemoEntry, build: BuildFn): void {
+  mountTabs(host, build, {
+    eyebrow: `${entry.category} · ${entry.tier}`,
+    title: entry.name,
+    description: `build("${entry.name}", { content: payload })`,
+    usage: usagePanel(entry, build),
+    api: apiPanel(entry, build),
+    onDisplay: (panel, build) => panel.append(previewPanel(entry, build)),
+  });
+}

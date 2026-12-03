@@ -8,6 +8,7 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
+| copilot demo-a1 | Framework | Refactor & restructure the demo (page split A) | `examples/demo/src/**` | 2026-12-03 | `/memories/session/demo-refactor.md` | active |
 
 ## Row shape
 

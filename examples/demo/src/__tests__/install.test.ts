@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { installOf } from "../docs";
+import { installOf } from "../pages/Kitchen/Kitchen.model";
 import { DEMO } from "../manifest";
 import { AIO_VERSION } from "../version";
 

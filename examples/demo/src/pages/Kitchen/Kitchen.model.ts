@@ -1,14 +1,14 @@
 /**
  * Docs view-model for the elements page.
  *
- * Phase 1 of the docs shell: everything the three tabs (Display / Cara Penggunaan / API)
- * need, derived from the demo table — no nodes, no CSS, no builders. Keeping it pure means
- * the panels cannot invent documentation the table does not contain, and the numbers below
- * can be checked without a browser.
+ * Phase 1 of the docs shell: everything the three tabs (Display / Usage / API) need, derived
+ * from the demo table — no nodes, no CSS, no builders. Keeping it pure means the panels cannot
+ * invent documentation the table does not contain, and the numbers below can be checked without
+ * a browser.
  */
-import { DEMO, DEMO_TIERS, TIER_COST, TIER_LABELS } from "./manifest";
-import type { DemoTier, iDemoEntry, iDemoVariant } from "./manifest";
-import { AIO_VERSION } from "./version";
+import { DEMO, DEMO_TIERS, TIER_COST, TIER_LABELS } from "../../manifest";
+import type { DemoTier, iDemoEntry, iDemoVariant } from "../../manifest";
+import { AIO_VERSION } from "../../version";
 
 /** Label/value pair rendered as one line of a list or table. Values are strings on purpose. */
 export interface iApiRow {

@@ -46,7 +46,7 @@ import { FormPage } from './pages/form';
 import { formManifest } from './form/schema';
 import { GettingStartedPage } from './pages/getting-started';
 import { IconsPage } from './pages/icons';
-import { KitchenPage } from './pages/kitchen';
+import { KitchenPage } from './pages/Kitchen/Kitchen.controller';
 import { ModulesPage } from './pages/modules';
 import { ProductPage } from './pages/product';
 import { componentAssets } from './registry.assets';

@@ -33,6 +33,9 @@ tree.
 | Key       | Type                                  | Default                    |
 | --------- | ------------------------------------- | -------------------------- |
 | type      | `DiagramType`                         | auto-detected from source  |
+| copy      | `boolean`                             | `true` — Copy on the source panel |
+| editable  | `boolean`                             | `false` — show the source under the drawing |
+| readonly  | `boolean`                             | `true` — source is display-only; `false` edits and re-renders on Save |
 | selectors | `Record<string, { tag?, className? }>` | `figure.diagram` / `figcaption.diagram-caption` |
 | themeId   | `string`                              | `"default"`                |
 | namespace | `string \| null`                      | `null`                     |

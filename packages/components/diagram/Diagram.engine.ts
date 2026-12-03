@@ -33,6 +33,15 @@ export interface DiagramConfig {
   selectors?: Record<string, { tag?: string; className?: string }>;
   themeId?: string;
   namespace?: string | null;
+  /** Show a Copy button on the source panel. Default `true`. */
+  copy?: boolean;
+  /** Show the diagram source under the drawing. Default `false`. */
+  editable?: boolean;
+  /**
+   * With `editable`, keep the source display-only. Default `true` — the source is shown so a
+   * reader can see the code; set `false` to allow editing and re-rendering on Save.
+   */
+  readonly?: boolean;
 }
 
 /**

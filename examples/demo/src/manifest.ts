@@ -527,6 +527,9 @@ export const DEMO: iDemoEntry[] = [
       ].join("\n"),
       caption: "A flowchart rendered from its source.",
     },
+    // The source is shown read-only so a reader can see the code; the variant below unlocks
+    // editing (`readonly: false`) and Save re-parses and re-renders the drawing.
+    config: { editable: true },
     variants: [
       {
         label: "flowchart",
@@ -539,6 +542,7 @@ export const DEMO: iDemoEntry[] = [
         payload: {
           source: ["packages/", "  components/", "    diagram/ # this package", "    markdown/", "  core/"].join("\n"),
         },
+        config: { editable: true, readonly: false },
       },
       {
         label: "sequence",

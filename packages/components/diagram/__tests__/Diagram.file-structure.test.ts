@@ -55,6 +55,44 @@ describe("detectType", () => {
   });
 });
 
+describe("DiagramBuilder source panel", () => {
+  const ask = (lines: string[]) => lines.join("\n");
+
+  it("shows a read-only source when `editable` is on and stays read-only by default", () => {
+    const root = new DiagramBuilder({ editable: true }).create({
+      content: { source: ask(["src/", "  Diagram.ts"]) },
+    });
+
+    const code = root.querySelector<HTMLElement>(".diagram-source code");
+    expect(code?.textContent).toBe(ask(["src/", "  Diagram.ts"]));
+    expect(code?.getAttribute("contenteditable")).toBe("false");
+    expect(root.querySelector('.diagram-source [data-action="copy"]')).not.toBeNull();
+    expect(root.querySelector('.diagram-source [data-action="save"]')).toBeNull();
+  });
+
+  it("renders no source panel unless `editable` is on", () => {
+    const root = new DiagramBuilder({}).create({ content: { source: "src/" } });
+    expect(root.querySelector(".diagram-source")).toBeNull();
+  });
+
+  it("re-parses and re-renders on Save when `readonly` is false", () => {
+    const root = new DiagramBuilder({ editable: true, readonly: false }).create({
+      content: { source: "graph TD\nA --> B" },
+    });
+
+    const code = root.querySelector<HTMLElement>(".diagram-source code")!;
+    expect(code.getAttribute("contenteditable")).toBe("true");
+
+    code.textContent = "gantt\ntitle Plan\nTask : 0, 50";
+    (root.querySelector('.diagram-source [data-action="save"]') as HTMLButtonElement).click();
+
+    expect(root.classList.contains("diagram--gantt")).toBe(true);
+    expect(root.classList.contains("diagram--flowchart")).toBe(false);
+    expect(root.querySelectorAll("rect.diagram-bar")).toHaveLength(1);
+    expect(root.querySelector(".diagram-source")).not.toBeNull();
+  });
+});
+
 describe("DiagramBuilder", () => {
   it("wraps the tree in `figure.diagram.diagram--file-structure` with a caption", () => {
     const root = new DiagramBuilder({}).create({

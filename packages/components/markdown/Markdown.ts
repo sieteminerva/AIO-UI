@@ -113,6 +113,16 @@ export interface iMarkdownConfig extends iBuilderConfig<MarkdownElementType> {
   outline?: iMarkdownOutline | null;
   /** Add a Copy button to every fence, reusing the code-block action row. Default `false`. */
   copy?: boolean;
+  /**
+   * Show the source of a diagram fence under the drawing (delegated to `@aio-ui/diagram`).
+   * Default `false` — plain code fences keep their `<pre>` and are unaffected.
+   */
+  editable?: boolean;
+  /**
+   * With `editable`, keep a diagram fence's source display-only. Default `true` — the source
+   * is shown so a reader can see the code; set `false` to allow editing and re-rendering.
+   */
+  readonly?: boolean;
 }
 
 /** Normalised payload. */
@@ -201,6 +211,8 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
       marker: null,
       outline: null,
       copy: false,
+      editable: false,
+      readonly: true,
     };
 
     this.config = this.resolveConfig(defaultConfig, config);
@@ -381,7 +393,12 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
 
           const body = this.render("@markdown>fence>diagram", {});
           if (body) {
-            const builder = diagram === "auto" ? new DiagramBuilder({}) : new DiagramBuilder({ type: diagram });
+            const builder = new DiagramBuilder({
+              type: diagram === "auto" ? undefined : diagram,
+              editable: this.config.editable,
+              readonly: this.config.readonly,
+              copy: this.config.copy,
+            });
             body.appendChild(
               builder.create({
                 content: { source: block.code, type: diagram === "auto" ? undefined : diagram },

@@ -51,6 +51,7 @@ not highlight anything, it only reserves the hook a highlighter would use.
 | `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
 | `copy`       | `false`      | Shorthand: a built-in `Copy` on every panel; combines with `editable`          |
 | `editable`   | `false`      | Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`          |
+| `readonly`   | `false`      | Locks the panel: no `Edit`/`Save` is rendered and the source stays `contenteditable="false"` |
 | `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
 | `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
 

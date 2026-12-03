@@ -897,6 +897,11 @@
                   "meaning": "Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`"
                 },
                 {
+                  "option": "`readonly`",
+                  "default": "`false`",
+                  "meaning": "Locks the panel: no `Edit`/`Save` is rendered and the source stays `contenteditable=\"false\"`"
+                },
+                {
                   "option": "`appearance`",
                   "default": "`\"normal\"`",
                   "meaning": "`normal | compact` — `compact` is a tighter panel for a short one-line source"
@@ -1116,6 +1121,21 @@
                   "key": "type",
                   "type": "`DiagramType`",
                   "default": "auto-detected from source"
+                },
+                {
+                  "key": "copy",
+                  "type": "`boolean`",
+                  "default": "`true` — Copy on the source panel"
+                },
+                {
+                  "key": "editable",
+                  "type": "`boolean`",
+                  "default": "`false` — show the source under the drawing"
+                },
+                {
+                  "key": "readonly",
+                  "type": "`boolean`",
+                  "default": "`true` — source is display-only; `false` edits and re-renders on Save"
                 },
                 {
                   "key": "selectors",
@@ -3114,6 +3134,21 @@
                 "Meaning"
               ],
               "rows": [
+                {
+                  "option": "`copy`",
+                  "default": "`false`",
+                  "meaning": "A `Copy` button on every fence"
+                },
+                {
+                  "option": "`editable`",
+                  "default": "`false`",
+                  "meaning": "Show a diagram fence's source under the drawing"
+                },
+                {
+                  "option": "`readonly`",
+                  "default": "`true`",
+                  "meaning": "With `editable`, keep that source display-only"
+                },
                 {
                   "option": "`selectors`",
                   "default": "see defaults",

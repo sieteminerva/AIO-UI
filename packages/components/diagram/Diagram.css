@@ -3,6 +3,7 @@
    A diagram rendered from a source language. The builder is the element
    factory; this sheet only targets its classes and the --diagram-* tokens.
    ========================================================================== */
+@import "../code-block/CodeBlock.css";
 
 :root,
 [data-theme] {
@@ -38,6 +39,16 @@
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  /* The optional source panel reuses the code-block sheet: same panel, same actions. */
+  & .diagram-source {
+    margin-top: var(--diagram-gap);
+
+    & .body.editable {
+      outline: 1px dashed var(--diagram-border-color);
+      outline-offset: 2px;
+    }
   }
 
   /* ── file-structure tree ─────────────────────────────────────────────── */

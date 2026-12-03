@@ -194,6 +194,16 @@ describe("Code Block action shorthand", () => {
     expect(types).toEqual(["copy", "edit", "save"]);
   });
 
+  it("locks editing when `readonly` is on, even with `editable: true`", () => {
+    const root = build({ copy: true, editable: true, readonly: true }, { code: "locked" });
+
+    const types = Array.from(root.querySelectorAll<HTMLButtonElement>(".actions button")).map(
+      (button) => button.dataset.action,
+    );
+    expect(types).toEqual(["copy"]);
+    expect(root.querySelector("code")?.getAttribute("contenteditable")).toBe("false");
+  });
+
   it("does not duplicate an action already declared in `actions`", () => {
     const root = build(
       { copy: true, editable: true, actions: [{ type: "edit", label: "Ubah", onClick: () => undefined }] },

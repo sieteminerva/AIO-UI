@@ -354,6 +354,7 @@ export function usagePanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
 
   // The snippet is the real `code-block` component, not a hand-rolled `<pre>`: the demo
   // shows the framework by using it, and its look lives in the package, not in demo CSS.
+  // `copy: true` is a demo-wide default (`components.setConfig`), so every block copies.
   mountInto(panel, build("code-block", { code: view.snippet }));
 
   if (view.limits.length) {

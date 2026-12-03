@@ -150,6 +150,13 @@ async function start(container: HTMLElement) {
     // The docs pages render the repository's own Markdown — one builder, one sheet.
     .register("markdown", pageComponent("@aio-ui/markdown", "@aio-ui/markdown/Markdown.css", undefined, "MarkdownBuilder"));
 
+  // Every code block in the demo is copyable: one default config, applied under every
+  // build of the component, so a docs snippet, a guide snippet and the icons grid all
+  // get a Copy button without each call site repeating it. Markdown fences share the same
+  // code-block markup, so the `markdown` builder gets the matching default.
+  components.setConfig("code-block", { copy: true });
+  components.setConfig("markdown", { copy: true });
+
   const app = new AioApp({
     container,
     defaultRoute: 'kitchen',

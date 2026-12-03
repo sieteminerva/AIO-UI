@@ -234,8 +234,8 @@ export const DEMO: iDemoEntry[] = [
       ],
     },
     // Display/behaviour knobs: `appearance` is the panel shape; `copy`/`editable` are the
-    // built-in action shorthands.
-    config: { appearance: "normal", copy: true, editable: true },
+    // built-in action shorthands. Editing stays off in the demo — copy is the point.
+    config: { appearance: "normal", copy: true, editable: false },
     choices: { appearance: ["normal", "compact"] },
   },
   {

@@ -28,6 +28,16 @@ describe("Code Block actions", () => {
     expect(root.querySelectorAll("button")).toHaveLength(0);
   });
 
+  it("renders and wires a copy button from the `copy` shorthand", () => {
+    const root = new CodeBlockBuilder({ copy: true }).create({ content: { code: "npm run verify" } });
+    const copy = root.querySelector('[data-action="copy"]') as HTMLButtonElement;
+
+    expect(copy).not.toBeNull();
+    expect(copy.querySelector("i.icon")).not.toBeNull();
+    copy.click();
+    expect(clipboard.writeText).toHaveBeenCalledWith("npm run verify");
+  });
+
   it("prints one action row per panel, in config order", () => {
     const root = build(
       {

@@ -66,8 +66,9 @@ whenever it lays a container out: a **row** always grids, a **group** only when 
 `column`. `wide` is a **percentage of the row** and the only way to size a field — `20`, `"40%"`,
 `0.5` (fraction), `"auto"` / `100` (the whole row). **Absent `wide` means an equal share of the
 line**: three children under `column: 3` are a third each (34/33/33), and a fourth — or any child
-that no longer fits — starts the next line and takes it whole. Declare `wide` only when a line
-should be uneven; `column` is also the cap, so the fourth child of a `column: 3` row wraps.
+that no longer fits — starts the next line at the same slice (a `column: 4` row wraps to 25-wide
+cells, not one full-width cell per leftover). Declare `wide` only when a line should be uneven;
+`column` is also the cap, so the fourth child of a `column: 3` row wraps.
 
 ### Types
 

@@ -32,6 +32,8 @@ export const ELEMENT_KEYS = [
   "@markdown>fence>label",
   "@markdown>fence>code",
   "@markdown>fence>code>source",
+  "@markdown>fence>code>actions",
+  "@markdown>fence>code>actions>copy",
   "@markdown>unordered",
   "@markdown>unordered>item",
   "@markdown>ordered",
@@ -64,6 +66,8 @@ export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<MarkdownElementType> = {
   "@markdown>fence>label": { tagName: "figcaption", className: "label" },
   "@markdown>fence>code": { tagName: "pre", className: "paper" },
   "@markdown>fence>code>source": { tagName: "code", className: "body" },
+  "@markdown>fence>code>actions": { tagName: "div", className: "actions" },
+  "@markdown>fence>code>actions>copy": { tagName: "button", className: "copy", icon: "copy file", textContent: "copy" },
   "@markdown>unordered": { tagName: "ul", className: "markdown-list" },
   "@markdown>unordered>item": { tagName: "li", className: "markdown-item" },
   "@markdown>ordered": { tagName: "ol", className: "markdown-list" },
@@ -103,6 +107,8 @@ export interface iMarkdownConfig extends iBuilderConfig<MarkdownElementType> {
   marker?: iMarkdownMarkerConfig | null;
   /** Which parts to render. Default `null` — the whole document. */
   outline?: iMarkdownOutline | null;
+  /** Add a Copy button to every fence, reusing the code-block action row. Default `false`. */
+  copy?: boolean;
 }
 
 /** Normalised payload. */
@@ -174,6 +180,7 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
       selectors: DEFAULT_SELECTORS,
       marker: null,
       outline: null,
+      copy: false,
     };
 
     this.config = this.resolveConfig(defaultConfig, config);
@@ -240,6 +247,19 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
         el.textContent = payload?.code ?? "";
         break;
 
+      case "@markdown>fence>code>actions>copy": {
+        const button = el as HTMLButtonElement;
+        button.type = "button";
+        button.dataset.action = "copy";
+        button.textContent = "";
+        button.title = "Copy";
+        const glyph = document.createElement("i");
+        glyph.className = "copy file icon";
+        glyph.setAttribute("aria-hidden", "true");
+        button.appendChild(glyph);
+        break;
+      }
+
       case "@markdown>inline-code":
         el.textContent = payload?.value ?? "";
         break;
@@ -257,10 +277,20 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
   }
 
   /**
-   * Interaction wiring. A rendered document is inert by design: links are links, and the
-   * caller decides whether to intercept them.
+   * Interaction wiring. Links stay links; the only behaviour owned here is the optional
+   * Copy button on a fence, which writes the panel's source to the clipboard.
    */
-  public initialize(): void { }
+  public initialize(el?: HTMLElement): void {
+    const root = el ?? (this.load("@markdown") as HTMLElement | null);
+    if (!root) return;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-action="copy"]').forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.closest("figure")?.querySelector("code")?.textContent ?? "";
+        navigator.clipboard?.writeText(value).catch(() => undefined);
+      });
+    });
+  }
 
   /** One block → its key. Unknown kinds are skipped, never guessed at. */
   private appendBlock(root: HTMLElement | undefined, block: iMarkdownBlock): void {
@@ -297,6 +327,12 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
         if (code) {
           const source = this.render("@markdown>fence>code>source", block);
           if (source) code.appendChild(source);
+          if (this.config.copy) {
+            const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+            const button = this.render("@markdown>fence>code>actions>copy", block);
+            if (actions && button) actions.appendChild(button);
+            if (actions) code.appendChild(actions);
+          }
           figure.appendChild(code);
         }
 

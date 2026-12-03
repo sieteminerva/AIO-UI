@@ -23,7 +23,7 @@
  * | `wide`             | share of the row                                  |
  * | ------------------ | ------------------------------------------------- |
  * | absent             | equal share of the line (`column: 3` → a third),  |
- * |                    | or 100 when the child has to start a new line      |
+ * |                    | also on a new line (`column: 4` → 25, never 100)    |
  * | invalid            | 100                                               |
  * | `"auto"`, `"full"` | 100                                               |
  * | `0 < n ≤ 1`        | fraction (`0.5` = `50`)                           |
@@ -192,7 +192,8 @@ export function applyRowColumns(element: HTMLElement, columns: number): void {
  *
  * A child that declares no `wide` (`--span` was never stamped) takes an equal slice of the
  * line: what is left, split over the slots still open on it. Three fields under
- * `column: 3` become 34/33/33; the fourth no longer fits and takes the whole next line.
+ * `column: 3` become 34/33/33; the fourth no longer fits and opens the next line at the same
+ * slice (a `column: 4` row wraps to 25-wide cells, not one full-width cell per leftover).
  *
  * @param container - Row or column group.
  * @param columns - Line cap; `0` means "no cap, one line".
@@ -232,15 +233,18 @@ export function arrangeRow(container: HTMLElement, columns: number): void {
 
     // `--span` exists only when the schema declared `wide`; absent means "share the line".
     const stated = Number(child.style.getPropertyValue("--span")) || 0;
-    let wide = stated || slot();
-    if (count >= cap || (used > 0 && used + wide > WIDE_FULL)) {
+    const spans = (): number => stated || slot();
+
+    // Wrap when the line is full or the next share would pass track 100. An undeclared
+    // child recomputes its slice on the fresh line, so `column: 4` keeps laying 25-wide
+    // cells after a wrap instead of dropping one full-width cell per leftover child.
+    if (count >= cap || (used > 0 && used + spans() > WIDE_FULL)) {
       line += 1;
       count = 0;
       used = 0;
-      // Alone on a fresh line, an undeclared child takes all of it.
-      wide = stated || WIDE_FULL;
     }
 
+    const wide = spans();
     applyRowSpan(child, wide);
     child.style.gridRow = String(line);
     child.style.gridColumn = `${used + 1} / span ${wide}`;

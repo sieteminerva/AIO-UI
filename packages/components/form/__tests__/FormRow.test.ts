@@ -204,6 +204,31 @@ describe("form rows", () => {
     expect(fields[1].style.gridRow).toBe("2");
   });
 
+  it("keeps an undeclared child at its column share when it wraps", () => {
+    const form = renderForm([
+      {
+        id: "quad",
+        column: 4,
+        row: [
+          { content: { type: "text", id: "a", label: "A" } },
+          { content: { type: "text", id: "b", label: "B" } },
+          { content: { type: "text", id: "c", label: "C" } },
+          { content: { type: "text", id: "d", label: "D" } },
+          { content: { type: "text", id: "e", label: "E" } },
+          { content: { type: "text", id: "f", label: "F" } },
+        ],
+      },
+    ]);
+    const row = form.querySelector(".field.group[data-column]") as HTMLElement;
+    const fields = [...row.querySelectorAll(":scope > .field")] as HTMLElement[];
+
+    // Four 25-wide cells fill line one; the fifth and sixth open line two at the same 25.
+    expect(fields.map((el) => el.dataset.span)).toEqual(["25", "25", "25", "25", "25", "25"]);
+    expect(fields.map((el) => el.style.gridRow)).toEqual(["1", "1", "1", "1", "2", "2"]);
+    expect(fields[4].style.gridColumn).toBe("1 / span 25");
+    expect(fields[5].style.gridColumn).toBe("26 / span 25");
+  });
+
   it("gives a child that says nothing the whole row", () => {
     const form = renderForm([
       {
@@ -395,7 +420,7 @@ describe("column divides the line by default", () => {
     expect(fields.map((el) => el.style.gridRow)).toEqual(["1", "1", "1"]);
   });
 
-  it("gives a fourth undeclared child the whole next line", () => {
+  it("keeps a fourth undeclared child at its column share on the next line", () => {
     const fields = rowOf([
       {
         id: "wrap",
@@ -409,9 +434,10 @@ describe("column divides the line by default", () => {
       },
     ]);
 
-    expect(fields.map((el) => el.dataset.span)).toEqual(["34", "33", "33", "100"]);
+    // The wrapped child opens line two at the same third — not one full-width cell.
+    expect(fields.map((el) => el.dataset.span)).toEqual(["34", "33", "33", "34"]);
     expect(fields[3].style.gridRow).toBe("2");
-    expect(fields[3].style.gridColumn).toBe("1 / span 100");
+    expect(fields[3].style.gridColumn).toBe("1 / span 34");
   });
 
   it("shares what an explicit `wide` leaves on the line", () => {

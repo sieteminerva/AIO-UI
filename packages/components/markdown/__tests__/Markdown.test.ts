@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { outline, parseMarkdown, selectOutline, slugify } from "../Markdown.engine";
 import { DEFAULT_SELECTORS, ELEMENT_KEYS, MarkdownBuilder, normalizePayload } from "../Markdown";
@@ -97,6 +97,23 @@ describe("MarkdownBuilder", () => {
     expect(pre?.querySelector("code.body")?.textContent).toBe("const a = 1;");
     expect((pre as HTMLElement | null)?.dataset.language).toBe("ts");
     expect(root.querySelector(".code-block .label")?.textContent).toBe("ts");
+  });
+
+  it("adds a working Copy button to every fence when `copy` is set", () => {
+    const clipboard = { writeText: vi.fn(() => Promise.resolve()) };
+    Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+
+    const root = new MarkdownBuilder({ copy: true }).create({
+      content: {
+        source: ["```ts", "const a = 1;", "```", "", "```sh", "npm run verify", "```"].join("\n"),
+      },
+    });
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-action="copy"]'));
+    expect(buttons).toHaveLength(2);
+
+    buttons[1].click();
+    expect(clipboard.writeText).toHaveBeenCalledWith("npm run verify");
   });
 
   it("renders lists", () => {

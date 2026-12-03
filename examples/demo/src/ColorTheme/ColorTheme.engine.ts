@@ -193,9 +193,9 @@ export class ColorThemeEngine {
     accent: string,
     mode: ThemeMode = "light",
     rule?: LightnessDeltaRule,
-    theme?: DerivedTheme // Parameter rahasia yang super valid
+    theme?: DerivedTheme // Secret parameter, super valid
   ): string {
-    // 1. HITUNG LUMINANCE MENTAH (Untuk informasi delta persen)
+    // 1. RAW LUMINANCE (for the percent delta readout)
     const lin = (v: number) => {
       const s = v / 255;
       return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -210,34 +210,34 @@ export class ColorThemeEngine {
     const delta = (aLum - pLum) * 100;
     const absDelta = Math.abs(delta);
 
-    // 2. PENGECEKAN KONTRAS NYATA (Hakim Absolut menggunakan data Theme Probes)
+    // 2. REAL CONTRAST CHECK (absolute judge using the Theme Probes data)
     const minContrast = rule?.minContrast ?? 3;
 
     if (theme) {
-      // Mengukur kontras warna accent nyata terhadap background/surface yang dihasilkan di layar
+      // Measure the real accent contrast against the background/surface rendered on screen
       const accentOnSurface = ColorThemeEngine.contrast(accent, theme.probes.surface);
       const accentOnPage = ColorThemeEngine.contrast(accent, theme.probes.page);
       const lowestRealContrast = Math.min(accentOnSurface, accentOnPage);
 
-      // Jika di layar asli ternyata warnanya samar/buta, langsung tembak warning aksesibilitas
+      // If the real screen shows a faint/blind color, fire an accessibility warning immediately
       if (lowestRealContrast < minContrast) {
         return `⚠️ Accent color fails readability on generated background (${lowestRealContrast.toFixed(2)}:1, minimum ${minContrast}:1).`;
       }
     }
 
-    // 3. LOGIKA TOLERANSI DELTA PERSEN (Anti Over-Sensitive)
+    // 3. PERCENT DELTA TOLERANCE LOGIC (anti over-sensitive)
     const normalize = (val: number | undefined, fallback: number) => {
       if (typeof val !== "number" || !Number.isFinite(val)) return fallback;
       return Math.abs(val) <= 1 ? val * 100 : val;
     };
 
-    // Jika ada objek theme dan kontras layarnya aman, kita buat batas delta sangat longgar (±60%)
-    // karena visual aslinya terbukti readable di atas surface web hasil generator.
+    // If a theme object exists and the on-screen contrast is safe, make the delta bound very loose (±60%)
+    // because the real visual is proven readable over the generator's web surface.
     const isThemeSafe = theme ? true : false;
     const minAllowed = isThemeSafe ? -60 : normalize(rule?.min, mode === "dark" ? -15 : -20);
     const maxAllowed = isThemeSafe ? 60 : normalize(rule?.max, mode === "dark" ? 25 : 20);
 
-    // 4. EVALUASI
+    // 4. EVALUATION
     if (delta < minAllowed) {
       return `⚠️ Accent color is too dark against primary by ${absDelta.toFixed(1)}%.`;
     }

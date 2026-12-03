@@ -14,5 +14,5 @@ export const ICONS_TAB = { appearance: "folder" };
 export const ICONS_LABELS = {
   eyebrow: "Styles · icon set",
   title: "Icons",
-  missingReadme: "README styles tidak ditemukan.",
+  missingReadme: "README styles not found.",
 };

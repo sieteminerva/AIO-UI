@@ -141,7 +141,7 @@ export class ColorThemeKit {
     const picker = root.querySelector<HTMLElement>(".field.group");
     if (!picker) return;
 
-    // 1. Ambil rule dari konfigurasi framework
+    // 1. Take the rule from the framework config
     const rule =
       validations["relativeLightnessDelta"] ??
       validations["primaryAccentLightness"] ??
@@ -151,15 +151,15 @@ export class ColorThemeKit {
 
     const existing = picker.querySelector<HTMLElement>(".warning");
 
-    // 2. Langsung panggil metode tunggal baru dari engine
-    // Metode ini mengembalikan teks deskripsi JIKA lolos, atau teks peringatan JIKA melanggar.
+    // 2. Call the engine's new single method directly
+    // This method returns the description text IF it passes, or the warning text IF it violates.
     const message = ColorThemeEngine.describeLightnessDelta(bases.primary, bases.accent, mode, rule, theme);
 
-    // 3. Deteksi apakah statusnya melanggar aturan (out of range / low contrast)
-    // Trik cerdas: Jika string teks diawali kata "⚠️" atau "Accent color is too", berarti statusnya ERROR/WARNING.
+    // 3. Detect whether the status violates the rule (out of range / low contrast)
+    // Clever trick: if the text starts with "⚠️" or "Accent color is too", the status is ERROR/WARNING.
     const isOutOfRange = message.includes("too") || message.includes("⚠️");
 
-    // 4. Update DOM secara efisien
+    // 4. Update the DOM efficiently
     if (!isOutOfRange) {
       existing?.remove();
       return;
@@ -167,7 +167,7 @@ export class ColorThemeKit {
 
     const next = existing ?? document.createElement("small");
     next.className = "warning";
-    next.textContent = message; // Langsung pakai pesan presisi yang dihasilkan engine
+    next.textContent = message; // Use the precise message produced by the engine directly
     next.title = "Keep the accent within the configured lightness band so it stays related to the primary color without becoming too faint on the background.";
 
     if (!existing) picker.appendChild(next);
@@ -359,7 +359,7 @@ export class ColorThemeKit {
 
           if (current < target) {
             current = Math.min(target, current + increment);
-            // Bulatkan sesuai step jika diperlukan.
+            // Round to the step if needed.
             input.value = String(Math.round(current / step) * step);
             requestAnimationFrame(stepAnimate);
           } else {

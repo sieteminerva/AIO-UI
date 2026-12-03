@@ -76,7 +76,7 @@ export const RESULT_OF_KIND: Record<iDemoEntry["kind"], string> = {
  */
 export function variantsOf(entry: iDemoEntry): iDemoVariant[] {
   if (entry.variants?.length) return entry.variants;
-  return [{ label: "payload tabel", payload: entry.payload }];
+  return [{ label: "table payload", payload: entry.payload }];
 }
 
 /** Where a component can be installed from, in the release the demo is running beside. */
@@ -110,13 +110,13 @@ export function installOf(entry: iDemoEntry): iInstallView {
   };
 }
 
-/** Tab "Cara Penggunaan": summary, the four facts you need, one snippet, and the limits. */
+/** Tab "Usage": summary, the four facts you need, one snippet, and the limits. */
 export function usageOf(entry: iDemoEntry): iUsageView {
   const configKeys = Object.keys(entry.config ?? {});
   const install = installOf(entry);
 
   return {
-    summary: `${entry.name} · komponen ${entry.category} tingkat ${entry.tier} — ${TIER_COST[entry.tier]}.`,
+    summary: `${entry.name} · ${entry.category} component at ${entry.tier} tier — ${TIER_COST[entry.tier]}.`,
     fields: [
       { label: "Path", value: entry.path },
       { label: "Stylesheet", value: entry.stylesheet ?? "—" },
@@ -124,7 +124,7 @@ export function usageOf(entry: iDemoEntry): iUsageView {
       { label: "CDN (ESM)", value: install.cdn },
       ...(install.css ? [{ label: "CDN (CSS)", value: install.css }] : []),
       { label: "Builder", value: `build("${entry.name}", { content: payload })` },
-      { label: "Hasil", value: RESULT_OF_KIND[entry.kind] },
+      { label: "Result", value: RESULT_OF_KIND[entry.kind] },
       { label: "Config", value: configKeys.length ? configKeys.join(", ") : "—" },
     ],
     snippet: [

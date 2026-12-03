@@ -1,17 +1,17 @@
 /** The literals the product route would change. */
 export const PRODUCT_PAGE = {
   title: "Product",
-  meta: "page component · list + filter, komposisi di dalam builder",
+  meta: "page component · list + filter, composed inside the builder",
 };
 
 /** Copy for the catalog's loading / empty / error blocks and its controls. */
 export const PRODUCT_LABELS = {
-  loading: { title: "Memuat katalog…", detail: "GET mock/products.json" },
+  loading: { title: "Loading catalog…", detail: "GET mock/products.json" },
   empty: {
-    title: "Katalog kosong",
-    detail: "Sumber data tidak berisi item, jadi filter dan grid tidak dirender.",
+    title: "Empty catalog",
+    detail: "The data source has no items, so the filter and grid are not rendered.",
   },
-  error: (message: string) => ({ title: "Katalog gagal dimuat", detail: message }),
-  all: "Semua",
-  added: (title: string | undefined, color?: string) => `Ditambahkan: ${title}${color ? ` (${color})` : ""}`,
+  error: (message: string) => ({ title: "Failed to load the catalog", detail: message }),
+  all: "All",
+  added: (title: string | undefined, color?: string) => `Added: ${title}${color ? ` (${color})` : ""}`,
 };

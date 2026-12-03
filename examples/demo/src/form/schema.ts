@@ -25,8 +25,8 @@ export const AddressSet: iFormGroupNode = {
         type: "textarea",
         id: "address-jalan",
         // condition: { field: "logo", filled: true },
-        label: "Pusat workshop atau rumah tempat kerja mu ini beralamat di",
-        placeholder: "Tuliskan nama jalan, nomor rumah, atau ruko usahamu..."
+        label: "The workshop or home office this business is addressed at",
+        placeholder: "Enter the street name, house number, or shop unit..."
       },
       config: {
         selectors,
@@ -41,8 +41,8 @@ export const AddressSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "address-propinsi",
-        label: "Tepatnya, wilayah tersebut berada di cakupan wilayah",
-        placeholder: "pilih provinsi"
+        label: "Specifically, the area this address falls under",
+        placeholder: "select province"
       },
       config: {
         view: "select",
@@ -60,8 +60,8 @@ export const AddressSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "address-kota",
-        label: "pada wilayah administrasi daerah",
-        placeholder: "pilih kota/kabupaten"
+        label: "within the regional administrative area",
+        placeholder: "select city/regency"
       },
       config: {
         view: "select",
@@ -79,8 +79,8 @@ export const AddressSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "address-kecamatan",
-        label: "meluas ke area wilayah tingkat",
-        placeholder: "pilih kecamatan"
+        label: "down to the next level of area",
+        placeholder: "select district"
       },
       config: {
         view: "select",
@@ -98,8 +98,8 @@ export const AddressSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "address-kelurahan",
-        label: "hingga menyentuh batas terkecil di",
-        placeholder: "pilih kelurahan"
+        label: "reaching the smallest boundary at",
+        placeholder: "select subdistrict"
       },
       config: {
         view: "select",
@@ -118,8 +118,8 @@ export const AddressSet: iFormGroupNode = {
         type: "text",
         id: "address-kodepos",
         // condition: { field: "jalan", filled: true },
-        label: "dengan penguncian kode pos resmi",
-        placeholder: "kodepos"
+        label: "with the official postal code locked in",
+        placeholder: "postal code"
       },
       config: {
         selectors,
@@ -144,7 +144,7 @@ export const InputControlSet: iFormGroupNode = {
         type: "text",
         id: "test-1",
         label: "Test Text 3",
-        placeholder: "Isi apa aja"
+        placeholder: "Type anything"
       },
       config: {
         actions: [
@@ -186,7 +186,7 @@ export const InputControlSet: iFormGroupNode = {
         type: "select",
         id: "test-2",
         label: "Test Text",
-        placeholder: "Pilih mana saja",
+        placeholder: "Choose any",
         options: [
           "A", "B", "C", "D"
         ]
@@ -234,7 +234,7 @@ export const InputControlSet: iFormGroupNode = {
         type: "text",
         id: "test-editor-action",
         label: "Test editor",
-        placeholder: "Isi apa aja"
+        placeholder: "Type anything"
       },
       config: {
         actions: [{ type: "editor", onClick: () => { } }],
@@ -246,7 +246,7 @@ export const InputControlSet: iFormGroupNode = {
         type: "dropdown",
         id: "test-repeater-action",
         label: "Test Text",
-        placeholder: "Isi apa aja",
+        placeholder: "Type anything",
         options: ["A", "B", "C", "D"]
       },
       config: {
@@ -256,44 +256,44 @@ export const InputControlSet: iFormGroupNode = {
     },
     {
       id: "lookup",
-      title: "Cari pesanan lama",
+      title: "Find an old order",
       // `search` reads the group; `copy` copies it. One word each — no callbacks needed.
       actions: ["search", "copy"],
       group: [
         { content: { type: "text", id: "lookup-invoice", label: "No. invoice", placeholder: "INV-…" } },
-        { content: { type: "select", id: "lookup-status", label: "Status", options: ["Baru", "Diproses", "Selesai"] } },
+        { content: { type: "select", id: "lookup-status", label: "Status", options: ["New", "Processing", "Done"] } },
       ],
     },
     // Two words replace four buttons: `editor` = edit+save, `repeater` = add+delete.
     {
       id: "customer",
-      title: "Data pelanggan",
+      title: "Customer data",
       actions: ["editor", "repeater"],
       group: [
         // `editable: true` keeps this one field writable while Edit/Save lock the group.
-        { content: { type: "text", id: "customer-name", label: "Nama pelanggan", placeholder: "Belum diisi" }, config: { editable: true } },
+        { content: { type: "text", id: "customer-name", label: "Customer name", placeholder: "Not filled in" }, config: { editable: true } },
         { content: { type: "select", id: "customer-tier", label: "Tier", options: ["Bronze", "Silver", "Gold"] } },
         // A dropdown is part of the set's job too: locked as a unit (box + hidden value).
-        { content: { type: "dropdown", id: "customer-city", label: "Kota", options: ["Bandung", "Jakarta", "Surabaya"] }, config: { view: "datalist" } },
+        { content: { type: "dropdown", id: "customer-city", label: "City", options: ["Bandung", "Jakarta", "Surabaya"] }, config: { view: "datalist" } },
       ],
     },
 
     // A row is a scope as well, not only a fieldset: same `actions`, buttons in the corner.
     {
       id: "row-record",
-      title: "Baris record",
+      title: "Record row",
       column: 3,
       // actions: ["editor", "repeater"],
       row: [
         { content: { type: "text", id: "row-sku", label: "SKU" }, config: { wide: 30 } },
         { content: { type: "text", id: "row-qty", label: "Qty" }, config: { wide: 30 } },
         // Cascade inside a locked scope: appears once SKU has a value, i.e. after Edit.
-        { content: { type: "text", id: "row-note", label: "Catatan baris" }, config: { wide: 40 } },
+        { content: { type: "text", id: "row-note", label: "Row note" }, config: { wide: 40 } },
       ],
     },
     {
       id: "row-language",
-      title: "Bahasa",
+      title: "Language",
       column: 3,
       // actions: ["editor", "repeater"],
       row: [
@@ -342,7 +342,7 @@ export const DropdownSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "file-type-dropdown",
-        placeholder: "Pilih File Extension",
+        placeholder: "Select a file extension",
         options: [
           { icon: "css file icon", label: "CSS", value: "A" },
           { icon: "adobe illustrator logo icon", label: "adobe illustrator", value: "B" },
@@ -360,8 +360,8 @@ export const DropdownSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "test-dropdown-single",
-        label: "Satu pilihan (style=select)",
-        placeholder: "Ketik atau pilih satu...",
+        label: "Single choice (style=select)",
+        placeholder: "Type or pick one...",
         options: [
           { value: "jakarta", label: "Jakarta" },
           { value: "bandung", label: "Bandung" },
@@ -384,13 +384,13 @@ export const DropdownSet: iFormGroupNode = {
       content: {
         type: "dropdown",
         id: "test-dropdown-multi",
-        label: "Banyak pilihan (multiple)",
-        placeholder: "Ketik lalu pilih banyak...",
+        label: "Multiple choices (multiple)",
+        placeholder: "Type then pick several...",
         options: [
-          "Kopi",
-          "Teh",
-          "Jus Alpukat",
-          "Kue Lapis",
+          "Coffee",
+          "Tea",
+          "Avocado Juice",
+          "Layer Cake",
           "Klepon",
           "Wajik",
           "Sekoteng",
@@ -420,33 +420,33 @@ export const orderSchema: readonly FormNode[] = [
 
   {
     id: "order",
-    title: "Detail pesanan",
+    title: "Order details",
     group: [
-      { content: { type: "text", id: "name", label: "Nama", placeholder: "Nama lengkap" } },
-      { content: { type: "email", id: "email", label: "Email", placeholder: "nama@email.com" } },
-      { content: { type: "tel", id: "phone", label: "Telepon", placeholder: "+62…" } },
-      { content: { type: "select", id: "size", label: "Ukuran", options: ["S", "M", "L", "XL"] } },
+      { content: { type: "text", id: "name", label: "Name", placeholder: "Full name" } },
+      { content: { type: "email", id: "email", label: "Email", placeholder: "name@email.com" } },
+      { content: { type: "tel", id: "phone", label: "Phone", placeholder: "+62…" } },
+      { content: { type: "select", id: "size", label: "Size", options: ["S", "M", "L", "XL"] } },
       // Dropdowns are a module, and their stylesheet arrives through the lazy seam —
       // nothing in the bundle imports `Dropdown.css`.
       {
         content: {
           type: "dropdown",
           id: "material",
-          label: "Bahan",
-          options: ["Katun Combed 30s", "Katun Combed 24s", "Cvc", "Linen", "Rajut"]
+          label: "Material",
+          options: ["Combed Cotton 30s", "Combed Cotton 24s", "Cvc", "Linen", "Knit"]
         },
         config: {
           view: "datalist"
         }
       },
-      { content: { type: "number", id: "qty", label: "Jumlah", placeholder: "1" } },
-      { content: { type: "textarea", id: "notes", label: "Catatan", placeholder: "Warna, sablon, atau deadline" } },
-      { content: { type: "checkbox", id: "agree", label: "Saya setuju dengan ketentuan pesanan" }, config: { position: "right" } },
+      { content: { type: "number", id: "qty", label: "Quantity", placeholder: "1" } },
+      { content: { type: "textarea", id: "notes", label: "Note", placeholder: "Color, print, or deadline" } },
+      { content: { type: "checkbox", id: "agree", label: "I agree to the order terms" }, config: { position: "right" } },
       // Radios sharing a name form one group; `style: "toggle"` asks for the switch shell.
-      { content: { type: "radio", id: "pickup", name: "delivery", value: "pickup", label: "Ambil sendiri" }, config: { view: "toggle" } },
-      { content: { type: "radio", id: "courier", name: "delivery", value: "courier", label: "Kirim kurir", checked: true }, config: { view: "toggle" } },
+      { content: { type: "radio", id: "pickup", name: "delivery", value: "pickup", label: "Self pickup" }, config: { view: "toggle" } },
+      { content: { type: "radio", id: "courier", name: "delivery", value: "courier", label: "Courier delivery", checked: true }, config: { view: "toggle" } },
       // Cascade: this field only exists while the delivery radio says "courier".
-      { content: { type: "text", id: "courierNote", label: "Catatan untuk kurir" }, condition: { field: "delivery", equals: "courier" } },
+      { content: { type: "text", id: "courierNote", label: "Note for the courier" }, condition: { field: "delivery", equals: "courier" } },
     ],
   },
   // Inline row: `column` is the column count, `config.wide` the share a field takes
@@ -454,22 +454,22 @@ export const orderSchema: readonly FormNode[] = [
   AddressSet,
   {
     id: "files",
-    title: "Berkas",
+    title: "Files",
     group: [
       // `config.csv` is a declaration, not a parser: it marks the file as tabular so the
       // table module previews it. The input layer still reports raw `File` objects.
-      { content: { type: "file", id: "product-csv", label: "Impor produk (CSV)" }, config: { csv: true, accept: ".csv,text/csv" } },
-      { content: { type: "file", id: "reference-photo", label: "Foto referensi" }, config: { view: "thumbnail" } },
+      { content: { type: "file", id: "product-csv", label: "Import products (CSV)" }, config: { csv: true, accept: ".csv,text/csv" } },
+      { content: { type: "file", id: "reference-photo", label: "Reference photo" }, config: { view: "thumbnail" } },
     ],
   },
   {
     id: "identity",
-    label: "Identitas pemesan",
+    label: "Customer identity",
     column: 2,
     row: [
-      { content: { type: "text", id: "first", label: "Nama depan" }, config: { wide: 50 } },
-      { content: { type: "text", id: "last", label: "Nama belakang" }, config: { wide: 50 } },
-      { content: { type: "textarea", id: "street", label: "Alamat lengkap" }, config: { wide: "auto" } },
+      { content: { type: "text", id: "first", label: "First name" }, config: { wide: 50 } },
+      { content: { type: "text", id: "last", label: "Last name" }, config: { wide: 50 } },
+      { content: { type: "textarea", id: "street", label: "Full address" }, config: { wide: "auto" } },
     ],
   },
   DropdownSet,
@@ -515,9 +515,9 @@ export const formConfig = {
 
 /** Three steps, one per group — the engine owns the next/back set. */
 export const multiStepSchema: readonly FormNode[] = [
-  { id: "ms-contact", title: "Langkah 1 · Kontak", group: [{ content: { type: "email", id: "ms-email", label: "Email" }, config: { required: true } }] },
-  { id: "ms-address", title: "Langkah 2 · Alamat", group: [{ content: { type: "text", id: "ms-city", label: "Kota" }, config: { required: true } }] },
-  { id: "ms-confirm", title: "Langkah 3 · Konfirmasi", group: [{ content: { type: "checkbox", id: "ms-agree", label: "Saya setuju" } }] },
+  { id: "ms-contact", title: "Step 1 · Contact", group: [{ content: { type: "email", id: "ms-email", label: "Email" }, config: { required: true } }] },
+  { id: "ms-address", title: "Step 2 · Address", group: [{ content: { type: "text", id: "ms-city", label: "City" }, config: { required: true } }] },
+  { id: "ms-confirm", title: "Step 3 · Confirmation", group: [{ content: { type: "checkbox", id: "ms-agree", label: "I agree" } }] },
 ] as any[];
 
 /** The multistep demo: one build per topic, so the step engine stays the subject. */
@@ -533,26 +533,26 @@ export const multiStepConfig = { id: "demo-multistep", multistep: true };
 export const fieldTypesSchema: readonly FormNode[] = [
   {
     id: "types-text",
-    title: "Teks & angka",
+    title: "Text & number",
     column: 2,
     row: [
-      { content: { type: "text", id: "t-text", label: "text", placeholder: "teks bebas" }, config: { wide: 50 } },
-      { content: { type: "email", id: "t-email", label: "email", placeholder: "nama@email.com" }, config: { wide: 50 } },
+      { content: { type: "text", id: "t-text", label: "text", placeholder: "free text" }, config: { wide: 50 } },
+      { content: { type: "email", id: "t-email", label: "email", placeholder: "name@email.com" }, config: { wide: 50 } },
       { content: { type: "password", id: "t-password", label: "password" }, config: { wide: 50 } },
       { content: { type: "url", id: "t-url", label: "url", placeholder: "https://…" }, config: { wide: 50 } },
       { content: { type: "tel", id: "t-tel", label: "tel", placeholder: "+62…" }, config: { wide: 50 } },
       { content: { type: "number", id: "t-number", label: "number" }, config: { wide: 50, min: 0, max: 100 } },
-      { content: { type: "textarea", id: "t-textarea", label: "textarea", placeholder: "baris jamak" }, config: { wide: "auto" } },
+      { content: { type: "textarea", id: "t-textarea", label: "textarea", placeholder: "multiple lines" }, config: { wide: "auto" } },
     ],
   },
   {
     id: "types-choice",
-    title: "Pilihan",
+    title: "Choices",
     column: 2,
     group: [
       { content: { type: "select", id: "t-select", label: "select", options: ["A", "B", "C"] } },
       // `datalist` is the native picker; `select` asks for the Semantic-UI style box.
-      { content: { type: "dropdown", id: "t-dropdown", label: "dropdown", options: ["Katun", "Linen", "Rajut"] }, config: { view: "datalist" } },
+      { content: { type: "dropdown", id: "t-dropdown", label: "dropdown", options: ["Cotton", "Linen", "Knit"] }, config: { view: "datalist" } },
       // A grid behind one control, configured flat: `style` picks the cell visual,
       // `column` the track count (same word the row layout uses), `expanded` prints the
       // grid inline instead of behind the trigger's popover.
@@ -660,12 +660,12 @@ export const fieldTypesSchema: readonly FormNode[] = [
           label: "picker (swatch, multiple)",
           value: "#e5484d,#30a46c",
           options: [
-            { value: "#e5484d", label: "Merah", color: "#e5484d" },
+            { value: "#e5484d", label: "Red", color: "#e5484d" },
             { value: "#f5a524", label: "Amber", color: "#f5a524" },
-            { value: "#30a46c", label: "Hijau", color: "#30a46c" },
-            { value: "#3e63dd", label: "Biru", color: "#3e63dd" },
-            { value: "#8e4ec6", label: "Ungu", color: "#8e4ec6" },
-            { value: "#f3ede2", label: "Krem", color: "#f3ede2" },
+            { value: "#30a46c", label: "Green", color: "#30a46c" },
+            { value: "#3e63dd", label: "Blue", color: "#3e63dd" },
+            { value: "#8e4ec6", label: "Purple", color: "#8e4ec6" },
+            { value: "#f3ede2", label: "Cream", color: "#f3ede2" },
           ]
         },
         config: {
@@ -682,7 +682,7 @@ export const fieldTypesSchema: readonly FormNode[] = [
   },
   {
     id: "types-data",
-    title: "Nilai lain",
+    title: "Other values",
     column: 2,
     row: [
       { content: { type: "range", id: "t-range", label: "range" }, config: { wide: 50, min: 0, max: 10 } },
@@ -707,10 +707,10 @@ export const fieldTypesSchema: readonly FormNode[] = [
 export const validationSchema: readonly FormNode[] = [
   {
     id: "val-native",
-    title: "Aturan native",
+    title: "Native rules",
     column: 2,
     group: [
-      { content: { type: "text", id: "v-name", label: "Nama (required)" }, config: { wide: 50, required: true } },
+      { content: { type: "text", id: "v-name", label: "Name (required)" }, config: { wide: 50, required: true } },
       { content: { type: "email", id: "v-email", label: "Email (required, type=email)" }, config: { wide: 50, required: true } },
       {
         content: {
@@ -725,8 +725,8 @@ export const validationSchema: readonly FormNode[] = [
           pattern: "INV-[0-9]+"
         }
       },
-      { content: { type: "number", id: "v-qty", label: "Jumlah 1–10" }, config: { wide: 50, required: true, min: 1, max: 10 } },
-      { content: { type: "textarea", id: "v-note", label: "Catatan (maks 40 karakter)" }, config: { wide: "auto", maxlength: 40 } },
+      { content: { type: "number", id: "v-qty", label: "Quantity 1–10" }, config: { wide: 50, required: true, min: 1, max: 10 } },
+      { content: { type: "textarea", id: "v-note", label: "Note (max 40 chars)" }, config: { wide: "auto", maxlength: 40 } },
     ],
   },
 ];
@@ -741,16 +741,16 @@ export const validationSchema: readonly FormNode[] = [
 export const cascadeSchema: readonly FormNode[] = [
   {
     id: "cascade-delivery",
-    title: "Metode pengiriman",
+    title: "Delivery method",
     group: [
-      { content: { type: "radio", id: "cs-pickup", name: "delivery", value: "pickup", label: "Ambil di toko", checked: true } },
-      { content: { type: "radio", id: "cs-courier", name: "delivery", value: "courier", label: "Kirim kurir" } },
+      { content: { type: "radio", id: "cs-pickup", name: "delivery", value: "pickup", label: "Pick up in store", checked: true } },
+      { content: { type: "radio", id: "cs-courier", name: "delivery", value: "courier", label: "Courier delivery" } },
       {
         content: {
           type: "text",
           id: "cs-note",
-          label: "Catatan kurir",
-          placeholder: "Patokan alamat…"
+          label: "Courier note",
+          placeholder: "Address landmark…"
         },
         condition: { field: "delivery", equals: "courier" }
       },
@@ -759,7 +759,7 @@ export const cascadeSchema: readonly FormNode[] = [
         content: {
           type: "text",
           id: "cs-approval",
-          label: "Nama penyetuju"
+          label: "Approver name"
         },
         // `message` is the guidance a multistep gate shows; on a single page it is inert.
         condition: { field: "cs-invoice", filled: true }
@@ -783,7 +783,7 @@ export const cascadeConfig = {
 export const calculationSchema: readonly FormNode[] = [
   {
     id: "calc-lines",
-    title: "Satu baris pesanan",
+    title: "One order line",
     column: 2,
     group: [
       {
@@ -808,8 +808,8 @@ export const calculationSchema: readonly FormNode[] = [
           min: 0
         }
       },
-      { content: { type: "number", id: "calc-price", label: "Harga satuan" }, config: { wide: 50, min: 0 } },
-      { content: { type: "number", id: "calc-total", label: "Total (dihitung)" }, config: { wide: "auto", readonly: true } },
+      { content: { type: "number", id: "calc-price", label: "Unit price" }, config: { wide: 50, min: 0 } },
+      { content: { type: "number", id: "calc-total", label: "Total (computed)" }, config: { wide: "auto", readonly: true } },
     ],
   },
 ];
@@ -830,17 +830,17 @@ export const idAddressConfig = { id: "demo-id-address", address: addressSource }
 export const modulesSchema: readonly FormNode[] = [
   {
     id: "modules-lookup",
-    title: "Cari, lalu salin",
+    title: "Find, then copy",
     actions: ["search", "copy"],
     group: [
       { content: { type: "text", id: "mod-invoice", label: "No. invoice", placeholder: "INV-…" } },
-      { content: { type: "select", id: "mod-status", label: "Status", options: ["Baru", "Diproses", "Selesai"] } },
+      { content: { type: "select", id: "mod-status", label: "Status", options: ["New", "Processing", "Done"] } },
     ],
   },
   {
     id: "modules-files",
-    title: "Lampiran",
-    group: [{ content: { type: "file", id: "mod-file", label: "Berkas" }, config: { wide: "auto" } }],
+    title: "Attachment",
+    group: [{ content: { type: "file", id: "mod-file", label: "File" }, config: { wide: "auto" } }],
   },
 ];
 
@@ -855,15 +855,15 @@ export const modulesConfig = { id: "demo-modules" };
 export const layoutSchema: readonly FormNode[] = [
   {
     id: "layout-row",
-    title: "Satu grup, dua kolom",
-    description: "Baris membagi ruang: wide 50 = setengah, auto = sisa baris.",
+    title: "One group, two columns",
+    description: "A row splits the space: wide 50 = half, auto = the rest of the row.",
     column: 2,
     row: [
-      { content: { type: "text", id: "ly-name", label: "Nama" }, config: { wide: 50 } },
-      { content: { type: "text", id: "ly-city", label: "Kota" }, config: { wide: 50 } },
-      { content: { type: "text", id: "ly-address", label: "Alamat lengkap" }, config: { wide: "auto" } },
+      { content: { type: "text", id: "ly-name", label: "Name" }, config: { wide: 50 } },
+      { content: { type: "text", id: "ly-city", label: "City" }, config: { wide: 50 } },
+      { content: { type: "text", id: "ly-address", label: "Full address" }, config: { wide: "auto" } },
       { content: { type: "select", id: "ly-tier", label: "Tier", options: ["Bronze", "Silver", "Gold"] }, config: { wide: 50 } },
-      { content: { type: "textarea", id: "ly-note", label: "Catatan" }, config: { wide: 50 } },
+      { content: { type: "textarea", id: "ly-note", label: "Note" }, config: { wide: 50 } },
     ],
   },
 ];
@@ -871,10 +871,10 @@ export const layoutSchema: readonly FormNode[] = [
 export const layoutConfig = {
   id: "demo-layout",
   title: "Layout & tokens",
-  description: "Judul dan deskripsi form, lalu satu grup dua kolom yang bisa dijatuhkan ke grid.",
-  buttonText: "Simpan",
+  description: "Form title and description, then one two-column group that can drop into the grid.",
+  buttonText: "Save",
   // `footer` is the quiet note line under the actions (`@form>footer` → `.form-footer`).
-  footer: "Dengan mengirim, kamu setuju pada ketentuan pemesanan.",
+  footer: "By submitting, you agree to the ordering terms.",
 };
 
 /**
@@ -897,20 +897,20 @@ export const statesSchema: readonly FormNode[] = [
   {
     id: "states-plain",
     title: "Input",
-    description: "readonly · disabled · error · invalid, tanpa aksi.",
+    description: "readonly · disabled · error · invalid, no actions.",
     column: 2,
     row: [
       {
-        content: { type: "text", id: "st-readonly", label: "readonly", value: "Nilai terkunci" },
+        content: { type: "text", id: "st-readonly", label: "readonly", value: "Locked value" },
         config: { wide: 50, readonly: true },
       },
       {
-        content: { type: "text", id: "st-disabled", label: "disabled", value: "Nilai nonaktif" },
+        content: { type: "text", id: "st-disabled", label: "disabled", value: "Inactive value" },
         config: { wide: 50, disabled: true },
       },
       {
-        content: { type: "text", id: "st-error", label: "error", value: "nilai salah" },
-        config: { wide: 50, error: "Nama wajib diisi" },
+        content: { type: "text", id: "st-error", label: "error", value: "wrong value" },
+        config: { wide: 50, error: "Name is required" },
       },
       {
         content: { type: "text", id: "st-invalid", label: "invalid (native)", value: "abc", placeholder: "INV-001" },
@@ -921,20 +921,20 @@ export const statesSchema: readonly FormNode[] = [
   {
     id: "states-actions",
     title: "Input + actions",
-    description: "Keadaan yang sama, dengan deretan tombol aksi.",
+    description: "The same states, with a row of action buttons.",
     column: 2,
     row: [
       {
-        content: { type: "text", id: "sa-readonly", label: "readonly + actions", value: "Nilai terkunci" },
+        content: { type: "text", id: "sa-readonly", label: "readonly + actions", value: "Locked value" },
         config: { wide: 50, readonly: true, actions: stateActions },
       },
       {
-        content: { type: "text", id: "sa-disabled", label: "disabled + actions", value: "Nilai nonaktif" },
+        content: { type: "text", id: "sa-disabled", label: "disabled + actions", value: "Inactive value" },
         config: { wide: 50, disabled: true, actions: stateActions },
       },
       {
-        content: { type: "text", id: "sa-error", label: "error + actions", value: "nilai salah" },
-        config: { wide: 50, error: "Nama wajib diisi", actions: stateActions },
+        content: { type: "text", id: "sa-error", label: "error + actions", value: "wrong value" },
+        config: { wide: 50, error: "Name is required", actions: stateActions },
       },
       {
         content: { type: "text", id: "sa-invalid", label: "invalid + actions", value: "abc", placeholder: "INV-001" },

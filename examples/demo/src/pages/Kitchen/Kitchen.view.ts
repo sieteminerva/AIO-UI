@@ -107,8 +107,8 @@ function renderInstance(
       frame.classList.add("is-stage");
       note.textContent =
         entry.kind === "modal"
-          ? "dialog tampil sebagai overlay di dalam frame ini begitu dibuka"
-          : "komponen memosisikan dirinya sendiri; frame ini menjadi containing block";
+          ? "the dialog appears as an overlay inside this frame once opened"
+          : "the component positions itself; this frame becomes the containing block";
     }
 
     // A modal renders nothing until it is opened; the handle arrives through `onReady`.
@@ -315,7 +315,7 @@ export function apiPanel(entry: iDemoEntry, build: BuildFn): HTMLElement {
   if (view.config.length) {
     const config = node("table", "api-config");
     const head = node("tr");
-    head.append(node("th", undefined, "key"), node("th", undefined, "type"), node("th", undefined, "nilai"));
+    head.append(node("th", undefined, "key"), node("th", undefined, "type"), node("th", undefined, "value"));
     config.append(head);
     for (const row of view.config) {
       const line = node("tr");

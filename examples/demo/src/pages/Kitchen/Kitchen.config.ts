@@ -34,6 +34,9 @@ export const TOOLKIT_CHOICES: Record<string, string[]> = {
   shape: ["round", "square"],
 };
 
+/** Tab appearance for this route: the kitchen uses the folder shape. */
+export const KITCHEN_TAB = { appearance: "folder" };
+
 /** Copy for the generated toolkit form. */
 export const TOOLKIT_LABELS = {
   title: "Configure",

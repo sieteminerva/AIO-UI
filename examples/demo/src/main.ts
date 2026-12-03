@@ -42,7 +42,7 @@ import { DEMO, manifestFor } from './manifest';
 import { bootTheme } from './theme-config';
 import { ArticlePage } from './pages/article';
 import { DataBindingPage } from './pages/data-binding';
-import { FormPage } from './pages/form';
+import { FormPage } from './pages/Form/Form.controller';
 import { formManifest } from './form/schema';
 import { GettingStartedPage } from './pages/getting-started';
 import { IconsPage } from './pages/icons';

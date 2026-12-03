@@ -8,8 +8,13 @@
 /** The three tab labels, in order: Display · Usage · API. */
 export const TAB_MENU = [{ label: "Display" }, { label: "Usage" }, { label: "API" }];
 
-/** Tab builder config for the docs shell. A route may pass its own `config` to override it. */
-export const TAB_CONFIG = { menuPosition: "top", appearance: "folder" };
+/**
+ * Tab builder config shared by the docs shell.
+ *
+ * Only the layout key lives here: `appearance` is per route (the kitchen and icons tabs ask for
+ * `folder`, the form tree keeps the builder default), so a route passes it through `config`.
+ */
+export const TAB_CONFIG = { menuPosition: "top" };
 
 /**
  * Sidebar menu config: one menu, `position: "left sticky"`, submenus opened by click.

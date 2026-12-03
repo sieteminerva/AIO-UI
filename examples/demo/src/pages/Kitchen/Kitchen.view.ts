@@ -23,7 +23,7 @@ import {
   sectionMarkdown,
   type BuildFn,
 } from "../Base/View";
-import { TOOLKIT_CHOICES, TOOLKIT_DEBOUNCE, TOOLKIT_LABELS, TOOLKIT_SKIP } from "./Kitchen.config";
+import { KITCHEN_TAB, TOOLKIT_CHOICES, TOOLKIT_DEBOUNCE, TOOLKIT_LABELS, TOOLKIT_SKIP } from "./Kitchen.config";
 import { apiOf, entryHash, tierGroups, usageOf, variantsOf } from "./Kitchen.model";
 
 /**
@@ -365,6 +365,7 @@ export function kitchenTabs(host: HTMLElement, entry: iDemoEntry, build: BuildFn
     description: `build("${entry.name}", { content: payload })`,
     usage: usagePanel(entry, build),
     api: apiPanel(entry, build),
+    config: KITCHEN_TAB,
     onDisplay: (panel, build) => panel.append(previewPanel(entry, build)),
   });
 }

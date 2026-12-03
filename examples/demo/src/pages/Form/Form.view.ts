@@ -1,36 +1,21 @@
 /**
  * The three tab panels and the sidebar for the `#form` docs route.
  *
- * Same shape as `pages/docs-panels.ts` — sidebar menu, Display / Usage / API — because a docs
+ * Same shape as `Kitchen/Kitchen.view.ts` — sidebar menu, Display / Usage / API — because a docs
  * route should not make a reader learn a second pattern. The difference is the input: a topic
- * (navigation only) instead of a manifest row.
+ * (navigation only) instead of a manifest row. The assembly itself is `Base/View.ts`.
  *
  * **No documentation is written here.** Usage renders the README parts the topic claims; API
  * renders the sections the README marks as its contract, so the two tabs cover one document with
  * no line repeated. Display is the only authored panel, and what it authors is a schema to build.
  */
-import { CONTRACT_PARTS, FORM_GROUPS, FORM_TOPICS, topicHref } from "./topics";
-import type { iFormTopic } from "./topics";
-import { mountInto, node } from "../dom";
-import { readmeFor } from "../readme";
+import { mountInto, node } from "../../dom";
+import { CONTRACT_PARTS, FORM_GROUPS, FORM_TOPICS, topicHref } from "../../form/topics";
+import type { iFormTopic } from "../../form/topics";
+import { readmeFor } from "../../readme";
 
-type BuildFn = (name: string, data?: any) => HTMLElement;
-
-/**
- * Render README parts with the `markdown` builder — the only sink, never `innerHTML`.
- *
- * The document travels whole and the pointer list decides what shows, so no prose is sliced
- * here. `section: true` gives each part the same rhythm the document had when it was whole.
- */
-function renderMarkdown(
-  host: HTMLElement,
-  build: BuildFn,
-  source: string,
-  parts: readonly string[],
-): void {
-  if (!source.trim()) return;
-  mountInto(host, build("markdown", { source, outline: { parts: [...parts], section: true } }));
-}
+import { mountSidebar, renderMarkdown, type BuildFn } from "../Base/View";
+import { FORM_BRAND, FORM_PANEL_LABELS } from "./Form.config";
 
 /**
  * Display: the topic's schema, built for real, plus the events a form publishes.
@@ -45,12 +30,8 @@ export function formDisplayPanel(topic: iFormTopic, build: BuildFn): HTMLElement
   if (!topic.demo) {
     block.dataset.status = "planned";
     block.append(
-      node("p", "eyebrow", "No live example yet"),
-      node(
-        "p",
-        "stage-note",
-        `This topic is documented in ${topic.source}; its schema is not wired into the demo yet.`,
-      ),
+      node("p", "eyebrow", FORM_PANEL_LABELS.noDemo),
+      node("p", "stage-note", FORM_PANEL_LABELS.noDemoNote(topic.source)),
     );
     panel.append(block);
     return panel;
@@ -72,7 +53,7 @@ export function formDisplayPanel(topic: iFormTopic, build: BuildFn): HTMLElement
   }
 
   const form: HTMLElement | null = built instanceof HTMLElement ? built : (built?.element ?? null);
-  const log = node("pre", "form-log", "Waiting for submit…");
+  const log = node("pre", "form-log", FORM_PANEL_LABELS.waiting);
 
   form?.addEventListener("formSubmit", (event: any) => {
     log.textContent = `formSubmit → ${JSON.stringify(event.detail?.data ?? {}, null, 2)}`;
@@ -126,27 +107,12 @@ export function formApiPanel(topic: iFormTopic, build: BuildFn): HTMLElement {
 }
 
 /**
- * The sidebar: one `menu`, `position: "left sticky"`, grouped by topic group.
+ * The sidebar data: one group per form group, one link per topic in it.
  *
- * A group heading is a BRANCH, not a look-alike link. It used to be pushed as an ordinary
- * navigation carrying `className: "group"` and `href: "#form"` — an item that swallows its
- * own click and is styled by nothing, so the list rendered it as a dead row among the live
- * ones and (because the config also asked for a `type: "sidebar"` the builder no longer
- * knows) the whole column laid itself out sideways.
- *
- * A docs column reads better with every group open, so activation is `click` at every width
- * and the groups are clicked open once after mount where the aside is a column. Keeping the
- * activation at `click` (never `always`) is what lets a resize to a phone still close them.
- * `property: "children"` is the key the data uses here.
+ * `#form` is the brand, not a destination — the menu swallows its click.
  */
-const WIDE = "(min-width: 901px)";
-
-function openTiers(host: HTMLElement): void {
-  if (typeof window === "undefined" || !window.matchMedia(WIDE).matches) return;
-  host.querySelectorAll<HTMLElement>(".item.submenu > a").forEach((link) => link.click());
-}
-export function mountFormSidebar(host: HTMLElement, build: BuildFn, activeId: string): void {
-  const navigations = FORM_GROUPS.flatMap((group) => {
+export function formSidebar(host: HTMLElement, build: BuildFn, activeId: string): void {
+  const groups = FORM_GROUPS.flatMap((group) => {
     const rows = FORM_TOPICS.filter((topic) => topic.group === group);
     if (!rows.length) return [];
 
@@ -162,19 +128,10 @@ export function mountFormSidebar(host: HTMLElement, build: BuildFn, activeId: st
     ];
   });
 
-  mountInto(
-    host,
-    build("menu", {
-      builder: "menu",
-      content: { brand: { label: "Form docs", href: "#form" }, navigations },
-      config: {
-        position: "left sticky",
-        multilevel: { activation: "click", property: "children", multicolumn: false },
-        // The brand has no page of its own to go back to; the menu passes a bare route.
-        onNavigate: (href?: string) => href === "form",
-      },
-    }),
-  );
-
-  openTiers(host);
+  mountSidebar(host, build, {
+    brand: FORM_BRAND,
+    groups,
+    // The brand has no page of its own to go back to; the menu passes a bare route.
+    swallow: (href) => href === "form",
+  });
 }

@@ -3,6 +3,7 @@ import { Builder } from "@aio-ui/base";
 import { detectType, normalizePayload, parse } from "./Diagram.engine";
 import type { DiagramAst, DiagramConfig, DiagramFactory, DiagramType } from "./Diagram.engine";
 import { renderDomTree } from "./renderers/dom-tree";
+import { renderSequence } from "./renderers/svg-sequence";
 
 /**
  * Diagram — renders a diagram source string as DOM or SVG.
@@ -141,6 +142,8 @@ export class DiagramBuilder extends Builder<DiagramElementType, iDiagramBuilderC
     switch (ast.type) {
       case "file-structure":
         return ast.entries.length ? renderDomTree(ast.entries, this.#make) : null;
+      case "sequence":
+        return ast.messages.length || ast.participants.length ? renderSequence(ast, this.#make) : null;
       default:
         return null;
     }

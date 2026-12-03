@@ -6,6 +6,7 @@
  * call without a browser. The renderer router (`./Diagram.ts`) consumes only these shapes,
  * which keeps parser and renderer swappable per type.
  */
+import { parseSequence } from "./engines/sequence";
 
 /** The four diagram languages this package understands. */
 export type DiagramType = "file-structure" | "sequence" | "flowchart" | "gantt";
@@ -155,7 +156,7 @@ export function parse(source: string, type: DiagramType): DiagramAst {
       case "file-structure":
         return { type, entries: parseFileStructure(lines) };
       case "sequence":
-        return { type, participants: [], messages: [] };
+        return { type, ...parseSequence(lines) };
       case "flowchart":
         return { type, direction: "TD", nodes: [], edges: [] };
       case "gantt":

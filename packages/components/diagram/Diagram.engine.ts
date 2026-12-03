@@ -8,6 +8,7 @@
  */
 import { parseSequence } from "./engines/sequence";
 import { parseFlowchart } from "./engines/flowchart";
+import { parseGantt } from "./engines/gantt";
 
 /** The four diagram languages this package understands. */
 export type DiagramType = "file-structure" | "sequence" | "flowchart" | "gantt";
@@ -161,7 +162,7 @@ export function parse(source: string, type: DiagramType): DiagramAst {
       case "flowchart":
         return { type, ...parseFlowchart(lines) };
       case "gantt":
-        return { type, tasks: [], max: 0 };
+        return { type, ...parseGantt(lines) };
     }
   } catch {
     // A parser is a reader, not a validator: a document it cannot read renders empty.

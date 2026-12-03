@@ -5,6 +5,7 @@ import type { DiagramAst, DiagramConfig, DiagramFactory, DiagramType } from "./D
 import { renderDomTree } from "./renderers/dom-tree";
 import { renderSequence } from "./renderers/svg-sequence";
 import { renderFlowchart } from "./renderers/svg-flowchart";
+import { renderGantt } from "./renderers/svg-gantt";
 
 /**
  * Diagram — renders a diagram source string as DOM or SVG.
@@ -147,6 +148,8 @@ export class DiagramBuilder extends Builder<DiagramElementType, iDiagramBuilderC
         return ast.messages.length || ast.participants.length ? renderSequence(ast, this.#make) : null;
       case "flowchart":
         return ast.nodes.length ? renderFlowchart(ast, this.#make) : null;
+      case "gantt":
+        return ast.tasks.length ? renderGantt(ast, this.#make) : null;
       default:
         return null;
     }

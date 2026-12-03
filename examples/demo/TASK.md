@@ -2,8 +2,9 @@
 
 Band: **Framework + Demo** (`packages/AGENTS.md` → `examples/demo/AGENTS.md`).
 Logbook card: `.guidance/project/STATUS.md` §1 _"Next — English everywhere, starting with demo copy (B1)"_.
-Status: **Part A landed** (5 batches, `pages/<Route>/{controller,view,config}` on `Base/`); **Part B
-not started** — next is tier B1 (demo copy + fixtures).
+Status: **Part A landed** (5 batches, `pages/<Route>/{controller,view,config}` on `Base/`); **B1
+landed** (`docs(demo)` @ 94537ab — demo copy + fixtures translated, inventory grep 0) — next is tier
+B2 (`docs/generator/`).
 
 Two parts, separate commits on purpose: **A** restructures the demo source (5 batches, rendered
 output unchanged); **B** converts every Indonesian string still in the tree to English —

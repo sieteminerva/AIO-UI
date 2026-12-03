@@ -3,13 +3,13 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Next — English everywhere, starting with demo copy (B1)
+### 1. Next — English everywhere; B1 landed, B2 next
 
-Part A landed: every route is now `pages/<Route>/{controller,view,config}.ts` on a shared
-`Base/{Page,View,config}`, rendered output unchanged (10-route probe). Next is Part B, tier B1 —
-translate `examples/demo/src` docs copy and sample payload (9 files, 52 hits), run after A so both
-touch the views. Later tiers B2–B5 (generator docs, package JSDoc, orchestrator/rajutan, gallery).
-→ `examples/demo/TASK.md` §Part B · `examples/demo/AGENTS.md` · `examples/demo/src/**`
+B1 landed (`docs(demo)` @ 94537ab): demo docs copy + sample payload translated, inventory grep 0
+across `examples/demo/src` (remaining on-screen Indonesian is package copy → B3). Next is tier B2 —
+`docs/generator/{apps-script-integration,presentation0}.md` (81 hits, docs only, no gate). Then B3
+package JSDoc, B4 orchestrator/rajutan, B5 gallery copy.
+→ `examples/demo/TASK.md` §Part B · `docs/generator/**`
 
 ## Map
 

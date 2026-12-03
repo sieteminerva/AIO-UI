@@ -116,6 +116,26 @@ describe("MarkdownBuilder", () => {
     expect(clipboard.writeText).toHaveBeenCalledWith("npm run verify");
   });
 
+  it("flashes a checkmark on Copy, then restores the button's own glyph", async () => {
+    vi.useFakeTimers();
+    const clipboard = { writeText: vi.fn(() => Promise.resolve()) };
+    Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+
+    const root = new MarkdownBuilder({ copy: true }).create({
+      content: { source: ["```sh", "npm run verify", "```"].join("\n") },
+    });
+    const glyph = root.querySelector<HTMLElement>('[data-action="copy"] i')!;
+    expect(glyph.className).toBe("copy file icon");
+
+    (root.querySelector('[data-action="copy"]') as HTMLButtonElement).click();
+    await Promise.resolve();
+    expect(glyph.className).toBe("checkmark icon");
+
+    vi.advanceTimersByTime(1200);
+    expect(glyph.className).toBe("copy file icon");
+    vi.useRealTimers();
+  });
+
   it("renders lists", () => {
     const root = render(["- one", "- two"].join("\n"));
     expect(root.querySelectorAll("ul.markdown-list > li.markdown-item")).toHaveLength(2);

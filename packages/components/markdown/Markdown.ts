@@ -136,10 +136,16 @@ export function normalizePayload(data: any): iMarkdownPayload {
   };
 }
 
+/** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
+const COPIED_MS = 1200;
+
 export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfig> {
   readonly builderId: keyof iBuilderRegistry = "markdown";
   readonly name: keyof iBuilderRegistry = "markdown";
   readonly stylesheet: string = "./Markdown.css";
+
+  /** Glyphs mid-flash — a re-click must not capture the checkmark as the "original". */
+  #flashing = new WeakSet<HTMLElement>();
 
   /** `{ source }` or a bare string; anything else is not a document. */
   static readonly contract: iContentContract = {
@@ -287,9 +293,37 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
     root.querySelectorAll<HTMLButtonElement>('[data-action="copy"]').forEach((button) => {
       button.addEventListener("click", () => {
         const value = button.closest("figure")?.querySelector("code")?.textContent ?? "";
-        navigator.clipboard?.writeText(value).catch(() => undefined);
+        navigator.clipboard?.writeText(value).then(() => this.#flash(button)).catch(() => undefined);
       });
     });
+  }
+
+  /**
+   * Proof that the click landed: the copy glyph becomes a checkmark, and a labelled button
+   * says "Copied", for a moment — then both return to what they were. A re-click while
+   * flashing is ignored so the captured "original" is never the feedback itself.
+   */
+  #flash(button: HTMLButtonElement): void {
+    if (this.#flashing.has(button)) return;
+
+    const glyph = button.querySelector("i");
+    const text = Array.from(button.childNodes).find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+    );
+    if (!glyph && !text) return;
+
+    const glyphClass = glyph?.className ?? null;
+    const label = text?.textContent ?? null;
+
+    this.#flashing.add(button);
+    if (glyph) glyph.className = "checkmark icon";
+    if (text) text.textContent = "Copied";
+
+    window.setTimeout(() => {
+      if (glyph && glyphClass !== null) glyph.className = glyphClass;
+      if (text && label !== null) text.textContent = label;
+      this.#flashing.delete(button);
+    }, COPIED_MS);
   }
 
   /** One block → its key. Unknown kinds are skipped, never guessed at. */

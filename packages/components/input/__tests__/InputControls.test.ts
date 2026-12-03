@@ -245,6 +245,32 @@ describe("controls on a field and on a group", () => {
     expect(writeText).toHaveBeenCalledWith("Budi");
   });
 
+  it("flashes a checkmark on copy, then restores the declared icon", async () => {
+    vi.useFakeTimers();
+    const holder = document.createElement("div");
+    holder.innerHTML = `<div class="field" id="f-flash"><input id="flash" name="flash" type="text" /></div>`;
+    document.body.appendChild(holder);
+    const field = holder.querySelector(".field") as HTMLElement;
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    controls(field, [{ type: "copy", label: "Copy", onClick: () => undefined }]);
+    const button = field.querySelector("button.copy") as HTMLButtonElement;
+    const glyph = button.querySelector("i") as HTMLElement;
+    expect(glyph.className).toBe("icon copy file");
+
+    button.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(glyph.className).toBe("icon checkmark");
+    expect(button.textContent?.trim()).toBe("Copied");
+
+    vi.advanceTimersByTime(1200);
+    expect(glyph.className).toBe("icon copy file");
+    expect(button.textContent?.trim()).toBe("Copy");
+    vi.useRealTimers();
+  });
+
   it("duplicates the whole group with fresh ids, and the clone acts on itself", () => {
     const { fieldset, name } = group();
     controls(fieldset, [{ type: "add", label: "Tambah", onClick: () => undefined }]);

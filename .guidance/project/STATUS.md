@@ -3,13 +3,13 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Next — refactor & restructure the demo (time for abstraction)
+### 1. Next — English everywhere, starting with demo copy (B1)
 
-`examples/demo/src` has grown messy: pages, panels and schema files mix layout, state and
-copy-paste, and the same shape is re-declared per component. Goal is a real restructuring pass
-with shared abstractions — a page/tab shell, one panel-builder contract, config helpers — before
-the surface grows further. Not started; this is the pickup.
-→ `examples/demo/AGENTS.md` · `examples/demo/src/**`
+Part A landed: every route is now `pages/<Route>/{controller,view,config}.ts` on a shared
+`Base/{Page,View,config}`, rendered output unchanged (10-route probe). Next is Part B, tier B1 —
+translate `examples/demo/src` docs copy and sample payload (9 files, 52 hits), run after A so both
+touch the views. Later tiers B2–B5 (generator docs, package JSDoc, orchestrator/rajutan, gallery).
+→ `examples/demo/TASK.md` §Part B · `examples/demo/AGENTS.md` · `examples/demo/src/**`
 
 ## Map
 

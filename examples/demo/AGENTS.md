@@ -29,11 +29,15 @@ Source rules live in `packages/AGENTS.md`; **read that first.** This file only a
   `role=contract`. The tab description is the README's own first sentence (`leadSentence`).
   **Prose belongs in `README.md`** — if a topic needs a sentence that does not exist
   yet, add it to the package README (a `###` under `## Supported syntax`), not to the topic table.
-- Schemas live in `src/form/schema.ts`, panels in `src/form/panels.ts`, the route controller in
-  `src/pages/form.ts`. **Adding a topic = one `FORM_TOPICS` entry**; a topic with `demo: null`
-  still renders its README. `__tests__/form-docs.test.ts` fails if a topic names a README or a
-  heading that does not exist, if it claims every contract section (empty API tab), or if it
-  sits in a group the sidebar does not render.
+- Schemas live in `src/form/schema.ts`, panels in `src/pages/Form/Form.view.ts`, the route
+  controller in `src/pages/Form/Form.controller.ts`. **Adding a topic = one `FORM_TOPICS` entry**;
+  a topic with `demo: null` still renders its README. `__tests__/form-docs.test.ts` fails if a
+  topic names a README or a heading that does not exist, if it claims every contract section
+  (empty API tab), or if it sits in a group the sidebar does not render.
+- Every route is `src/pages/<Route>/{<Route>.controller.ts,<Route>.view.ts,<Route>.config.ts}`.
+  The shared docs shell — sidebar, three-tab main column, Markdown sink, fact list, section —
+  lives in `src/pages/Base/{Page,View,config}.ts`; a route that hand-rolls a tab or a sidebar
+  is a bug, not a variation. `Base/Page.ts` owns the shell + `releaseBuilders` lifecycle.
 - Docs routes: `#getting-started` (setup + the AioApp contract, single column) and `#modules`
   (one row per module package, sidebar + docs; selects in the fragment like `#kitchen/<name>`).
   Neither page writes documentation: `src/modules.ts` imports each package README with `?raw`,

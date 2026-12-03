@@ -6,9 +6,8 @@
 
 ## Live claims
 
-| Agent    | Band      | Task                                                   | Write scope                                                                                                                                                                                                                | Started    | Checkpoint                | State  |
-| -------- | --------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------- | ------ |
-| copilot b123 | Framework | `@aio-ui/diagram` package + Markdown fence delegation | `packages/components/diagram/**`, `packages/components/markdown/{Markdown.ts,package.json}`, `packages/core/src/types/registry.ts`, `examples/demo/src/{manifest.ts,registry.assets.ts}`, `docs/framework/{api-map.json,catalogue.json}` | 2026-12-04 | `/memories/session/diagram.md` | active |
+| Agent | Band | Task | Write scope | Started | Checkpoint | State |
+| ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
 
 ## Row shape
 

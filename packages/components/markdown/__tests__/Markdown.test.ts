@@ -136,6 +136,30 @@ describe("MarkdownBuilder", () => {
     vi.useRealTimers();
   });
 
+  it("delegates a diagram fence to @aio-ui/diagram and copies the raw source", () => {
+    const clipboard = { writeText: vi.fn(() => Promise.resolve()) };
+    Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+
+    const source = ["```mermaid", "graph TD", "A --> B", "```"].join("\n");
+    const root = new MarkdownBuilder({ copy: true }).create({ content: { source } });
+    const figure = root.querySelector<HTMLElement>("figure.diagram-frame");
+
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector(".label")?.textContent).toBe("mermaid");
+    expect(figure?.querySelector("figure.diagram.diagram--flowchart")).not.toBeNull();
+    expect(figure?.querySelector("svg.diagram-svg")).not.toBeNull();
+
+    (figure?.querySelector('[data-action="copy"]') as HTMLButtonElement).click();
+    expect(clipboard.writeText).toHaveBeenCalledWith("graph TD\nA --> B");
+  });
+
+  it("pins the type when the fence names one", () => {
+    const source = ["```sequence", "A->>B: hi", "```"].join("\n");
+    const root = new MarkdownBuilder({}).create({ content: { source } });
+
+    expect(root.querySelector(".diagram-frame figure.diagram--sequence svg.diagram-svg")).not.toBeNull();
+  });
+
   it("renders lists", () => {
     const root = render(["- one", "- two"].join("\n"));
     expect(root.querySelectorAll("ul.markdown-list > li.markdown-item")).toHaveLength(2);

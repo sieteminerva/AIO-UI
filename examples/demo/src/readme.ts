@@ -15,6 +15,7 @@ import articleReadme from "../../../packages/components/article/README.md?raw";
 import badgeReadme from "../../../packages/components/badge/README.md?raw";
 import carouselReadme from "../../../packages/components/carousel/README.md?raw";
 import codeBlockReadme from "../../../packages/components/code-block/README.md?raw";
+import diagramReadme from "../../../packages/components/diagram/README.md?raw";
 import fabmenuReadme from "../../../packages/components/fab-menu/README.md?raw";
 import footerReadme from "../../../packages/components/footer/README.md?raw";
 import formReadme from "../../../packages/components/form/README.md?raw";
@@ -49,6 +50,7 @@ const README_TEXT: Record<string, string> = {
   badge: badgeReadme,
   carousel: carouselReadme,
   "code-block": codeBlockReadme,
+  diagram: diagramReadme,
   fabmenu: fabmenuReadme,
   footer: footerReadme,
   form: formReadme,

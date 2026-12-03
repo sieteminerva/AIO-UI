@@ -46,9 +46,15 @@ export function renderFlowchart(ast: iFlowchartParseResult, make: DiagramFactory
   const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
   const step = (horizontal ? DECISION_WIDTH : DECISION_HEIGHT) + (horizontal ? GAP_X + 60 : GAP_Y + 8);
 
+  // A TD diagram is naturally narrow; without a floor the sheet's `width: 100%` would blow
+  // its height up. The floor keeps the aspect ratio readable at a full-width container.
+  const naturalWidth = horizontal ? PAD * 2 + (layerCount - 1) * step + DECISION_WIDTH : trackExtent + PAD * 2;
+  const width = Math.max(naturalWidth, 420);
+  const height = horizontal ? trackExtent + PAD * 2 : PAD * 2 + (layerCount - 1) * (HEIGHT + GAP_Y) + DECISION_HEIGHT;
+
   layers.forEach((member, layerIndex) => {
     const span = layerSpan(layerIndex);
-    let cursor = PAD + (trackExtent - span.extent) / 2;
+    let cursor = horizontal ? PAD : (width - span.extent) / 2;
 
     for (const node of member) {
       const { w, h } = size(node);
@@ -58,9 +64,6 @@ export function renderFlowchart(ast: iFlowchartParseResult, make: DiagramFactory
       cursor += (horizontal ? h : w) + span.gap;
     }
   });
-
-  const width = horizontal ? PAD * 2 + (layerCount - 1) * step + DECISION_WIDTH : trackExtent + PAD * 2;
-  const height = horizontal ? trackExtent + PAD * 2 : PAD * 2 + (layerCount - 1) * (HEIGHT + GAP_Y) + DECISION_HEIGHT;
 
   const svg = make.svg("svg", {
     viewBox: `0 0 ${Math.round(width)} ${Math.round(height)}`,

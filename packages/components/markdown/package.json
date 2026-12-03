@@ -9,7 +9,8 @@
   ],
   "peerDependencies": {
     "@aio-ui/base": "^0.3.1",
-    "@aio-ui/core": "^0.3.1"
+    "@aio-ui/core": "^0.3.1",
+    "@aio-ui/diagram": "^0.3.1"
   },
   "exports": {
     ".": {

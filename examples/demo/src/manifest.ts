@@ -500,8 +500,62 @@ export const DEMO: iDemoEntry[] = [
           source: ["| Column | Value |", "| --- | --- |", "| payload | string |", "| result | `article.markdown` |"].join("\n"),
         },
       },
+      {
+        // A fence whose language names a diagram is delegated to `@aio-ui/diagram`.
+        label: "diagram fence",
+        payload: {
+          source: ["```mermaid", "graph LR", "A[Markdown] --> B[Diagram]", "```"].join("\n"),
+        },
+      },
     ],
     note: "a bare string is accepted as the source; anything else renders nothing",
+  },
+  {
+    name: "diagram",
+    path: "@aio-ui/diagram",
+    stylesheet: "@aio-ui/diagram/Diagram.css",
+    category: "content",
+    tier: "basic",
+    kind: "element",
+    // The same source a Markdown fence would carry: the builder auto-detects the language.
+    payload: {
+      source: [
+        "flowchart TD",
+        "A[Source] --> B{Parse}",
+        "B -->|ok| C(Render)",
+        "B -->|invalid| D(Empty figure)",
+      ].join("\n"),
+      caption: "A flowchart rendered from its source.",
+    },
+    variants: [
+      {
+        label: "flowchart",
+        payload: {
+          source: ["flowchart TD", "A[Source] --> B{Parse}", "B -->|ok| C(Render)"].join("\n"),
+        },
+      },
+      {
+        label: "file structure",
+        payload: {
+          source: ["packages/", "  components/", "    diagram/ # this package", "    markdown/", "  core/"].join("\n"),
+        },
+      },
+      {
+        label: "sequence",
+        payload: {
+          source: ["sequenceDiagram", "participant U as User", "participant A as API", "U->>A: GET /docs", "A-->>U: 200 OK"].join(
+            "\n",
+          ),
+        },
+      },
+      {
+        label: "gantt",
+        payload: {
+          source: ["gantt", "title Release plan", "Parser : 0, 35", "Renderer : 30, 70", "Wiring : 70, 100"].join("\n"),
+        },
+      },
+    ],
+    note: "a bare string is accepted as the source; `type` overrides auto-detection",
   },
   {
     name: "message",

@@ -1,6 +1,8 @@
 import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract } from "@aio-ui/core";
 import { Builder } from "@aio-ui/base";
 import { Skeleton } from "@aio-ui/skeleton";
+import { DiagramBuilder } from "@aio-ui/diagram";
+import type { DiagramType } from "@aio-ui/diagram";
 import { outline, parseMarkdown, selectOutline } from "./Markdown.engine";
 import type { iMarkdownBlock, iMarkdownInline, iMarkdownMarkerConfig } from "./Markdown.engine";
 
@@ -30,6 +32,7 @@ export const ELEMENT_KEYS = [
   "@markdown>paragraph",
   "@markdown>fence",
   "@markdown>fence>label",
+  "@markdown>fence>diagram",
   "@markdown>fence>code",
   "@markdown>fence>code>source",
   "@markdown>fence>code>actions",
@@ -64,6 +67,7 @@ export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<MarkdownElementType> = {
   "@markdown>paragraph": { tagName: "p", className: "markdown-p" },
   "@markdown>fence": { tagName: "figure", className: "code-block frame" },
   "@markdown>fence>label": { tagName: "figcaption", className: "label" },
+  "@markdown>fence>diagram": { tagName: "div", className: "diagram-body" },
   "@markdown>fence>code": { tagName: "pre", className: "paper" },
   "@markdown>fence>code>source": { tagName: "code", className: "body" },
   "@markdown>fence>code>actions": { tagName: "div", className: "actions" },
@@ -135,6 +139,16 @@ export function normalizePayload(data: any): iMarkdownPayload {
     marker: data.marker ?? null,
   };
 }
+
+/** Fence languages that render a diagram, and the type each one pins (`auto` reads the source). */
+const DIAGRAM_LANGUAGES: Record<string, DiagramType | "auto"> = {
+  mermaid: "auto",
+  diagram: "auto",
+  "file-structure": "file-structure",
+  sequence: "sequence",
+  flowchart: "flowchart",
+  gantt: "gantt",
+};
 
 /** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
 const COPIED_MS = 1200;
@@ -292,7 +306,8 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
 
     root.querySelectorAll<HTMLButtonElement>('[data-action="copy"]').forEach((button) => {
       button.addEventListener("click", () => {
-        const value = button.closest("figure")?.querySelector("code")?.textContent ?? "";
+        const figure = button.closest("figure");
+        const value = figure?.dataset.source ?? figure?.querySelector("code")?.textContent ?? "";
         navigator.clipboard?.writeText(value).then(() => this.#flash(button)).catch(() => undefined);
       });
     });
@@ -355,6 +370,36 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
         if (block.language) {
           const label = this.render("@markdown>fence>label", block);
           if (label) figure.appendChild(label);
+        }
+
+        const diagram = DIAGRAM_LANGUAGES[String(block.language ?? "").trim().toLowerCase()];
+        if (diagram) {
+          // A diagram fence is a code-block frame whose body is the diagram itself. The raw
+          // source rides on the figure so Copy keeps copying what was written, not the SVG.
+          figure.dataset.source = block.code;
+          figure.classList.add("diagram-frame");
+
+          const body = this.render("@markdown>fence>diagram", {});
+          if (body) {
+            const builder = diagram === "auto" ? new DiagramBuilder({}) : new DiagramBuilder({ type: diagram });
+            body.appendChild(
+              builder.create({
+                content: { source: block.code, type: diagram === "auto" ? undefined : diagram },
+              }),
+            );
+
+            if (this.config.copy) {
+              const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+              const button = this.render("@markdown>fence>code>actions>copy", block);
+              if (actions && button) actions.appendChild(button);
+              if (actions) body.appendChild(actions);
+            }
+
+            figure.appendChild(body);
+          }
+
+          root.appendChild(figure);
+          return;
         }
 
         const code = this.render("@markdown>fence>code", block);

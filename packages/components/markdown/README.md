@@ -8,6 +8,10 @@ containing `<script>` prints it instead of running it.
 Fenced code is **not** restyled here: it renders the `code-block` markup
 (`figure > figcaption + pre > code`) and `Markdown.css` imports `CodeBlock.css`.
 
+A fence whose language is `mermaid`, `diagram`, `file-structure`, `sequence`, `flowchart` or
+`gantt` is delegated to `@aio-ui/diagram`: the same frame and label stay, the `<pre>` is replaced
+by the rendered diagram, and Copy still copies the raw source.
+
 **The builder is an element factory.** It assembles the markup below, and `Markdown.css` only
 targets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same
 nesting and class names written by hand are styled identically. Customise it by overriding a

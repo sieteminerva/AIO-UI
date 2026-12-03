@@ -6,12 +6,12 @@
  */
 import type { DiagramFactory, iSequenceMessage, iSequenceParticipant } from "../Diagram.engine";
 
-const PAD = 24;
-const COLUMN = 150;
+const PAD = 40;
+const COLUMN = 220;
 const HEADER_H = 30;
-const ROW = 46;
-const BOTTOM = 18;
-const HEADER_W = 120;
+const ROW = 38;
+const BOTTOM = 16;
+const HEADER_W = 132;
 
 let markerSeq = 0;
 

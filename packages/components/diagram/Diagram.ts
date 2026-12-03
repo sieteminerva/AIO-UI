@@ -4,6 +4,7 @@ import { detectType, normalizePayload, parse } from "./Diagram.engine";
 import type { DiagramAst, DiagramConfig, DiagramFactory, DiagramType } from "./Diagram.engine";
 import { renderDomTree } from "./renderers/dom-tree";
 import { renderSequence } from "./renderers/svg-sequence";
+import { renderFlowchart } from "./renderers/svg-flowchart";
 
 /**
  * Diagram — renders a diagram source string as DOM or SVG.
@@ -144,6 +145,8 @@ export class DiagramBuilder extends Builder<DiagramElementType, iDiagramBuilderC
         return ast.entries.length ? renderDomTree(ast.entries, this.#make) : null;
       case "sequence":
         return ast.messages.length || ast.participants.length ? renderSequence(ast, this.#make) : null;
+      case "flowchart":
+        return ast.nodes.length ? renderFlowchart(ast, this.#make) : null;
       default:
         return null;
     }

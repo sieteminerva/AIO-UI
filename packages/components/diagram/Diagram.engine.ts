@@ -7,6 +7,7 @@
  * which keeps parser and renderer swappable per type.
  */
 import { parseSequence } from "./engines/sequence";
+import { parseFlowchart } from "./engines/flowchart";
 
 /** The four diagram languages this package understands. */
 export type DiagramType = "file-structure" | "sequence" | "flowchart" | "gantt";
@@ -158,7 +159,7 @@ export function parse(source: string, type: DiagramType): DiagramAst {
       case "sequence":
         return { type, ...parseSequence(lines) };
       case "flowchart":
-        return { type, direction: "TD", nodes: [], edges: [] };
+        return { type, ...parseFlowchart(lines) };
       case "gantt":
         return { type, tasks: [], max: 0 };
     }

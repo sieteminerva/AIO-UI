@@ -45,9 +45,9 @@ import { DataBindingPage } from './pages/data-binding';
 import { FormPage } from './pages/Form/Form.controller';
 import { formManifest } from './form/schema';
 import { GettingStartedPage } from './pages/getting-started';
-import { IconsPage } from './pages/icons';
+import { IconsPage } from './pages/Icons/Icons.controller';
 import { KitchenPage } from './pages/Kitchen/Kitchen.controller';
-import { ModulesPage } from './pages/modules';
+import { ModulesPage } from './pages/Modules/Modules.controller';
 import { ProductPage } from './pages/product';
 import { componentAssets } from './registry.assets';
 

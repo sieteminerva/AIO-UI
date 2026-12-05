@@ -144,9 +144,9 @@ export class MessageBuilder extends Builder<MessageElementType, iMessageConfig> 
         if (message) msgContainer?.appendChild(message);
 
 
-        if (closeIcon && !this.config.persist) el.appendChild(closeIcon);
         if (icon && payload.icon) el.appendChild(icon);
         if (msgContainer) el.appendChild(msgContainer);
+        if (closeIcon && this.config.persist) el.appendChild(closeIcon);
 
         break;
 

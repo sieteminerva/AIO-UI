@@ -248,10 +248,11 @@ export const DEMO: iDemoEntry[] = [
     payload: {
       menu: ["Panel A", "Panel B"],
       body: [{ panel: "Contents of panel A" }, { panel: "Contents of panel B" }],
+      footer: `AIO Technology © ${new Date().getFullYear()}`
     },
     // The docs shell already shows the default look on every page, so the demo shows the
     // other one: folder tabs on a ruled edge.
-    config: { menuPosition: "top", appearance: "folder" },
+    config: { menuPosition: "top", appearance: "folder", useFooter: true },
     choices: {
       menuPosition: ["top", "left", "bottom", "right"],
       appearance: ["folder", "underline", "segmented", "default"],

@@ -67,6 +67,7 @@
       border-right: var(--tab-border-width) solid var(--tab-accent-strong);
       width: 250px;
       flex-shrink: 0;
+      padding-right: 0.25em;
     }
     & > .body {
       flex: 1;
@@ -81,6 +82,7 @@
       border-left: var(--tab-border-width) solid var(--tab-accent-strong);
       width: 250px;
       flex-shrink: 0;
+      padding-left: 0.25em;
     }
     & > .body {
       flex: 1;
@@ -189,7 +191,9 @@
 
     & > .body {
       border: var(--tab-border-width) solid var(--tab-border-color);
-      padding: 1em;
+      & > .panel {
+        padding: 1em;
+      }
     }
 
     /* TOP — tabs sit on the panel's top rule and are cut at the bottom. */
@@ -438,8 +442,10 @@
      🪐 BODY & PANEL STYLING (CORRECTED CLASSES)
      ==================================================== */
   & > .body {
+    display: flex;
+    flex-direction: column;
     position: relative;
-    padding: 1rem 0;
+    padding: 0;
     /* Fill the strip, but never clip a tall panel: `min-height` lets the body grow and take
        the menu with it, while a fixed `height` would pin the panel to the strip's height. */
     min-height: 100%;
@@ -450,8 +456,10 @@
 
     /* 🟢 RE-ANCHOR: Mencari kelas .panel ksatria, bukan .tab-panel purba! */
     & > .panel {
+      display: flex;
+      flex-grow: 1;
       animation: var(--tab-anim-in, tabFadeIn) var(--tab-anim-duration, 0.4s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-
+      padding: 1rem 0;
       /* On its way out: it leaves the flow so the incoming panel takes its place. */
       &.is-leaving {
         position: absolute;
@@ -489,21 +497,24 @@
         }
       }
     }
+
+    & > .footer {
+      padding: 0;
+      text-align: center;
+      background-color: var(--tab-accent-color);
+      color: var(--app-surface-muted);
+      margin-top: auto;
+      line-height: 1.1;
+      font-size: smaller;
+      margin-top: 0;
+      border-top: none;
+      padding: 2px;
+    }
   }
 
   /* `animation: false` disables the entrance fade entirely. */
   &[data-animation="none"] > .body > .panel {
     animation: none;
-  }
-
-  /* FOOTER STYLING — direct child only: a nested `<footer>` (a component preview, a page
-     footer inside a panel) must keep its own sheet, not inherit the tab footer look. */
-  & > .footer {
-    padding: 1rem 0;
-    border-top: 1px solid var(--tab-divider-color);
-    font-size: 0.85rem;
-    color: var(--tab-label-color);
-    width: 100%;
   }
 
   /* SPINNER LOADING STYLING */

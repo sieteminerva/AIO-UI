@@ -96,7 +96,7 @@
     position: relative;
     margin: 0 0 0.5em;
     padding: 0.9rem 1rem;
-    min-width: min-content;
+    /* min-width: min-content; */
     background: var(--code-block-background);
     color: var(--code-block-text-color);
     border: 1px solid var(--code-block-label-background);
@@ -188,7 +188,7 @@
 
     .paper {
       font-size: 0.68rem;
-      min-width: 100px;
+      /* min-width: 100px; */
       padding: 0.1rem 0.35rem;
       overflow-x: auto;
       overflow-y: hidden;

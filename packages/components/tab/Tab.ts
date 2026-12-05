@@ -41,6 +41,7 @@ export interface iTabConfig extends iBuilderConfig<TabElementType> {
   /** `false` mematikan gerak panel, `true` memakai fade bawaan, objek membawa nama
    *  `@keyframes` (lewat `data-animation` dan dua custom property yang dibaca sheet). */
   animation: boolean | iElementAnimation;
+  useFooter: boolean;
 }
 
 
@@ -160,6 +161,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
       animation: true,
       selectors: defaultTabSelectors,
       namespace: null,
+      useFooter: true,
       emit: () => { }
     };
 
@@ -224,8 +226,9 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
         if (spinner) bodyElement.appendChild(spinner);
 
         let footerElement: HTMLElement | null = null;
-        if (payload.footer) {
-          footerElement = this.render("@tab>footer", payload.footer) as HTMLElement;
+        if (payload.footer && this.config.useFooter) {
+          footerElement = (payload.footer instanceof HTMLElement ? payload.footer : this.render("@tab>footer", payload.footer)) as HTMLElement;
+          bodyElement.appendChild(footerElement);
         }
 
         if (this.config.menuPosition === "bottom") {
@@ -234,10 +237,6 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
         } else {
           if (menuElement) fragment.appendChild(menuElement);
           fragment.appendChild(bodyElement);
-        }
-
-        if (footerElement) {
-          fragment.appendChild(footerElement);
         }
 
         el.appendChild(fragment);
@@ -369,9 +368,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
         break;
 
       case "@tab>footer":
-        if (payload?.id) el.id = payload.id;
-        if (payload?.className) el.classList.add(...String(payload.className).split(" ").filter(Boolean));
-        el.textContent = payload?.text || "";
+        el.textContent = payload;
         break;
     }
   }

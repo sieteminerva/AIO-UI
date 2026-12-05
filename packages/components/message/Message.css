@@ -155,7 +155,7 @@
     button:is(.close) {
       color: var(--toast-error-border);
       :hover {
-        color: white;
+        color: var(--app-text-color);
       }
     }
   }

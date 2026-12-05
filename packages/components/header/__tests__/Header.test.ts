@@ -213,7 +213,7 @@ describe("the sheet draws each appearance from tokens", () => {
 
   it("boxes `bordered` and `block` with the same padding and radius", () => {
     expect(sheet).toMatch(
-      /&\[data-appearance="bordered"\],\s*&\[data-appearance="block"\] \{\s*padding: var\(--header-surface-pad\);\s*border-radius: var\(--header-surface-radius\);/,
+      /&\[data-appearance="bordered"\],\s*&\[data-appearance="block"\] \{\s*padding: var\(--pad\);\s*border-radius: var\(--header-surface-radius\);/,
     );
   });
 
@@ -321,13 +321,13 @@ describe("the sheet places the icon from data-position", () => {
     const pair = sheet.slice(sheet.indexOf('&:has(> .icon[data-position="left"]),'));
 
     // Centred on the stack, not stretched flush to its edges.
-    expect(pair).toMatch(/& > \.icon \{[\s\S]*?align-self: center/);
-    expect(pair).toMatch(/& > \.icon \{[\s\S]*?justify-self: center/);
+    expect(pair).toMatch(/& > \.icon \{[\s\S]*?place-content: center/);
     // Title + subtitle + meta: the glyph is centred on all three, not just the heading pair.
     expect(pair).toMatch(/grid-row: 1 \/ span 3/);
     // An absent line is not a row: the span drops to the lines that are there.
-    expect(pair).toMatch(/&:not\(:has\(> \.subtitle\)\) > \.icon \{\s*grid-row: 1 \/ span 2;/);
-    expect(pair).toMatch(/&:not\(:has\(> \.meta\)\) > \.icon \{\s*grid-row: 1 \/ span 2;/);
+    expect(pair).toMatch(
+      /&:not\(:has\(> \.subtitle\)\) > \.icon,\s*&:not\(:has\(> \.meta\)\) > \.icon \{\s*grid-row: 1 \/ span 2;/,
+    );
     // A lone heading has no stack to span.
     expect(pair).toMatch(/&:not\(:has\(> \.subtitle\)\):not\(:has\(> \.meta\)\) > \.icon \{\s*grid-row: 1;/);
     // A span past the last row would add an empty implicit row and its gap.
@@ -339,21 +339,21 @@ describe("the sheet places the icon from data-position", () => {
 
     // A square `0.8 × the block` glyph: big, and never flush against the column edge — a
     // mask/`background` icon paints the whole box, so padding would not give it room.
-    expect(pair).toMatch(/& > \.icon \{[\s\S]*?width: calc\(var\(--header-icon-block\) \* 0\.8\)/);
-    expect(pair).toMatch(/& > \.icon \{[\s\S]*?aspect-ratio: 1/);
-    expect(pair).toMatch(/font-size: calc\(var\(--header-icon-block\) \* 0\.8\)/);
-    expect(sheet).toMatch(/--header-icon-block: calc\(var\(--header-title-measure\) \* 2\.5\)/);
+    expect(pair).toMatch(/& > \.icon \{[\s\S]*?--icon-size: calc\(var\(--icon-box\) \* 0\.8\)/);
+    // The base glyph owns the square box; the placement only swaps `--icon-size`.
+    expect(sheet).toMatch(/& \.icon \{[\s\S]*?aspect-ratio: 1/);
+    expect(sheet).toMatch(/--icon-box: calc\(var\(--title-size\) \* 2\.5\)/);
     // `data-size` swaps the measure, so the icon (and the gap) follow the chosen size.
-    expect(sheet).toMatch(/&\[data-size="huge"\] \{\s*--header-title-measure:/);
+    expect(sheet).toMatch(/&\[data-size="huge"\] \{\s*--title-size:/);
   });
 
   it("derives the gap from the type scale, clamped at both ends", () => {
-    expect(sheet).toMatch(/--header-title-measure: var\(--header-title-size\)/);
-    expect(sheet).toMatch(/--header-gap: clamp\(0\.35rem, calc\(var\(--header-title-measure\) \* 0\.35\), 0\.5rem\)/);
+    expect(sheet).toMatch(/--title-size: var\(--header-title-size\)/);
+    expect(sheet).toMatch(/--gap: clamp\(0\.35rem, calc\(var\(--title-size\) \* 0\.35\), 0\.5rem\)/);
     // Stacked rows sit tighter than the column gap beside an icon.
-    expect(sheet).toMatch(/row-gap: calc\(var\(--header-gap\) \* 0\.5\)/);
+    expect(sheet).toMatch(/gap: calc\(var\(--gap\) \* 0\.5\) var\(--gap\)/);
     // A page-level gap knew nothing about the heading size, so `small` kept the `huge` gap.
-    expect(sheet).not.toMatch(/--header-gap: var\(--app-gap/);
+    expect(sheet).not.toMatch(/--gap: var\(--app-gap/);
   });
 
   it("lines `.meta` up with the heading pair, not with the glyph", () => {
@@ -363,10 +363,10 @@ describe("the sheet places the icon from data-position", () => {
     // `left, right` block above it.
     const beside = sheet.slice(sheet.indexOf('&:has(> .icon[data-position="left"]) {'));
 
-    expect(beside).toMatch(/& > \.title,\s*& > \.subtitle,\s*& > \.meta \{\s*grid-column: 2;/);
-    expect(beside).toMatch(/& > \.title,\s*& > \.subtitle,\s*& > \.meta \{\s*grid-column: 1;/);
+    expect(beside).toMatch(/& > :is\(\.title, \.subtitle, \.meta\) \{\s*grid-column: 2;/);
+    expect(beside).toMatch(/& > :is\(\.title, \.subtitle, \.meta\) \{\s*grid-column: 1;/);
     // Only the closing line still spans the whole block.
-    expect(sheet).toMatch(/& > \.divider \{\s*grid-column: 1 \/ -1;/);
+    expect(sheet).toMatch(/& \.divider \{[\s\S]*?grid-column: 1 \/ -1;/);
   });
 
   it("carries no Sass-style suffix the build would drop", () => {

@@ -3,14 +3,25 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Done — English everywhere (visible demo); B1 landed
+### 1. Next — release the next version; `@aio-ui/diagram` debuts
 
-B1 landed (`docs(demo)` @ 94537ab): demo docs copy + sample payload translated, inventory grep 0
-across `examples/demo/src`. The internal tiers (B2 `docs/generator/`, B3 package JSDoc, B4
-orchestrator) are **deferred** — consumed internally, no action per owner. Any lingering visible
-Indonesian now lives in package UI (`pricing-card` "Mulai dari", `input`/`id-address` "Pilih/Isi");
-touch only if asked.
-→ `examples/demo/TASK.md` §Part B
+No tag has shipped the diagram package. Before the ritual, the tree committed 2026-12-06 must go
+green (`vitest` 13 failed / 1208 passed / 1 skipped: release layout, `Header.css` assertions,
+colour literals), then `layout.json`, catalogue, api-map and README install blocks follow.
+→ `docs/framework/TASK-release-diagram.md`
+
+### 2. Fixed — form toast styled, `loading` owned by `complete()`, flags in the bundle
+
+Form→Message toast goes through `MessageBuilder.create()` (sheet seam). `Form` keeps `.loading`
+until `detail.complete()`; a 30 s fallback timer releases it. `build-bundle.mjs` lists
+`icons/flags.css` so the released `aio-ui.css` links the 7 flag glyphs in `imgs/`.
+→ `packages/components/message/adapters/FormAdapter.ts` · `packages/components/form/Form.ts` · `scripts/build-bundle.mjs`
+
+### 3. Cleaned — dead `button.controls` selectors
+
+The control set is always `div.controls`, so every `button.controls` selector in
+`InputControls.css` was dead context. Removed with the stale doc/comment mentions.
+→ `packages/components/input/InputControls/InputControls.css`
 
 ## Map
 

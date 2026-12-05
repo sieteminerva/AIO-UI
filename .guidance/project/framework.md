@@ -41,6 +41,10 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
+- **Release the next tag — `@aio-ui/diagram` debuts.** Tree is committed but not fully green
+  (13 tests: release layout, `Header.css` assertions, colour literals), the diagram row is missing
+  from `orchestrator/layout.json`, and `build:bundle` cannot resolve the diagram edge from
+  Markdown. Version proposal `v0.4.0` awaits the owner. → `docs/framework/TASK-release-diagram.md`
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.

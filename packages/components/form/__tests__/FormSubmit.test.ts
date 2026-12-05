@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ModuleLoader } from "@aio-ui/module-loader";
 
@@ -137,6 +137,51 @@ describe("submit hooks", () => {
 
     expect(nameAtDispatch).toBe("Budi");                                    // payload captured
     expect((form.querySelector("#name") as HTMLInputElement).value).toBe(""); // controls cleared
+    form.remove();
+  });
+});
+
+describe("loading state", () => {
+  /**
+   * The spinner belongs to `complete()`. A submit that no listener answers still has to
+   * leave `.loading` eventually — that is what the fallback timer is for.
+   */
+  it("stays after the pass and clears when the consumer calls complete()", async () => {
+    const form = builder().create({ content: schema }) as HTMLFormElement;
+    document.body.appendChild(form);
+
+    let detail: any = null;
+    form.addEventListener("formSubmit", (event: any) => { detail = event.detail; });
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(form.classList.contains("loading")).toBe(true);
+
+    detail.complete(true);
+    expect(form.classList.contains("loading")).toBe(false);
+    form.remove();
+  });
+
+  it("releases itself when no one answers before the fallback timer", async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const form = builder().create({ content: schema }) as HTMLFormElement;
+    document.body.appendChild(form);
+
+    form.addEventListener("formSubmit", () => undefined);
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(form.classList.contains("loading")).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(form.classList.contains("loading")).toBe(false);
+    expect(warn).toHaveBeenCalled();
+
+    warn.mockRestore();
+    vi.useRealTimers();
     form.remove();
   });
 });

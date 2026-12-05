@@ -166,6 +166,11 @@ for (const name of STYLES_ORDER) sheets.push({ kind: 0, path: join(ROOT, "packag
 // release CSS loses every glyph. It imports nothing: the `<i>` behaviour is in
 // `src/components.css` (already listed above) and this sheet is only the links.
 sheets.push({ kind: 0, path: join(ROOT, "packages", "styles", "icons", "icons.css") });
+// The flag channel (`i.icon.us.flag`, …). It reaches a consumer only through
+// `src/index.css`'s `@import`, and `index.css` is deliberately not one of the listed
+// sheets — so without this line the released `aio-ui.css` shipped zero flag rules and
+// the `flags/*.svg` glyphs never reached the CDN tree.
+sheets.push({ kind: 0, path: join(ROOT, "packages", "styles", "icons", "flags.css") });
 const themeSheets = walk(join(ROOT, "packages", "themes"));
 for (const path of themeSheets.sort()) sheets.push({ kind: 1, path });
 const componentSheets = walk(join(ROOT, "packages", "components"));

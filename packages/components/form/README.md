@@ -162,6 +162,12 @@ const element = build("form", { schema, config: { id: "checkout" } });
 element.addEventListener("formSubmit", (event) => console.log(event.detail.data));
 ```
 
+`formSubmit` carries `detail.complete(success, message?, reset?)`. Call it when the request
+finishes: it removes the form's `.loading` class, shows the toast and resets the controls. A
+submit nobody answers releases `.loading` on its own after 30 s, so a listener that only reads
+`detail.data` cannot lock the form — but the spinner then stops when the request does, not
+when the timer does.
+
 <!-- part: id=direct -->
 
 ### Without a shell (direct `new FormBuilder`)

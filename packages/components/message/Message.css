@@ -26,6 +26,10 @@
 
 /* Kelas Pembungkus Utama Mensimulasikan Struktur Murni Semantic-UI */
 .toast {
+  /* `width: 100%` is the container, not the content: without this the padding pushes the
+     box past its parent's right edge — the form prepends its toast inside `<form>`, and
+     there the box had nowhere to overflow into. */
+  box-sizing: border-box;
   position: relative;
   min-height: 1em;
   margin: 1em 0em;
@@ -51,108 +55,117 @@
   justify-self: center;
   /* Animasi Shimmy Masuk (Slide-In Slide Drop) */
   animation: ToastShimmy 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
 
-/* Jika Diatur Menempel di Pojok Kanan Atas Sebagai Toast Global Floating */
-#global-status-message,
-[id*="-toast"] {
-  position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
-  z-index: 1001;
-  width: 100%;
-  max-width: 400px;
-  margin: 0;
-}
+  /* Jika Diatur Menempel di Pojok Kanan Atas Sebagai Toast Global Floating */
+  &#global-status-message,
+  &[id*="-toast"] {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 1001;
+    width: 100%;
+    max-width: 400px;
+    margin: 0;
+  }
 
-/* Ikon Silang Pojok Kanan Atas */
+  /* Ikon Silang Pojok Kanan Atas — its own centred box, so the glyph never sits on the
+     baseline and never drags the flex line with it. */
+  & button:is(.close) {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    opacity: 0.5;
+    transition: opacity 0.15s ease;
+    font-style: normal;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 1px;
+    color: var(--app-status-error);
+  }
 
-.toast button:has(.close) {
-  cursor: pointer;
-  border: none;
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  opacity: 0.5;
-  transition: opacity 0.15s ease;
-  font-style: normal;
-  width: 24px;
-  height: 24px;
-  padding: 1px;
-  justify-content: center;
-  color: var(--app-status-error);
-}
+  & .cross.icon:hover {
+    opacity: 1;
+  }
 
-.toast .cross.icon:hover {
-  opacity: 1;
-}
+  /* Layout Berbasis Kelas Icon Kiri */
+  & i.icon:not(.cross) {
+    flex-shrink: 0;
+    font-size: 2rem;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    align-self: center;
+  }
 
-/* Layout Berbasis Kelas Icon Kiri */
-.toast i.icon:not(.cross) {
-  flex-shrink: 0;
-  font-size: 2rem;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  align-self: center;
-}
+  /* Rahim Konten Kanan */
+  & .content {
+    flex-grow: 1;
+    min-width: 0;
+    padding-right: 1rem;
 
-/* Rahim Konten Kanan */
-.toast .content {
-  flex-grow: 1;
-  padding-right: 1rem;
-}
+    & .header {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: unset;
+      margin-bottom: 0.25rem;
+      color: currentColor;
+    }
 
-.toast .content .header {
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin-top: unset;
-  margin-bottom: 0.25rem;
-  color: currentColor;
-}
+    & p,
+    & .message {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+  }
 
-.toast .content p,
-.toast .content .message {
-  margin: 0;
-  opacity: 0.9;
-  font-size: 0.95rem;
-}
+  /* ==========================================================================
+     🪐 3. SEMANTIC VARIANT THEMES (MUTASI WARNA REAKTIF ANDA)
+     ========================================================================== */
 
-/* ==========================================================================
-   🪐 3. SEMANTIC VARIANT THEMES (MUTASI WARNA REAKTIF ANDA)
-   ========================================================================== */
+  /* Info Variant */
+  &.info {
+    background-color: var(--toast-info-bg);
+    color: var(--toast-info-text);
+    border-color: var(--toast-info-border);
+  }
 
-/* Info Variant */
-.info.toast {
-  background-color: var(--toast-info-bg);
-  color: var(--toast-info-text);
-  border-color: var(--toast-info-border);
-}
+  /* Success & Positive Variant */
+  &.success,
+  &.positive {
+    background-color: var(--toast-success-bg);
+    color: var(--toast-success-text);
+    border-color: var(--toast-success-border);
+  }
 
-/* Success & Positive Variant */
-.success.toast,
-.positive.toast {
-  background-color: var(--toast-success-bg);
-  color: var(--toast-success-text);
-  border-color: var(--toast-success-border);
-}
+  /* Error & Negative Variant */
+  &.error,
+  &.negative {
+    background-color: var(--toast-error-bg);
+    color: var(--toast-error-text);
+    border-color: var(--toast-error-border);
+    button:is(.close) {
+      color: var(--toast-error-border);
+      :hover {
+        color: white;
+      }
+    }
+  }
 
-/* Error & Negative Variant */
-.error.toast,
-.negative.toast {
-  background-color: var(--toast-error-bg);
-  color: var(--toast-error-text);
-  border-color: var(--toast-error-border);
-}
-
-/* Warning Variant */
-.warning.toast {
-  background-color: var(--toast-warning-bg);
-  color: var(--toast-warning-text);
-  border-color: var(--toast-warning-border);
+  /* Warning Variant */
+  &.warning {
+    background-color: var(--toast-warning-bg);
+    color: var(--toast-warning-text);
+    border-color: var(--toast-warning-border);
+  }
 }
 
 /* ==========================================================================

@@ -248,7 +248,7 @@
   }
 
   /* The preset row is the INPUT PRIMITIVE's action set — `.field.actions` with the
-     select as a direct child and `button.controls[data-position="right"]` beside
+     select as a direct child and a `.controls[data-position="right"]` wrapper beside
      it. `InputControls/inputControls.css` owns that glue (flex row, glued radii,
      min-height), so nothing is restyled here. */
   .color-mixer {

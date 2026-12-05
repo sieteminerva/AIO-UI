@@ -558,11 +558,11 @@ describe("the action seam is the only square edge", () => {
   });
 
   it("treats a set written without a position as right-hand", () => {
-    expect(field).toMatch(/> \.controls:not\(button\):not\(\[position="left"\]\):not\(\[data-position="left"\]\)/);
+    expect(field).toMatch(/> \.controls:not\(\[position="left"\]\):not\(\[data-position="left"\]\)/);
   });
 
   it("draws one hairline at the seam, not two", () => {
-    const right = /&:has\(> \.controls:not\(button\)[\s\S]*?\n  \}/.exec(field);
+    const right = /&:has\(> \.controls:not\(\[position["\s\S]*?\n  \}/.exec(field);
     const left = /\/\* Left[\s\S]*?\n  \}/.exec(field);
 
     expect(right).not.toBeNull();
@@ -580,7 +580,7 @@ describe("the action seam is the only square edge", () => {
   });
 
   it("gives a set written without a position the same outer radius as a right one", () => {
-    const set = sheet.slice(sheet.indexOf("/* 2. The set itself. */"));
+    const set = sheet.slice(sheet.indexOf("/* 2. The set itself."));
 
     // The input treats an unpositioned set as right-hand; the button has to agree, or the
     // outer corner of the composite stays square while the input beside it is rounded.

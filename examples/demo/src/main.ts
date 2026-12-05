@@ -28,7 +28,7 @@ import '@aio-ui/animations/Animations.css';
 import '@aio-ui/skeleton/Skeleton.css';
 // The colouriser hand-builds field-level controls — `.field`, `.field.actions`, `.switch.control`,
 // `input[type="range"]` — so the INPUT PRIMITIVE's sheets have to be on the page: `Input.css`
-// draws a control, `InputControls.css` glues an action set (select + `button.controls`) to it.
+// draws a control, `InputControls.css` glues an action set (select + `.controls` wrapper) to it.
 // Both are the package's own sheets; the demo styles nothing of it itself.
 import '@aio-ui/input/Input.css';
 import '@aio-ui/input/InputControls.css';

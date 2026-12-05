@@ -636,7 +636,7 @@ by measuring, and each has cost at least one session.
 - **Never re-style an input-primitive surface in a component sheet.** `.field.actions` alignment,
   glued radii and the action-button box belong to `InputControls/InputControls.css`
   (`@aio-ui/input/InputControls.css`); the markup obligation is `.field.actions` with the
-  `select`/`input` as a DIRECT child plus `button.controls[data-position="right"]` beside it.
+  `select`/`input` as a DIRECT child plus a `.controls[data-position="right"]` wrapper beside it.
 
 ### Gates
 

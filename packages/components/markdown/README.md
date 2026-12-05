@@ -19,6 +19,7 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--markdown-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.3.1` (tag `v0.3.1`)
@@ -27,6 +28,7 @@ Version — `0.3.1` (tag `v0.3.1`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/Markdown.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -54,7 +56,7 @@ confidence.
 | ----------- | ----------------------------- | -------------------------------------------------------- |
 | `copy`      | `false`                       | A `Copy` button on every fence                           |
 | `editable`  | `false`                       | Show a diagram fence's source under the drawing          |
-| `readonly`  | `true`                        | With `editable`, keep that source display-only            |
+| `readonly`  | `true`                        | With `editable`, keep that source display-only           |
 | `selectors` | see defaults                  | Per-key tag/class override                               |
 | `marker`    | `null` → `part`, comment form | How the document spells its part markers                 |
 | `outline`   | `null`                        | Which parts to render; absent renders the whole document |

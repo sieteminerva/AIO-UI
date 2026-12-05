@@ -10,20 +10,10 @@
     "outDir": "./dist",
     "rootDir": ".",
     "paths": {
-      "@aio-ui/diagram": [
-        "./index.ts"
-      ],
-      "@aio-ui/diagram/*": [
-        "./*"
-      ]
+      "@aio-ui/diagram": ["./index.ts"],
+      "@aio-ui/diagram/*": ["./*"]
     }
   },
-  "include": [
-    "**/*.ts"
-  ],
-  "exclude": [
-    "dist/**",
-    "**/__tests__/**",
-    "node_modules"
-  ]
+  "include": ["**/*.ts"],
+  "exclude": ["dist/**", "**/__tests__/**", "node_modules"]
 }

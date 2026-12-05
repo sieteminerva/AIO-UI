@@ -18,11 +18,11 @@ import "@aio-ui/diagram/Diagram.css";
 
 ## Payload
 
-| Field   | Type                                        | Meaning                                          |
-| ------- | ------------------------------------------- | ------------------------------------------------ |
-| source  | `string`                                    | The diagram source. Required.                    |
-| type    | `"file-structure" \| "sequence" \| "flowchart" \| "gantt"` | Per-instance override of `config.type`. |
-| caption | `string`                                    | Printed as `<figcaption class="diagram-caption">`. |
+| Field   | Type                                                       | Meaning                                            |
+| ------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| source  | `string`                                                   | The diagram source. Required.                      |
+| type    | `"file-structure" \| "sequence" \| "flowchart" \| "gantt"` | Per-instance override of `config.type`.            |
+| caption | `string`                                                   | Printed as `<figcaption class="diagram-caption">`. |
 
 A bare string is accepted as `{ source }`. With neither `type` nor `config.type`, the first
 line decides: `sequenceDiagram`, `graph TD` / `flowchart LR`, `gantt`, else the indentation
@@ -30,24 +30,24 @@ tree.
 
 ## Config
 
-| Key       | Type                                  | Default                    |
-| --------- | ------------------------------------- | -------------------------- |
-| type      | `DiagramType`                         | auto-detected from source  |
-| copy      | `boolean`                             | `true` — Copy on the source panel |
-| editable  | `boolean`                             | `false` — show the source under the drawing |
-| readonly  | `boolean`                             | `true` — source is display-only; `false` edits and re-renders on Save |
-| selectors | `Record<string, { tag?, className? }>` | `figure.diagram` / `figcaption.diagram-caption` |
-| themeId   | `string`                              | `"default"`                |
-| namespace | `string \| null`                      | `null`                     |
+| Key       | Type                                   | Default                                                               |
+| --------- | -------------------------------------- | --------------------------------------------------------------------- |
+| type      | `DiagramType`                          | auto-detected from source                                             |
+| copy      | `boolean`                              | `true` — Copy on the source panel                                     |
+| editable  | `boolean`                              | `false` — show the source under the drawing                           |
+| readonly  | `boolean`                              | `true` — source is display-only; `false` edits and re-renders on Save |
+| selectors | `Record<string, { tag?, className? }>` | `figure.diagram` / `figcaption.diagram-caption`                       |
+| themeId   | `string`                               | `"default"`                                                           |
+| namespace | `string \| null`                       | `null`                                                                |
 
 ## Supported syntax
 
-| Type             | Declaration                  | Example line                     |
-| ---------------- | ---------------------------- | -------------------------------- |
-| `file-structure` | none (indent 2 or 4 spaces)  | `src/`, `  Diagram.ts # the builder` |
-| `sequence`       | `sequenceDiagram`            | `A->>B: request`, `B-->>A: reply` |
-| `flowchart`      | `graph TD` / `flowchart LR`  | `A[Start] -->\|yes\| B{Ready?}`   |
-| `gantt`          | `gantt`                      | `Parser AST : 0, 35`             |
+| Type             | Declaration                 | Example line                         |
+| ---------------- | --------------------------- | ------------------------------------ |
+| `file-structure` | none (indent 2 or 4 spaces) | `src/`, `  Diagram.ts # the builder` |
+| `sequence`       | `sequenceDiagram`           | `A->>B: request`, `B-->>A: reply`    |
+| `flowchart`      | `graph TD` / `flowchart LR` | `A[Start] -->\|yes\| B{Ready?}`      |
+| `gantt`          | `gantt`                     | `Parser AST : 0, 35`                 |
 
 ## Nodes
 

@@ -3,25 +3,7 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-### 1. Released — `v0.3.2` ships `@aio-ui/diagram`
-
-39 packages at `0.3.2`; the diagram package (sequence/flowchart/gantt + Markdown fence
-delegation) is in a tag for the first time. Branch `releases` + tag `v0.3.2` pushed; jsDelivr
-`check:live` 7/7. Tag decision was `0.3.2` (owner), not the minor `0.4.0` the task doc suggested.
-→ `docs/releases/v0.3.2.md`
-
-### 2. Fixed — form toast styled, `loading` owned by `complete()`, flags in the bundle
-
-Form→Message toast goes through `MessageBuilder.create()` (sheet seam). `Form` keeps `.loading`
-until `detail.complete()`; a 30 s fallback timer releases it. `build-bundle.mjs` lists
-`icons/flags.css` so the released `aio-ui.css` links the 7 flag glyphs in `imgs/`.
-→ `packages/components/message/adapters/FormAdapter.ts` · `packages/components/form/Form.ts` · `scripts/build-bundle.mjs`
-
-### 3. Cleaned — dead `button.controls` selectors
-
-The control set is always `div.controls`, so every `button.controls` selector in
-`InputControls.css` was dead context. Removed with the stale doc/comment mentions.
-→ `packages/components/input/InputControls/InputControls.css`
+_(No active card — the queue is clear as of 2026-12-06. Published tags stay in Cross-project.)_
 
 ## Map
 

@@ -14,6 +14,10 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Landed (newest first)
 
+- **v0.3.2 (2026-12-06)** — `@aio-ui/diagram` debuts; 39 packages bumped whole-family, mode B
+  1.51 MB, `imgs/` 121 links (incl. the 7 flag glyphs), `check:live` 7/7, `release.test.ts`
+  17 pass / 1 skip. Tag `v0.3.2` @ `5f6a7bc`, `main` @ `74bc253`. Also closed the 13 open tests
+  (colour literal, Header assertions, release layout). → `docs/releases/v0.3.2.md`
 - **b114 (2026-12-01)** — `code-block` reads the `--app-*` contract directly (the token block shrank
   30 → 5: the four `config.color` knobs + the mono stack Markdown reuses); the dropdown mirrors
   the picked option's glyph into the closed control (`@dropdown>icon`, one `glyph()`/`glyphClass()`
@@ -41,10 +45,6 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
-- **Release the next tag — `@aio-ui/diagram` debuts.** Tree is committed but not fully green
-  (13 tests: release layout, `Header.css` assertions, colour literals), the diagram row is missing
-  from `orchestrator/layout.json`, and `build:bundle` cannot resolve the diagram edge from
-  Markdown. Version proposal `v0.4.0` awaits the owner. → `docs/framework/TASK-release-diagram.md`
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.

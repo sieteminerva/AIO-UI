@@ -32,6 +32,31 @@ This runs:
 vite build --mode gas
 ```
 
+### TypeScript source mode
+
+TypeScript projects can keep their authored sources under `src-ts` and use the same build
+pipeline with one additional pre-build transpilation step:
+
+```bash
+npm run build:gas:ts:multi
+# or: npm run build:gas:ts:page
+# or: npm run build:gas:ts:single
+```
+
+The TS compiler emits `src-ts/client/**/*.ts(x)` as JavaScript into `src-client`, and
+`src-ts/server/**/*.ts(x)` as JavaScript into `src-server`. The existing Vite/Apps Script build
+then consumes `src-client` normally and generates the client/library HTML partials, manifest,
+and `include.js`. Server TS is transpiled as global script code; runtime `import`/`export` is
+rejected for server sources, while type-only imports are erased. Keep server dependencies on
+Apps Script globals or use the existing global-script conventions.
+
+Generated TS output files are tracked in `.ts-build-manifest.json`; stale generated JS is
+removed on the next TS-mode build. When a TS source maps to an existing JS path, the TS output
+replaces that JS file. Avoid editing generated JS directly; edit the TS source instead.
+
+Mode formats are `gas:ts:multi`, `gas:ts:page`, and `gas:ts:single`. Existing JS builds remain
+available as `gas:multi`, `gas:page`, and `gas:single`.
+
 There is no separate library/public build in the current setup.
 
 ## How The Plugin Works

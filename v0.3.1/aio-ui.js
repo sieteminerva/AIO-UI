@@ -5212,7 +5212,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	* Default shape per key. Themes and callers override this through `config.selectors`,
 	* which is why the tests lock it: the contract is checkable without a DOM.
 	*/
-	var DEFAULT_SELECTORS$6 = {
+	var DEFAULT_SELECTORS$8 = {
 		"@container": {
 			tagName: "div",
 			className: "badge-widget"
@@ -5243,7 +5243,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	*   - `{ label, description }`     a single record
 	*   - `{}` / `null` / `undefined`  nothing
 	*/
-	function normalizePayload$2(data) {
+	function normalizePayload$4(data) {
 		if (!data) return [];
 		if (Array.isArray(data)) return data.filter(Boolean);
 		if (typeof data === "object") {
@@ -5281,7 +5281,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				themeId: "default",
 				namespace: null,
 				emit: () => {},
-				selectors: DEFAULT_SELECTORS$6,
+				selectors: DEFAULT_SELECTORS$8,
 				emphasis: false
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
@@ -5292,7 +5292,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* optional parts should simply not be appended instead of being appended empty.
 		*/
 		prepare(data) {
-			const items = normalizePayload$2(data);
+			const items = normalizePayload$4(data);
 			const container = this.render("@container", { count: items.length });
 			const root = this.render("@badge", { count: items.length });
 			for (const item of items) {
@@ -7481,7 +7481,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	*   - `{ content: … }`                the registry's default unwrapping
 	*   - `{}` / `null` / `undefined`     nothing
 	*/
-	function normalizePayload$1(data) {
+	function normalizePayload$3(data) {
 		const toEntry = (value) => {
 			if (typeof value === "string") return value ? { code: value } : null;
 			if (!value || typeof value !== "object") return null;
@@ -7512,7 +7512,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	* `pre`, so a caller that only knows "this is code" still gets a correct element even
 	* when it overrides the wrapper.
 	*/
-	var DEFAULT_SELECTORS$5 = {
+	var DEFAULT_SELECTORS$7 = {
 		"@container": {
 			tagName: "div",
 			className: "code-block"
@@ -7612,10 +7612,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				themeId: "default",
 				namespace: null,
 				emit: () => {},
-				selectors: DEFAULT_SELECTORS$5,
+				selectors: DEFAULT_SELECTORS$7,
 				actions: [],
 				copy: false,
 				editable: false,
+				readonly: false,
 				appearance: "normal",
 				color: {}
 			};
@@ -7626,7 +7627,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* stack that holds them all. A block without a label simply has no caption node.
 		*/
 		prepare(data) {
-			const entries = normalizePayload$1(data);
+			const entries = normalizePayload$3(data);
 			const container = this.render("@container", { count: entries.length });
 			if (container) {
 				if (this.config.appearance === "compact") container.classList.add("compact");
@@ -7642,7 +7643,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				const block = this.render("@container>figure>block", entry);
 				if (block) {
 					const source = this.render("@container>figure>block>source", entry);
-					if (source) block.appendChild(source);
+					if (source) {
+						if (this.config.readonly) source.setAttribute("contenteditable", "false");
+						block.appendChild(source);
+					}
 					figure.appendChild(block);
 				}
 				if (entry.description) {
@@ -7754,6 +7758,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			type: "copy",
 			onClick: inert
 		});
+		if (this.config.readonly) return list.filter((entry) => entry.type !== "edit" && entry.type !== "save");
 		if (this.config.editable) {
 			if (!has("edit")) list.push({
 				type: "edit",
@@ -10128,6 +10133,935 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		styleTagId: () => styleTagId,
 		useStylesheetAssets: () => useStylesheetAssets
 	});
+	// packages/components/diagram/engines/sequence.ts
+	var ID$1 = "[A-Za-z0-9_.]+";
+	function parseSequence$1(lines) {
+		const participants = [];
+		const index = /* @__PURE__ */ new Map();
+		const messages = [];
+		const ensure = (id, label) => {
+			const existing = index.get(id);
+			if (existing) {
+				if (label?.trim()) existing.label = label.trim();
+				return;
+			}
+			const participant = {
+				id,
+				label: label?.trim() || id
+			};
+			index.set(id, participant);
+			participants.push(participant);
+		};
+		const declaration = new RegExp(`^participant\\s+(${ID$1})(?:\\s+as\\s+(.+))?$`, "i");
+		const message = new RegExp(`^(${ID$1})\\s*(-->>|->>|-->|->)\\s*(${ID$1})\\s*:\\s*(.*)$`);
+		for (const raw of lines) {
+			const line = raw.trim();
+			if (!line || line.startsWith("%%")) continue;
+			if (/^sequenceDiagram\b/i.test(line)) continue;
+			const declared = line.match(declaration);
+			if (declared) {
+				ensure(declared[1], declared[2]);
+				continue;
+			}
+			const arrow = line.match(message);
+			if (!arrow) continue;
+			const [, from, token, to, text] = arrow;
+			ensure(from);
+			ensure(to);
+			messages.push({
+				from,
+				to,
+				text: text.trim(),
+				dashed: token.startsWith("--")
+			});
+			if (messages.length >= 400) break;
+		}
+		return {
+			participants,
+			messages
+		};
+	}
+	// packages/components/diagram/engines/flowchart.ts
+	var HEADER$1 = /^(?:graph|flowchart)\s+(TD|TB|LR|RL)\b/i;
+	var NODE$1 = /^([A-Za-z0-9_.]+)\s*(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?$/;
+	function parseFlowchart$1(lines) {
+		let direction = "TD";
+		const nodes = /* @__PURE__ */ new Map();
+		const order = [];
+		const edges = [];
+		const ensure = (id, label, shape) => {
+			const existing = nodes.get(id);
+			if (existing) {
+				if (label !== void 0) existing.label = label;
+				if (shape) existing.shape = shape;
+				return;
+			}
+			nodes.set(id, {
+				id,
+				label: label ?? id,
+				shape: shape ?? "rect"
+			});
+			order.push(id);
+		};
+		for (const raw of lines) for (const piece of raw.split(";")) {
+			let line = piece.trim();
+			if (!line || line.startsWith("%%")) continue;
+			const header = line.match(HEADER$1);
+			if (header) {
+				direction = header[1].toUpperCase().startsWith("L") ? "LR" : "TD";
+				line = line.slice(header[0].length).trim();
+				if (!line) continue;
+			}
+			const segments = line.split("-->");
+			let previous = null;
+			for (let index = 0; index < segments.length; index++) {
+				let segment = segments[index].trim();
+				let edgeLabel;
+				if (index > 0) {
+					const piped = segment.match(/^\|([^|]*)\|\s*(.*)$/);
+					if (piped) {
+						edgeLabel = piped[1].trim() || void 0;
+						segment = piped[2].trim();
+					}
+				}
+				const parsed = parseNode$1(segment);
+				if (!parsed) continue;
+				ensure(parsed.id, parsed.label, parsed.shape);
+				if (previous) edges.push({
+					from: previous,
+					to: parsed.id,
+					label: edgeLabel
+				});
+				previous = parsed.id;
+				if (nodes.size >= 400) break;
+			}
+		}
+		return {
+			direction,
+			nodes: order.map((id) => nodes.get(id)),
+			edges
+		};
+	}
+	function parseNode$1(segment) {
+		const match = segment.match(NODE$1);
+		if (!match) return null;
+		const [, id, square, round, diamond] = match;
+		if (square !== void 0) return {
+			id,
+			label: square.trim() || id,
+			shape: "rect"
+		};
+		if (round !== void 0) return {
+			id,
+			label: round.trim() || id,
+			shape: "rounded"
+		};
+		if (diamond !== void 0) return {
+			id,
+			label: diamond.trim() || id,
+			shape: "decision"
+		};
+		return { id };
+	}
+	// packages/components/diagram/engines/gantt.ts
+	var TASK$1 = /^(.+?)\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
+	function parseGantt$1(lines) {
+		let title;
+		const tasks = [];
+		for (const raw of lines) {
+			const line = raw.trim();
+			if (!line || line.startsWith("%%") || /^gantt\b/i.test(line)) continue;
+			const titled = line.match(/^title\s+(.+)$/i);
+			if (titled) {
+				title = titled[1].trim();
+				continue;
+			}
+			if (/^section\s+/i.test(line)) continue;
+			const task = line.match(TASK$1);
+			if (!task) continue;
+			const start = Number(task[2]);
+			const end = Number(task[3]);
+			if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+			tasks.push({
+				name: task[1].trim(),
+				start: Math.min(start, end),
+				end: Math.max(start, end)
+			});
+			if (tasks.length >= 400) break;
+		}
+		const max = Math.max(1, ...tasks.map((task) => task.end));
+		return {
+			title,
+			tasks,
+			max
+		};
+	}
+	// packages/components/diagram/Diagram.engine.ts
+	/**
+	* Diagram engine — AST types, the payload/config contracts, and the parser router.
+	*
+	* This file owns the *language* of the component: what a diagram is once it has been read.
+	* It never touches the DOM, so every parser is a pure `string → AST` function a test can
+	* call without a browser. The renderer router (`./Diagram.ts`) consumes only these shapes,
+	* which keeps parser and renderer swappable per type.
+	*/
+	/** Every supported type, in the order the README documents them. */
+	var DIAGRAM_TYPES$1 = [
+		"file-structure",
+		"sequence",
+		"flowchart",
+		"gantt"
+	];
+	/** Upper bounds so a hostile or accidental megafile cannot freeze the renderer. */
+	var MAX_LINES$1 = 2e3;
+	/** `{ source, type?, caption? }`, a bare string, or an empty document. */
+	function normalizePayload$2(data) {
+		if (typeof data === "string") return { source: data };
+		if (!data || typeof data !== "object") return { source: "" };
+		return {
+			source: typeof data.source === "string" ? data.source : "",
+			type: isDiagramType$1(data.type) ? data.type : void 0,
+			caption: typeof data.caption === "string" && data.caption.trim() ? data.caption.trim() : void 0
+		};
+	}
+	/** Narrowing guard for every place a string may carry a type. */
+	function isDiagramType$1(value) {
+		return typeof value === "string" && DIAGRAM_TYPES$1.includes(value);
+	}
+	/**
+	* The first meaningful line decides the language, the way Mermaid spells it:
+	* `sequenceDiagram`, `graph TD` / `flowchart LR`, `gantt`. Anything else is the
+	* indentation tree, because that syntax has no declaration line at all.
+	*/
+	function detectType$1(source) {
+		const head = (source.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => line.trim()).find((line) => line && !line.startsWith("%%")) ?? "").toLowerCase();
+		if (head.startsWith("sequencediagram")) return "sequence";
+		if (/^(graph|flowchart)\b/.test(head)) return "flowchart";
+		if (head === "gantt" || head.startsWith("gantt ")) return "gantt";
+		return "file-structure";
+	}
+	/** Parse `source` with the parser for `type`. Never throws — invalid input is an empty AST. */
+	function parse$1(source, type) {
+		const lines = source.split(/\r?\n/).slice(0, MAX_LINES$1);
+		try {
+			switch (type) {
+				case "file-structure": return {
+					type,
+					entries: parseFileStructure$1(lines)
+				};
+				case "sequence": return {
+					type,
+					...parseSequence$1(lines)
+				};
+				case "flowchart": return {
+					type,
+					...parseFlowchart$1(lines)
+				};
+				case "gantt": return {
+					type,
+					...parseGantt$1(lines)
+				};
+			}
+		} catch {}
+		return {
+			type: "file-structure",
+			entries: []
+		};
+	}
+	/**
+	* Indentation tree. A line that ends with `/` is a folder, `#` starts a note, and the
+	* indent unit is measured from the file itself (2 or 4 spaces both work, tabs count as 2).
+	*/
+	function parseFileStructure$1(lines) {
+		const rows = [];
+		for (const line of lines) {
+			if (!line.trim()) continue;
+			const expanded = line.replace(/\t/g, "  ");
+			const indent = expanded.length - expanded.trimStart().length;
+			let body = expanded.trim();
+			const hash = body.indexOf("#");
+			let comment;
+			if (hash === 0) continue;
+			if (hash > 0) {
+				comment = body.slice(hash + 1).trim() || void 0;
+				body = body.slice(0, hash).trim();
+			}
+			if (!body) continue;
+			const folder = body.endsWith("/");
+			const name = (folder ? body.slice(0, -1) : body).trim();
+			if (!name) continue;
+			rows.push({
+				indent,
+				name,
+				folder,
+				comment
+			});
+			if (rows.length >= 400) break;
+		}
+		const unit = smallestUnit$1(rows.map((row) => row.indent));
+		const roots = [];
+		const stack = [];
+		for (const row of rows) {
+			const level = unit ? Math.floor(row.indent / unit) : 0;
+			const entry = {
+				name: row.name,
+				folder: row.folder,
+				comment: row.comment,
+				children: []
+			};
+			while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+			const parent = stack[stack.length - 1];
+			(parent ? parent.entry.children : roots).push(entry);
+			stack.push({
+				level,
+				entry
+			});
+		}
+		return roots;
+	}
+	/** The smallest non-zero indent — the width of one level. `0` when nothing is indented. */
+	function smallestUnit$1(indents) {
+		let unit = 0;
+		for (const indent of indents) if (indent > 0 && (unit === 0 || indent < unit)) unit = indent;
+		return unit;
+	}
+	// packages/components/diagram/renderers/dom-tree.ts
+	/** Every tree entry, nested by folder. */
+	function renderDomTree$1(entries, make) {
+		const list = make.html("ul", "diagram-tree");
+		for (const entry of entries) list.appendChild(renderEntry$1(entry, make));
+		return list;
+	}
+	function renderEntry$1(entry, make) {
+		const item = make.html("li", `diagram-tree-item ${entry.folder ? "folder" : "file"}`);
+		const icon = make.html("span", `diagram-tree-icon ${entry.folder ? "folder" : "file"}`);
+		icon.setAttribute("aria-hidden", "true");
+		item.appendChild(icon);
+		const name = make.html("span", "diagram-tree-name");
+		name.appendChild(make.text(entry.name));
+		item.appendChild(name);
+		if (entry.comment) {
+			const note = make.html("span", "diagram-tree-comment");
+			note.appendChild(make.text(entry.comment));
+			item.appendChild(note);
+		}
+		if (entry.folder && entry.children.length) item.appendChild(renderDomTree$1(entry.children, make));
+		return item;
+	}
+	// packages/components/diagram/renderers/svg-sequence.ts
+	var PAD$5 = 40;
+	var COLUMN$1 = 220;
+	var HEADER_H$1 = 30;
+	var ROW$3 = 38;
+	var BOTTOM$1 = 16;
+	var HEADER_W$1 = 132;
+	var markerSeq$3 = 0;
+	function renderSequence$1(ast, make) {
+		const participants = ast.participants.length ? ast.participants : [{
+			id: "?",
+			label: "?"
+		}];
+		const columns = new Map(participants.map((participant, position) => [participant.id, position]));
+		const width = 80 + (participants.length - 1) * COLUMN$1;
+		const top = 70;
+		const firstRow = 108;
+		const height = firstRow + Math.max(ast.messages.length - 1, 0) * ROW$3 + ROW$3 / 2 + BOTTOM$1;
+		const svg = make.svg("svg", {
+			viewBox: `0 0 ${width} ${height}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": "Sequence diagram"
+		});
+		const markerId = `diagram-sequence-arrow-${++markerSeq$3}`;
+		svg.appendChild(arrowMarker$1(make, markerId));
+		const xOf = (id) => {
+			return PAD$5 + (columns.get(id) ?? 0) * COLUMN$1;
+		};
+		for (const participant of participants) {
+			const x = xOf(participant.id);
+			const heading = make.svg("rect", {
+				x: x - HEADER_W$1 / 2,
+				y: PAD$5,
+				width: HEADER_W$1,
+				height: HEADER_H$1,
+				rx: 6,
+				class: "diagram-node"
+			});
+			svg.appendChild(heading);
+			svg.appendChild(label$1(make, x, 59, participant.label, "diagram-text", "middle"));
+			svg.appendChild(make.svg("line", {
+				x1: x,
+				y1: top,
+				x2: x,
+				y2: height - BOTTOM$1,
+				class: "diagram-lifeline"
+			}));
+		}
+		ast.messages.forEach((message, index) => {
+			const y = firstRow + index * ROW$3;
+			svg.appendChild(messageArrow$1(make, message, y, xOf(message.from), xOf(message.to), markerId));
+		});
+		return svg;
+	}
+	function messageArrow$1(make, message, y, x1, x2, markerId) {
+		const group = make.svg("g");
+		if (x1 === x2) {
+			const path = `M ${x1} ${y - 8} h 36 v 18 h -36`;
+			group.appendChild(make.svg("path", {
+				d: path,
+				class: "diagram-edge",
+				"marker-end": `url(#${markerId})`
+			}));
+			group.appendChild(label$1(make, x1 + 44, y - 4, message.text, "diagram-label", "start"));
+			return group;
+		}
+		group.appendChild(make.svg("line", {
+			x1,
+			y1: y,
+			x2,
+			y2: y,
+			class: "diagram-edge",
+			"marker-end": `url(#${markerId})`,
+			...message.dashed ? { "stroke-dasharray": "5 4" } : {}
+		}));
+		group.appendChild(label$1(make, (x1 + x2) / 2, y - 7, message.text, "diagram-label", "middle"));
+		return group;
+	}
+	function label$1(make, x, y, text, className, anchor) {
+		const node = make.svg("text", {
+			x,
+			y,
+			class: className,
+			"text-anchor": anchor
+		});
+		node.appendChild(make.text(text));
+		return node;
+	}
+	function arrowMarker$1(make, id) {
+		const defs = make.svg("defs");
+		const marker = make.svg("marker", {
+			id,
+			viewBox: "0 0 10 10",
+			refX: 9,
+			refY: 5,
+			markerWidth: 8,
+			markerHeight: 8,
+			orient: "auto-start-reverse"
+		});
+		marker.appendChild(make.svg("path", {
+			d: "M 0 0 L 10 5 L 0 10 z",
+			class: "diagram-arrow"
+		}));
+		defs.appendChild(marker);
+		return defs;
+	}
+	// packages/components/diagram/renderers/svg-flowchart.ts
+	var PAD$4 = 24;
+	var GAP_X$1 = 40;
+	var GAP_Y$1 = 62;
+	var WIDTH$1 = 138;
+	var HEIGHT$1 = 48;
+	var DECISION_WIDTH$1 = 116;
+	var DECISION_HEIGHT$1 = 76;
+	var markerSeq$2 = 0;
+	function renderFlowchart$1(ast, make) {
+		const nodes = ast.nodes;
+		const size = (node) => node.shape === "decision" ? {
+			w: DECISION_WIDTH$1,
+			h: DECISION_HEIGHT$1
+		} : {
+			w: WIDTH$1,
+			h: HEIGHT$1
+		};
+		const layers = layerOf$1(nodes, ast.edges);
+		const placed = /* @__PURE__ */ new Map();
+		const horizontal = ast.direction === "LR";
+		const layerCount = layers.length;
+		const layerSpan = (index) => {
+			const member = layers[index];
+			const gap = horizontal ? GAP_Y$1 : GAP_X$1;
+			return {
+				extent: member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap,
+				gap
+			};
+		};
+		const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
+		const step = (horizontal ? DECISION_WIDTH$1 : DECISION_HEIGHT$1) + (horizontal ? 100 : 70);
+		const naturalWidth = horizontal ? 48 + (layerCount - 1) * step + DECISION_WIDTH$1 : trackExtent + 48;
+		const width = Math.max(naturalWidth, 420);
+		const height = horizontal ? trackExtent + 48 : 48 + (layerCount - 1) * 110 + DECISION_HEIGHT$1;
+		layers.forEach((member, layerIndex) => {
+			const span = layerSpan(layerIndex);
+			let cursor = horizontal ? PAD$4 : (width - span.extent) / 2;
+			for (const node of member) {
+				const { w, h } = size(node);
+				const cx = horizontal ? PAD$4 + layerIndex * step + w / 2 : cursor + w / 2;
+				const cy = horizontal ? cursor + h / 2 : PAD$4 + layerIndex * 110 + h / 2;
+				placed.set(node.id, {
+					node,
+					cx,
+					cy,
+					w,
+					h
+				});
+				cursor += (horizontal ? h : w) + span.gap;
+			}
+		});
+		const svg = make.svg("svg", {
+			viewBox: `0 0 ${Math.round(width)} ${Math.round(height)}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": "Flowchart"
+		});
+		const markerId = `diagram-flow-arrow-${++markerSeq$2}`;
+		const defs = make.svg("defs");
+		const marker = make.svg("marker", {
+			id: markerId,
+			viewBox: "0 0 10 10",
+			refX: 9,
+			refY: 5,
+			markerWidth: 8,
+			markerHeight: 8,
+			orient: "auto-start-reverse"
+		});
+		marker.appendChild(make.svg("path", {
+			d: "M 0 0 L 10 5 L 0 10 z",
+			class: "diagram-arrow"
+		}));
+		defs.appendChild(marker);
+		svg.appendChild(defs);
+		for (const edge of ast.edges) {
+			const from = placed.get(edge.from);
+			const to = placed.get(edge.to);
+			if (!from || !to) continue;
+			svg.appendChild(edgePath$1(make, from, to, edge, horizontal, markerId));
+		}
+		for (const item of placed.values()) svg.appendChild(nodeShape$1(make, item));
+		return svg;
+	}
+	/** Longest-path layering; a cycle is broken at the first node that never reaches indegree 0. */
+	function layerOf$1(nodes, edges) {
+		const ids = nodes.map((node) => node.id);
+		const known = new Set(ids);
+		const outgoing = new Map(ids.map((id) => [id, []]));
+		const indegree = new Map(ids.map((id) => [id, 0]));
+		for (const edge of edges) {
+			if (!known.has(edge.from) || !known.has(edge.to) || edge.from === edge.to) continue;
+			outgoing.get(edge.from).push(edge.to);
+			indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
+		}
+		const level = new Map(ids.map((id) => [id, 0]));
+		const queue = ids.filter((id) => (indegree.get(id) ?? 0) === 0);
+		const visited = /* @__PURE__ */ new Set();
+		while (queue.length) {
+			const id = queue.shift();
+			if (visited.has(id)) continue;
+			visited.add(id);
+			for (const next of outgoing.get(id) ?? []) {
+				level.set(next, Math.max(level.get(next) ?? 0, (level.get(id) ?? 0) + 1));
+				indegree.set(next, (indegree.get(next) ?? 1) - 1);
+				if ((indegree.get(next) ?? 0) === 0) queue.push(next);
+			}
+		}
+		let fallback = Math.max(...levels$1(level)) + 1;
+		for (const id of ids) {
+			if (visited.has(id)) continue;
+			level.set(id, fallback);
+			visited.add(id);
+			fallback++;
+		}
+		const rows = [];
+		for (const node of nodes) {
+			const index = level.get(node.id) ?? 0;
+			(rows[index] ?? (rows[index] = [])).push(node);
+		}
+		return rows.filter(Boolean);
+	}
+	function levels$1(level) {
+		return level.size ? [...level.values()] : [0];
+	}
+	function nodeShape$1(make, item) {
+		const { node, cx, cy, w, h } = item;
+		if (node.shape === "decision") {
+			const points = [
+				`${cx},${cy - h / 2}`,
+				`${cx + w / 2},${cy}`,
+				`${cx},${cy + h / 2}`,
+				`${cx - w / 2},${cy}`
+			].join(" ");
+			return withText$1(make, make.svg("polygon", {
+				points,
+				class: "diagram-node"
+			}), node.label, cx, cy);
+		}
+		return withText$1(make, make.svg("rect", {
+			x: cx - w / 2,
+			y: cy - h / 2,
+			width: w,
+			height: h,
+			rx: node.shape === "rounded" ? h / 2 : 6,
+			class: "diagram-node"
+		}), node.label, cx, cy);
+	}
+	function withText$1(make, shape, text, cx, cy) {
+		const group = make.svg("g");
+		group.appendChild(shape);
+		const label = make.svg("text", {
+			x: cx,
+			y: cy + 4,
+			class: "diagram-text",
+			"text-anchor": "middle"
+		});
+		label.appendChild(make.text(text));
+		group.appendChild(label);
+		return group;
+	}
+	function edgePath$1(make, from, to, edge, horizontal, markerId) {
+		const group = make.svg("g");
+		const x1 = horizontal ? from.cx + from.w / 2 : from.cx;
+		const y1 = horizontal ? from.cy : from.cy + from.h / 2;
+		const x2 = horizontal ? to.cx - to.w / 2 : to.cx;
+		const y2 = horizontal ? to.cy : to.cy - to.h / 2;
+		const bend = horizontal ? `C ${x1 + (x2 - x1) / 2} ${y1}, ${x2 - (x2 - x1) / 2} ${y2}, ${x2} ${y2}` : `C ${x1} ${y1 + (y2 - y1) / 2}, ${x2} ${y2 - (y2 - y1) / 2}, ${x2} ${y2}`;
+		group.appendChild(make.svg("path", {
+			d: `M ${x1} ${y1} ${bend}`,
+			class: "diagram-edge",
+			"marker-end": `url(#${markerId})`
+		}));
+		if (edge.label) {
+			const label = make.svg("text", {
+				x: (x1 + x2) / 2,
+				y: (y1 + y2) / 2 - 6,
+				class: "diagram-label",
+				"text-anchor": "middle"
+			});
+			label.appendChild(make.text(edge.label));
+			group.appendChild(label);
+		}
+		return group;
+	}
+	// packages/components/diagram/renderers/svg-gantt.ts
+	var PAD$3 = 20;
+	var CHART_W$1 = 620;
+	var ROW$2 = 30;
+	var AXIS_H$1 = 24;
+	function renderGantt$1(ast, make) {
+		const top = PAD$3 + (ast.title ? 22 : 0) + AXIS_H$1;
+		const height = top + ast.tasks.length * ROW$2 + PAD$3;
+		const svg = make.svg("svg", {
+			viewBox: `0 0 850 ${height}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": ast.title ? `Gantt chart: ${ast.title}` : "Gantt chart"
+		});
+		if (ast.title) {
+			const heading = make.svg("text", {
+				x: PAD$3,
+				y: 24,
+				class: "diagram-text",
+				"text-anchor": "start",
+				"font-weight": "600"
+			});
+			heading.appendChild(make.text(ast.title));
+			svg.appendChild(heading);
+		}
+		const chartLeft = 210;
+		for (let step = 0; step <= 4; step++) {
+			const fraction = step / 4;
+			const x = chartLeft + fraction * CHART_W$1;
+			svg.appendChild(make.svg("line", {
+				x1: x,
+				y1: top - AXIS_H$1 + 6,
+				x2: x,
+				y2: height - PAD$3,
+				class: "diagram-grid"
+			}));
+			if (step % 2 === 0) {
+				const tick = make.svg("text", {
+					x,
+					y: top - AXIS_H$1 + 2,
+					class: "diagram-label",
+					"text-anchor": "middle"
+				});
+				tick.appendChild(make.text(`${Math.round(fraction * ast.max)}`));
+				svg.appendChild(tick);
+			}
+		}
+		ast.tasks.forEach((task, index) => {
+			const y = top + index * ROW$2;
+			const name = make.svg("text", {
+				x: 200,
+				y: y + ROW$2 / 2 + 4,
+				class: "diagram-text",
+				"text-anchor": "end"
+			});
+			name.appendChild(make.text(task.name));
+			svg.appendChild(name);
+			const startX = chartLeft + task.start / ast.max * CHART_W$1;
+			const barWidth = Math.max(2, (task.end - task.start) / ast.max * CHART_W$1);
+			svg.appendChild(make.svg("rect", {
+				x: startX,
+				y: y + 6,
+				width: barWidth,
+				height: 18,
+				rx: 3,
+				class: "diagram-bar"
+			}));
+		});
+		return svg;
+	}
+	// packages/components/diagram/Diagram.ts
+	/**
+	* Diagram — renders a diagram source string as DOM or SVG.
+	*
+	* The parsers (`./Diagram.engine.ts` and `./engines/*`) read text into an AST; this builder
+	* routes each AST to the renderer for its type and is the *only* place that creates DOM or
+	* SVG elements (`html`, `text`, `svg`). Renderers never touch `document`, so every one can
+	* be tested against a stub factory.
+	*
+	* Nothing here is HTML-string based: all user text is written with `textContent` or text
+	* nodes, so a source that contains `<script>` prints it instead of running it.
+	*/
+	/** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
+	var COPIED_MS$4 = 1200;
+	/** Default shape per key. The root is a `figure`, the caption a `figcaption`. */
+	var DEFAULT_SELECTORS$6 = {
+		"@diagram": {
+			tagName: "figure",
+			className: "diagram"
+		},
+		"@diagram>body": {
+			tagName: "div",
+			className: "diagram-drawing"
+		},
+		"@diagram>source": {
+			tagName: "div",
+			className: "code-block diagram-source"
+		},
+		"@diagram>source>panel": {
+			tagName: "pre",
+			className: "paper"
+		},
+		"@diagram>source>code": {
+			tagName: "code",
+			className: "body"
+		},
+		"@diagram>source>actions": {
+			tagName: "div",
+			className: "actions"
+		},
+		"@diagram>source>actions>copy": {
+			tagName: "button",
+			className: "copy",
+			icon: "copy file"
+		},
+		"@diagram>source>actions>save": {
+			tagName: "button",
+			className: "save",
+			icon: "checkmark circle"
+		},
+		"@diagram>caption": {
+			tagName: "figcaption",
+			className: "diagram-caption"
+		}
+	};
+	/** Maps the public `selectors.tag` shape onto the builder's `tagName` vocabulary. */
+	function toSelectors$1(input) {
+		const merged = { ...DEFAULT_SELECTORS$6 };
+		for (const [key, value] of Object.entries(input ?? {})) {
+			const selector = merged[key];
+			if (!selector || !value) continue;
+			const next = { ...selector };
+			if (value.tag) next.tagName = value.tag;
+			if (value.className) next.className = value.className;
+			merged[key] = next;
+		}
+		return merged;
+	}
+	var _make$1 = /* @__PURE__ */ new WeakMap();
+	var _flashing$4 = /* @__PURE__ */ new WeakMap();
+	var _DiagramBuilder_brand$1 = /* @__PURE__ */ new WeakSet();
+	var DiagramBuilder$1 = class extends Builder$1 {
+		constructor(config = {}) {
+			super();
+			_classPrivateMethodInitSpec(this, _DiagramBuilder_brand$1);
+			_defineProperty(this, "builderId", "diagram");
+			_defineProperty(this, "name", "diagram");
+			_defineProperty(this, "stylesheet", "./Diagram.css");
+			_classPrivateFieldInitSpec(this, _make$1, {
+				html: (tag, className) => {
+					const element = document.createElement(tag);
+					if (className) element.className = className;
+					return element;
+				},
+				text: (value) => document.createTextNode(value),
+				svg: (tag, attrs) => {
+					const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+					for (const [name, value] of Object.entries(attrs ?? {})) element.setAttribute(name, String(value));
+					return element;
+				}
+			});
+			_classPrivateFieldInitSpec(this, _flashing$4, /* @__PURE__ */ new WeakSet());
+			const defaultConfig = {
+				themeId: config.themeId ?? "default",
+				namespace: config.namespace ?? null,
+				emit: () => {},
+				selectors: toSelectors$1(config.selectors),
+				type: config.type,
+				copy: true,
+				editable: false,
+				readonly: true
+			};
+			this.config = this.resolveConfig(defaultConfig, config);
+		}
+		/** Parse the source, then render the AST for its type. */
+		prepare(data) {
+			const payload = normalizePayload$2(data);
+			const type = payload.type ?? this.config.type ?? detectType$1(payload.source);
+			const root = this.render("@diagram", { type });
+			if (!root) return this.load("@diagram");
+			root.classList.add(`diagram--${type}`);
+			const holder = this.render("@diagram>body", {});
+			if (holder) {
+				const body = this.renderAst(parse$1(payload.source, type));
+				if (body) holder.appendChild(body);
+				root.appendChild(holder);
+			}
+			if (this.config.editable) _assertClassBrand(_DiagramBuilder_brand$1, this, _mountSource$1).call(this, root, payload.source);
+			if (payload.caption) {
+				const caption = this.render("@diagram>caption", { text: payload.caption });
+				if (caption) root.appendChild(caption);
+			}
+			return this.load("@diagram");
+		}
+		/**
+		* Hydration valve. Only the leaves are written here — the type tag, the source text and
+		* the caption; structure is built in `prepare()`.
+		*/
+		template(typeKey, el, payload) {
+			switch (typeKey) {
+				case "@diagram":
+					el.dataset.diagramType = String(payload?.type ?? "file-structure");
+					break;
+				case "@diagram>source>code":
+					el.textContent = String(payload?.text ?? "");
+					break;
+				case "@diagram>source>actions>copy":
+				case "@diagram>source>actions>save": {
+					const button = el;
+					const action = typeKey.endsWith("copy") ? "copy" : "save";
+					button.type = "button";
+					button.dataset.action = action;
+					button.textContent = "";
+					button.title = action === "copy" ? "Copy source" : "Apply source";
+					const glyph = document.createElement("i");
+					glyph.className = action === "copy" ? "copy file icon" : "checkmark circle icon";
+					glyph.setAttribute("aria-hidden", "true");
+					button.appendChild(glyph);
+					break;
+				}
+				case "@diagram>caption": el.textContent = String(payload?.text ?? "");
+			}
+		}
+		/** Wire the source panel: Copy always, Save only when the source is editable. */
+		initialize(el) {
+			const root = el ?? this.load("@diagram");
+			if (!root) return;
+			root.querySelectorAll("button[data-action]").forEach((button) => {
+				button.addEventListener("click", () => {
+					if (button.dataset.action === "copy") _assertClassBrand(_DiagramBuilder_brand$1, this, _copy$1).call(this, button);
+					if (button.dataset.action === "save") _assertClassBrand(_DiagramBuilder_brand$1, this, _save$1).call(this, button);
+				});
+			});
+		}
+		/** AST → node. An unknown or empty AST renders nothing, never an error. */
+		renderAst(ast) {
+			switch (ast.type) {
+				case "file-structure": return ast.entries.length ? renderDomTree$1(ast.entries, _classPrivateFieldGet2(_make$1, this)) : null;
+				case "sequence": return ast.messages.length || ast.participants.length ? renderSequence$1(ast, _classPrivateFieldGet2(_make$1, this)) : null;
+				case "flowchart": return ast.nodes.length ? renderFlowchart$1(ast, _classPrivateFieldGet2(_make$1, this)) : null;
+				case "gantt": return ast.tasks.length ? renderGantt$1(ast, _classPrivateFieldGet2(_make$1, this)) : null;
+				default: return null;
+			}
+		}
+	};
+	/** The source panel under the drawing: display-only unless `readonly` is `false`. */
+	function _mountSource$1(root, source) {
+		const wrapper = this.render("@diagram>source", {});
+		const panel = this.render("@diagram>source>panel", {});
+		const code = this.render("@diagram>source>code", { text: source });
+		if (!wrapper || !panel || !code) return;
+		code.contentEditable = this.config.readonly ? "false" : "true";
+		if (!this.config.readonly) code.classList.add("editable");
+		panel.appendChild(code);
+		const actions = this.render("@diagram>source>actions", {});
+		if (actions) {
+			if (this.config.copy) {
+				const copy = this.render("@diagram>source>actions>copy", {});
+				if (copy) actions.appendChild(copy);
+			}
+			if (!this.config.readonly) {
+				const save = this.render("@diagram>source>actions>save", {});
+				if (save) actions.appendChild(save);
+			}
+			if (actions.childElementCount) panel.appendChild(actions);
+		}
+		wrapper.appendChild(panel);
+		root.appendChild(wrapper);
+	}
+	/** Copy the raw source — what the reader needs to reproduce the diagram. */
+	function _copy$1(button) {
+		const value = button.closest("figure.diagram")?.querySelector(".diagram-source code")?.textContent ?? "";
+		navigator.clipboard?.writeText(value).then(() => _assertClassBrand(_DiagramBuilder_brand$1, this, _flash$4).call(this, button)).catch(() => void 0);
+	}
+	/**
+	* Committed source → parse → render. The drawing is replaced in place, the panel stays,
+	* and the root's type class follows the detected language.
+	*/
+	function _save$1(button) {
+		const figure = button.closest("figure.diagram");
+		if (!figure) return;
+		const source = figure.querySelector(".diagram-source code")?.textContent ?? "";
+		const body = figure.querySelector(".diagram-drawing");
+		const type = this.config.type ?? detectType$1(source);
+		const node = this.renderAst(parse$1(source, type));
+		if (body) {
+			body.replaceChildren();
+			if (node) body.appendChild(node);
+		}
+		for (const candidate of DIAGRAM_TYPES$1) figure.classList.remove(`diagram--${candidate}`);
+		figure.classList.add(`diagram--${type}`);
+		figure.dataset.diagramType = type;
+	}
+	/** A short "copied" confirmation on the glyph, same shape as the markdown Copy button. */
+	function _flash$4(button) {
+		if (_classPrivateFieldGet2(_flashing$4, this).has(button)) return;
+		const glyph = button.querySelector("i");
+		if (!glyph) return;
+		const original = glyph.className;
+		_classPrivateFieldGet2(_flashing$4, this).add(button);
+		glyph.className = "checkmark icon";
+		window.setTimeout(() => {
+			glyph.className = original;
+			_classPrivateFieldGet2(_flashing$4, this).delete(button);
+		}, COPIED_MS$4);
+	}
+	_defineProperty(DiagramBuilder$1, "contract", {
+		schema: {
+			t: "union",
+			of: [{
+				t: "record",
+				open: true,
+				of: { source: {
+					t: "string",
+					req: true
+				} }
+			}, { t: "string" }]
+		},
+		example: { source: "src/\n  Diagram.ts\n  Diagram.css" }
+	});
+	// packages/components/diagram/index.ts
+	var diagram_exports = /* @__PURE__ */ __exportAll({ DiagramBuilder: () => DiagramBuilder$1 });
 	// packages/modules/event-emitter/EventEmitter.ts
 	/**
 	* Small synchronous event bus.
@@ -12996,6 +13930,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	// packages/components/input/dist/InputControls/InputControls.js
 	/** Every control a set may act on, in document order. */
 	var CONTROL_SELECTOR$1 = "input, select, textarea";
+	/** How long a Copy button wears a checkmark before its declared icon returns, in ms. */
+	var COPIED_MS$3 = 1200;
 	/** Types `readOnly` does not apply to — those lock through `disabled` instead. */
 	var READONLY_TYPES$1 = /* @__PURE__ */ new Set([
 		"text",
@@ -13021,6 +13957,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	]);
 	var _editableState$1 = /* @__PURE__ */ new WeakMap();
 	var _searchBound$1 = /* @__PURE__ */ new WeakMap();
+	var _flashing$3 = /* @__PURE__ */ new WeakMap();
 	var _InputControlsBuilder_brand$1 = /* @__PURE__ */ new WeakSet();
 	var InputControlsBuilder$1 = class extends Builder$1 {
 		constructor(config) {
@@ -13036,6 +13973,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			);
 			_classPrivateFieldInitSpec(this, _editableState$1, /* @__PURE__ */ new WeakMap());
 			_classPrivateFieldInitSpec(this, _searchBound$1, /* @__PURE__ */ new WeakSet());
+			_classPrivateFieldInitSpec(this, _flashing$3, /* @__PURE__ */ new WeakSet());
 			const defaultConfig = {
 				themeId: "default",
 				namespace: null,
@@ -13178,7 +14116,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				switch (action.type) {
 					case "copy": {
 						const copied = elements.length === 1 ? context.value ?? "" : context.values ?? {};
-						await this.copy(copied);
+						if (await this.copy(copied)) _assertClassBrand(_InputControlsBuilder_brand$1, this, _flash$3).call(this, button);
 						context.result = copied;
 						break;
 					}
@@ -13250,8 +14188,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			try {
 				const text = typeof payload === "string" ? payload : JSON.stringify(payload);
 				await navigator.clipboard.writeText(text);
+				return true;
 			} catch (err) {
 				console.error("[input] clipboard write failed:", err);
+				return false;
 			}
 		}
 		/**
@@ -13488,6 +14428,28 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		if (save) save.replaceWith(rebuilt);
 		else controls.appendChild(rebuilt);
 		this.bindButton(rebuilt, controls, actions);
+	}
+	/**
+	* A click that landed: the glyph becomes a checkmark and a labelled button says "Copied"
+	* for a moment, then both return to their own declaration. Only the glyph and the label
+	* text are touched — the button keeps its identity, and a second click while flashing is
+	* ignored rather than capturing the feedback as the "original".
+	*/
+	function _flash$3(button) {
+		if (_classPrivateFieldGet2(_flashing$3, this).has(button)) return;
+		const glyph = button.querySelector("i");
+		const text = Array.from(button.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+		if (!glyph && !text) return;
+		const glyphClass = glyph?.className ?? null;
+		const label = text?.textContent ?? null;
+		_classPrivateFieldGet2(_flashing$3, this).add(button);
+		if (glyph) glyph.className = "icon checkmark";
+		if (text) text.textContent = "Copied";
+		window.setTimeout(() => {
+			if (glyph && glyphClass !== null) glyph.className = glyphClass;
+			if (text && label !== null) text.textContent = label;
+			_classPrivateFieldGet2(_flashing$3, this).delete(button);
+		}, COPIED_MS$3);
 	}
 	/**
 	* Applies the edit policy for a scope.
@@ -16261,7 +17223,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	*
 	* A child that declares no `wide` (`--span` was never stamped) takes an equal slice of the
 	* line: what is left, split over the slots still open on it. Three fields under
-	* `column: 3` become 34/33/33; the fourth no longer fits and takes the whole next line.
+	* `column: 3` become 34/33/33; the fourth no longer fits and opens the next line at the same
+	* slice (a `column: 4` row wraps to 25-wide cells, not one full-width cell per leftover).
 	*
 	* @param container - Row or column group.
 	* @param columns - Line cap; `0` means "no cap, one line".
@@ -16294,13 +17257,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				continue;
 			}
 			const stated = Number(child.style.getPropertyValue("--span")) || 0;
-			let wide = stated || slot();
-			if (count >= cap || used > 0 && used + wide > 100) {
+			const spans = () => stated || slot();
+			if (count >= cap || used > 0 && used + spans() > 100) {
 				line += 1;
 				count = 0;
 				used = 0;
-				wide = stated || 100;
 			}
+			const wide = spans();
 			applyRowSpan$1(child, wide);
 			child.style.gridRow = String(line);
 			child.style.gridColumn = `${used + 1} / span ${wide}`;
@@ -17047,8 +18010,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* Listener submit/klik + orkestrasi hook kolaborator (mount, beforeSubmit).
 		*/
 		attachFormListener(form) {
-			const toggleLoadingState = (success) => {
+			const ANSWER_TIMEOUT = 3e4;
+			let answerTimer = null;
+			const stopLoading = () => {
+				if (answerTimer !== null) {
+					clearTimeout(answerTimer);
+					answerTimer = null;
+				}
 				form.classList.remove("loading");
+			};
+			const armAnswerTimer = () => {
+				if (answerTimer !== null) clearTimeout(answerTimer);
+				answerTimer = setTimeout(() => {
+					answerTimer = null;
+					form.classList.remove("loading");
+					console.warn(`[FormBuilder] no \`complete()\` was called within ${ANSWER_TIMEOUT} ms — the \`.loading\` class is released anyway. Call \`detail.complete(...)\` from the \`formSubmit\` listener so the spinner ends when the request does.`);
+				}, ANSWER_TIMEOUT);
+			};
+			const toggleLoadingState = (success) => {
+				stopLoading();
 				form.querySelectorAll(".field").forEach((f) => f.classList.remove("error"));
 				if (!success) form.querySelectorAll(".field").forEach((f) => f.classList.add("error"));
 			};
@@ -17069,27 +18049,36 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					return;
 				}
 				form.classList.add("loading");
+				armAnswerTimer();
 				const data = collectFormValues$1(form, { excludeEmpty: this.config.excludeEmpty });
-				for (const feature of _classPrivateFieldGet2(_features$1, this)) await feature.beforeSubmit?.(data);
-				if (this.config.resetOnSubmit) _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form);
-				if (typeof this.config.onSubmit === "function") try {
-					this.config.onSubmit(data);
-				} catch (error) {
-					console.error("[FormBuilder] onSubmit failed:", error);
-				}
-				form.dispatchEvent(new CustomEvent("formSubmit", {
-					bubbles: true,
-					detail: {
-						formId: form.id,
-						data,
-						complete: (success, messageConfig, resetForm) => {
-							toggleLoadingState(success);
-							this._notify(form, success, messageConfig);
-							if (resetForm || this.config.resetOnComplete) _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form);
-						},
-						reset: () => _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form)
+				try {
+					for (const feature of _classPrivateFieldGet2(_features$1, this)) await feature.beforeSubmit?.(data);
+					if (this.config.resetOnSubmit) _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form);
+					if (typeof this.config.onSubmit === "function") try {
+						this.config.onSubmit(data);
+					} catch (error) {
+						console.error("[FormBuilder] onSubmit failed:", error);
 					}
-				}));
+					form.dispatchEvent(new CustomEvent("formSubmit", {
+						bubbles: true,
+						detail: {
+							formId: form.id,
+							data,
+							complete: (success, messageConfig, resetForm) => {
+								toggleLoadingState(success);
+								try {
+									this._notify(form, success, messageConfig);
+								} finally {
+									if (resetForm || this.config.resetOnComplete) _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form);
+								}
+							},
+							reset: () => _assertClassBrand(_FormBuilder_brand$1, this, _resetForm$1).call(this, form)
+						}
+					}));
+				} catch (error) {
+					console.error("[FormBuilder] submit pipeline failed:", error);
+					stopLoading();
+				}
 			});
 			form.addEventListener("click", (event) => {
 				const button = event.target?.closest?.("button[type=submit], input[type=submit]");
@@ -18676,7 +19665,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		resolveStyle: () => resolveStyle$1
 	});
 	// packages/components/header/Header.kit.ts
-	var DEFAULT_SELECTORS$4 = {
+	var DEFAULT_SELECTORS$5 = {
 		"@header": {
 			tagName: "header",
 			className: "header"
@@ -18796,9 +19785,9 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				namespace: null,
 				emit: () => {},
 				selectors: {
-					...DEFAULT_SELECTORS$4,
+					...DEFAULT_SELECTORS$5,
 					"@header>title": {
-						...DEFAULT_SELECTORS$4["@header>title"],
+						...DEFAULT_SELECTORS$5["@header>title"],
 						tagName: headingFor(config.size)
 					}
 				},
@@ -21624,7 +22613,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	*
 	* A child that declares no `wide` (`--span` was never stamped) takes an equal slice of the
 	* line: what is left, split over the slots still open on it. Three fields under
-	* `column: 3` become 34/33/33; the fourth no longer fits and takes the whole next line.
+	* `column: 3` become 34/33/33; the fourth no longer fits and opens the next line at the same
+	* slice (a `column: 4` row wraps to 25-wide cells, not one full-width cell per leftover).
 	*
 	* @param container - Row or column group.
 	* @param columns - Line cap; `0` means "no cap, one line".
@@ -21657,13 +22647,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				continue;
 			}
 			const stated = Number(child.style.getPropertyValue("--span")) || 0;
-			let wide = stated || slot();
-			if (count >= cap || used > 0 && used + wide > 100) {
+			const spans = () => stated || slot();
+			if (count >= cap || used > 0 && used + spans() > 100) {
 				line += 1;
 				count = 0;
 				used = 0;
-				wide = stated || 100;
 			}
+			const wide = spans();
 			applyRowSpan(child, wide);
 			child.style.gridRow = String(line);
 			child.style.gridColumn = `${used + 1} / span ${wide}`;
@@ -22438,8 +23428,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* Listener submit/klik + orkestrasi hook kolaborator (mount, beforeSubmit).
 		*/
 		attachFormListener(form) {
-			const toggleLoadingState = (success) => {
+			const ANSWER_TIMEOUT = 3e4;
+			let answerTimer = null;
+			const stopLoading = () => {
+				if (answerTimer !== null) {
+					clearTimeout(answerTimer);
+					answerTimer = null;
+				}
 				form.classList.remove("loading");
+			};
+			const armAnswerTimer = () => {
+				if (answerTimer !== null) clearTimeout(answerTimer);
+				answerTimer = setTimeout(() => {
+					answerTimer = null;
+					form.classList.remove("loading");
+					console.warn(`[FormBuilder] no \`complete()\` was called within ${ANSWER_TIMEOUT} ms — the \`.loading\` class is released anyway. Call \`detail.complete(...)\` from the \`formSubmit\` listener so the spinner ends when the request does.`);
+				}, ANSWER_TIMEOUT);
+			};
+			const toggleLoadingState = (success) => {
+				stopLoading();
 				form.querySelectorAll(".field").forEach((f) => f.classList.remove("error"));
 				if (!success) form.querySelectorAll(".field").forEach((f) => f.classList.add("error"));
 			};
@@ -22460,27 +23467,36 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					return;
 				}
 				form.classList.add("loading");
+				armAnswerTimer();
 				const data = collectFormValues$1(form, { excludeEmpty: this.config.excludeEmpty });
-				for (const feature of _classPrivateFieldGet2(_features, this)) await feature.beforeSubmit?.(data);
-				if (this.config.resetOnSubmit) _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form);
-				if (typeof this.config.onSubmit === "function") try {
-					this.config.onSubmit(data);
-				} catch (error) {
-					console.error("[FormBuilder] onSubmit failed:", error);
-				}
-				form.dispatchEvent(new CustomEvent("formSubmit", {
-					bubbles: true,
-					detail: {
-						formId: form.id,
-						data,
-						complete: (success, messageConfig, resetForm) => {
-							toggleLoadingState(success);
-							this._notify(form, success, messageConfig);
-							if (resetForm || this.config.resetOnComplete) _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form);
-						},
-						reset: () => _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form)
+				try {
+					for (const feature of _classPrivateFieldGet2(_features, this)) await feature.beforeSubmit?.(data);
+					if (this.config.resetOnSubmit) _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form);
+					if (typeof this.config.onSubmit === "function") try {
+						this.config.onSubmit(data);
+					} catch (error) {
+						console.error("[FormBuilder] onSubmit failed:", error);
 					}
-				}));
+					form.dispatchEvent(new CustomEvent("formSubmit", {
+						bubbles: true,
+						detail: {
+							formId: form.id,
+							data,
+							complete: (success, messageConfig, resetForm) => {
+								toggleLoadingState(success);
+								try {
+									this._notify(form, success, messageConfig);
+								} finally {
+									if (resetForm || this.config.resetOnComplete) _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form);
+								}
+							},
+							reset: () => _assertClassBrand(_FormBuilder_brand, this, _resetForm).call(this, form)
+						}
+					}));
+				} catch (error) {
+					console.error("[FormBuilder] submit pipeline failed:", error);
+					stopLoading();
+				}
 			});
 			form.addEventListener("click", (event) => {
 				const button = event.target?.closest?.("button[type=submit], input[type=submit]");
@@ -26303,6 +27319,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	// packages/components/input/InputControls/InputControls.ts
 	/** Every control a set may act on, in document order. */
 	var CONTROL_SELECTOR = "input, select, textarea";
+	/** How long a Copy button wears a checkmark before its declared icon returns, in ms. */
+	var COPIED_MS$2 = 1200;
 	/** Types `readOnly` does not apply to — those lock through `disabled` instead. */
 	var READONLY_TYPES = /* @__PURE__ */ new Set([
 		"text",
@@ -26328,6 +27346,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	]);
 	var _editableState = /* @__PURE__ */ new WeakMap();
 	var _searchBound = /* @__PURE__ */ new WeakMap();
+	var _flashing$2 = /* @__PURE__ */ new WeakMap();
 	var _InputControlsBuilder_brand = /* @__PURE__ */ new WeakSet();
 	var InputControlsBuilder = class extends Builder$1 {
 		constructor(config) {
@@ -26343,6 +27362,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			);
 			_classPrivateFieldInitSpec(this, _editableState, /* @__PURE__ */ new WeakMap());
 			_classPrivateFieldInitSpec(this, _searchBound, /* @__PURE__ */ new WeakSet());
+			_classPrivateFieldInitSpec(this, _flashing$2, /* @__PURE__ */ new WeakSet());
 			const defaultConfig = {
 				themeId: "default",
 				namespace: null,
@@ -26485,7 +27505,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				switch (action.type) {
 					case "copy": {
 						const copied = elements.length === 1 ? context.value ?? "" : context.values ?? {};
-						await this.copy(copied);
+						if (await this.copy(copied)) _assertClassBrand(_InputControlsBuilder_brand, this, _flash$2).call(this, button);
 						context.result = copied;
 						break;
 					}
@@ -26557,8 +27577,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			try {
 				const text = typeof payload === "string" ? payload : JSON.stringify(payload);
 				await navigator.clipboard.writeText(text);
+				return true;
 			} catch (err) {
 				console.error("[input] clipboard write failed:", err);
+				return false;
 			}
 		}
 		/**
@@ -26795,6 +27817,28 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		if (save) save.replaceWith(rebuilt);
 		else controls.appendChild(rebuilt);
 		this.bindButton(rebuilt, controls, actions);
+	}
+	/**
+	* A click that landed: the glyph becomes a checkmark and a labelled button says "Copied"
+	* for a moment, then both return to their own declaration. Only the glyph and the label
+	* text are touched — the button keeps its identity, and a second click while flashing is
+	* ignored rather than capturing the feedback as the "original".
+	*/
+	function _flash$2(button) {
+		if (_classPrivateFieldGet2(_flashing$2, this).has(button)) return;
+		const glyph = button.querySelector("i");
+		const text = Array.from(button.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+		if (!glyph && !text) return;
+		const glyphClass = glyph?.className ?? null;
+		const label = text?.textContent ?? null;
+		_classPrivateFieldGet2(_flashing$2, this).add(button);
+		if (glyph) glyph.className = "icon checkmark";
+		if (text) text.textContent = "Copied";
+		window.setTimeout(() => {
+			if (glyph && glyphClass !== null) glyph.className = glyphClass;
+			if (text && label !== null) text.textContent = label;
+			_classPrivateFieldGet2(_flashing$2, this).delete(button);
+		}, COPIED_MS$2);
 	}
 	/**
 	* Applies the edit policy for a scope.
@@ -28972,6 +30016,933 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	];
 	/** Ids of the definitions above, so a test can pin the two shapes together. */
 	var INPUT_MODULE_DEFINITION_IDS = INPUT_MODULE_DEFINITIONS.map((definition) => String(definition.id));
+	// packages/components/diagram/dist/engines/sequence.js
+	var ID = "[A-Za-z0-9_.]+";
+	function parseSequence(lines) {
+		const participants = [];
+		const index = /* @__PURE__ */ new Map();
+		const messages = [];
+		const ensure = (id, label) => {
+			const existing = index.get(id);
+			if (existing) {
+				if (label?.trim()) existing.label = label.trim();
+				return;
+			}
+			const participant = {
+				id,
+				label: label?.trim() || id
+			};
+			index.set(id, participant);
+			participants.push(participant);
+		};
+		const declaration = new RegExp(`^participant\\s+(${ID})(?:\\s+as\\s+(.+))?$`, "i");
+		const message = new RegExp(`^(${ID})\\s*(-->>|->>|-->|->)\\s*(${ID})\\s*:\\s*(.*)$`);
+		for (const raw of lines) {
+			const line = raw.trim();
+			if (!line || line.startsWith("%%")) continue;
+			if (/^sequenceDiagram\b/i.test(line)) continue;
+			const declared = line.match(declaration);
+			if (declared) {
+				ensure(declared[1], declared[2]);
+				continue;
+			}
+			const arrow = line.match(message);
+			if (!arrow) continue;
+			const [, from, token, to, text] = arrow;
+			ensure(from);
+			ensure(to);
+			messages.push({
+				from,
+				to,
+				text: text.trim(),
+				dashed: token.startsWith("--")
+			});
+			if (messages.length >= 400) break;
+		}
+		return {
+			participants,
+			messages
+		};
+	}
+	// packages/components/diagram/dist/engines/flowchart.js
+	var HEADER = /^(?:graph|flowchart)\s+(TD|TB|LR|RL)\b/i;
+	var NODE = /^([A-Za-z0-9_.]+)\s*(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?$/;
+	function parseFlowchart(lines) {
+		let direction = "TD";
+		const nodes = /* @__PURE__ */ new Map();
+		const order = [];
+		const edges = [];
+		const ensure = (id, label, shape) => {
+			const existing = nodes.get(id);
+			if (existing) {
+				if (label !== void 0) existing.label = label;
+				if (shape) existing.shape = shape;
+				return;
+			}
+			nodes.set(id, {
+				id,
+				label: label ?? id,
+				shape: shape ?? "rect"
+			});
+			order.push(id);
+		};
+		for (const raw of lines) for (const piece of raw.split(";")) {
+			let line = piece.trim();
+			if (!line || line.startsWith("%%")) continue;
+			const header = line.match(HEADER);
+			if (header) {
+				direction = header[1].toUpperCase().startsWith("L") ? "LR" : "TD";
+				line = line.slice(header[0].length).trim();
+				if (!line) continue;
+			}
+			const segments = line.split("-->");
+			let previous = null;
+			for (let index = 0; index < segments.length; index++) {
+				let segment = segments[index].trim();
+				let edgeLabel;
+				if (index > 0) {
+					const piped = segment.match(/^\|([^|]*)\|\s*(.*)$/);
+					if (piped) {
+						edgeLabel = piped[1].trim() || void 0;
+						segment = piped[2].trim();
+					}
+				}
+				const parsed = parseNode(segment);
+				if (!parsed) continue;
+				ensure(parsed.id, parsed.label, parsed.shape);
+				if (previous) edges.push({
+					from: previous,
+					to: parsed.id,
+					label: edgeLabel
+				});
+				previous = parsed.id;
+				if (nodes.size >= 400) break;
+			}
+		}
+		return {
+			direction,
+			nodes: order.map((id) => nodes.get(id)),
+			edges
+		};
+	}
+	function parseNode(segment) {
+		const match = segment.match(NODE);
+		if (!match) return null;
+		const [, id, square, round, diamond] = match;
+		if (square !== void 0) return {
+			id,
+			label: square.trim() || id,
+			shape: "rect"
+		};
+		if (round !== void 0) return {
+			id,
+			label: round.trim() || id,
+			shape: "rounded"
+		};
+		if (diamond !== void 0) return {
+			id,
+			label: diamond.trim() || id,
+			shape: "decision"
+		};
+		return { id };
+	}
+	// packages/components/diagram/dist/engines/gantt.js
+	var TASK = /^(.+?)\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
+	function parseGantt(lines) {
+		let title;
+		const tasks = [];
+		for (const raw of lines) {
+			const line = raw.trim();
+			if (!line || line.startsWith("%%") || /^gantt\b/i.test(line)) continue;
+			const titled = line.match(/^title\s+(.+)$/i);
+			if (titled) {
+				title = titled[1].trim();
+				continue;
+			}
+			if (/^section\s+/i.test(line)) continue;
+			const task = line.match(TASK);
+			if (!task) continue;
+			const start = Number(task[2]);
+			const end = Number(task[3]);
+			if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+			tasks.push({
+				name: task[1].trim(),
+				start: Math.min(start, end),
+				end: Math.max(start, end)
+			});
+			if (tasks.length >= 400) break;
+		}
+		const max = Math.max(1, ...tasks.map((task) => task.end));
+		return {
+			title,
+			tasks,
+			max
+		};
+	}
+	// packages/components/diagram/dist/Diagram.engine.js
+	/**
+	* Diagram engine — AST types, the payload/config contracts, and the parser router.
+	*
+	* This file owns the *language* of the component: what a diagram is once it has been read.
+	* It never touches the DOM, so every parser is a pure `string → AST` function a test can
+	* call without a browser. The renderer router (`./Diagram.ts`) consumes only these shapes,
+	* which keeps parser and renderer swappable per type.
+	*/
+	/** Every supported type, in the order the README documents them. */
+	var DIAGRAM_TYPES = [
+		"file-structure",
+		"sequence",
+		"flowchart",
+		"gantt"
+	];
+	/** Upper bounds so a hostile or accidental megafile cannot freeze the renderer. */
+	var MAX_LINES = 2e3;
+	/** `{ source, type?, caption? }`, a bare string, or an empty document. */
+	function normalizePayload$1(data) {
+		if (typeof data === "string") return { source: data };
+		if (!data || typeof data !== "object") return { source: "" };
+		return {
+			source: typeof data.source === "string" ? data.source : "",
+			type: isDiagramType(data.type) ? data.type : void 0,
+			caption: typeof data.caption === "string" && data.caption.trim() ? data.caption.trim() : void 0
+		};
+	}
+	/** Narrowing guard for every place a string may carry a type. */
+	function isDiagramType(value) {
+		return typeof value === "string" && DIAGRAM_TYPES.includes(value);
+	}
+	/**
+	* The first meaningful line decides the language, the way Mermaid spells it:
+	* `sequenceDiagram`, `graph TD` / `flowchart LR`, `gantt`. Anything else is the
+	* indentation tree, because that syntax has no declaration line at all.
+	*/
+	function detectType(source) {
+		const head = (source.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => line.trim()).find((line) => line && !line.startsWith("%%")) ?? "").toLowerCase();
+		if (head.startsWith("sequencediagram")) return "sequence";
+		if (/^(graph|flowchart)\b/.test(head)) return "flowchart";
+		if (head === "gantt" || head.startsWith("gantt ")) return "gantt";
+		return "file-structure";
+	}
+	/** Parse `source` with the parser for `type`. Never throws — invalid input is an empty AST. */
+	function parse(source, type) {
+		const lines = source.split(/\r?\n/).slice(0, MAX_LINES);
+		try {
+			switch (type) {
+				case "file-structure": return {
+					type,
+					entries: parseFileStructure(lines)
+				};
+				case "sequence": return {
+					type,
+					...parseSequence(lines)
+				};
+				case "flowchart": return {
+					type,
+					...parseFlowchart(lines)
+				};
+				case "gantt": return {
+					type,
+					...parseGantt(lines)
+				};
+			}
+		} catch {}
+		return {
+			type: "file-structure",
+			entries: []
+		};
+	}
+	/**
+	* Indentation tree. A line that ends with `/` is a folder, `#` starts a note, and the
+	* indent unit is measured from the file itself (2 or 4 spaces both work, tabs count as 2).
+	*/
+	function parseFileStructure(lines) {
+		const rows = [];
+		for (const line of lines) {
+			if (!line.trim()) continue;
+			const expanded = line.replace(/\t/g, "  ");
+			const indent = expanded.length - expanded.trimStart().length;
+			let body = expanded.trim();
+			const hash = body.indexOf("#");
+			let comment;
+			if (hash === 0) continue;
+			if (hash > 0) {
+				comment = body.slice(hash + 1).trim() || void 0;
+				body = body.slice(0, hash).trim();
+			}
+			if (!body) continue;
+			const folder = body.endsWith("/");
+			const name = (folder ? body.slice(0, -1) : body).trim();
+			if (!name) continue;
+			rows.push({
+				indent,
+				name,
+				folder,
+				comment
+			});
+			if (rows.length >= 400) break;
+		}
+		const unit = smallestUnit(rows.map((row) => row.indent));
+		const roots = [];
+		const stack = [];
+		for (const row of rows) {
+			const level = unit ? Math.floor(row.indent / unit) : 0;
+			const entry = {
+				name: row.name,
+				folder: row.folder,
+				comment: row.comment,
+				children: []
+			};
+			while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+			const parent = stack[stack.length - 1];
+			(parent ? parent.entry.children : roots).push(entry);
+			stack.push({
+				level,
+				entry
+			});
+		}
+		return roots;
+	}
+	/** The smallest non-zero indent — the width of one level. `0` when nothing is indented. */
+	function smallestUnit(indents) {
+		let unit = 0;
+		for (const indent of indents) if (indent > 0 && (unit === 0 || indent < unit)) unit = indent;
+		return unit;
+	}
+	// packages/components/diagram/dist/renderers/dom-tree.js
+	/** Every tree entry, nested by folder. */
+	function renderDomTree(entries, make) {
+		const list = make.html("ul", "diagram-tree");
+		for (const entry of entries) list.appendChild(renderEntry(entry, make));
+		return list;
+	}
+	function renderEntry(entry, make) {
+		const item = make.html("li", `diagram-tree-item ${entry.folder ? "folder" : "file"}`);
+		const icon = make.html("span", `diagram-tree-icon ${entry.folder ? "folder" : "file"}`);
+		icon.setAttribute("aria-hidden", "true");
+		item.appendChild(icon);
+		const name = make.html("span", "diagram-tree-name");
+		name.appendChild(make.text(entry.name));
+		item.appendChild(name);
+		if (entry.comment) {
+			const note = make.html("span", "diagram-tree-comment");
+			note.appendChild(make.text(entry.comment));
+			item.appendChild(note);
+		}
+		if (entry.folder && entry.children.length) item.appendChild(renderDomTree(entry.children, make));
+		return item;
+	}
+	// packages/components/diagram/dist/renderers/svg-sequence.js
+	var PAD$2 = 40;
+	var COLUMN = 220;
+	var HEADER_H = 30;
+	var ROW$1 = 38;
+	var BOTTOM = 16;
+	var HEADER_W = 132;
+	var markerSeq$1 = 0;
+	function renderSequence(ast, make) {
+		const participants = ast.participants.length ? ast.participants : [{
+			id: "?",
+			label: "?"
+		}];
+		const columns = new Map(participants.map((participant, position) => [participant.id, position]));
+		const width = 80 + (participants.length - 1) * COLUMN;
+		const top = 70;
+		const firstRow = 108;
+		const height = firstRow + Math.max(ast.messages.length - 1, 0) * ROW$1 + ROW$1 / 2 + BOTTOM;
+		const svg = make.svg("svg", {
+			viewBox: `0 0 ${width} ${height}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": "Sequence diagram"
+		});
+		const markerId = `diagram-sequence-arrow-${++markerSeq$1}`;
+		svg.appendChild(arrowMarker(make, markerId));
+		const xOf = (id) => {
+			return PAD$2 + (columns.get(id) ?? 0) * COLUMN;
+		};
+		for (const participant of participants) {
+			const x = xOf(participant.id);
+			const heading = make.svg("rect", {
+				x: x - HEADER_W / 2,
+				y: PAD$2,
+				width: HEADER_W,
+				height: HEADER_H,
+				rx: 6,
+				class: "diagram-node"
+			});
+			svg.appendChild(heading);
+			svg.appendChild(label(make, x, 59, participant.label, "diagram-text", "middle"));
+			svg.appendChild(make.svg("line", {
+				x1: x,
+				y1: top,
+				x2: x,
+				y2: height - BOTTOM,
+				class: "diagram-lifeline"
+			}));
+		}
+		ast.messages.forEach((message, index) => {
+			const y = firstRow + index * ROW$1;
+			svg.appendChild(messageArrow(make, message, y, xOf(message.from), xOf(message.to), markerId));
+		});
+		return svg;
+	}
+	function messageArrow(make, message, y, x1, x2, markerId) {
+		const group = make.svg("g");
+		if (x1 === x2) {
+			const path = `M ${x1} ${y - 8} h 36 v 18 h -36`;
+			group.appendChild(make.svg("path", {
+				d: path,
+				class: "diagram-edge",
+				"marker-end": `url(#${markerId})`
+			}));
+			group.appendChild(label(make, x1 + 44, y - 4, message.text, "diagram-label", "start"));
+			return group;
+		}
+		group.appendChild(make.svg("line", {
+			x1,
+			y1: y,
+			x2,
+			y2: y,
+			class: "diagram-edge",
+			"marker-end": `url(#${markerId})`,
+			...message.dashed ? { "stroke-dasharray": "5 4" } : {}
+		}));
+		group.appendChild(label(make, (x1 + x2) / 2, y - 7, message.text, "diagram-label", "middle"));
+		return group;
+	}
+	function label(make, x, y, text, className, anchor) {
+		const node = make.svg("text", {
+			x,
+			y,
+			class: className,
+			"text-anchor": anchor
+		});
+		node.appendChild(make.text(text));
+		return node;
+	}
+	function arrowMarker(make, id) {
+		const defs = make.svg("defs");
+		const marker = make.svg("marker", {
+			id,
+			viewBox: "0 0 10 10",
+			refX: 9,
+			refY: 5,
+			markerWidth: 8,
+			markerHeight: 8,
+			orient: "auto-start-reverse"
+		});
+		marker.appendChild(make.svg("path", {
+			d: "M 0 0 L 10 5 L 0 10 z",
+			class: "diagram-arrow"
+		}));
+		defs.appendChild(marker);
+		return defs;
+	}
+	// packages/components/diagram/dist/renderers/svg-flowchart.js
+	var PAD$1 = 24;
+	var GAP_X = 40;
+	var GAP_Y = 62;
+	var WIDTH = 138;
+	var HEIGHT = 48;
+	var DECISION_WIDTH = 116;
+	var DECISION_HEIGHT = 76;
+	var markerSeq = 0;
+	function renderFlowchart(ast, make) {
+		const nodes = ast.nodes;
+		const size = (node) => node.shape === "decision" ? {
+			w: DECISION_WIDTH,
+			h: DECISION_HEIGHT
+		} : {
+			w: WIDTH,
+			h: HEIGHT
+		};
+		const layers = layerOf(nodes, ast.edges);
+		const placed = /* @__PURE__ */ new Map();
+		const horizontal = ast.direction === "LR";
+		const layerCount = layers.length;
+		const layerSpan = (index) => {
+			const member = layers[index];
+			const gap = horizontal ? GAP_Y : GAP_X;
+			return {
+				extent: member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap,
+				gap
+			};
+		};
+		const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
+		const step = (horizontal ? DECISION_WIDTH : DECISION_HEIGHT) + (horizontal ? 100 : 70);
+		const naturalWidth = horizontal ? 48 + (layerCount - 1) * step + DECISION_WIDTH : trackExtent + 48;
+		const width = Math.max(naturalWidth, 420);
+		const height = horizontal ? trackExtent + 48 : 48 + (layerCount - 1) * 110 + DECISION_HEIGHT;
+		layers.forEach((member, layerIndex) => {
+			const span = layerSpan(layerIndex);
+			let cursor = horizontal ? PAD$1 : (width - span.extent) / 2;
+			for (const node of member) {
+				const { w, h } = size(node);
+				const cx = horizontal ? PAD$1 + layerIndex * step + w / 2 : cursor + w / 2;
+				const cy = horizontal ? cursor + h / 2 : PAD$1 + layerIndex * 110 + h / 2;
+				placed.set(node.id, {
+					node,
+					cx,
+					cy,
+					w,
+					h
+				});
+				cursor += (horizontal ? h : w) + span.gap;
+			}
+		});
+		const svg = make.svg("svg", {
+			viewBox: `0 0 ${Math.round(width)} ${Math.round(height)}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": "Flowchart"
+		});
+		const markerId = `diagram-flow-arrow-${++markerSeq}`;
+		const defs = make.svg("defs");
+		const marker = make.svg("marker", {
+			id: markerId,
+			viewBox: "0 0 10 10",
+			refX: 9,
+			refY: 5,
+			markerWidth: 8,
+			markerHeight: 8,
+			orient: "auto-start-reverse"
+		});
+		marker.appendChild(make.svg("path", {
+			d: "M 0 0 L 10 5 L 0 10 z",
+			class: "diagram-arrow"
+		}));
+		defs.appendChild(marker);
+		svg.appendChild(defs);
+		for (const edge of ast.edges) {
+			const from = placed.get(edge.from);
+			const to = placed.get(edge.to);
+			if (!from || !to) continue;
+			svg.appendChild(edgePath(make, from, to, edge, horizontal, markerId));
+		}
+		for (const item of placed.values()) svg.appendChild(nodeShape(make, item));
+		return svg;
+	}
+	/** Longest-path layering; a cycle is broken at the first node that never reaches indegree 0. */
+	function layerOf(nodes, edges) {
+		const ids = nodes.map((node) => node.id);
+		const known = new Set(ids);
+		const outgoing = new Map(ids.map((id) => [id, []]));
+		const indegree = new Map(ids.map((id) => [id, 0]));
+		for (const edge of edges) {
+			if (!known.has(edge.from) || !known.has(edge.to) || edge.from === edge.to) continue;
+			outgoing.get(edge.from).push(edge.to);
+			indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
+		}
+		const level = new Map(ids.map((id) => [id, 0]));
+		const queue = ids.filter((id) => (indegree.get(id) ?? 0) === 0);
+		const visited = /* @__PURE__ */ new Set();
+		while (queue.length) {
+			const id = queue.shift();
+			if (visited.has(id)) continue;
+			visited.add(id);
+			for (const next of outgoing.get(id) ?? []) {
+				level.set(next, Math.max(level.get(next) ?? 0, (level.get(id) ?? 0) + 1));
+				indegree.set(next, (indegree.get(next) ?? 1) - 1);
+				if ((indegree.get(next) ?? 0) === 0) queue.push(next);
+			}
+		}
+		let fallback = Math.max(...levels(level)) + 1;
+		for (const id of ids) {
+			if (visited.has(id)) continue;
+			level.set(id, fallback);
+			visited.add(id);
+			fallback++;
+		}
+		const rows = [];
+		for (const node of nodes) {
+			const index = level.get(node.id) ?? 0;
+			(rows[index] ?? (rows[index] = [])).push(node);
+		}
+		return rows.filter(Boolean);
+	}
+	function levels(level) {
+		return level.size ? [...level.values()] : [0];
+	}
+	function nodeShape(make, item) {
+		const { node, cx, cy, w, h } = item;
+		if (node.shape === "decision") {
+			const points = [
+				`${cx},${cy - h / 2}`,
+				`${cx + w / 2},${cy}`,
+				`${cx},${cy + h / 2}`,
+				`${cx - w / 2},${cy}`
+			].join(" ");
+			return withText(make, make.svg("polygon", {
+				points,
+				class: "diagram-node"
+			}), node.label, cx, cy);
+		}
+		return withText(make, make.svg("rect", {
+			x: cx - w / 2,
+			y: cy - h / 2,
+			width: w,
+			height: h,
+			rx: node.shape === "rounded" ? h / 2 : 6,
+			class: "diagram-node"
+		}), node.label, cx, cy);
+	}
+	function withText(make, shape, text, cx, cy) {
+		const group = make.svg("g");
+		group.appendChild(shape);
+		const label = make.svg("text", {
+			x: cx,
+			y: cy + 4,
+			class: "diagram-text",
+			"text-anchor": "middle"
+		});
+		label.appendChild(make.text(text));
+		group.appendChild(label);
+		return group;
+	}
+	function edgePath(make, from, to, edge, horizontal, markerId) {
+		const group = make.svg("g");
+		const x1 = horizontal ? from.cx + from.w / 2 : from.cx;
+		const y1 = horizontal ? from.cy : from.cy + from.h / 2;
+		const x2 = horizontal ? to.cx - to.w / 2 : to.cx;
+		const y2 = horizontal ? to.cy : to.cy - to.h / 2;
+		const bend = horizontal ? `C ${x1 + (x2 - x1) / 2} ${y1}, ${x2 - (x2 - x1) / 2} ${y2}, ${x2} ${y2}` : `C ${x1} ${y1 + (y2 - y1) / 2}, ${x2} ${y2 - (y2 - y1) / 2}, ${x2} ${y2}`;
+		group.appendChild(make.svg("path", {
+			d: `M ${x1} ${y1} ${bend}`,
+			class: "diagram-edge",
+			"marker-end": `url(#${markerId})`
+		}));
+		if (edge.label) {
+			const label = make.svg("text", {
+				x: (x1 + x2) / 2,
+				y: (y1 + y2) / 2 - 6,
+				class: "diagram-label",
+				"text-anchor": "middle"
+			});
+			label.appendChild(make.text(edge.label));
+			group.appendChild(label);
+		}
+		return group;
+	}
+	// packages/components/diagram/dist/renderers/svg-gantt.js
+	var PAD = 20;
+	var CHART_W = 620;
+	var ROW = 30;
+	var AXIS_H = 24;
+	function renderGantt(ast, make) {
+		const top = PAD + (ast.title ? 22 : 0) + AXIS_H;
+		const height = top + ast.tasks.length * ROW + PAD;
+		const svg = make.svg("svg", {
+			viewBox: `0 0 850 ${height}`,
+			class: "diagram-svg",
+			role: "img",
+			"aria-label": ast.title ? `Gantt chart: ${ast.title}` : "Gantt chart"
+		});
+		if (ast.title) {
+			const heading = make.svg("text", {
+				x: PAD,
+				y: 24,
+				class: "diagram-text",
+				"text-anchor": "start",
+				"font-weight": "600"
+			});
+			heading.appendChild(make.text(ast.title));
+			svg.appendChild(heading);
+		}
+		const chartLeft = 210;
+		for (let step = 0; step <= 4; step++) {
+			const fraction = step / 4;
+			const x = chartLeft + fraction * CHART_W;
+			svg.appendChild(make.svg("line", {
+				x1: x,
+				y1: top - AXIS_H + 6,
+				x2: x,
+				y2: height - PAD,
+				class: "diagram-grid"
+			}));
+			if (step % 2 === 0) {
+				const tick = make.svg("text", {
+					x,
+					y: top - AXIS_H + 2,
+					class: "diagram-label",
+					"text-anchor": "middle"
+				});
+				tick.appendChild(make.text(`${Math.round(fraction * ast.max)}`));
+				svg.appendChild(tick);
+			}
+		}
+		ast.tasks.forEach((task, index) => {
+			const y = top + index * ROW;
+			const name = make.svg("text", {
+				x: 200,
+				y: y + ROW / 2 + 4,
+				class: "diagram-text",
+				"text-anchor": "end"
+			});
+			name.appendChild(make.text(task.name));
+			svg.appendChild(name);
+			const startX = chartLeft + task.start / ast.max * CHART_W;
+			const barWidth = Math.max(2, (task.end - task.start) / ast.max * CHART_W);
+			svg.appendChild(make.svg("rect", {
+				x: startX,
+				y: y + 6,
+				width: barWidth,
+				height: 18,
+				rx: 3,
+				class: "diagram-bar"
+			}));
+		});
+		return svg;
+	}
+	// packages/components/diagram/dist/Diagram.js
+	/**
+	* Diagram — renders a diagram source string as DOM or SVG.
+	*
+	* The parsers (`./Diagram.engine.ts` and `./engines/*`) read text into an AST; this builder
+	* routes each AST to the renderer for its type and is the *only* place that creates DOM or
+	* SVG elements (`html`, `text`, `svg`). Renderers never touch `document`, so every one can
+	* be tested against a stub factory.
+	*
+	* Nothing here is HTML-string based: all user text is written with `textContent` or text
+	* nodes, so a source that contains `<script>` prints it instead of running it.
+	*/
+	/** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
+	var COPIED_MS$1 = 1200;
+	/** Default shape per key. The root is a `figure`, the caption a `figcaption`. */
+	var DEFAULT_SELECTORS$4 = {
+		"@diagram": {
+			tagName: "figure",
+			className: "diagram"
+		},
+		"@diagram>body": {
+			tagName: "div",
+			className: "diagram-drawing"
+		},
+		"@diagram>source": {
+			tagName: "div",
+			className: "code-block diagram-source"
+		},
+		"@diagram>source>panel": {
+			tagName: "pre",
+			className: "paper"
+		},
+		"@diagram>source>code": {
+			tagName: "code",
+			className: "body"
+		},
+		"@diagram>source>actions": {
+			tagName: "div",
+			className: "actions"
+		},
+		"@diagram>source>actions>copy": {
+			tagName: "button",
+			className: "copy",
+			icon: "copy file"
+		},
+		"@diagram>source>actions>save": {
+			tagName: "button",
+			className: "save",
+			icon: "checkmark circle"
+		},
+		"@diagram>caption": {
+			tagName: "figcaption",
+			className: "diagram-caption"
+		}
+	};
+	/** Maps the public `selectors.tag` shape onto the builder's `tagName` vocabulary. */
+	function toSelectors(input) {
+		const merged = { ...DEFAULT_SELECTORS$4 };
+		for (const [key, value] of Object.entries(input ?? {})) {
+			const selector = merged[key];
+			if (!selector || !value) continue;
+			const next = { ...selector };
+			if (value.tag) next.tagName = value.tag;
+			if (value.className) next.className = value.className;
+			merged[key] = next;
+		}
+		return merged;
+	}
+	var _make = /* @__PURE__ */ new WeakMap();
+	var _flashing$1 = /* @__PURE__ */ new WeakMap();
+	var _DiagramBuilder_brand = /* @__PURE__ */ new WeakSet();
+	var DiagramBuilder = class extends Builder$1 {
+		constructor(config = {}) {
+			super();
+			_classPrivateMethodInitSpec(this, _DiagramBuilder_brand);
+			_defineProperty(this, "builderId", "diagram");
+			_defineProperty(this, "name", "diagram");
+			_defineProperty(this, "stylesheet", "./Diagram.css");
+			_classPrivateFieldInitSpec(this, _make, {
+				html: (tag, className) => {
+					const element = document.createElement(tag);
+					if (className) element.className = className;
+					return element;
+				},
+				text: (value) => document.createTextNode(value),
+				svg: (tag, attrs) => {
+					const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+					for (const [name, value] of Object.entries(attrs ?? {})) element.setAttribute(name, String(value));
+					return element;
+				}
+			});
+			_classPrivateFieldInitSpec(this, _flashing$1, /* @__PURE__ */ new WeakSet());
+			const defaultConfig = {
+				themeId: config.themeId ?? "default",
+				namespace: config.namespace ?? null,
+				emit: () => {},
+				selectors: toSelectors(config.selectors),
+				type: config.type,
+				copy: true,
+				editable: false,
+				readonly: true
+			};
+			this.config = this.resolveConfig(defaultConfig, config);
+		}
+		/** Parse the source, then render the AST for its type. */
+		prepare(data) {
+			const payload = normalizePayload$1(data);
+			const type = payload.type ?? this.config.type ?? detectType(payload.source);
+			const root = this.render("@diagram", { type });
+			if (!root) return this.load("@diagram");
+			root.classList.add(`diagram--${type}`);
+			const holder = this.render("@diagram>body", {});
+			if (holder) {
+				const body = this.renderAst(parse(payload.source, type));
+				if (body) holder.appendChild(body);
+				root.appendChild(holder);
+			}
+			if (this.config.editable) _assertClassBrand(_DiagramBuilder_brand, this, _mountSource).call(this, root, payload.source);
+			if (payload.caption) {
+				const caption = this.render("@diagram>caption", { text: payload.caption });
+				if (caption) root.appendChild(caption);
+			}
+			return this.load("@diagram");
+		}
+		/**
+		* Hydration valve. Only the leaves are written here — the type tag, the source text and
+		* the caption; structure is built in `prepare()`.
+		*/
+		template(typeKey, el, payload) {
+			switch (typeKey) {
+				case "@diagram":
+					el.dataset.diagramType = String(payload?.type ?? "file-structure");
+					break;
+				case "@diagram>source>code":
+					el.textContent = String(payload?.text ?? "");
+					break;
+				case "@diagram>source>actions>copy":
+				case "@diagram>source>actions>save": {
+					const button = el;
+					const action = typeKey.endsWith("copy") ? "copy" : "save";
+					button.type = "button";
+					button.dataset.action = action;
+					button.textContent = "";
+					button.title = action === "copy" ? "Copy source" : "Apply source";
+					const glyph = document.createElement("i");
+					glyph.className = action === "copy" ? "copy file icon" : "checkmark circle icon";
+					glyph.setAttribute("aria-hidden", "true");
+					button.appendChild(glyph);
+					break;
+				}
+				case "@diagram>caption": el.textContent = String(payload?.text ?? "");
+			}
+		}
+		/** Wire the source panel: Copy always, Save only when the source is editable. */
+		initialize(el) {
+			const root = el ?? this.load("@diagram");
+			if (!root) return;
+			root.querySelectorAll("button[data-action]").forEach((button) => {
+				button.addEventListener("click", () => {
+					if (button.dataset.action === "copy") _assertClassBrand(_DiagramBuilder_brand, this, _copy).call(this, button);
+					if (button.dataset.action === "save") _assertClassBrand(_DiagramBuilder_brand, this, _save).call(this, button);
+				});
+			});
+		}
+		/** AST → node. An unknown or empty AST renders nothing, never an error. */
+		renderAst(ast) {
+			switch (ast.type) {
+				case "file-structure": return ast.entries.length ? renderDomTree(ast.entries, _classPrivateFieldGet2(_make, this)) : null;
+				case "sequence": return ast.messages.length || ast.participants.length ? renderSequence(ast, _classPrivateFieldGet2(_make, this)) : null;
+				case "flowchart": return ast.nodes.length ? renderFlowchart(ast, _classPrivateFieldGet2(_make, this)) : null;
+				case "gantt": return ast.tasks.length ? renderGantt(ast, _classPrivateFieldGet2(_make, this)) : null;
+				default: return null;
+			}
+		}
+	};
+	/** The source panel under the drawing: display-only unless `readonly` is `false`. */
+	function _mountSource(root, source) {
+		const wrapper = this.render("@diagram>source", {});
+		const panel = this.render("@diagram>source>panel", {});
+		const code = this.render("@diagram>source>code", { text: source });
+		if (!wrapper || !panel || !code) return;
+		code.contentEditable = this.config.readonly ? "false" : "true";
+		if (!this.config.readonly) code.classList.add("editable");
+		panel.appendChild(code);
+		const actions = this.render("@diagram>source>actions", {});
+		if (actions) {
+			if (this.config.copy) {
+				const copy = this.render("@diagram>source>actions>copy", {});
+				if (copy) actions.appendChild(copy);
+			}
+			if (!this.config.readonly) {
+				const save = this.render("@diagram>source>actions>save", {});
+				if (save) actions.appendChild(save);
+			}
+			if (actions.childElementCount) panel.appendChild(actions);
+		}
+		wrapper.appendChild(panel);
+		root.appendChild(wrapper);
+	}
+	/** Copy the raw source — what the reader needs to reproduce the diagram. */
+	function _copy(button) {
+		const value = button.closest("figure.diagram")?.querySelector(".diagram-source code")?.textContent ?? "";
+		navigator.clipboard?.writeText(value).then(() => _assertClassBrand(_DiagramBuilder_brand, this, _flash$1).call(this, button)).catch(() => void 0);
+	}
+	/**
+	* Committed source → parse → render. The drawing is replaced in place, the panel stays,
+	* and the root's type class follows the detected language.
+	*/
+	function _save(button) {
+		const figure = button.closest("figure.diagram");
+		if (!figure) return;
+		const source = figure.querySelector(".diagram-source code")?.textContent ?? "";
+		const body = figure.querySelector(".diagram-drawing");
+		const type = this.config.type ?? detectType(source);
+		const node = this.renderAst(parse(source, type));
+		if (body) {
+			body.replaceChildren();
+			if (node) body.appendChild(node);
+		}
+		for (const candidate of DIAGRAM_TYPES) figure.classList.remove(`diagram--${candidate}`);
+		figure.classList.add(`diagram--${type}`);
+		figure.dataset.diagramType = type;
+	}
+	/** A short "copied" confirmation on the glyph, same shape as the markdown Copy button. */
+	function _flash$1(button) {
+		if (_classPrivateFieldGet2(_flashing$1, this).has(button)) return;
+		const glyph = button.querySelector("i");
+		if (!glyph) return;
+		const original = glyph.className;
+		_classPrivateFieldGet2(_flashing$1, this).add(button);
+		glyph.className = "checkmark icon";
+		window.setTimeout(() => {
+			glyph.className = original;
+			_classPrivateFieldGet2(_flashing$1, this).delete(button);
+		}, COPIED_MS$1);
+	}
+	_defineProperty(DiagramBuilder, "contract", {
+		schema: {
+			t: "union",
+			of: [{
+				t: "record",
+				open: true,
+				of: { source: {
+					t: "string",
+					req: true
+				} }
+			}, { t: "string" }]
+		},
+		example: { source: "src/\n  Diagram.ts\n  Diagram.css" }
+	});
 	// packages/components/markdown/Markdown.engine.ts
 	var FENCE = /^```(.*)$/;
 	var HEADING = /^(#{1,6})\s+(.*)$/;
@@ -29448,6 +31419,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			tagName: "figcaption",
 			className: "label"
 		},
+		"@markdown>fence>diagram": {
+			tagName: "div",
+			className: "diagram-body"
+		},
 		"@markdown>fence>code": {
 			tagName: "pre",
 			className: "paper"
@@ -29455,6 +31430,16 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		"@markdown>fence>code>source": {
 			tagName: "code",
 			className: "body"
+		},
+		"@markdown>fence>code>actions": {
+			tagName: "div",
+			className: "actions"
+		},
+		"@markdown>fence>code>actions>copy": {
+			tagName: "button",
+			className: "copy",
+			icon: "copy file",
+			textContent: "copy"
 		},
 		"@markdown>unordered": {
 			tagName: "ul",
@@ -29539,6 +31524,19 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			marker: data.marker ?? null
 		};
 	}
+	/** Fence languages that render a diagram, and the type each one pins (`auto` reads the source). */
+	var DIAGRAM_LANGUAGES = {
+		mermaid: "auto",
+		diagram: "auto",
+		"file-structure": "file-structure",
+		sequence: "sequence",
+		flowchart: "flowchart",
+		gantt: "gantt"
+	};
+	/** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
+	var COPIED_MS = 1200;
+	var _flashing = /* @__PURE__ */ new WeakMap();
+	var _MarkdownBuilder_brand = /* @__PURE__ */ new WeakSet();
 	var MarkdownBuilder = class extends Builder$1 {
 		/**
 		* 🪶 LOADING MOCKUP — heading, paragraph, subheading, paragraph, fence, closing line:
@@ -29580,9 +31578,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		}
 		constructor(config = {}) {
 			super();
+			_classPrivateMethodInitSpec(this, _MarkdownBuilder_brand);
 			_defineProperty(this, "builderId", "markdown");
 			_defineProperty(this, "name", "markdown");
 			_defineProperty(this, "stylesheet", "./Markdown.css");
+			_classPrivateFieldInitSpec(this, _flashing, /* @__PURE__ */ new WeakSet());
 			_defineProperty(this, "config", void 0);
 			const defaultConfig = {
 				themeId: "default",
@@ -29590,7 +31590,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				emit: () => {},
 				selectors: DEFAULT_SELECTORS$3,
 				marker: null,
-				outline: null
+				outline: null,
+				copy: false,
+				editable: false,
+				readonly: true
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
 		}
@@ -29639,6 +31642,18 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				case "@markdown>fence>code>source":
 					el.textContent = payload?.code ?? "";
 					break;
+				case "@markdown>fence>code>actions>copy": {
+					const button = el;
+					button.type = "button";
+					button.dataset.action = "copy";
+					button.textContent = "";
+					button.title = "Copy";
+					const glyph = document.createElement("i");
+					glyph.className = "copy file icon";
+					glyph.setAttribute("aria-hidden", "true");
+					button.appendChild(glyph);
+					break;
+				}
 				case "@markdown>inline-code":
 					el.textContent = payload?.value ?? "";
 					break;
@@ -29650,10 +31665,20 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			}
 		}
 		/**
-		* Interaction wiring. A rendered document is inert by design: links are links, and the
-		* caller decides whether to intercept them.
+		* Interaction wiring. Links stay links; the only behaviour owned here is the optional
+		* Copy button on a fence, which writes the panel's source to the clipboard.
 		*/
-		initialize() {}
+		initialize(el) {
+			const root = el ?? this.load("@markdown");
+			if (!root) return;
+			root.querySelectorAll("[data-action=\"copy\"]").forEach((button) => {
+				button.addEventListener("click", () => {
+					const figure = button.closest("figure");
+					const value = figure?.dataset.source ?? figure?.querySelector("code")?.textContent ?? "";
+					navigator.clipboard?.writeText(value).then(() => _assertClassBrand(_MarkdownBuilder_brand, this, _flash).call(this, button)).catch(() => void 0);
+				});
+			});
+		}
 		/** One block → its key. Unknown kinds are skipped, never guessed at. */
 		appendBlock(root, block) {
 			if (!root) return;
@@ -29680,10 +31705,43 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						const label = this.render("@markdown>fence>label", block);
 						if (label) figure.appendChild(label);
 					}
+					const diagram = DIAGRAM_LANGUAGES[String(block.language ?? "").trim().toLowerCase()];
+					if (diagram) {
+						figure.dataset.source = block.code;
+						figure.classList.add("diagram-frame");
+						const body = this.render("@markdown>fence>diagram", {});
+						if (body) {
+							const builder = new DiagramBuilder({
+								type: diagram === "auto" ? void 0 : diagram,
+								editable: this.config.editable,
+								readonly: this.config.readonly,
+								copy: this.config.copy
+							});
+							body.appendChild(builder.create({ content: {
+								source: block.code,
+								type: diagram === "auto" ? void 0 : diagram
+							} }));
+							if (this.config.copy) {
+								const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+								const button = this.render("@markdown>fence>code>actions>copy", block);
+								if (actions && button) actions.appendChild(button);
+								if (actions) body.appendChild(actions);
+							}
+							figure.appendChild(body);
+						}
+						root.appendChild(figure);
+						return;
+					}
 					const code = this.render("@markdown>fence>code", block);
 					if (code) {
 						const source = this.render("@markdown>fence>code>source", block);
 						if (source) code.appendChild(source);
+						if (this.config.copy) {
+							const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+							const button = this.render("@markdown>fence>code>actions>copy", block);
+							if (actions && button) actions.appendChild(button);
+							if (actions) code.appendChild(actions);
+						}
 						figure.appendChild(code);
 					}
 					root.appendChild(figure);
@@ -29791,6 +31849,27 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			}
 		}
 	};
+	/**
+	* Proof that the click landed: the copy glyph becomes a checkmark, and a labelled button
+	* says "Copied", for a moment — then both return to what they were. A re-click while
+	* flashing is ignored so the captured "original" is never the feedback itself.
+	*/
+	function _flash(button) {
+		if (_classPrivateFieldGet2(_flashing, this).has(button)) return;
+		const glyph = button.querySelector("i");
+		const text = Array.from(button.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+		if (!glyph && !text) return;
+		const glyphClass = glyph?.className ?? null;
+		const label = text?.textContent ?? null;
+		_classPrivateFieldGet2(_flashing, this).add(button);
+		if (glyph) glyph.className = "checkmark icon";
+		if (text) text.textContent = "Copied";
+		window.setTimeout(() => {
+			if (glyph && glyphClass !== null) glyph.className = glyphClass;
+			if (text && label !== null) text.textContent = label;
+			_classPrivateFieldGet2(_flashing, this).delete(button);
+		}, COPIED_MS);
+	}
 	_defineProperty(MarkdownBuilder, "contract", {
 		schema: {
 			t: "union",
@@ -31040,9 +33119,9 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const message = this.render("@message>content>desc", payload.message);
 					if (header && payload.header) msgContainer?.appendChild(header);
 					if (message) msgContainer?.appendChild(message);
-					if (closeIcon && !this.config.persist) el.appendChild(closeIcon);
 					if (icon && payload.icon) el.appendChild(icon);
 					if (msgContainer) el.appendChild(msgContainer);
+					if (closeIcon && this.config.persist) el.appendChild(closeIcon);
 					break;
 				case "@message>close":
 					el.style.cursor = "pointer";
@@ -31156,18 +33235,16 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				fallback: content.message || ""
 			});
 			const style = resolveStyle(_classPrivateFieldGet2(_messages, this), compose);
-			const toast = new MessageBuilder({
+			new MessageBuilder({
 				id: `msg-${target.form.id}`,
 				element: target.form,
 				duration: style.duration ?? (target.success ? 4e3 : 6e3)
-			});
-			toast.prepare({
+			}).create({ content: {
 				header: content.header ?? style.title,
 				message: content.message || composeMessage(_classPrivateFieldGet2(_messages, this), compose),
 				type: content.type ?? style.type,
 				icon: content.icon ?? style.icon
-			});
-			toast.initialize();
+			} });
 		}
 	};
 	/**
@@ -31238,7 +33315,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					"@modal>closeBtn": {
 						tagName: "i",
 						className: "cross icon",
-						wrapper: "button.close"
+						wrapper: "button.close",
+						title: "close"
 					}
 				},
 				namespace: null,
@@ -31313,6 +33391,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					if (btn) {
 						btn.type = "button";
 						btn.setAttribute("aria-label", "Close");
+						btn.title = "close modal";
 					}
 					break;
 				}
@@ -33593,6 +35672,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					}
 				},
 				namespace: null,
+				useFooter: true,
 				emit: () => {}
 			};
 			this.config = this.resolveConfig(defaultConfig, config);
@@ -33634,7 +35714,10 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					const spinner = this.render("@tab>spinner", null);
 					if (spinner) bodyElement.appendChild(spinner);
 					let footerElement = null;
-					if (payload.footer) footerElement = this.render("@tab>footer", payload.footer);
+					if (payload.footer && this.config.useFooter) {
+						footerElement = payload.footer instanceof HTMLElement ? payload.footer : this.render("@tab>footer", payload.footer);
+						bodyElement.appendChild(footerElement);
+					}
 					if (this.config.menuPosition === "bottom") {
 						fragment.appendChild(bodyElement);
 						if (menuElement) fragment.appendChild(menuElement);
@@ -33642,7 +35725,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 						if (menuElement) fragment.appendChild(menuElement);
 						fragment.appendChild(bodyElement);
 					}
-					if (footerElement) fragment.appendChild(footerElement);
 					el.appendChild(fragment);
 					break;
 				}
@@ -33736,10 +35818,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				case "@tab>panel>content>desc":
 					el.textContent = payload?.description || "";
 					break;
-				case "@tab>footer":
-					if (payload?.id) el.id = payload.id;
-					if (payload?.className) el.classList.add(...String(payload.className).split(" ").filter(Boolean));
-					el.textContent = payload?.text || "";
+				case "@tab>footer": el.textContent = payload;
 			}
 		}
 		initialize() {
@@ -37136,6 +39215,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			carousel: carousel_exports,
 			codeBlock: code_block_exports,
 			core: src_exports$5,
+			diagram: diagram_exports,
 			eventEmitter: event_emitter_exports,
 			fabMenu: fab_menu_exports,
 			footer: footer_exports,
@@ -37238,6 +39318,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	AioUI.qualifyId = qualifyId;
 	AioUI.splitQualifiedId = splitQualifiedId;
 	AioUI.GLOBAL_DISPLAY_LOG = false;
+	AioUI.DiagramBuilder = DiagramBuilder$1;
 	AioUI.EventEmitter = EventEmitter;
 	AioUI.FabMenuBuilder = FabMenuBuilder;
 	AioUI.FooterBuilder = FooterBuilder;

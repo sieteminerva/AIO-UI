@@ -1195,6 +1195,52 @@ i.phone.icon {
   mask-image: url("./imgs/phone.svg");
 }
 
+i.icon.flag,
+i.flag.icon {
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-color: transparent !important;
+  background-position: center;
+  height: 18px;
+  width: 24px;
+}
+
+i.icon.cn.flag,
+i.cn.flag.icon {
+  background-image: url("./imgs/cn-flag.svg");
+}
+
+i.icon.es.flag,
+i.es.flag.icon {
+  background-image: url("./imgs/es-flag.svg");
+}
+
+i.icon.fr.flag,
+i.fr.flag.icon {
+  background-image: url("./imgs/fr-flag.svg");
+}
+
+i.icon.id.flag,
+i.id.flag.icon {
+  background-image: url("./imgs/id-flag.svg");
+}
+
+i.icon.jp.flag,
+i.jp.flag.icon {
+  background-image: url("./imgs/jp-flag.svg");
+}
+
+i.icon.ru.flag,
+i.ru.flag.icon {
+  background-image: url("./imgs/ru-flag.svg");
+}
+
+i.icon.us.flag,
+i.us.flag.icon {
+  background-image: url("./imgs/us-flag.svg");
+}
+
 /* ==========================================================================
    CYBERPUNK THEME
    Token overrides only. `CyberpunkTheme.activate()` puts `data-theme="cyberpunk"`
@@ -2414,6 +2460,416 @@ section:is(.article) {
   visibility: visible;
 }
 
+/* ==========================================================================
+   Diagram (figure.diagram)
+   A diagram rendered from a source language. The builder is the element
+   factory; this sheet only targets its classes and the --diagram-* tokens.
+   ========================================================================== */
+
+:root,
+[data-theme] {
+  /* Core Palette Tokens */
+  --code-block-primary: light-dark(#e4ddf0, var(--app-primary-color, #b47828));
+  --code-block-primary-light: light-dark(#e9e8eb, var(--app-primary-color, #b47828));
+  --code-block-accent: var(--app-accent-color, #b47828);
+  --code-block-surface: var(--app-surface-strong, #ffffff);
+
+  /* Derived Surface & Ink Tokens */
+  --code-block-background: color-mix(in srgb, var(--code-block-primary) 56%, var(--code-block-surface) 70%);
+  --code-block-background-light: color-mix(in srgb, var(--code-block-primary-light) 96%, var(--code-block-surface) 50%);
+  --code-block-text-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 55%, var(--code-block-primary) 80%);
+  --code-block-border-color: var(--app-border-color, color-mix(in srgb, var(--code-block-accent) 30%, transparent));
+  --code-block-description-color: color-mix(in srgb, var(--code-block-text-color) 72%, var(--code-block-surface));
+
+  /* Label & State Tokens */
+  --code-block-label-background: color-mix(in srgb, light-dark(#e9e8eb, #2a282e) 15%, var(--code-block-accent, #1a140e) 60%);
+  --code-block-label-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 65%, var(--code-block-text-color, #1a140e) 60%);
+  --code-block-edit-outline: 1px solid color-mix(in srgb, var(--code-block-text-color) 45%, transparent);
+  --code-block-border-radius: calc(var(--app-component-border-radius) / 3);
+}
+
+.code-block {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, monospace;
+
+  &.frame,
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.35rem;
+    margin-block: 0.5em;
+
+    &:has(.label) {
+      row-gap: 0;
+    }
+
+    /* Hidden by default, revealed on hover / keyboard focus, and kept visible while the
+       panel is in editable mode so `Save` never disappears mid-edit. */
+    .actions {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .actions,
+    &:focus-within .actions,
+    &.editing .actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &.editing .paper {
+      outline: var(--code-block-edit-outline);
+      outline-offset: 2px;
+    }
+
+    /* Editable shorthand: `Edit` swaps to `Save` while editing. Scoped to frames that
+       actually carry both, so a lone `save` (or lone `edit`) keeps its own behaviour. */
+    &:not(.editing):has([data-action="edit"]) .actions [data-action="save"] {
+      display: none;
+    }
+
+    &.editing .actions [data-action="edit"] {
+      display: none;
+    }
+  }
+
+  .label {
+    line-height: 1;
+    width: max-content;
+    margin: 0;
+    padding: 0.25em 0.75em;
+    font-size: small;
+    font-weight: 100;
+    color: var(--code-block-label-color);
+    background-color: var(--code-block-label-background);
+    border-radius: var(--code-block-border-radius) var(--code-block-border-radius) 0 0;
+  }
+
+  .description {
+    margin: 0 0 0.5em;
+    font-size: small;
+    line-height: 1.5;
+    color: var(--code-block-description-color);
+  }
+
+  &:has(.label) .paper {
+    border-top-left-radius: 0;
+  }
+
+  .paper {
+    position: relative;
+    margin: 0 0 0.5em;
+    padding: 0.9rem 1rem;
+    /* min-width: min-content; */
+    background: var(--code-block-background);
+    color: var(--code-block-text-color);
+    border: 1px solid var(--code-block-label-background);
+    border-radius: var(--code-block-border-radius);
+    font-size: smaller;
+    line-height: 1.5;
+    white-space: normal;
+    word-spacing: normal;
+    word-break: normal;
+    overflow-x: auto;
+
+    &.lite {
+      background: var(--code-block-background-light);
+    }
+
+    .body {
+      font: inherit;
+      color: inherit;
+      white-space: pre-wrap;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-block-text-color) transparent;
+    }
+
+    [contenteditable="true"] {
+      outline: none;
+      cursor: text;
+    }
+  }
+
+  .actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    padding: 0.25em;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.3rem;
+      border: 0;
+      border-radius: var(--code-block-border-radius);
+      background: var(--code-block-accent);
+      color: var(--code-block-label-color, #1a140e);
+      font: inherit;
+      font-size: small;
+      text-transform: uppercase;
+      cursor: pointer;
+
+      /* An optional glyph rides the same `--icon-size` knob as `i.icon`. */
+      & > .icon {
+        --icon-size: 1.1em;
+        aspect-ratio: 1/1;
+        width: var(--icon-size);
+        flex: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: color-mix(in srgb, var(--code-block-accent) 82%, #ffffff);
+        color: var(--app-text-on-accent, #1a140e);
+      }
+    }
+  }
+
+  &:is(.compact) {
+    gap: 0.35rem;
+    row-gap: 0;
+
+    &.frame,
+    .frame {
+      margin: 0;
+    }
+
+    .label {
+      padding: 0.15em 0.6em;
+      font-size: 0.6rem;
+      border-radius: 0.35em 0.35em 0 0;
+    }
+
+    .description {
+      font-size: 0.6rem;
+    }
+
+    .paper {
+      font-size: 0.68rem;
+      /* min-width: 100px; */
+      padding: 0.1rem 0.35rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding-bottom: -6px;
+      /* scrollbar-gutter: stable; */
+      &:hover,
+      &:focus-within {
+        scrollbar-width: thin;
+      }
+    }
+
+    .actions {
+      /* Compact is for one-line sources: the panel is short, so a stacked column of
+         buttons fits its corner better than a wide row, and the padding is tightened. */
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0;
+      gap: 0;
+      button {
+        padding: 0.3rem;
+        font-size: 0.6rem;
+        border-radius: 0;
+        &:is(:hover, :active) {
+          color: var(--code-block-label-color, #1a140e);
+        }
+        &:active {
+          transform: scale(0.98);
+        }
+      }
+    }
+  }
+}
+
+:root,
+[data-theme] {
+  --diagram-gap: 0.85rem;
+  --diagram-surface: var(--app-surface-muted);
+  --diagram-border-color: var(--app-border-color);
+  --diagram-text-color: var(--app-text-color);
+  --diagram-muted-color: var(--app-text-accent-color);
+  --diagram-accent-color: var(--app-primary-color);
+  --diagram-font-size: 0.85rem;
+  --diagram-radius: 6px;
+}
+
+.diagram {
+  display: block;
+  margin: 0;
+  padding: calc(var(--diagram-gap) * 1.4);
+  border: 1px solid var(--diagram-border-color);
+  border-radius: var(--diagram-radius);
+  background-color: var(--diagram-surface);
+  color: var(--diagram-text-color);
+  font-size: var(--diagram-font-size);
+  line-height: 1.45;
+  overflow-x: auto;
+
+  & .diagram-caption {
+    margin-top: var(--diagram-gap);
+    color: var(--diagram-muted-color);
+    font-size: 0.95em;
+  }
+
+  & .diagram-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The optional source panel reuses the code-block sheet: same panel, same actions. */
+  & .diagram-source {
+    margin-top: var(--diagram-gap);
+
+    & .body.editable {
+      outline: 1px dashed var(--diagram-border-color);
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── file-structure tree ─────────────────────────────────────────────── */
+
+  & .diagram-tree {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .diagram-tree .diagram-tree {
+    padding-left: 1.2rem;
+  }
+
+  & .diagram-tree-item {
+    position: relative;
+    padding: 0.15rem 0 0.15rem 1.3rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0.3rem;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid var(--diagram-border-color);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0.3rem;
+      top: 0.85rem;
+      width: 0.7rem;
+      border-top: 1px solid var(--diagram-border-color);
+    }
+
+    &:last-child::before {
+      bottom: calc(100% - 0.85rem);
+    }
+  }
+
+  & .diagram-tree-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.4rem;
+    vertical-align: -0.15em;
+    background-color: var(--diagram-muted-color);
+    mask: center / contain no-repeat;
+
+    &.folder {
+      background-color: var(--diagram-accent-color);
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 3h4.5l1.5 2h7v8h-13z'/%3E%3C/svg%3E");
+    }
+
+    &.file {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h6l4 4v9H3z'/%3E%3C/svg%3E");
+    }
+  }
+
+  & .diagram-tree-name {
+    color: var(--diagram-text-color);
+  }
+
+  & .diagram-tree-item.folder > .diagram-tree-name {
+    font-weight: 600;
+  }
+
+  & .diagram-tree-comment {
+    margin-left: 0.5rem;
+    color: var(--diagram-muted-color);
+    font-style: italic;
+  }
+
+  /* ── shared SVG vocabulary ───────────────────────────────────────────── */
+
+  & .diagram-node {
+    fill: var(--diagram-surface);
+    stroke: var(--diagram-border-color);
+    stroke-width: 1.5;
+  }
+
+  & .diagram-node.is-accent {
+    stroke: var(--diagram-accent-color);
+  }
+
+  & .diagram-edge {
+    fill: none;
+    stroke: var(--diagram-muted-color);
+    stroke-width: 1.5;
+  }
+
+  & .diagram-arrow {
+    fill: var(--diagram-muted-color);
+    stroke: none;
+  }
+
+  & .diagram-text {
+    fill: var(--diagram-text-color);
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  & .diagram-text.is-muted {
+    fill: var(--diagram-muted-color);
+  }
+
+  & .diagram-label {
+    fill: var(--diagram-muted-color);
+    font-size: 11px;
+    font-family: inherit;
+    paint-order: stroke;
+    stroke: var(--diagram-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  & .diagram-lifeline {
+    stroke: var(--diagram-border-color);
+    stroke-dasharray: 4 4;
+  }
+
+  & .diagram-grid {
+    stroke: var(--diagram-border-color);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  & .diagram-bar {
+    fill: var(--diagram-accent-color);
+    rx: 3;
+  }
+}
+
 /* Component token layer. The popover used to be a white card with a fixed accent, so a
    docked widget painted the live theme on the page while the panel it sat in stayed light.
    Every value here derives from an `--app-*` token, so an app overrides a fab by
@@ -3035,6 +3491,10 @@ section:is(.article) {
   initial-value: 100;
 }
 
+/* Form-level loading spinner. `Form.ts` puts `.loading` on the form element while it
+  submits, and that is form chrome: `input.css` no longer names `.form`, so the rule
+  lives here instead of being inherited from the field layer. Same look as the field
+  spinner (spinner mask, 0.8 × `--input-icon-size`, pinned right). */
 form.loading,
 .form.loading:is(form, .form) {
   &::after {
@@ -3643,30 +4103,6 @@ form.form:not(i.form) {
   --form-buttons-border: none;
   --form-buttons-radius: 0;
 
-  /* Form-level loading spinner. `Form.ts` puts `.loading` on the form element while it
-     submits, and that is form chrome: `input.css` no longer names `.form`, so the rule
-     lives here instead of being inherited from the field layer. Same look as the field
-     spinner (spinner mask, 0.8 × `--input-icon-size`, pinned right). */
-  &.loading:has(input:not([type="checkbox"])) {
-    position: relative;
-
-    &::after {
-      content: "";
-      mask-image: var(--app-spinner-content);
-      mask-size: contain;
-      mask-repeat: no-repeat;
-      mask-mode: alpha;
-      background-color: var(--input-accent-color);
-      width: calc(var(--input-icon-size) * 0.8);
-      height: calc(var(--input-icon-size) * 0.8);
-      display: block;
-      position: absolute;
-      right: 21px;
-      bottom: calc(var(--input-icon-size) - 0.83em);
-      z-index: 7;
-    }
-  }
-
   /* SATU BLOK TUNGGAL untuk semua kondisi .buttons.set */
   & .buttons.set {
     box-sizing: border-box;
@@ -3844,28 +4280,14 @@ form.form:not(i.form) {
   }
 }
 
-/* ==========================================================================
-   Header — article heading block
-   Reading order: icon → title → subtitle → meta → (optional) divider.
-   Every value derives from an `--app-*` token, so a theme retunes the block
-   without touching this sheet.
-   ========================================================================== */
-
-/* Component token layer — declared once per document. Redeclare a `--header-*`
-   on an ancestor to retheme this block alone. */
 :root,
 [data-theme] {
   --header-title-color: var(--app-text-heading-color, #1a140e);
   --header-text-color: var(--app-text-accent-color, #6e5f51);
-  /* `currentColor` = the root's ink, so `config.selectors["@header"].color` (an inline
-     `color` on the root) still reaches the subtitle and the meta line. A configured part
-     colour replaces the keyword with a real value and wins over that inline ink. */
   --header-subtitle-color: currentColor;
   --header-meta-color: currentColor;
   --header-accent-color: var(--app-primary-color, darkgoldenrod);
   --header-divider-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
-
-  /* Surface tokens — the shape layer an `appearance` reads, never a palette of its own. */
   --header-surface-bg: var(--app-surface-strong, #ffffff);
   --header-surface-border: var(--app-border-color, rgba(168, 137, 102, 0.28));
   --header-surface-radius: var(--app-component-border-radius, 0.75rem);
@@ -3882,132 +4304,32 @@ form.form:not(i.form) {
   --header-line-height: 1.1;
 }
 
-/* The root is a real `<header>`; keeping the tag in the root selector stops this
-   sheet from restyling a `.header` element another component owns. Every rule
-   nests under it. */
 header.header {
-  /* Spacing and the icon block follow the TYPE SCALE, not a page-level gap. These live here
-     and not in the `:root` layer on purpose: a `var()` there would resolve against the root's
-     title size, so `data-size="small"` would still get the `huge` gap. Same for the icon: a
-     glyph beside an `huge` heading is a big block; beside a `small` one, a small block. */
-  --header-title-measure: var(--header-title-size);
-  /* ~0.35 of the title, clamped at both ends so a long/short heading cannot open a canyon. */
-  --header-gap: clamp(0.35rem, calc(var(--header-title-measure) * 0.35), 0.5rem);
-  --header-icon-block: calc(var(--header-title-measure) * 2.5);
-  /* A surface's padding is the block's own breathing room, so it follows the same scale. */
-  --header-surface-pad: calc(var(--header-gap) * 2);
+  --title-size: var(--header-title-size);
+  --title-lh: var(--header-line-height);
+  --gap: clamp(0.35rem, calc(var(--title-size) * 0.35), 0.5rem);
+  --icon-box: calc(var(--title-size) * 2.5);
+  --pad: calc(var(--gap) * 2);
+
   display: grid;
-  gap: var(--header-gap);
-  row-gap: calc(var(--header-gap) * 0.5);
+  gap: calc(var(--gap) * 0.5) var(--gap);
   color: var(--header-text-color);
-  /* `alignment` is a config decision, so the default has to be *stated*: without this the
-     block inherits `text-align` from whatever centred container it lands in, and
-     `data-alignment="left"` (the default) would be a no-op. */
   text-align: left;
 
+  /* Base Elements */
   & .icon {
-    font-size: var(--header-icon-size);
+    --icon-size: var(--header-icon-size);
+    width: var(--icon-size);
+    aspect-ratio: 1;
     line-height: 1;
     color: var(--header-accent-color);
-  }
-
-  /* Icon placement. `config.iconPosition` writes `data-position` on the `<i>` itself, so the
-     sheet keys off the glyph and the markup keeps one reading order
-     (icon → title → subtitle → meta → divider). `top` is that order already: nothing to
-     place. A placement is an attribute, never an inline style. */
-
-  /* Under the heading pair, above the meta line. `order` moves the glyph only; the DOM
-     stays in reading order, so the accessible order never changes. */
-  &:has(> .icon[data-position="bottom"]) {
-    & > .icon {
-      order: 1;
-    }
-
-    & > .meta,
-    & > .divider {
-      order: 2;
-    }
-  }
-
-  /* Beside the text column: two columns, the glyph and its text. The glyph lives in a block
-     as tall as the stack it stands beside — title, subtitle and meta — but it is inset from
-     that block's edges: a square one `0.8 × --header-icon-block` wide, centred on the stack.
-     Flush to the column edge it read as clipped; the room is the column's, not a padding,
-     because a mask/`background` icon paints the whole box it is given. */
-  &:has(> .icon[data-position="left"]),
-  &:has(> .icon[data-position="right"]) {
-    align-items: start;
-
-    & > .icon {
-      align-self: center;
-      justify-self: center;
-      width: calc(var(--header-icon-block) * 0.8);
-      height: auto;
-      /* Square: the glyph is as tall as it is wide, whichever technique draws it (a font
-         glyph reads `font-size`, a mask/`background` glyph fills the box). */
-      aspect-ratio: 1;
-      font-size: calc(var(--header-icon-block) * 0.8);
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      /* One row per line of the stack: title, subtitle, meta. An absent line is not a row,
-         so each `:has()` below drops the span to the lines that are actually there — a
-         span past the last row would add an empty implicit row and its gap. */
-      grid-row: 1 / span 3;
-    }
-
-    &:not(:has(> .subtitle)) > .icon {
-      grid-row: 1 / span 2;
-    }
-
-    &:not(:has(> .meta)) > .icon {
-      grid-row: 1 / span 2;
-    }
-
-    /* A lone heading has no stack to span: the glyph takes the one row it labels. */
-    &:not(:has(> .subtitle)):not(:has(> .meta)) > .icon {
-      grid-row: 1;
-    }
-
-    /* The divider is the one line of the block, not of the text column. */
-    & > .divider {
-      grid-column: 1 / -1;
-    }
-  }
-
-  &:has(> .icon[data-position="left"]) {
-    grid-template-columns: var(--header-icon-block) 1fr;
-
-    & > .icon {
-      grid-column: 1;
-    }
-
-    & > .title,
-    & > .subtitle,
-    & > .meta {
-      grid-column: 2;
-    }
-  }
-
-  &:has(> .icon[data-position="right"]) {
-    grid-template-columns: 1fr var(--header-icon-block);
-
-    & > .icon {
-      grid-column: 2;
-    }
-
-    & > .title,
-    & > .subtitle,
-    & > .meta {
-      grid-column: 1;
-    }
+    place-self: center;
   }
 
   & .title {
     margin: 0;
-    font-size: var(--header-title-measure);
-    line-height: var(--header-line-height);
+    font-size: var(--title-size);
+    line-height: var(--title-lh);
     color: var(--header-title-color);
     text-wrap: balance;
   }
@@ -4027,8 +4349,6 @@ header.header {
     font-size: var(--header-meta-size);
     color: var(--header-meta-color);
 
-    /* A bullet between entries. `*` because an entry may be a builder-made span or a
-       caller-owned `<time>`/`<strong>` element. */
     & > * + *::before {
       content: "•";
       margin-inline-end: 0.5rem;
@@ -4038,7 +4358,6 @@ header.header {
     & strong {
       color: var(--header-title-color);
     }
-
     & time {
       font-variant-numeric: tabular-nums;
     }
@@ -4048,75 +4367,118 @@ header.header {
     display: block;
     height: 1px;
     background: var(--header-divider-color);
+    grid-column: 1 / -1;
+    margin-block-start: 1em;
   }
 
-  /* ── Appearance: the block's SHAPE ───────────────────────────────────────────
-     A variant decides how the stack sits (plain, in a box, on a surface, in a magazine
-     column); it never invents a palette. Every colour it paints is a `--header-*` token
-     that already derives from `--app-*`, so a theme still owns the look. `glass`,
-     `brutalist`, `cyberpunk` are themes: they retune the tokens, not this attribute. */
+  /* Icon Positioning (Top & Bottom) */
+  &:has(> .icon[data-position="top"]),
+  &:has(> .icon[data-position="bottom"]) {
+    & > .icon {
+      --icon-size: calc(var(--icon-box) * 0.8);
+      margin-block-end: var(--gap);
+    }
+  }
+
+  &:has(> .icon[data-position="bottom"]) {
+    & > .icon {
+      order: 1;
+    }
+    & > :is(.meta, .divider) {
+      order: 2;
+    }
+  }
+
+  /* Icon Positioning (Left & Right) */
+  &:has(> .icon[data-position="left"]),
+  &:has(> .icon[data-position="right"]) {
+    align-items: start;
+
+    & > .icon {
+      --icon-size: calc(var(--icon-box) * 0.8);
+      display: flex;
+      place-content: center;
+      grid-row: 1 / span 3;
+    }
+
+    /* Otomatis kurangi span baris jika subtitle/meta absen */
+    &:not(:has(> .subtitle)) > .icon,
+    &:not(:has(> .meta)) > .icon {
+      grid-row: 1 / span 2;
+    }
+    &:not(:has(> .subtitle)):not(:has(> .meta)) > .icon {
+      grid-row: 1;
+    }
+  }
+
+  &:has(> .icon[data-position="left"]) {
+    grid-template-columns: var(--icon-box) 1fr;
+    & > .icon {
+      grid-column: 1;
+    }
+    & > :is(.title, .subtitle, .meta) {
+      grid-column: 2;
+    }
+  }
+
+  &:has(> .icon[data-position="right"]) {
+    grid-template-columns: 1fr var(--icon-box);
+    & > .icon {
+      grid-column: 2;
+    }
+    & > :is(.title, .subtitle, .meta) {
+      grid-column: 1;
+    }
+  }
+
+  /* Sizes */
+  &[data-size="huge"] {
+    --title-size: var(--header-title-size-huge);
+  }
+
+  &[data-size="medium"] {
+    --title-size: var(--header-title-size-medium);
+    --title-lh: calc(var(--header-line-height) - 0.2);
+  }
+
+  &[data-size="small"] {
+    --title-size: var(--header-title-size-small);
+    --title-lh: calc(var(--header-line-height) - 0.3);
+  }
+
+  /* Appearances */
   &[data-appearance="bordered"],
   &[data-appearance="block"] {
-    padding: var(--header-surface-pad);
+    padding: var(--pad);
     border-radius: var(--header-surface-radius);
   }
 
-  /* Outline: the stroke alone, no fill — the page's own background shows through. */
   &[data-appearance="bordered"] {
     border: 1px solid var(--header-surface-border);
   }
 
-  /* Filled: the same box, on a theme surface, lifted by the theme's soft shadow. */
   &[data-appearance="block"] {
     background: var(--header-surface-bg);
     box-shadow: var(--header-surface-shadow);
   }
 
-  /* Editorial: a magazine column — a rule opens the block, the heading takes the theme's
-     formal face (when it has one), and the meta line reads as an uppercase byline. */
   &[data-appearance="editorial"] {
     border-block-start: 2px solid var(--header-divider-color);
-    padding-block-start: var(--header-surface-pad);
+    padding-block-start: var(--pad);
     font-family: var(--header-editorial-font);
 
     & .title {
       letter-spacing: -0.02em;
     }
-
     & .meta {
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
   }
 
-  /* Size scales the title — and, through `--header-title-measure`, the gap and the icon
-     block. The heading level itself comes from `config.size` (Header.engine.ts maps it to an
-     `hN` tag). */
-  &[data-size="huge"] {
-    --header-title-measure: var(--header-title-size-huge);
-    & .title {
-      line-height: calc(var(--header-line-height) + 0);
-    }
-  }
-
-  &[data-size="medium"] {
-    --header-title-measure: var(--header-title-size-medium);
-    & .title {
-      line-height: calc(var(--header-line-height) - 0.2);
-    }
-  }
-
-  &[data-size="small"] {
-    --header-title-measure: var(--header-title-size-small);
-    & .title {
-      line-height: calc(var(--header-line-height) - 0.3);
-    }
-  }
-
-  /* Alignment is a config decision, written as an attribute — no inline style. */
+  /* Alignments */
   &[data-alignment="center"] {
     text-align: center;
-
     & .meta {
       justify-content: center;
     }
@@ -4124,7 +4486,6 @@ header.header {
 
   &[data-alignment="right"] {
     text-align: right;
-
     & .meta {
       justify-content: flex-end;
     }
@@ -4136,12 +4497,8 @@ header.header {
 }
 
 @media (max-width: 480px) {
-  header.header {
-    /* Narrow screens cap the scale: one measure drives the title, the gap and the icon, so
-       the whole block shrinks together instead of just the words. */
-    &[data-size] {
-      --header-title-measure: var(--header-title-size-medium);
-    }
+  header.header[data-size] {
+    --title-size: var(--header-title-size-medium);
   }
 }
 
@@ -6295,39 +6652,6 @@ fieldset.inline-style .field:has(input[type="file"]),
     }
   }
 
-  /* A lone `button.controls` (no `.controls` wrapper) is the button itself. */
-  &:has(.controls:is(button)) {
-    & input,
-    & select,
-    & .dropdown,
-    & textarea {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-      border-right-color: transparent;
-
-      &:hover {
-        & ~ button {
-          border: 1px solid var(--input-primary-color);
-        }
-        border-right-color: transparent;
-      }
-    }
-
-    &:has(button:hover) input,
-    &:has(button:hover) select,
-    &:has(button:hover) .dropdown,
-    &:has(button:hover) textarea {
-      border: 1px solid var(--input-primary-color);
-      border-right-color: transparent;
-    }
-
-    & .controls:is(button) {
-      padding: 6px 1em;
-      border-top-right-radius: var(--input-border-radius, 4px);
-      border-bottom-right-radius: var(--input-border-radius, 4px);
-    }
-  }
-
   /* Position modifiers: `data-position` is the newer spelling, `position` stays so
      the markup written before it keeps working.
 
@@ -6340,7 +6664,7 @@ fieldset.inline-style .field:has(input[type="file"]),
 
   /* Right — including a set that was written without a `position` attribute at all,
      because right is what it means. */
-  &:has(> .controls:not(button):not([position="left"]):not([data-position="left"])),
+  &:has(> .controls:not([position="left"]):not([data-position="left"])),
   &:has(.controls[position="right"]),
   &:has(.controls[data-position="right"]) {
     & > select,
@@ -6383,10 +6707,11 @@ fieldset.inline-style .field:has(input[type="file"]),
   }
 }
 
-/* 2. The set itself. */
+/* 2. The set itself. The builder always renders `@controls` as a `div.controls`
+      wrapper (one container, one class), so the set is a wrapper here, never a lone
+      button carrying the class. */
 .field:is(.actions) {
-  & .controls,
-  & > button.controls {
+  & .controls {
     display: inline-flex;
     align-items: stretch;
     float: none;
@@ -6429,15 +6754,12 @@ fieldset.inline-style .field:has(input[type="file"]),
        above so a container-level set reads exactly like an inline one instead of a plain
        solid-primary block. */
 .field:is(.actions) .controls button,
-.field:is(.actions) button.controls,
 .field:is(.group) .controls button,
-.field:is(.group) button.controls,
-fieldset .controls button,
-fieldset button.controls {
+fieldset .controls button {
   padding: 6px 1em;
-  font-size: var(--input-font-size, 0.75rem);
-  letter-spacing: 0.015rem;
   text-transform: uppercase;
+  font-size: calc(var(--input-font-size, 0.75rem) * 0.8);
+  letter-spacing: 0.025rem;
   font-weight: 400;
   cursor: pointer;
   transition:
@@ -6991,232 +7313,6 @@ fieldset,
 
 :root,
 [data-theme] {
-  /* Core Palette Tokens */
-  --code-block-primary: light-dark(#e4ddf0, var(--app-primary-color, #b47828));
-  --code-block-primary-light: light-dark(#e9e8eb, var(--app-primary-color, #b47828));
-  --code-block-accent: var(--app-accent-color, #b47828);
-  --code-block-surface: var(--app-surface-strong, #ffffff);
-
-  /* Derived Surface & Ink Tokens */
-  --code-block-background: color-mix(in srgb, var(--code-block-primary) 56%, var(--code-block-surface) 70%);
-  --code-block-background-light: color-mix(in srgb, var(--code-block-primary-light) 96%, var(--code-block-surface) 50%);
-  --code-block-text-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 55%, var(--code-block-primary) 80%);
-  --code-block-border-color: var(--app-border-color, color-mix(in srgb, var(--code-block-accent) 30%, transparent));
-  --code-block-description-color: color-mix(in srgb, var(--code-block-text-color) 72%, var(--code-block-surface));
-
-  /* Label & State Tokens */
-  --code-block-label-background: color-mix(in srgb, light-dark(#e9e8eb, #2a282e) 15%, var(--code-block-accent, #1a140e) 60%);
-  --code-block-label-color: color-mix(in srgb, light-dark(#2a282e, #e9e8eb) 65%, var(--code-block-text-color, #1a140e) 60%);
-  --code-block-edit-outline: 1px solid color-mix(in srgb, var(--code-block-text-color) 45%, transparent);
-  --code-block-border-radius: calc(var(--app-component-border-radius) / 3);
-}
-
-.code-block {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  font-family: ui-monospace, monospace;
-
-  &.frame,
-  .frame {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 0.35rem;
-    margin-block: 0.5em;
-
-    &:has(.label) {
-      row-gap: 0;
-    }
-
-    /* Hidden by default, revealed on hover / keyboard focus, and kept visible while the
-       panel is in editable mode so `Save` never disappears mid-edit. */
-    .actions {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease;
-    }
-
-    &:hover .actions,
-    &:focus-within .actions,
-    &.editing .actions {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    &.editing .paper {
-      outline: var(--code-block-edit-outline);
-      outline-offset: 2px;
-    }
-
-    /* Editable shorthand: `Edit` swaps to `Save` while editing. Scoped to frames that
-       actually carry both, so a lone `save` (or lone `edit`) keeps its own behaviour. */
-    &:not(.editing):has([data-action="edit"]) .actions [data-action="save"] {
-      display: none;
-    }
-
-    &.editing .actions [data-action="edit"] {
-      display: none;
-    }
-  }
-
-  .label {
-    line-height: 1;
-    width: max-content;
-    margin: 0;
-    padding: 0.25em 0.75em;
-    font-size: small;
-    font-weight: 100;
-    color: var(--code-block-label-color);
-    background-color: var(--code-block-label-background);
-    border-radius: var(--code-block-border-radius) var(--code-block-border-radius) 0 0;
-  }
-
-  .description {
-    margin: 0 0 0.5em;
-    font-size: small;
-    line-height: 1.5;
-    color: var(--code-block-description-color);
-  }
-
-  &:has(.label) .paper {
-    border-top-left-radius: 0;
-  }
-
-  .paper {
-    position: relative;
-    margin: 0 0 0.5em;
-    padding: 0.9rem 1rem;
-    min-width: min-content;
-    background: var(--code-block-background);
-    color: var(--code-block-text-color);
-    border: 1px solid var(--code-block-label-background);
-    border-radius: var(--code-block-border-radius);
-    font-size: smaller;
-    line-height: 1.5;
-    white-space: normal;
-    word-spacing: normal;
-    word-break: normal;
-    overflow-x: auto;
-
-    &.lite {
-      background: var(--code-block-background-light);
-    }
-
-    .body {
-      font: inherit;
-      color: inherit;
-      white-space: pre-wrap;
-      scrollbar-width: thin;
-      scrollbar-color: var(--code-block-text-color) transparent;
-    }
-
-    [contenteditable="true"] {
-      outline: none;
-      cursor: text;
-    }
-  }
-
-  .actions {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    z-index: 1;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.35rem;
-    padding: 0.25em;
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25em;
-      padding: 0.3rem;
-      border: 0;
-      border-radius: var(--code-block-border-radius);
-      background: var(--code-block-accent);
-      color: var(--code-block-label-color, #1a140e);
-      font: inherit;
-      font-size: small;
-      text-transform: uppercase;
-      cursor: pointer;
-
-      /* An optional glyph rides the same `--icon-size` knob as `i.icon`. */
-      & > .icon {
-        --icon-size: 1.1em;
-        aspect-ratio: 1/1;
-        width: var(--icon-size);
-        flex: none;
-      }
-
-      &:hover,
-      &:focus-visible {
-        background: color-mix(in srgb, var(--code-block-accent) 82%, #ffffff);
-        color: var(--app-text-on-accent, #1a140e);
-      }
-    }
-  }
-
-  &:is(.compact) {
-    gap: 0.35rem;
-    row-gap: 0;
-
-    &.frame,
-    .frame {
-      margin: 0;
-    }
-
-    .label {
-      padding: 0.15em 0.6em;
-      font-size: 0.6rem;
-      border-radius: 0.35em 0.35em 0 0;
-    }
-
-    .description {
-      font-size: 0.6rem;
-    }
-
-    .paper {
-      font-size: 0.68rem;
-      min-width: 100px;
-      padding: 0.1rem 0.35rem;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      padding-bottom: -6px;
-      /* scrollbar-gutter: stable; */
-      &:hover,
-      &:focus-within {
-        scrollbar-width: thin;
-      }
-    }
-
-    .actions {
-      /* Compact is for one-line sources: the panel is short, so a stacked column of
-         buttons fits its corner better than a wide row, and the padding is tightened. */
-      flex-direction: row;
-      justify-content: flex-start;
-      align-items: center;
-      padding: 0;
-      gap: 0;
-      button {
-        padding: 0.3rem;
-        font-size: 0.6rem;
-        border-radius: 0;
-        &:is(:hover, :active) {
-          color: var(--code-block-label-color, #1a140e);
-        }
-        &:active {
-          transform: scale(0.98);
-        }
-      }
-    }
-  }
-}
-
-:root,
-[data-theme] {
   --markdown-gap: 0.85rem;
   --markdown-text-color: var(--app-text-color, #1a140e);
   --markdown-heading-color: var(--app-text-heading-color, #1a140e);
@@ -7337,6 +7433,20 @@ fieldset,
   & .markdown-link {
     color: var(--markdown-accent-color);
     text-decoration: underline;
+  }
+
+  /* A diagram fence keeps the code-block frame and label; its body is the diagram, and the
+     copy button is absolutely positioned against this box (the `.actions` rule from
+     CodeBlock.css is inherited through the frame). */
+  & .diagram-body {
+    position: relative;
+    margin: 0 0 0.5em;
+  }
+
+  /* The label already rounds its own top corners; without this the diagram below it keeps a
+     full radius and the seam shows. CodeBlock.css does the same for `.paper`. */
+  & .diagram-frame:has(.label) .diagram {
+    border-top-left-radius: 0;
   }
 }
 
@@ -8213,6 +8323,10 @@ aside:has(> .nav[data-position*="sticky"]) {
 
 /* Kelas Pembungkus Utama Mensimulasikan Struktur Murni Semantic-UI */
 .toast {
+  /* `width: 100%` is the container, not the content: without this the padding pushes the
+     box past its parent's right edge — the form prepends its toast inside `<form>`, and
+     there the box had nowhere to overflow into. */
+  box-sizing: border-box;
   position: relative;
   min-height: 1em;
   margin: 1em 0em;
@@ -8238,108 +8352,117 @@ aside:has(> .nav[data-position*="sticky"]) {
   justify-self: center;
   /* Animasi Shimmy Masuk (Slide-In Slide Drop) */
   animation: ToastShimmy 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
 
-/* Jika Diatur Menempel di Pojok Kanan Atas Sebagai Toast Global Floating */
-#global-status-message,
-[id*="-toast"] {
-  position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
-  z-index: 1001;
-  width: 100%;
-  max-width: 400px;
-  margin: 0;
-}
+  /* Jika Diatur Menempel di Pojok Kanan Atas Sebagai Toast Global Floating */
+  &#global-status-message,
+  &[id*="-toast"] {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 1001;
+    width: 100%;
+    max-width: 400px;
+    margin: 0;
+  }
 
-/* Ikon Silang Pojok Kanan Atas */
+  /* Ikon Silang Pojok Kanan Atas — its own centred box, so the glyph never sits on the
+     baseline and never drags the flex line with it. */
+  & button:is(.close) {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    opacity: 0.5;
+    transition: opacity 0.15s ease;
+    font-style: normal;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 1px;
+    color: var(--app-status-error);
+  }
 
-.toast button:has(.close) {
-  cursor: pointer;
-  border: none;
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  opacity: 0.5;
-  transition: opacity 0.15s ease;
-  font-style: normal;
-  width: 24px;
-  height: 24px;
-  padding: 1px;
-  justify-content: center;
-  color: var(--app-status-error);
-}
+  & .cross.icon:hover {
+    opacity: 1;
+  }
 
-.toast .cross.icon:hover {
-  opacity: 1;
-}
+  /* Layout Berbasis Kelas Icon Kiri */
+  & i.icon:not(.cross) {
+    flex-shrink: 0;
+    font-size: 2rem;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    align-self: center;
+  }
 
-/* Layout Berbasis Kelas Icon Kiri */
-.toast i.icon:not(.cross) {
-  flex-shrink: 0;
-  font-size: 2rem;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  align-self: center;
-}
+  /* Rahim Konten Kanan */
+  & .content {
+    flex-grow: 1;
+    min-width: 0;
+    padding-right: 1rem;
 
-/* Rahim Konten Kanan */
-.toast .content {
-  flex-grow: 1;
-  padding-right: 1rem;
-}
+    & .header {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: unset;
+      margin-bottom: 0.25rem;
+      color: currentColor;
+    }
 
-.toast .content .header {
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin-top: unset;
-  margin-bottom: 0.25rem;
-  color: currentColor;
-}
+    & p,
+    & .message {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+  }
 
-.toast .content p,
-.toast .content .message {
-  margin: 0;
-  opacity: 0.9;
-  font-size: 0.95rem;
-}
+  /* ==========================================================================
+     🪐 3. SEMANTIC VARIANT THEMES (MUTASI WARNA REAKTIF ANDA)
+     ========================================================================== */
 
-/* ==========================================================================
-   🪐 3. SEMANTIC VARIANT THEMES (MUTASI WARNA REAKTIF ANDA)
-   ========================================================================== */
+  /* Info Variant */
+  &.info {
+    background-color: var(--toast-info-bg);
+    color: var(--toast-info-text);
+    border-color: var(--toast-info-border);
+  }
 
-/* Info Variant */
-.info.toast {
-  background-color: var(--toast-info-bg);
-  color: var(--toast-info-text);
-  border-color: var(--toast-info-border);
-}
+  /* Success & Positive Variant */
+  &.success,
+  &.positive {
+    background-color: var(--toast-success-bg);
+    color: var(--toast-success-text);
+    border-color: var(--toast-success-border);
+  }
 
-/* Success & Positive Variant */
-.success.toast,
-.positive.toast {
-  background-color: var(--toast-success-bg);
-  color: var(--toast-success-text);
-  border-color: var(--toast-success-border);
-}
+  /* Error & Negative Variant */
+  &.error,
+  &.negative {
+    background-color: var(--toast-error-bg);
+    color: var(--toast-error-text);
+    border-color: var(--toast-error-border);
+    button:is(.close) {
+      color: var(--toast-error-border);
+      :hover {
+        color: var(--app-text-color);
+      }
+    }
+  }
 
-/* Error & Negative Variant */
-.error.toast,
-.negative.toast {
-  background-color: var(--toast-error-bg);
-  color: var(--toast-error-text);
-  border-color: var(--toast-error-border);
-}
-
-/* Warning Variant */
-.warning.toast {
-  background-color: var(--toast-warning-bg);
-  color: var(--toast-warning-text);
-  border-color: var(--toast-warning-border);
+  /* Warning Variant */
+  &.warning {
+    background-color: var(--toast-warning-bg);
+    color: var(--toast-warning-text);
+    border-color: var(--toast-warning-border);
+  }
 }
 
 /* ==========================================================================
@@ -9384,6 +9507,7 @@ aside:has(> .nav[data-position*="sticky"]) {
       border-right: var(--tab-border-width) solid var(--tab-accent-strong);
       width: 250px;
       flex-shrink: 0;
+      padding-right: 0.25em;
     }
     & > .body {
       flex: 1;
@@ -9398,6 +9522,7 @@ aside:has(> .nav[data-position*="sticky"]) {
       border-left: var(--tab-border-width) solid var(--tab-accent-strong);
       width: 250px;
       flex-shrink: 0;
+      padding-left: 0.25em;
     }
     & > .body {
       flex: 1;
@@ -9506,7 +9631,9 @@ aside:has(> .nav[data-position*="sticky"]) {
 
     & > .body {
       border: var(--tab-border-width) solid var(--tab-border-color);
-      padding: 1em;
+      & > .panel {
+        padding: 1em;
+      }
     }
 
     /* TOP — tabs sit on the panel's top rule and are cut at the bottom. */
@@ -9755,8 +9882,10 @@ aside:has(> .nav[data-position*="sticky"]) {
      🪐 BODY & PANEL STYLING (CORRECTED CLASSES)
      ==================================================== */
   & > .body {
+    display: flex;
+    flex-direction: column;
     position: relative;
-    padding: 1rem 0;
+    padding: 0;
     /* Fill the strip, but never clip a tall panel: `min-height` lets the body grow and take
        the menu with it, while a fixed `height` would pin the panel to the strip's height. */
     min-height: 100%;
@@ -9767,8 +9896,10 @@ aside:has(> .nav[data-position*="sticky"]) {
 
     /* 🟢 RE-ANCHOR: Mencari kelas .panel ksatria, bukan .tab-panel purba! */
     & > .panel {
+      display: flex;
+      flex-grow: 1;
       animation: var(--tab-anim-in, tabFadeIn) var(--tab-anim-duration, 0.4s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-
+      padding: 1rem 0;
       /* On its way out: it leaves the flow so the incoming panel takes its place. */
       &.is-leaving {
         position: absolute;
@@ -9806,21 +9937,24 @@ aside:has(> .nav[data-position*="sticky"]) {
         }
       }
     }
+
+    & > .footer {
+      padding: 0;
+      text-align: center;
+      background-color: var(--tab-accent-color);
+      color: var(--app-surface-muted);
+      margin-top: auto;
+      line-height: 1.1;
+      font-size: smaller;
+      margin-top: 0;
+      border-top: none;
+      padding: 2px;
+    }
   }
 
   /* `animation: false` disables the entrance fade entirely. */
   &[data-animation="none"] > .body > .panel {
     animation: none;
-  }
-
-  /* FOOTER STYLING — direct child only: a nested `<footer>` (a component preview, a page
-     footer inside a panel) must keep its own sheet, not inherit the tab footer look. */
-  & > .footer {
-    padding: 1rem 0;
-    border-top: 1px solid var(--tab-divider-color);
-    font-size: 0.85rem;
-    color: var(--tab-label-color);
-    width: 100%;
   }
 
   /* SPINNER LOADING STYLING */

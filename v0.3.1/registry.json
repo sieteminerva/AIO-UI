@@ -2,7 +2,7 @@
   "version": "0.3.1",
   "repository": "sieteminerva/AIO-UI",
   "base": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/",
-  "generatedAt": "2026-12-02T23:43:24.836Z",
+  "generatedAt": "2026-12-05T21:51:12.152Z",
   "mode": "B",
   "packages": {
     "@aio-ui/base": {
@@ -30,13 +30,13 @@
         "@aio-ui/styles": "0.3.1",
         "@aio-ui/utilities": "0.3.1"
       },
-      "tree": "ee64f563825e694d6b28bb3a5248e331ff62951a2a906b0599141db552c29c56",
+      "tree": "9a4de737b1c8e8dea87019b6d36c1910c6232c7526b9e0cfc49b0439fc2ca2aa",
       "subpaths": {
         ".": "dist/index.js"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-core-0.3.1.tgz",
-      "integrity": "sha512-/V4tZoRb1dkzsAzHkFxIkKHShRDMH0RFLn6HZpqvVMl8RU8Wsn4/7pTA1b97tlBJvhNZ18ZEHNgA+qDp4DLAjw==",
-      "size": 163480,
+      "integrity": "sha512-SwrNz8o+dBgLK4XAZmkA7YTvMMbvkZ0apzK3npg3sVsstJQOFnQ1TQXmvRJUk7JhjQoTaFC9FrrFbDots23YcA==",
+      "size": 163533,
       "selfContained": false,
       "bundled": 0
     },
@@ -151,14 +151,32 @@
         "@aio-ui/base": "0.3.1",
         "@aio-ui/core": "0.3.1"
       },
-      "tree": "9ff781ce552de5aa6e59fa0880b46dcf23b407984989ef84245a136161a11486",
+      "tree": "3ea05c098ede88bc61396583534f66cd68e94c11663bc63a409590a07a569596",
       "subpaths": {
         ".": "dist/index.js",
         "./CodeBlock.css": "dist/CodeBlock.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-code-block-0.3.1.tgz",
-      "integrity": "sha512-F31Ylr1I5thzQZFG9vdUKI5B3Jn6bbjCSJYl8VHprf50gA8XAjRRQd8sf9BMXfEb/1JQRmZO9MiejqSnC9KV9w==",
-      "size": 20743,
+      "integrity": "sha512-99i2nZ6JhZIrpoGSVkoBXGufDAhlh/lVHqr4H8SkjHONC65XYbKQchJeCT0N88Hjo1+a+taEfXcylihzWXnYxg==",
+      "size": 21481,
+      "selfContained": false,
+      "bundled": 0
+    },
+    "@aio-ui/diagram": {
+      "dir": "packages/components/diagram",
+      "version": "0.3.1",
+      "deps": {
+        "@aio-ui/base": "0.3.1",
+        "@aio-ui/core": "0.3.1"
+      },
+      "tree": "957171336f512edf5dfd5916f0044b685c396d260c91237a2ff11b696e722559",
+      "subpaths": {
+        ".": "dist/index.js",
+        "./Diagram.css": "dist/Diagram.css"
+      },
+      "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-diagram-0.3.1.tgz",
+      "integrity": "sha512-GOIaxTI+TkIPmQmuEoF7AO91mWNnfVexVoQPWnT28QRRr0vQ732jYziYRYQLQkH/ABndPtBetOihPuqzTocgaw==",
+      "size": 30814,
       "selfContained": false,
       "bundled": 0
     },
@@ -210,7 +228,7 @@
         "@aio-ui/module-loader": "0.3.1",
         "@aio-ui/utilities": "0.3.1"
       },
-      "tree": "18108360e2b87073a05ff9a8caf1ad20eb5a04295c8b12172b17b1f3ff2b8b53",
+      "tree": "70a3d788ceda9d3b14903b2e829d35b7edf4988e1eaf976eebdb401492266d6d",
       "subpaths": {
         ".": "dist/index.js",
         "./Form.css": "dist/Form.css",
@@ -221,8 +239,8 @@
         "./validation-adapter": "dist/adapters/Validation.js"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-form-0.3.1.tgz",
-      "integrity": "sha512-+8PR9ONqqpGAr0YPwtGTsZRNSoSbqd6V9O2sivRqpSnno0NKYn3KnnrI9bov8s3WNyK4Rjz+DHXJjjrUHK45Pg==",
-      "size": 145656,
+      "integrity": "sha512-SO7Pmj8VOV+wj7dhEeHKAPJAlDvflRKOUD2p0QTkv85pV6a6bshRDCHeZ23TxNwovIqVe3Ydf1/9QiEpHMtYZw==",
+      "size": 147352,
       "selfContained": false,
       "bundled": 0
     },
@@ -233,14 +251,14 @@
         "@aio-ui/base": "0.3.1",
         "@aio-ui/core": "0.3.1"
       },
-      "tree": "205ee8a62a1f30fc53feb200641230513550da9a0852cdca70fb836bfcb52ad5",
+      "tree": "7a3ed39abf4da458445540a887c2afc4d29f35df3475afd6a48e12abd7afb8d7",
       "subpaths": {
         ".": "dist/index.js",
         "./Header.css": "dist/Header.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-header-0.3.1.tgz",
-      "integrity": "sha512-QFwPsAIhupBacK1v2/dorVqLaIghoNJywoYjbVaghmHImEKfmX/D4RGzZ/6ZT6TjaNT0/bLhbvQ48wBAS/QDfQ==",
-      "size": 20304,
+      "integrity": "sha512-YhOBMZBifMQNSdC7j7tmyuEilt+nU5oE3GpX4yCVNDYbuDpr0fnge0EfsPoZdXEY1nMTWf2eIHGr9lFs6x52LA==",
+      "size": 18492,
       "selfContained": false,
       "bundled": 0
     },
@@ -273,7 +291,7 @@
         "@aio-ui/module-loader": "0.3.1",
         "@aio-ui/utilities": "0.3.1"
       },
-      "tree": "9a393acf1f74e73e5fb3ecce63b5a37bd52ccb072a564b72970afe57cef9dfc3",
+      "tree": "25bdbf8fd4ef701877fe9cf099a839218a330b41a91e26b4d925c4182b42a1ef",
       "subpaths": {
         ".": "dist/index.js",
         "./Input.css": "dist/Input.css",
@@ -287,8 +305,8 @@
         "./InputPicker.css": "dist/InputPicker/InputPicker.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-input-0.3.1.tgz",
-      "integrity": "sha512-qrKRG/LWVTf9Ujshn3fXvbkL53nzNtPzrrTDpl3Xc7yfhBPpRbYK9IggiIatAKD+gnFybLa4CjCnOS6AsYf0kA==",
-      "size": 252029,
+      "integrity": "sha512-c4RKntP70GfQ03+6xz1svSOA0W75P3ooxzAGshP0pRFa2GgTRq4fCcry6/oiufCfW0jJyLL/t/eCSNLYZx6oLQ==",
+      "size": 253002,
       "selfContained": false,
       "bundled": 0
     },
@@ -297,16 +315,17 @@
       "version": "0.3.1",
       "deps": {
         "@aio-ui/base": "0.3.1",
-        "@aio-ui/core": "0.3.1"
+        "@aio-ui/core": "0.3.1",
+        "@aio-ui/diagram": "0.3.1"
       },
-      "tree": "571ff5bf686d26309b68651b291fa3f1c7d4f7a909ac24fce6e1e7e589e7f617",
+      "tree": "97ac4c439938a2643784afe41592fcd455f5a5bfa23b7493d8b951da3a743644",
       "subpaths": {
         ".": "dist/index.js",
         "./Markdown.css": "dist/Markdown.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-markdown-0.3.1.tgz",
-      "integrity": "sha512-GpT0i6hWI+Lt2lV3fePucVY5e1KVttIrkfTKEVS2l9FMrRp5zTZoKbdbNCOeCNNRp7UqJ8fW1PK9aUNVhgEjtQ==",
-      "size": 35115,
+      "integrity": "sha512-3EM/HItBYx4qMGGSgC0lBZoJ9aVrx8TyvBZ3czzU2+7QwaQCSHK6kewhUZgp4jvbJAyZNDzVjCJs/4dVsvGY0Q==",
+      "size": 38149,
       "selfContained": false,
       "bundled": 0
     },
@@ -356,14 +375,14 @@
         "@aio-ui/form": "0.3.1",
         "@aio-ui/module-loader": "0.3.1"
       },
-      "tree": "0fd36058f850065327bf8af0c2c856ada7f3fea0c55c2402ebcdab9b29a70a77",
+      "tree": "5e2cbd83b412e2041f2993152af388bd629851d16119de4cc848df78e64ffa44",
       "subpaths": {
         ".": "dist/index.js",
         "./Message.css": "dist/Message.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-message-0.3.1.tgz",
-      "integrity": "sha512-I6G8FRsZg+tJNpCu/gUMhngav+oId6fzZ1d7yT3Ar1w4Z+fGKQpxBHqqeRPHOVJROielY9Pvvbn1QreNZ9ErpQ==",
-      "size": 14531,
+      "integrity": "sha512-VJ/i968hEd4J/YeIggeNCkD6K0qM3CYUTIPgvt6f/bD6sRJpbVn/FM9GWoNWvligRt8sssWIw3e0rxf0BdJ+hg==",
+      "size": 15238,
       "selfContained": false,
       "bundled": 0
     },
@@ -374,14 +393,14 @@
         "@aio-ui/base": "0.3.1",
         "@aio-ui/core": "0.3.1"
       },
-      "tree": "b08e73a638871647d069d16c602fc0defa7c95a7ae860d08c0b0d9ed2bd26e56",
+      "tree": "7c29dc268cf2c42c23a29a2283886ab8b9b3b40cf2798496e2775dcc43071cf9",
       "subpaths": {
         ".": "dist/index.js",
         "./Modal.css": "dist/Modal.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-modal-0.3.1.tgz",
-      "integrity": "sha512-fbH/ihV8hCxoy4kX88+iy5oP7ifWjMkhbvPxliS3E8nYSG/TRqiS5oe5WSIDpz4zbieR8uqKF9dGRFmsyTgQ1w==",
-      "size": 11708,
+      "integrity": "sha512-6O6UuSKc1nPlcigfNjlswFq3r92LQS1S/3ZPjbR4GknwleBW7+OpuzELGcdBIF6v4ZEAfJ/A9lh2rPer3guuPQ==",
+      "size": 11759,
       "selfContained": false,
       "bundled": 0
     },
@@ -482,14 +501,14 @@
         "@aio-ui/base": "0.3.1",
         "@aio-ui/core": "0.3.1"
       },
-      "tree": "685d988b321e241e68a7e7eccaf351ce3f3fd704815d23ab66d0bb56df7927ed",
+      "tree": "2b1117f5da127df140ab0b25e8f8e7fd3bd24ce1e6279d7a7d15caadfa821199",
       "subpaths": {
         ".": "dist/index.js",
         "./Tab.css": "dist/Tab.css"
       },
       "tarball": "https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-tab-0.3.1.tgz",
-      "integrity": "sha512-Cf/sk65Ip0lfxpkMoQIKAooefG1uBXoDaxNPsk01RdiLoZShLYQddulYl0/FYgVILRkqqKdKqK1ub9QGCzNbxA==",
-      "size": 27415,
+      "integrity": "sha512-UmeeeVOdfIA9mejrjeXsrWWjNY81KGh9yVwsSBr0XvC+zL6zOaJ+rFu7cKeQEz4koZjodhF+EmmtVIwMA8etpA==",
+      "size": 27393,
       "selfContained": false,
       "bundled": 0
     },
@@ -710,7 +729,7 @@
     "usage": "aio-ui.min.css + aio-ui.min.js for a page with no build step (globalThis.AioUI)",
     "imgs": {
       "folder": "imgs",
-      "count": 114,
+      "count": 121,
       "sample": "add-cart.svg"
     }
   }

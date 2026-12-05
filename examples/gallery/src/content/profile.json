@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "defaultLang": "id",
+    "supportedLangs": [
+      "id",
+      "en"
+    ],
+    "location": "Jakarta, Indonesia"
+  },
+  "content": {
+    "id": {
+      "availabilityBadge": "Terbuka untuk peran Principal / Staff Engineer & kolaborasi arsitektur terpilih",
+      "hero": {
+        "headline": "Merancang Sistem, Mengubah Kompleksitas Menjadi Kesederhanaan.",
+        "subheadline": "Principal Systems & Design Engineer. Saya membangun framework antarmuka zero-dependency, arsitektur orkestrasi AI, serta perangkat lunak kalkulasi presisi—dipertemukan dengan ketajaman estetika desain visual dan fabrikasi produk.",
+        "primaryCta": "Mulai Diskusi",
+        "secondaryCta": "Jelajahi Arsitektur",
+        "resumeCta": "Ringkasan Profil (PDF)"
+      },
+      "about": {
+        "title": "Tentang Saya",
+        "paragraphs": [
+          "Perjalanan saya di dunia rekayasa perangkat lunak dan desain tidak berangkat dari jalur akademis formal, melainkan dari rasa ingin tahu yang panjang dan kebiasaan membongkar cara kerja segala sesuatu dari dasar.",
+          "Bagi saya, kode yang baik memiliki prinsip yang sama dengan desain produk fisik atau komposisi musik: setiap elemen harus memiliki alasan untuk hadir, berjalan efisien tanpa beban berlebih, dan tetap nyaman digunakan oleh manusia.",
+          "Berangkat dari prinsip tersebut, saya terbiasa membangun fondasi dari nol—mulai dari merancang pustaka komponen modular berbasis token aksesibilitas, menyusun mesin kompilasi website berbasis AI yang deterministik, hingga merumuskan algoritma geometri untuk kebutuhan manufaktur dan percetakan."
+        ],
+        "workingStyle": {
+          "title": "Cara Saya Bekerja (dan Kelemahan yang Saya Sadari)",
+          "paragraphs": [
+            "Saya memiliki dua kebiasaan ekstrem yang membentuk hampir seluruh karya saya. Pertama, saya cenderung terobsesi membongkar suatu persoalan hingga menemukan pola terkecilnya (atomic pattern)—dan ketika sedang berada di fase tersebut, saya kerap kehilangan batas waktu demi memastikan fondasinya benar-benar presisi.",
+            "Kedua, saya sangat tidak betah mengerjakan hal yang sama secara berulang. Begitu pola dasarnya terpecahkan, ketertarikan saya untuk merakitnya secara manual langsung hilang. Sebagai kompensasi atas 'kemalasan' tersebut—sekaligus untuk mengabadikan pemahaman yang sudah saya temukan—saya hampir selalu membangun mesin generator atau sistem otomatisasinya agar pekerjaan serupa di masa depan cukup selesai dalam satu perintah.",
+            "Karena itu, saya bekerja paling optimal di lingkungan yang menghargai ketajaman arsitektur, otonomi eksplorasi, dan efisiensi jangka panjang—bukan sekadar rutinitas mengeksekusi tugas berulang tanpa ruang perbaikan sistem."
+          ]
+        }
+      },
+      "ecosystems": {
+        "title": "Arsitektur & Sistem Terpilih",
+        "items": [
+          {
+            "id": "aio-ecosystem",
+            "title": "AIO Ecosystem — Modular UI, AI Compiler & Serverless Infrastructure",
+            "description": "Sebuah upaya menyatukan standar desain visual, kecepatan eksekusi browser, dan tata kelola multi-agent AI ke dalam satu arsitektur tanpa dependensi eksternal—memungkinkan pengembangan aplikasi web dari gagasan hingga produksi secara terukur."
+          },
+          {
+            "id": "computational-tools",
+            "title": "Computational Design & Production Tools",
+            "description": "Kumpulan perangkat lunak khusus untuk menyelesaikan persoalan presisi tinggi: mulai dari optimasi tata letak pemotongan material 2D, generator jaring-jaring kemasan parametrik, hingga mesin pembaca teks bervolume besar yang dirancang ramah bagi kenyamanan mata."
+          }
+        ]
+      },
+      "archive": {
+        "title": "Arsip Karya Lintas Disiplin",
+        "intro": "Setiap proyek di bawah ini merupakan dokumentasi perjalanan belajar dan eksplorasi mandiri di empat ranah utama. Gunakan penyaring di bawah untuk menelusuri karya yang paling relevan dengan kebutuhan Anda.",
+        "allLabel": "Semua",
+        "categories": [
+          "Software Engineering",
+          "Visual, Motion & Brand",
+          "Product & Fabrication",
+          "Music & Cultural Works"
+        ],
+        "filterCountTemplate": "Menampilkan {count} karya terpilih dalam kategori {category}",
+        "emptyState": "Belum ada arsip publik untuk kombinasi tag ini. Coba atur ulang penyaring untuk melihat keseluruhan karya."
+      },
+      "contact": {
+        "title": "Mari Berdiskusi tentang Sistem yang Bermakna.",
+        "intro": "Baik untuk mendiskusikan peran kepemimpinan teknis, arsitektur design system, maupun peluang kolaborasi produk—kotak masuk saya selalu terbuka untuk percakapan yang terarah.",
+        "topics": [
+          "Peluang Karir / Peran Teknis",
+          "Konsultasi Arsitektur & Design System",
+          "Kemitraan Produk / Rajutan",
+          "Sekadar Menyapa"
+        ],
+        "messagePlaceholder": "Ceritakan secara singkat konteks tim, tantangan teknis, atau gagasan yang ingin kita bahas...",
+        "submitButton": "Kirim Pesan",
+        "successNotice": "Pesan Anda telah diterima. Saya akan meninjaunya dan membalas dalam 1–2 hari kerja.",
+        "copyEmailLabel": "Salin Alamat Email",
+        "copyEmailSuccess": "Tersalin ke papan klip"
+      },
+      "footer": {
+        "colophon": "Dirancang dan dikompilasi secara mandiri di atas ekosistem AIO-UI & Orchestrator.",
+        "location": "Jakarta, Indonesia"
+      }
+    },
+    "en": {
+      "availabilityBadge": "Open to Principal / Staff Engineering roles & select architectural collaborations",
+      "hero": {
+        "headline": "Architecting Systems, Turning Complexity into Clarity.",
+        "subheadline": "Principal Systems & Design Engineer. Crafting zero-dependency UI frameworks, deterministic AI orchestration, and computational tools—bridging software architecture with visual and industrial design.",
+        "primaryCta": "Start a Conversation",
+        "secondaryCta": "Explore Systems",
+        "resumeCta": "Executive Summary (PDF)"
+      },
+      "about": {
+        "title": "About",
+        "paragraphs": [
+          "My path into software architecture and design was not shaped by a conventional academic track, but by years of hands-on curiosity and building things from first principles.",
+          "I believe resilient software shares the exact same DNA as well-crafted physical products and musical composition: nothing superfluous, structurally sound beneath the surface, and effortless for the people who use it.",
+          "Over the years, this approach has led me to build foundational tools from scratch—from modular, WCAG-compliant design systems and deterministic AI site compilers to geometric layout engines for print and fabrication."
+        ],
+        "workingStyle": {
+          "title": "How I Work (and My Honest Quirks)",
+          "paragraphs": [
+            "Two traits define almost everything I have built. First, when dissecting a problem, I rarely stop until I uncover its atomic pattern—and once immersed in that pursuit, I easily lose track of time in order to get the underlying mechanics right.",
+            "Second, I am deeply averse to repetitive manual work. Once a core pattern is solved, my patience for assembling it by hand drops to zero. To compensate for that 'laziness'—and to permanently capture what I have learned—I instinctively build a generator, compiler, or automation harness so the same problem never has to be solved twice.",
+            "As a result, I thrive best in environments that value architectural leverage, deep focus, and long-term system efficiency over repetitive, assembly-line execution."
+          ]
+        }
+      },
+      "ecosystems": {
+        "title": "Selected Architecture & Systems",
+        "items": [
+          {
+            "id": "aio-ecosystem",
+            "title": "AIO Ecosystem — Modular UI, AI Compiler & Serverless Infrastructure",
+            "description": "An effort to unify visual design standards, browser execution speed, and multi-agent AI governance into a single zero-dependency architecture—enabling web applications to move predictably from intent to production."
+          },
+          {
+            "id": "computational-tools",
+            "title": "Computational Design & Production Tools",
+            "description": "A suite of purpose-built software solving high-precision domain problems: from 2D rectangular sheet cutting optimization and parametric packaging dieline generators to high-volume text readers engineered for visual comfort."
+          }
+        ]
+      },
+      "archive": {
+        "title": "Cross-Disciplinary Archive",
+        "intro": "Each project below documents years of independent exploration across four core disciplines. Use the filters below to focus on the work most relevant to your needs.",
+        "allLabel": "All",
+        "categories": [
+          "Software Engineering",
+          "Visual, Motion & Brand",
+          "Product & Fabrication",
+          "Music & Cultural Works"
+        ],
+        "filterCountTemplate": "Showing {count} selected works in {category}",
+        "emptyState": "No public archive matches this exact filter combination. Reset filters to view the full collection."
+      },
+      "contact": {
+        "title": "Let’s Discuss Meaningful Systems.",
+        "intro": "Whether you are looking to discuss a technical leadership role, design system architecture, or a product collaboration—my inbox is open for thoughtful conversations.",
+        "topics": [
+          "Engineering Role",
+          "Architecture & Design Systems",
+          "Product Partnership",
+          "General Inquiry"
+        ],
+        "messagePlaceholder": "Briefly share your team context, technical challenge, or the idea you would like to explore...",
+        "submitButton": "Send Note",
+        "successNotice": "Your note has been received. I will review it and get back to you within 1–2 business days.",
+        "copyEmailLabel": "Copy Email",
+        "copyEmailSuccess": "Copied to clipboard"
+      },
+      "footer": {
+        "colophon": "Designed and compiled independently on the AIO-UI & Orchestrator ecosystem.",
+        "location": "Jakarta, Indonesia"
+      }
+    }
+  },
+  "philosophyQuote": {
+    "id": "Produk memiliki harga, tetapi kemasan menambah nilainya.",
+    "en": "A product has a price, yet packaging defines its value.",
+    "context": "Berangkat dari latar belakang desain kemasan hingga arsitektur perangkat lunak—setiap sistem membutuhkan struktur, antarmuka, dan dokumentasi yang menghormati penggunanya."
+  },
+  "featuredProjectAddition": {
+    "id": "id-address-builder",
+    "category": "Software Engineering",
+    "tags": [
+      "JavaScript library",
+      "Web application",
+      "Automation"
+    ],
+    "title": "IdAddressBuilder — Headless Indonesian Administrative Region Engine",
+    "description": "Library JavaScript headless berbasis adapter untuk mengelola hierarki wilayah administratif Indonesia (Provinsi hingga Kode Pos), reverse postal-code lookup, geocode, dan TTL caching tanpa ketergantungan framework—ditopang oleh REST API serverless berbasis Google Sheets & Apps Script.",
+    "repoUrl": "https://github.com/sieteminerva/indonesia-administrative-areas",
+    "demoUrl": "https://github.io"
+  }
+}

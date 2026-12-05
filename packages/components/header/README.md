@@ -7,12 +7,12 @@ machine-readable dates, and decoration that never enters the accessible name.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.1` (tag `v0.3.1`)
+Version — `0.3.2` (tag `v0.3.2`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-header-0.3.1.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-header-0.3.2.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/header/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/header/dist/Header.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/header/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/header/dist/Header.css`
 <!-- install:end -->
 
 ## Payload

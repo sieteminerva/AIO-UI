@@ -9,6 +9,17 @@ a document containing `<script>` prints it instead of running it.
 It is a Markdown extension as much as a component: `@aio-ui/markdown` delegates a fence whose
 language names a diagram to this builder.
 
+<!-- install:begin -->
+## Install
+
+Version — `0.3.2` (tag `v0.3.2`)
+
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-diagram-0.3.2.tgz
+
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/diagram/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/diagram/dist/Diagram.css`
+<!-- install:end -->
+
 ## Install
 
 ```ts

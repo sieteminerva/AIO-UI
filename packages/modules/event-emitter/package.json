@@ -1,14 +1,14 @@
 {
   "name": "@aio-ui/event-emitter",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "files": [
     "dist",
     "*.ts"
   ],
   "peerDependencies": {
-    "@aio-ui/core": "^0.3.1",
-    "@aio-ui/utilities": "^0.3.1"
+    "@aio-ui/core": "^0.3.2",
+    "@aio-ui/utilities": "^0.3.2"
   },
   "exports": {
     ".": {

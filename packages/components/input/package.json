@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/input",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "files": [
     "dist",
@@ -12,10 +12,10 @@
     "InputPicker"
   ],
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.1",
-    "@aio-ui/core": "^0.3.1",
-    "@aio-ui/module-loader": "^0.3.1",
-    "@aio-ui/utilities": "^0.3.1"
+    "@aio-ui/base": "^0.3.2",
+    "@aio-ui/core": "^0.3.2",
+    "@aio-ui/module-loader": "^0.3.2",
+    "@aio-ui/utilities": "^0.3.2"
   },
   "exports": {
     ".": {

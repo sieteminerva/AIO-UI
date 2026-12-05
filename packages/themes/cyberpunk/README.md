@@ -7,12 +7,12 @@ surgery, no per-component code — the cheapest possible theme, and the template
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.1` (tag `v0.3.1`)
+Version — `0.3.2` (tag `v0.3.2`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.1/aio-ui-theme-cyberpunk-0.3.1.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-theme-cyberpunk-0.3.2.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/themes/cyberpunk/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/themes/cyberpunk/dist/src/CyberpunkTheme.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/themes/cyberpunk/dist/index.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/themes/cyberpunk/dist/src/CyberpunkTheme.css`
 <!-- install:end -->
 
 ## Hooks

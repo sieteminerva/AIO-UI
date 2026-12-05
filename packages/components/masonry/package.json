@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/masonry",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "files": [
     "dist",
@@ -8,11 +8,11 @@
     "*.css"
   ],
   "dependencies": {
-    "@aio-ui/utilities": "^0.3.1"
+    "@aio-ui/utilities": "^0.3.2"
   },
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.1",
-    "@aio-ui/core": "^0.3.1"
+    "@aio-ui/base": "^0.3.2",
+    "@aio-ui/core": "^0.3.2"
   },
   "exports": {
     ".": {

@@ -15,7 +15,7 @@ export type { iMarkdownMarkerConfig } from "./Markdown.engine";
  * a document that contains `<script>` shows it instead of running it.
  */
 /** Every node this component can render. */
-export declare const ELEMENT_KEYS: readonly ["@markdown", "@markdown>section", "@markdown>heading-1", "@markdown>heading-2", "@markdown>heading-3", "@markdown>heading-4", "@markdown>paragraph", "@markdown>fence", "@markdown>fence>label", "@markdown>fence>code", "@markdown>fence>code>source", "@markdown>unordered", "@markdown>unordered>item", "@markdown>ordered", "@markdown>ordered>item", "@markdown>table", "@markdown>table>row", "@markdown>table>row>head", "@markdown>table>row>cell", "@markdown>quote", "@markdown>quote>paragraph", "@markdown>rule", "@markdown>strong", "@markdown>emphasis", "@markdown>inline-code", "@markdown>link"];
+export declare const ELEMENT_KEYS: readonly ["@markdown", "@markdown>section", "@markdown>heading-1", "@markdown>heading-2", "@markdown>heading-3", "@markdown>heading-4", "@markdown>paragraph", "@markdown>fence", "@markdown>fence>label", "@markdown>fence>diagram", "@markdown>fence>code", "@markdown>fence>code>source", "@markdown>fence>code>actions", "@markdown>fence>code>actions>copy", "@markdown>unordered", "@markdown>unordered>item", "@markdown>ordered", "@markdown>ordered>item", "@markdown>table", "@markdown>table>row", "@markdown>table>row>head", "@markdown>table>row>cell", "@markdown>quote", "@markdown>quote>paragraph", "@markdown>rule", "@markdown>strong", "@markdown>emphasis", "@markdown>inline-code", "@markdown>link"];
 export type MarkdownElementType = (typeof ELEMENT_KEYS)[number];
 /** Default shape per key. The root is a real `article`; headings clamp at `h4`. */
 export declare const DEFAULT_SELECTORS: iBuilderSelectorsConfig<MarkdownElementType>;
@@ -40,6 +40,18 @@ export interface iMarkdownConfig extends iBuilderConfig<MarkdownElementType> {
     marker?: iMarkdownMarkerConfig | null;
     /** Which parts to render. Default `null` — the whole document. */
     outline?: iMarkdownOutline | null;
+    /** Add a Copy button to every fence, reusing the code-block action row. Default `false`. */
+    copy?: boolean;
+    /**
+     * Show the source of a diagram fence under the drawing (delegated to `@aio-ui/diagram`).
+     * Default `false` — plain code fences keep their `<pre>` and are unaffected.
+     */
+    editable?: boolean;
+    /**
+     * With `editable`, keep a diagram fence's source display-only. Default `true` — the source
+     * is shown so a reader can see the code; set `false` to allow editing and re-rendering.
+     */
+    readonly?: boolean;
 }
 /** Normalised payload. */
 export interface iMarkdownPayload {
@@ -56,6 +68,7 @@ export interface iMarkdownPayload {
  */
 export declare function normalizePayload(data: any): iMarkdownPayload;
 export declare class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfig> {
+    #private;
     readonly builderId: keyof iBuilderRegistry;
     readonly name: keyof iBuilderRegistry;
     readonly stylesheet: string;
@@ -84,10 +97,10 @@ export declare class MarkdownBuilder extends Builder<MarkdownElementType, iMarkd
      */
     protected template(typeKey: MarkdownElementType, el: HTMLElement, payload?: any): void;
     /**
-     * Interaction wiring. A rendered document is inert by design: links are links, and the
-     * caller decides whether to intercept them.
+     * Interaction wiring. Links stay links; the only behaviour owned here is the optional
+     * Copy button on a fence, which writes the panel's source to the clipboard.
      */
-    initialize(): void;
+    initialize(el?: HTMLElement): void;
     /** One block → its key. Unknown kinds are skipped, never guessed at. */
     private appendBlock;
     /**

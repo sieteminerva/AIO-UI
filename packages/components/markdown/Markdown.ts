@@ -1,6 +1,8 @@
 import type { iBuilderConfig, iBuilderRegistry, iBuilderSelectorsConfig, iContentContract } from "@aio-ui/core";
 import { Builder } from "@aio-ui/base";
 import { Skeleton } from "@aio-ui/skeleton";
+import { DiagramBuilder } from "@aio-ui/diagram";
+import type { DiagramType } from "@aio-ui/diagram";
 import { outline, parseMarkdown, selectOutline } from "./Markdown.engine";
 import type { iMarkdownBlock, iMarkdownInline, iMarkdownMarkerConfig } from "./Markdown.engine";
 
@@ -30,8 +32,11 @@ export const ELEMENT_KEYS = [
   "@markdown>paragraph",
   "@markdown>fence",
   "@markdown>fence>label",
+  "@markdown>fence>diagram",
   "@markdown>fence>code",
   "@markdown>fence>code>source",
+  "@markdown>fence>code>actions",
+  "@markdown>fence>code>actions>copy",
   "@markdown>unordered",
   "@markdown>unordered>item",
   "@markdown>ordered",
@@ -62,8 +67,11 @@ export const DEFAULT_SELECTORS: iBuilderSelectorsConfig<MarkdownElementType> = {
   "@markdown>paragraph": { tagName: "p", className: "markdown-p" },
   "@markdown>fence": { tagName: "figure", className: "code-block frame" },
   "@markdown>fence>label": { tagName: "figcaption", className: "label" },
+  "@markdown>fence>diagram": { tagName: "div", className: "diagram-body" },
   "@markdown>fence>code": { tagName: "pre", className: "paper" },
   "@markdown>fence>code>source": { tagName: "code", className: "body" },
+  "@markdown>fence>code>actions": { tagName: "div", className: "actions" },
+  "@markdown>fence>code>actions>copy": { tagName: "button", className: "copy", icon: "copy file", textContent: "copy" },
   "@markdown>unordered": { tagName: "ul", className: "markdown-list" },
   "@markdown>unordered>item": { tagName: "li", className: "markdown-item" },
   "@markdown>ordered": { tagName: "ol", className: "markdown-list" },
@@ -103,6 +111,18 @@ export interface iMarkdownConfig extends iBuilderConfig<MarkdownElementType> {
   marker?: iMarkdownMarkerConfig | null;
   /** Which parts to render. Default `null` — the whole document. */
   outline?: iMarkdownOutline | null;
+  /** Add a Copy button to every fence, reusing the code-block action row. Default `false`. */
+  copy?: boolean;
+  /**
+   * Show the source of a diagram fence under the drawing (delegated to `@aio-ui/diagram`).
+   * Default `false` — plain code fences keep their `<pre>` and are unaffected.
+   */
+  editable?: boolean;
+  /**
+   * With `editable`, keep a diagram fence's source display-only. Default `true` — the source
+   * is shown so a reader can see the code; set `false` to allow editing and re-rendering.
+   */
+  readonly?: boolean;
 }
 
 /** Normalised payload. */
@@ -130,10 +150,26 @@ export function normalizePayload(data: any): iMarkdownPayload {
   };
 }
 
+/** Fence languages that render a diagram, and the type each one pins (`auto` reads the source). */
+const DIAGRAM_LANGUAGES: Record<string, DiagramType | "auto"> = {
+  mermaid: "auto",
+  diagram: "auto",
+  "file-structure": "file-structure",
+  sequence: "sequence",
+  flowchart: "flowchart",
+  gantt: "gantt",
+};
+
+/** How long the Copy button wears a checkmark before its own glyph returns, in ms. */
+const COPIED_MS = 1200;
+
 export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfig> {
   readonly builderId: keyof iBuilderRegistry = "markdown";
   readonly name: keyof iBuilderRegistry = "markdown";
   readonly stylesheet: string = "./Markdown.css";
+
+  /** Glyphs mid-flash — a re-click must not capture the checkmark as the "original". */
+  #flashing = new WeakSet<HTMLElement>();
 
   /** `{ source }` or a bare string; anything else is not a document. */
   static readonly contract: iContentContract = {
@@ -174,6 +210,9 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
       selectors: DEFAULT_SELECTORS,
       marker: null,
       outline: null,
+      copy: false,
+      editable: false,
+      readonly: true,
     };
 
     this.config = this.resolveConfig(defaultConfig, config);
@@ -240,6 +279,19 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
         el.textContent = payload?.code ?? "";
         break;
 
+      case "@markdown>fence>code>actions>copy": {
+        const button = el as HTMLButtonElement;
+        button.type = "button";
+        button.dataset.action = "copy";
+        button.textContent = "";
+        button.title = "Copy";
+        const glyph = document.createElement("i");
+        glyph.className = "copy file icon";
+        glyph.setAttribute("aria-hidden", "true");
+        button.appendChild(glyph);
+        break;
+      }
+
       case "@markdown>inline-code":
         el.textContent = payload?.value ?? "";
         break;
@@ -257,10 +309,49 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
   }
 
   /**
-   * Interaction wiring. A rendered document is inert by design: links are links, and the
-   * caller decides whether to intercept them.
+   * Interaction wiring. Links stay links; the only behaviour owned here is the optional
+   * Copy button on a fence, which writes the panel's source to the clipboard.
    */
-  public initialize(): void { }
+  public initialize(el?: HTMLElement): void {
+    const root = el ?? (this.load("@markdown") as HTMLElement | null);
+    if (!root) return;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-action="copy"]').forEach((button) => {
+      button.addEventListener("click", () => {
+        const figure = button.closest("figure");
+        const value = figure?.dataset.source ?? figure?.querySelector("code")?.textContent ?? "";
+        navigator.clipboard?.writeText(value).then(() => this.#flash(button)).catch(() => undefined);
+      });
+    });
+  }
+
+  /**
+   * Proof that the click landed: the copy glyph becomes a checkmark, and a labelled button
+   * says "Copied", for a moment — then both return to what they were. A re-click while
+   * flashing is ignored so the captured "original" is never the feedback itself.
+   */
+  #flash(button: HTMLButtonElement): void {
+    if (this.#flashing.has(button)) return;
+
+    const glyph = button.querySelector("i");
+    const text = Array.from(button.childNodes).find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+    );
+    if (!glyph && !text) return;
+
+    const glyphClass = glyph?.className ?? null;
+    const label = text?.textContent ?? null;
+
+    this.#flashing.add(button);
+    if (glyph) glyph.className = "checkmark icon";
+    if (text) text.textContent = "Copied";
+
+    window.setTimeout(() => {
+      if (glyph && glyphClass !== null) glyph.className = glyphClass;
+      if (text && label !== null) text.textContent = label;
+      this.#flashing.delete(button);
+    }, COPIED_MS);
+  }
 
   /** One block → its key. Unknown kinds are skipped, never guessed at. */
   private appendBlock(root: HTMLElement | undefined, block: iMarkdownBlock): void {
@@ -293,10 +384,51 @@ export class MarkdownBuilder extends Builder<MarkdownElementType, iMarkdownConfi
           if (label) figure.appendChild(label);
         }
 
+        const diagram = DIAGRAM_LANGUAGES[String(block.language ?? "").trim().toLowerCase()];
+        if (diagram) {
+          // A diagram fence is a code-block frame whose body is the diagram itself. The raw
+          // source rides on the figure so Copy keeps copying what was written, not the SVG.
+          figure.dataset.source = block.code;
+          figure.classList.add("diagram-frame");
+
+          const body = this.render("@markdown>fence>diagram", {});
+          if (body) {
+            const builder = new DiagramBuilder({
+              type: diagram === "auto" ? undefined : diagram,
+              editable: this.config.editable,
+              readonly: this.config.readonly,
+              copy: this.config.copy,
+            });
+            body.appendChild(
+              builder.create({
+                content: { source: block.code, type: diagram === "auto" ? undefined : diagram },
+              }),
+            );
+
+            if (this.config.copy) {
+              const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+              const button = this.render("@markdown>fence>code>actions>copy", block);
+              if (actions && button) actions.appendChild(button);
+              if (actions) body.appendChild(actions);
+            }
+
+            figure.appendChild(body);
+          }
+
+          root.appendChild(figure);
+          return;
+        }
+
         const code = this.render("@markdown>fence>code", block);
         if (code) {
           const source = this.render("@markdown>fence>code>source", block);
           if (source) code.appendChild(source);
+          if (this.config.copy) {
+            const actions = this.render("@markdown>fence>code>actions", { count: 1 });
+            const button = this.render("@markdown>fence>code>actions>copy", block);
+            if (actions && button) actions.appendChild(button);
+            if (actions) code.appendChild(actions);
+          }
           figure.appendChild(code);
         }
 

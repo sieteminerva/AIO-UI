@@ -149,6 +149,9 @@ export class CodeBlockBuilder extends Builder {
             actions: [],
             copy: false,
             editable: false,
+            // Off by default: a declared `edit` action must keep working. Pass `readonly: true`
+            // to lock a block that would otherwise offer editing.
+            readonly: false,
             appearance: "normal",
             color: {},
         };
@@ -178,8 +181,12 @@ export class CodeBlockBuilder extends Builder {
             const block = this.render("@container>figure>block", entry);
             if (block) {
                 const source = this.render("@container>figure>block>source", entry);
-                if (source)
+                if (source) {
+                    // A locked panel never becomes writable, even through a browser's edit mode.
+                    if (this.config.readonly)
+                        source.setAttribute("contenteditable", "false");
                     block.appendChild(source);
+                }
                 figure.appendChild(block);
             }
             if (entry.description) {
@@ -308,6 +315,10 @@ export class CodeBlockBuilder extends Builder {
         const inert = () => undefined;
         if (this.config.copy && !has("copy"))
             list.push({ type: "copy", onClick: inert });
+        // Read-only wins over every source of editing: neither the shorthand nor a declared
+        // `edit`/`save` can make the panel writable when the caller locked it. Copy still shows.
+        if (this.config.readonly)
+            return list.filter((entry) => entry.type !== "edit" && entry.type !== "save");
         if (this.config.editable) {
             if (!has("edit"))
                 list.push({ type: "edit", onClick: inert });

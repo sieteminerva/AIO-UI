@@ -63,7 +63,7 @@ export class ModalBuilder extends Builder<ModalElementType, iModalConfig> {
       "@modal>header": { tagName: "div", className: "header" },
       // The glyph is the icon channel's `cross`; the button is the wrapper, so the icon
       // still owns the class chain (`i.cross.icon`) and an author can retheme the button.
-      "@modal>closeBtn": { tagName: "i", className: "cross icon", wrapper: "button.close" },
+      "@modal>closeBtn": { tagName: "i", className: "cross icon", wrapper: "button.close", title: "close" },
     };
     const defaultConfig: Required<iModalConfig> = {
       themeId: "default",
@@ -162,6 +162,7 @@ export class ModalBuilder extends Builder<ModalElementType, iModalConfig> {
         if (btn) {
           btn.type = "button";
           btn.setAttribute("aria-label", "Close");
+          btn.title = "close modal"
         }
         break;
       }

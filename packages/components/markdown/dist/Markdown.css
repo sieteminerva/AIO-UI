@@ -128,4 +128,18 @@
     color: var(--markdown-accent-color);
     text-decoration: underline;
   }
+
+  /* A diagram fence keeps the code-block frame and label; its body is the diagram, and the
+     copy button is absolutely positioned against this box (the `.actions` rule from
+     CodeBlock.css is inherited through the frame). */
+  & .diagram-body {
+    position: relative;
+    margin: 0 0 0.5em;
+  }
+
+  /* The label already rounds its own top corners; without this the diagram below it keeps a
+     full radius and the seam shows. CodeBlock.css does the same for `.paper`. */
+  & .diagram-frame:has(.label) .diagram {
+    border-top-left-radius: 0;
+  }
 }

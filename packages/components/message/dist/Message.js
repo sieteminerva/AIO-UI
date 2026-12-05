@@ -104,12 +104,12 @@ export class MessageBuilder extends Builder {
                     msgContainer?.appendChild(header);
                 if (message)
                     msgContainer?.appendChild(message);
-                if (closeIcon && !this.config.persist)
-                    el.appendChild(closeIcon);
                 if (icon && payload.icon)
                     el.appendChild(icon);
                 if (msgContainer)
                     el.appendChild(msgContainer);
+                if (closeIcon && this.config.persist)
+                    el.appendChild(closeIcon);
                 break;
             case "@message>close":
                 el.style.cursor = "pointer";

@@ -65,7 +65,7 @@ export declare class InputControlsBuilder extends Builder<InputControlsElementTy
      */
     protected toggleEdit(currentButton: HTMLButtonElement, controls: HTMLElement, actionType: iActionType, actions: iInputActionDefinition[]): void;
     protected emit(action: iActionType, context: iInputActionContext): void;
-    protected copy(payload: string | HTMLElement | Object): Promise<void>;
+    protected copy(payload: string | HTMLElement | Object): Promise<boolean>;
     /**
      * Clones the whole scope — a field or an entire group — under a fresh index.
      *

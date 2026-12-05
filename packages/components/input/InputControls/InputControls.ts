@@ -47,6 +47,9 @@ export interface iInputControlsConfig {
 /** Every control a set may act on, in document order. */
 const CONTROL_SELECTOR = "input, select, textarea";
 
+/** How long a Copy button wears a checkmark before its declared icon returns, in ms. */
+const COPIED_MS = 1200;
+
 /** Types `readOnly` does not apply to — those lock through `disabled` instead. */
 const READONLY_TYPES = new Set([
   "text", "search", "url", "tel", "email", "password", "number",
@@ -66,6 +69,8 @@ export class InputControlsBuilder extends Builder<InputControlsElementType> {
   #editableState = new WeakMap<HTMLElement, { readonly: boolean; disabled: boolean; valueDisabled?: boolean }>();
   /** Scopes already listening for Enter-to-search. */
   #searchBound = new WeakSet<HTMLElement>();
+  /** Glyphs mid-flash — a re-click must not capture the checkmark as the "original". */
+  #flashing = new WeakSet<HTMLElement>();
 
   constructor(config: iBuilderConfig<InputControlsElementType>) { // Ubah jadi wajib memasukkan konfigurasi target targetFieldBuilder
     super();
@@ -223,7 +228,7 @@ export class InputControlsBuilder extends Builder<InputControlsElementType> {
           const copied: string | Record<string, any> = elements.length === 1
             ? (context.value ?? "")
             : (context.values ?? {});
-          await this.copy(copied);
+          if (await this.copy(copied)) this.#flash(button);
           context.result = copied;
           break;
         }
@@ -364,14 +369,45 @@ export class InputControlsBuilder extends Builder<InputControlsElementType> {
     });
   }
 
-  protected async copy(payload: string | HTMLElement | Object) {
+  protected async copy(payload: string | HTMLElement | Object): Promise<boolean> {
     try {
       const text = typeof payload === "string" ? payload : JSON.stringify(payload);
       await navigator.clipboard.writeText(text);
+      return true;
     } catch (err) {
       // Insecure contexts have no `navigator.clipboard` at all; the write is best-effort.
       console.error("[input] clipboard write failed:", err);
+      return false;
     }
+  }
+
+  /**
+   * A click that landed: the glyph becomes a checkmark and a labelled button says "Copied"
+   * for a moment, then both return to their own declaration. Only the glyph and the label
+   * text are touched — the button keeps its identity, and a second click while flashing is
+   * ignored rather than capturing the feedback as the "original".
+   */
+  #flash(button: HTMLButtonElement): void {
+    if (this.#flashing.has(button)) return;
+
+    const glyph = button.querySelector("i");
+    const text = Array.from(button.childNodes).find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+    );
+    if (!glyph && !text) return;
+
+    const glyphClass = glyph?.className ?? null;
+    const label = text?.textContent ?? null;
+
+    this.#flashing.add(button);
+    if (glyph) glyph.className = "icon checkmark";
+    if (text) text.textContent = "Copied";
+
+    window.setTimeout(() => {
+      if (glyph && glyphClass !== null) glyph.className = glyphClass;
+      if (text && label !== null) text.textContent = label;
+      this.#flashing.delete(button);
+    }, COPIED_MS);
   }
 
   /**

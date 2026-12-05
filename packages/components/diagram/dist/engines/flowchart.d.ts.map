@@ -1,0 +1,1 @@
+{"version":3,"file":"flowchart.d.ts","sourceRoot":"","sources":["../../engines/flowchart.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,SAAS,EAAE,SAAS,EAAE,MAAM,mBAAmB,CAAC;AAG9D,MAAM,WAAW,qBAAqB;IACpC,SAAS,EAAE,IAAI,GAAG,IAAI,CAAC;IACvB,KAAK,EAAE,SAAS,EAAE,CAAC;IACnB,KAAK,EAAE,SAAS,EAAE,CAAC;CACpB;AAKD,wBAAgB,cAAc,CAAC,KAAK,EAAE,MAAM,EAAE,GAAG,qBAAqB,CAyDrE"}

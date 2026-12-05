@@ -23,7 +23,7 @@
  * | `wide`             | share of the row                                  |
  * | ------------------ | ------------------------------------------------- |
  * | absent             | equal share of the line (`column: 3` → a third),  |
- * |                    | or 100 when the child has to start a new line      |
+ * |                    | also on a new line (`column: 4` → 25, never 100)    |
  * | invalid            | 100                                               |
  * | `"auto"`, `"full"` | 100                                               |
  * | `0 < n ≤ 1`        | fraction (`0.5` = `50`)                           |
@@ -146,7 +146,8 @@ export declare function applyRowColumns(element: HTMLElement, columns: number): 
  *
  * A child that declares no `wide` (`--span` was never stamped) takes an equal slice of the
  * line: what is left, split over the slots still open on it. Three fields under
- * `column: 3` become 34/33/33; the fourth no longer fits and takes the whole next line.
+ * `column: 3` become 34/33/33; the fourth no longer fits and opens the next line at the same
+ * slice (a `column: 4` row wraps to 25-wide cells, not one full-width cell per leftover).
  *
  * @param container - Row or column group.
  * @param columns - Line cap; `0` means "no cap, one line".

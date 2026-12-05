@@ -51,39 +51,6 @@
     }
   }
 
-  /* A lone `button.controls` (no `.controls` wrapper) is the button itself. */
-  &:has(.controls:is(button)) {
-    & input,
-    & select,
-    & .dropdown,
-    & textarea {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-      border-right-color: transparent;
-
-      &:hover {
-        & ~ button {
-          border: 1px solid var(--input-primary-color);
-        }
-        border-right-color: transparent;
-      }
-    }
-
-    &:has(button:hover) input,
-    &:has(button:hover) select,
-    &:has(button:hover) .dropdown,
-    &:has(button:hover) textarea {
-      border: 1px solid var(--input-primary-color);
-      border-right-color: transparent;
-    }
-
-    & .controls:is(button) {
-      padding: 6px 1em;
-      border-top-right-radius: var(--input-border-radius, 4px);
-      border-bottom-right-radius: var(--input-border-radius, 4px);
-    }
-  }
-
   /* Position modifiers: `data-position` is the newer spelling, `position` stays so
      the markup written before it keeps working.
 
@@ -96,7 +63,7 @@
 
   /* Right — including a set that was written without a `position` attribute at all,
      because right is what it means. */
-  &:has(> .controls:not(button):not([position="left"]):not([data-position="left"])),
+  &:has(> .controls:not([position="left"]):not([data-position="left"])),
   &:has(.controls[position="right"]),
   &:has(.controls[data-position="right"]) {
     & > select,
@@ -139,10 +106,11 @@
   }
 }
 
-/* 2. The set itself. */
+/* 2. The set itself. The builder always renders `@controls` as a `div.controls`
+      wrapper (one container, one class), so the set is a wrapper here, never a lone
+      button carrying the class. */
 .field:is(.actions) {
-  & .controls,
-  & > button.controls {
+  & .controls {
     display: inline-flex;
     align-items: stretch;
     float: none;
@@ -185,15 +153,12 @@
        above so a container-level set reads exactly like an inline one instead of a plain
        solid-primary block. */
 .field:is(.actions) .controls button,
-.field:is(.actions) button.controls,
 .field:is(.group) .controls button,
-.field:is(.group) button.controls,
-fieldset .controls button,
-fieldset button.controls {
+fieldset .controls button {
   padding: 6px 1em;
-  font-size: var(--input-font-size, 0.75rem);
-  letter-spacing: 0.015rem;
   text-transform: uppercase;
+  font-size: calc(var(--input-font-size, 0.75rem) * 0.8);
+  letter-spacing: 0.025rem;
   font-weight: 400;
   cursor: pointer;
   transition:

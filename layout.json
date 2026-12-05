@@ -77,6 +77,15 @@
       "./CodeBlock.css": "dist/CodeBlock.css"
     }
   },
+  "@aio-ui/diagram": {
+    "dir": "packages/components/diagram",
+    "entry": "dist/index.js",
+    "stylesRoot": "dist",
+    "subpaths": {
+      ".": "dist/index.js",
+      "./Diagram.css": "dist/Diagram.css"
+    }
+  },
   "@aio-ui/fab-menu": {
     "dir": "packages/components/fab-menu",
     "entry": "dist/index.js",

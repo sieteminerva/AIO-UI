@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Diagram (figure.diagram)
+   A diagram rendered from a source language. The builder is the element
+   factory; this sheet only targets its classes and the --diagram-* tokens.
+   ========================================================================== */
+@import "../code-block/CodeBlock.css";
+
+:root,
+[data-theme] {
+  --diagram-gap: 0.85rem;
+  --diagram-surface: var(--app-surface-muted);
+  --diagram-border-color: var(--app-border-color);
+  --diagram-text-color: var(--app-text-color);
+  --diagram-muted-color: var(--app-text-accent-color);
+  --diagram-accent-color: var(--app-primary-color);
+  --diagram-font-size: 0.85rem;
+  --diagram-radius: 6px;
+}
+
+.diagram {
+  display: block;
+  margin: 0;
+  padding: calc(var(--diagram-gap) * 1.4);
+  border: 1px solid var(--diagram-border-color);
+  border-radius: var(--diagram-radius);
+  background-color: var(--diagram-surface);
+  color: var(--diagram-text-color);
+  font-size: var(--diagram-font-size);
+  line-height: 1.45;
+  overflow-x: auto;
+
+  & .diagram-caption {
+    margin-top: var(--diagram-gap);
+    color: var(--diagram-muted-color);
+    font-size: 0.95em;
+  }
+
+  & .diagram-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The optional source panel reuses the code-block sheet: same panel, same actions. */
+  & .diagram-source {
+    margin-top: var(--diagram-gap);
+
+    & .body.editable {
+      outline: 1px dashed var(--diagram-border-color);
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── file-structure tree ─────────────────────────────────────────────── */
+
+  & .diagram-tree {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .diagram-tree .diagram-tree {
+    padding-left: 1.2rem;
+  }
+
+  & .diagram-tree-item {
+    position: relative;
+    padding: 0.15rem 0 0.15rem 1.3rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0.3rem;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid var(--diagram-border-color);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0.3rem;
+      top: 0.85rem;
+      width: 0.7rem;
+      border-top: 1px solid var(--diagram-border-color);
+    }
+
+    &:last-child::before {
+      bottom: calc(100% - 0.85rem);
+    }
+  }
+
+  & .diagram-tree-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.4rem;
+    vertical-align: -0.15em;
+    background-color: var(--diagram-muted-color);
+    mask: center / contain no-repeat;
+
+    &.folder {
+      background-color: var(--diagram-accent-color);
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 3h4.5l1.5 2h7v8h-13z'/%3E%3C/svg%3E");
+    }
+
+    &.file {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h6l4 4v9H3z'/%3E%3C/svg%3E");
+    }
+  }
+
+  & .diagram-tree-name {
+    color: var(--diagram-text-color);
+  }
+
+  & .diagram-tree-item.folder > .diagram-tree-name {
+    font-weight: 600;
+  }
+
+  & .diagram-tree-comment {
+    margin-left: 0.5rem;
+    color: var(--diagram-muted-color);
+    font-style: italic;
+  }
+
+  /* ── shared SVG vocabulary ───────────────────────────────────────────── */
+
+  & .diagram-node {
+    fill: var(--diagram-surface);
+    stroke: var(--diagram-border-color);
+    stroke-width: 1.5;
+  }
+
+  & .diagram-node.is-accent {
+    stroke: var(--diagram-accent-color);
+  }
+
+  & .diagram-edge {
+    fill: none;
+    stroke: var(--diagram-muted-color);
+    stroke-width: 1.5;
+  }
+
+  & .diagram-arrow {
+    fill: var(--diagram-muted-color);
+    stroke: none;
+  }
+
+  & .diagram-text {
+    fill: var(--diagram-text-color);
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  & .diagram-text.is-muted {
+    fill: var(--diagram-muted-color);
+  }
+
+  & .diagram-label {
+    fill: var(--diagram-muted-color);
+    font-size: 11px;
+    font-family: inherit;
+    paint-order: stroke;
+    stroke: var(--diagram-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  & .diagram-lifeline {
+    stroke: var(--diagram-border-color);
+    stroke-dasharray: 4 4;
+  }
+
+  & .diagram-grid {
+    stroke: var(--diagram-border-color);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  & .diagram-bar {
+    fill: var(--diagram-accent-color);
+    rx: 3;
+  }
+}

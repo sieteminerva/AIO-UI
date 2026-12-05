@@ -76,6 +76,8 @@ export interface iBuilderRegistry {
     "code-block": any;
     /** A Markdown document rendered to DOM — payload `{ source: string }`. */
     markdown: any;
+    /** A diagram rendered from a source language — payload `{ source, type?, caption? }`. */
+    diagram: any;
 }
 export type ComponentBuilderFn<Args = any> = (content: Args) => HTMLElement | null;
 export type BuilderFunctionsMap = {

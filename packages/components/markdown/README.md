@@ -8,6 +8,10 @@ containing `<script>` prints it instead of running it.
 Fenced code is **not** restyled here: it renders the `code-block` markup
 (`figure > figcaption + pre > code`) and `Markdown.css` imports `CodeBlock.css`.
 
+A fence whose language is `mermaid`, `diagram`, `file-structure`, `sequence`, `flowchart` or
+`gantt` is delegated to `@aio-ui/diagram`: the same frame and label stay, the `<pre>` is replaced
+by the rendered diagram, and Copy still copies the raw source.
+
 **The builder is an element factory.** It assembles the markup below, and `Markdown.css` only
 targets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same
 nesting and class names written by hand are styled identically. Customise it by overriding a
@@ -15,6 +19,7 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--markdown-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.3.1` (tag `v0.3.1`)
@@ -23,6 +28,7 @@ Version — `0.3.1` (tag `v0.3.1`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/markdown/dist/Markdown.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -48,6 +54,9 @@ confidence.
 
 | Option      | Default                       | Meaning                                                  |
 | ----------- | ----------------------------- | -------------------------------------------------------- |
+| `copy`      | `false`                       | A `Copy` button on every fence                           |
+| `editable`  | `false`                       | Show a diagram fence's source under the drawing          |
+| `readonly`  | `true`                        | With `editable`, keep that source display-only           |
 | `selectors` | see defaults                  | Per-key tag/class override                               |
 | `marker`    | `null` → `part`, comment form | How the document spells its part markers                 |
 | `outline`   | `null`                        | Which parts to render; absent renders the whole document |

@@ -22,6 +22,7 @@ export interface iTabConfig extends iBuilderConfig<TabElementType> {
     /** `false` mematikan gerak panel, `true` memakai fade bawaan, objek membawa nama
      *  `@keyframes` (lewat `data-animation` dan dua custom property yang dibaca sheet). */
     animation: boolean | iElementAnimation;
+    useFooter: boolean;
 }
 export type iTabMenuProperty = {
     label: string;

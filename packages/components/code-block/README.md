@@ -11,6 +11,7 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 (or one `--code-block-*` token for this component only).
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.3.1` (tag `v0.3.1`)
@@ -19,6 +20,7 @@ Version — `0.3.1` (tag `v0.3.1`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/code-block/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.1/packages/components/code-block/dist/CodeBlock.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -43,16 +45,17 @@ not highlight anything, it only reserves the hook a highlighter would use.
 
 ## Config
 
-| Option       | Default      | Meaning                                                                        |
-| ------------ | ------------ | ------------------------------------------------------------------------------ |
-| `selectors`  | see defaults | Per-key tag/class override                                                     |
-| `themeId`    | `"default"`  | Passed through to the theme                                                    |
-| `namespace`  | `null`       | Prefix for generated ids                                                       |
-| `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                     |
-| `copy`       | `false`      | Shorthand: a built-in `Copy` on every panel; combines with `editable`          |
-| `editable`   | `false`      | Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`          |
-| `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source |
-| `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`           |
+| Option       | Default      | Meaning                                                                                      |
+| ------------ | ------------ | -------------------------------------------------------------------------------------------- |
+| `selectors`  | see defaults | Per-key tag/class override                                                                   |
+| `themeId`    | `"default"`  | Passed through to the theme                                                                  |
+| `namespace`  | `null`       | Prefix for generated ids                                                                     |
+| `actions`    | `[]`         | Action buttons under every panel; empty keeps it read-only                                   |
+| `copy`       | `false`      | Shorthand: a built-in `Copy` on every panel; combines with `editable`                        |
+| `editable`   | `false`      | Shorthand: `Edit` swaps to `Save` while editing; combines with `copy`                        |
+| `readonly`   | `false`      | Locks the panel: no `Edit`/`Save` is rendered and the source stays `contenteditable="false"` |
+| `appearance` | `"normal"`   | `normal \| compact` — `compact` is a tighter panel for a short one-line source               |
+| `color`      | `{}`         | Per-part colour overrides: `{ label?, block?, code?, description? }`                         |
 
 The action row is anchored to the top-right corner of the `pre.paper` panel (padding `0.25em`) —
 a caption above never drags it up. It is **hidden by default** and fades in on hover or keyboard

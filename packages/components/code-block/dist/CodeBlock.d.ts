@@ -107,6 +107,13 @@ export interface iCodeBlockConfig extends iBuilderConfig<CodeBlockElementType> {
      */
     editable?: boolean;
     /**
+     * Lock the panel even when it would otherwise be editable: no `Edit`/`Save` is rendered
+     * and the source stays `contenteditable="false"`. Defaults to `!editable` — a block is
+     * read-only unless it asked to be editable; `readonly: true` is how a caller keeps an
+     * `editable` block display-only (e.g. showing a diagram's source without re-rendering).
+     */
+    readonly?: boolean;
+    /**
      * Panel shape. `compact` is a tighter panel for short, one-line sources (an icon class,
      * a file name): the builder adds the `compact` class and `CodeBlock.css` retunes its
      * tokens under `&.compact`. `normal` (the default) keeps the roomy panel.

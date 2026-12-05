@@ -953,8 +953,32 @@ export class FormBuilder extends Builder {
     attachFormListener(form) {
         // 🧩 Kolaborator (uploader, IdAddress, tabel grup) dimuat sebagai modul; form
         // hanya memanggil hook mount/beforeSubmit/renderTable miliknya.
-        const toggleLoadingState = (success) => {
+        // 🕯️ Spinner ownership: `detail.complete()` ends it. A listener that never answers
+        // (only reads `detail.data`, the shape the README shows) would otherwise lock the
+        // form forever, so a submit also arms a fallback timer — long enough for a real
+        // request, short enough that a forgotten `complete()` cannot strand the UI.
+        const ANSWER_TIMEOUT = 30_000;
+        let answerTimer = null;
+        const stopLoading = () => {
+            if (answerTimer !== null) {
+                clearTimeout(answerTimer);
+                answerTimer = null;
+            }
             form.classList.remove("loading");
+        };
+        const armAnswerTimer = () => {
+            if (answerTimer !== null)
+                clearTimeout(answerTimer);
+            answerTimer = setTimeout(() => {
+                answerTimer = null;
+                form.classList.remove("loading");
+                console.warn(`[FormBuilder] no \`complete()\` was called within ${ANSWER_TIMEOUT} ms — ` +
+                    "the `.loading` class is released anyway. Call `detail.complete(...)` from the " +
+                    "`formSubmit` listener so the spinner ends when the request does.");
+            }, ANSWER_TIMEOUT);
+        };
+        const toggleLoadingState = (success) => {
+            stopLoading();
             form.querySelectorAll(".field").forEach((f) => f.classList.remove("error"));
             if (!success)
                 form.querySelectorAll(".field").forEach((f) => f.classList.add("error"));
@@ -995,38 +1019,52 @@ export class FormBuilder extends Builder {
                 return;
             }
             form.classList.add("loading");
+            armAnswerTimer();
             const data = collectFormValues(form, { excludeEmpty: this.config.excludeEmpty });
-            // 🧩 Kolaborator menyumbang datanya (file, alamat, tabel) sebelum event rilis.
-            for (const feature of this.#features)
-                await feature.beforeSubmit?.(data);
-            // `resetOnSubmit` clears the controls before the consumer answers — the payload is
-            // already captured, so the visitor can start a second entry while the first uploads.
-            if (this.config.resetOnSubmit)
-                this.#resetForm(form);
-            // `onSubmit` is the direct callback; `formSubmit` is the event. Both see the same
-            // completed payload, and a throwing callback must not stop the event.
-            if (typeof this.config.onSubmit === "function") {
-                try {
-                    this.config.onSubmit(data);
+            try {
+                // 🧩 Kolaborator menyumbang datanya (file, alamat, tabel) sebelum event rilis.
+                for (const feature of this.#features)
+                    await feature.beforeSubmit?.(data);
+                // `resetOnSubmit` clears the controls before the consumer answers — the payload is
+                // already captured, so the visitor can start a second entry while the first uploads.
+                if (this.config.resetOnSubmit)
+                    this.#resetForm(form);
+                // `onSubmit` is the direct callback; `formSubmit` is the event. Both see the same
+                // completed payload, and a throwing callback must not stop the event.
+                if (typeof this.config.onSubmit === "function") {
+                    try {
+                        this.config.onSubmit(data);
+                    }
+                    catch (error) {
+                        console.error("[FormBuilder] onSubmit failed:", error);
+                    }
                 }
-                catch (error) {
-                    console.error("[FormBuilder] onSubmit failed:", error);
-                }
+                form.dispatchEvent(new CustomEvent("formSubmit", {
+                    bubbles: true,
+                    detail: {
+                        formId: form.id,
+                        data,
+                        complete: (success, messageConfig, resetForm) => {
+                            // `toggleLoadingState` also clears the fallback timer: the answer arrived.
+                            toggleLoadingState(success);
+                            try {
+                                this._notify(form, success, messageConfig);
+                            }
+                            finally {
+                                if (resetForm || this.config.resetOnComplete)
+                                    this.#resetForm(form);
+                            }
+                        },
+                        reset: () => this.#resetForm(form)
+                    }
+                }));
             }
-            form.dispatchEvent(new CustomEvent("formSubmit", {
-                bubbles: true,
-                detail: {
-                    formId: form.id,
-                    data,
-                    complete: (success, messageConfig, resetForm) => {
-                        toggleLoadingState(success);
-                        this._notify(form, success, messageConfig);
-                        if (resetForm || this.config.resetOnComplete)
-                            this.#resetForm(form);
-                    },
-                    reset: () => this.#resetForm(form)
-                }
-            }));
+            catch (error) {
+                // A `beforeSubmit` collision or a throwing listener: no answer can arrive, so the
+                // spinner ends now instead of waiting for the fallback timer.
+                console.error("[FormBuilder] submit pipeline failed:", error);
+                stopLoading();
+            }
         });
         // Delegasi klik submit di level form — tombol submit yang lahir setelah
         // initialize (dari step kaskade) tetap hidup, tak perlu re-bind manual.

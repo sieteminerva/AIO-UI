@@ -97,6 +97,7 @@ export class TabBuilder extends Builder {
             animation: true,
             selectors: defaultTabSelectors,
             namespace: null,
+            useFooter: true,
             emit: () => { }
         };
         this.config = this.resolveConfig(defaultConfig, config);
@@ -151,8 +152,9 @@ export class TabBuilder extends Builder {
                 if (spinner)
                     bodyElement.appendChild(spinner);
                 let footerElement = null;
-                if (payload.footer) {
-                    footerElement = this.render("@tab>footer", payload.footer);
+                if (payload.footer && this.config.useFooter) {
+                    footerElement = (payload.footer instanceof HTMLElement ? payload.footer : this.render("@tab>footer", payload.footer));
+                    bodyElement.appendChild(footerElement);
                 }
                 if (this.config.menuPosition === "bottom") {
                     fragment.appendChild(bodyElement);
@@ -163,9 +165,6 @@ export class TabBuilder extends Builder {
                     if (menuElement)
                         fragment.appendChild(menuElement);
                     fragment.appendChild(bodyElement);
-                }
-                if (footerElement) {
-                    fragment.appendChild(footerElement);
                 }
                 el.appendChild(fragment);
                 break;
@@ -278,11 +277,7 @@ export class TabBuilder extends Builder {
                 el.textContent = payload?.description || "";
                 break;
             case "@tab>footer":
-                if (payload?.id)
-                    el.id = payload.id;
-                if (payload?.className)
-                    el.classList.add(...String(payload.className).split(" ").filter(Boolean));
-                el.textContent = payload?.text || "";
+                el.textContent = payload;
                 break;
         }
     }

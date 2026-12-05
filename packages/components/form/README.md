@@ -66,8 +66,9 @@ whenever it lays a container out: a **row** always grids, a **group** only when 
 `column`. `wide` is a **percentage of the row** and the only way to size a field — `20`, `"40%"`,
 `0.5` (fraction), `"auto"` / `100` (the whole row). **Absent `wide` means an equal share of the
 line**: three children under `column: 3` are a third each (34/33/33), and a fourth — or any child
-that no longer fits — starts the next line and takes it whole. Declare `wide` only when a line
-should be uneven; `column` is also the cap, so the fourth child of a `column: 3` row wraps.
+that no longer fits — starts the next line at the same slice (a `column: 4` row wraps to 25-wide
+cells, not one full-width cell per leftover). Declare `wide` only when a line should be uneven;
+`column` is also the cap, so the fourth child of a `column: 3` row wraps.
 
 ### Types
 
@@ -160,6 +161,12 @@ registerModule(components, [{ route: "checkout", components: ["form", "input", "
 const element = build("form", { schema, config: { id: "checkout" } });
 element.addEventListener("formSubmit", (event) => console.log(event.detail.data));
 ```
+
+`formSubmit` carries `detail.complete(success, message?, reset?)`. Call it when the request
+finishes: it removes the form's `.loading` class, shows the toast and resets the controls. A
+submit nobody answers releases `.loading` on its own after 30 s, so a listener that only reads
+`detail.data` cannot lock the form — but the spinner then stops when the request does, not
+when the timer does.
 
 <!-- part: id=direct -->
 

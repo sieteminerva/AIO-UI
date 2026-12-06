@@ -11,10 +11,19 @@ import type { iFlowchartParseResult } from "../engines/flowchart";
 const PAD = 24;
 const GAP_X = 40;
 const GAP_Y = 62;
-const WIDTH = 138;
-const HEIGHT = 48;
-const DECISION_WIDTH = 116;
-const DECISION_HEIGHT = 76;
+const MIN_WIDTH = 138;
+const MIN_HEIGHT = 48;
+const MAX_WIDTH = 280;
+const DECISION_MIN_WIDTH = 116;
+const DECISION_MIN_HEIGHT = 76;
+/** A diamond spends its width on the slants, so its label needs extra room. */
+const DECISION_EXTRA = 56;
+/** Average advance of the 12px system sans in `Diagram.css`, in viewBox units. */
+const CHAR_WIDTH = 6.6;
+const LINE_HEIGHT = 16;
+const PAD_X = 14;
+const PAD_Y = 10;
+const MAX_CHARS = 30;
 
 interface Placed {
   node: iFlowNode;
@@ -28,40 +37,52 @@ let markerSeq = 0;
 
 export function renderFlowchart(ast: iFlowchartParseResult, make: DiagramFactory): SVGElement {
   const nodes = ast.nodes;
-  const size = (node: iFlowNode) =>
-    node.shape === "decision" ? { w: DECISION_WIDTH, h: DECISION_HEIGHT } : { w: WIDTH, h: HEIGHT };
+  const sizes = new Map(nodes.map((node) => [node.id, sizeOf(node)]));
+  const size = (node: iFlowNode) => sizes.get(node.id)!;
 
   const layers = layerOf(nodes, ast.edges);
   const placed = new Map<string, Placed>();
 
   const horizontal = ast.direction === "LR";
-  const layerCount = layers.length;
-  const layerSpan = (index: number) => {
-    const member = layers[index];
-    const gap = horizontal ? GAP_Y : GAP_X;
-    const extent = member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0);
-    return { extent: extent + Math.max(member.length - 1, 0) * gap, gap };
-  };
 
-  const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
-  const step = (horizontal ? DECISION_WIDTH : DECISION_HEIGHT) + (horizontal ? GAP_X + 60 : GAP_Y + 8);
+  // One band per layer, sized by its tallest (TD) or widest (LR) member: a wrapped label
+  // grows its node, and the layer has to grow with it or the next layer draws over the text.
+  const bands = layers.map((member) =>
+    Math.max(...member.map((node) => (horizontal ? size(node).w : size(node).h)), 1),
+  );
+  const bandGap = horizontal ? GAP_X : GAP_Y;
+  const bandsTotal =
+    bands.reduce((sum, band) => sum + band, 0) + Math.max(bands.length - 1, 0) * bandGap;
+
+  const extentOf = (member: iFlowNode[]) => {
+    const gap = horizontal ? GAP_Y : GAP_X;
+    const total = member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0);
+    return total + Math.max(member.length - 1, 0) * gap;
+  };
+  const trackExtent = Math.max(...layers.map(extentOf), 1);
 
   // A TD diagram is naturally narrow; without a floor the sheet's `width: 100%` would blow
   // its height up. The floor keeps the aspect ratio readable at a full-width container.
-  const naturalWidth = horizontal ? PAD * 2 + (layerCount - 1) * step + DECISION_WIDTH : trackExtent + PAD * 2;
-  const width = Math.max(naturalWidth, 420);
-  const height = horizontal ? trackExtent + PAD * 2 : PAD * 2 + (layerCount - 1) * (HEIGHT + GAP_Y) + DECISION_HEIGHT;
+  const width = horizontal ? PAD * 2 + bandsTotal : Math.max(trackExtent + PAD * 2, 420);
+  const height = horizontal ? Math.max(trackExtent + PAD * 2, 420) : PAD * 2 + bandsTotal;
+
+  const bandStart = (index: number) => {
+    let offset = PAD;
+    for (let i = 0; i < index; i++) offset += bands[i] + bandGap;
+    return offset;
+  };
 
   layers.forEach((member, layerIndex) => {
-    const span = layerSpan(layerIndex);
-    let cursor = horizontal ? PAD : (width - span.extent) / 2;
+    const gap = horizontal ? GAP_Y : GAP_X;
+    const band = bandStart(layerIndex);
+    let cursor = horizontal ? PAD : (width - extentOf(member)) / 2;
 
     for (const node of member) {
       const { w, h } = size(node);
-      const cx = horizontal ? PAD + layerIndex * step + w / 2 : cursor + w / 2;
-      const cy = horizontal ? cursor + h / 2 : PAD + layerIndex * (HEIGHT + GAP_Y) + h / 2;
+      const cx = horizontal ? band + w / 2 : cursor + w / 2;
+      const cy = horizontal ? cursor + h / 2 : band + h / 2;
       placed.set(node.id, { node, cx, cy, w, h });
-      cursor += (horizontal ? h : w) + span.gap;
+      cursor += (horizontal ? h : w) + gap;
     }
   });
 
@@ -149,8 +170,65 @@ function levels(level: Map<string, number>): number[] {
   return level.size ? [...level.values()] : [0];
 }
 
+/**
+ * Node box derived from the label, not the other way round.
+ *
+ * The renderer never touches `document`, so there is no measuring pass: the label is wrapped
+ * on a character budget and the box is sized from the wrapped lines (average advance of the
+ * CSS font). Long labels therefore grow their node instead of spilling out of it.
+ */
+function sizeOf(node: iFlowNode): { w: number; h: number; lines: string[] } {
+  const lines = wrapLabel(node.label);
+  const longest = Math.max(...lines.map((line) => line.length), 1);
+  const textWidth = longest * CHAR_WIDTH;
+  const textHeight = lines.length * LINE_HEIGHT;
+
+  if (node.shape === "decision") {
+    return {
+      w: Math.max(DECISION_MIN_WIDTH, Math.min(MAX_WIDTH + DECISION_EXTRA, textWidth * 1.5 + DECISION_EXTRA)),
+      h: Math.max(DECISION_MIN_HEIGHT, textHeight * 1.8 + 28),
+      lines,
+    };
+  }
+
+  return {
+    w: Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, textWidth + PAD_X * 2)),
+    h: Math.max(MIN_HEIGHT, textHeight + PAD_Y * 2),
+    lines,
+  };
+}
+
+/** Greedy word wrap; a single word longer than the budget is chunked. */
+function wrapLabel(label: string, maxChars = MAX_CHARS): string[] {
+  const words = String(label ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [""];
+
+  const lines: string[] = [];
+  let line = "";
+
+  for (const word of words) {
+    if (!line && word.length > maxChars) {
+      for (let index = 0; index < word.length; index += maxChars) lines.push(word.slice(index, index + maxChars));
+      continue;
+    }
+
+    const candidate = line ? `${line} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      line = candidate;
+      continue;
+    }
+
+    lines.push(line);
+    line = word;
+  }
+
+  if (line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
 function nodeShape(make: DiagramFactory, item: Placed): SVGElement {
   const { node, cx, cy, w, h } = item;
+  const { lines } = sizeOf(node);
 
   if (node.shape === "decision") {
     const points = [
@@ -159,7 +237,7 @@ function nodeShape(make: DiagramFactory, item: Placed): SVGElement {
       `${cx},${cy + h / 2}`,
       `${cx - w / 2},${cy}`,
     ].join(" ");
-    return withText(make, make.svg("polygon", { points, class: "diagram-node" }), node.label, cx, cy);
+    return withText(make, make.svg("polygon", { points, class: "diagram-node" }), lines, cx, cy);
   }
 
   const rect = make.svg("rect", {
@@ -170,14 +248,28 @@ function nodeShape(make: DiagramFactory, item: Placed): SVGElement {
     rx: node.shape === "rounded" ? h / 2 : 6,
     class: "diagram-node",
   });
-  return withText(make, rect, node.label, cx, cy);
+  return withText(make, rect, lines, cx, cy);
 }
 
-function withText(make: DiagramFactory, shape: SVGElement, text: string, cx: number, cy: number): SVGElement {
+function withText(make: DiagramFactory, shape: SVGElement, lines: string[], cx: number, cy: number): SVGElement {
   const group = make.svg("g");
   group.appendChild(shape);
-  const label = make.svg("text", { x: cx, y: cy + 4, class: "diagram-text", "text-anchor": "middle" });
-  label.appendChild(make.text(text));
+
+  // One `tspan` per wrapped line, each anchored to the same centre `x`; `dy` stacks them so
+  // the block stays vertically centred on the node.
+  const label = make.svg("text", {
+    x: cx,
+    y: cy - ((lines.length - 1) * LINE_HEIGHT) / 2 + 4,
+    class: "diagram-text",
+    "text-anchor": "middle",
+  });
+
+  lines.forEach((line, index) => {
+    const span = make.svg("tspan", { x: cx, dy: index === 0 ? 0 : LINE_HEIGHT });
+    span.appendChild(make.text(line));
+    label.appendChild(span);
+  });
+
   group.appendChild(label);
   return group;
 }

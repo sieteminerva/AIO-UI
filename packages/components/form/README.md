@@ -16,6 +16,7 @@ retheme it without touching markup by redeclaring a `--app-*` token on an ancest
 `--form-*` token for this component only). A field's own markup belongs to `@aio-ui/input`.
 
 <!-- install:begin -->
+
 ## Install
 
 Version — `0.3.2` (tag `v0.3.2`)
@@ -24,6 +25,7 @@ Version — `0.3.2` (tag `v0.3.2`)
 
 CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/index.js`
 Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/Form.css`
+
 <!-- install:end -->
 
 ## Payload
@@ -396,7 +398,7 @@ build("form", {
 | `@form>actions`              | `div`       | `form-actions`             |
 | `@form>actions>submit`       | `button`    | `submit` (`type="submit"`) |
 | `@form>actions>submit-group` | `button`    | `submit` (`type="button"`) |
-| `@form>footer`               | `div`       | `form-footer`              |
+| `@form>footer`               | `div`       | `footer`                   |
 | `@form>buttons-set`          | `div`       | `buttons set`              |
 
 <!-- part: id=tokens role=contract -->

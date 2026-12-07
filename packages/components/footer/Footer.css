@@ -16,7 +16,7 @@
   --footer-accent-color: var(--app-primary-color, darkgoldenrod);
 }
 
-.footer {
+footer:is(.footer) {
   box-sizing: border-box;
   display: grid;
   gap: var(--footer-gap);
@@ -437,14 +437,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer .unstyled-list .item a,
-  .footer > .socials > .item,
-  .footer > .navigations .link {
+  footer:is(.footer) .unstyled-list .item a,
+  footer:is(.footer) > .socials > .item,
+  footer:is(.footer) > .navigations .link {
     transition: none;
   }
 
-  .footer .unstyled-list .item a:hover,
-  .footer > .socials > .item:hover {
+  footer:is(.footer) .unstyled-list .item a:hover,
+  footer:is(.footer) > .socials > .item:hover {
     transform: none;
   }
 }

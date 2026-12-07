@@ -873,7 +873,7 @@ export const layoutConfig = {
   title: "Layout & tokens",
   description: "Form title and description, then one two-column group that can drop into the grid.",
   buttonText: "Save",
-  // `footer` is the quiet note line under the actions (`@form>footer` → `.form-footer`).
+  // `footer` is the quiet note line under the actions (`@form>footer` → `.footer`).
   footer: "By submitting, you agree to the ordering terms.",
 };
 

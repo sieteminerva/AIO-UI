@@ -438,7 +438,7 @@ export class FormBuilder extends Builder<FormElementType, iFormConfig> {
       "@form>actions": { tagName: "div" },
       "@form>actions>submit": { tagName: "button", className: "submit", type: "submit" as "submit" },
       "@form>actions>submit-group": { tagName: "button", className: "submit", type: "button" as "button" },
-      "@form>footer": { tagName: "div", className: "form-footer" },
+      "@form>footer": { tagName: "div", className: "footer" },
       "@form>buttons-set": { tagName: "div", className: "buttons set" }
     };
 

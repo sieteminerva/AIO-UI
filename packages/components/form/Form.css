@@ -196,7 +196,7 @@ form:not(.loading),
 }
 
 /* ==========================================================================
-   8. Footer (`.form-footer`)
+   8. Footer (`.footer`)
    --------------------------------------------------------------------------
    `config.footer` appends `@form>footer` after the submit button. It is a note
    line — terms, a help link, a build stamp — not a second action bar, so it is
@@ -210,7 +210,7 @@ form.form:not(i.form) {
   --form-footer-border: var(--app-border-color);
   --form-footer-text: var(--app-text-accent-color);
   min-height: var(--form-min-height, 400px);
-  &:has(> .form-footer) {
+  &:has(> .footer) {
     padding-bottom: 0.75em;
   }
   & button.submit {
@@ -222,7 +222,7 @@ form.form:not(i.form) {
   }
 }
 
-.form > .form-footer {
+.form > .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

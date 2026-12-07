@@ -1,0 +1,218 @@
+/**
+ * SITE — one generated site, end to end: copy → seed → API project → read back.
+ *
+ * The client sends the tables it built with the pure engine (`cmsTables()` and
+ * `profileCells()` in `orchestrator/src/cms.ts`), so the mapping has exactly one
+ * source of truth and this file only writes what it is given.
+ *
+ * Input (`payload`):
+ *   name     folder/app title, slugged by `safeName()`
+ *   tables   [{ sheetName, layout?, headers?, rows }]
+ *            layout "table" (default): row 1 = headers + one flat JSON note per cell,
+ *            `_schema` row appended; layout "kv": A = label, B = value, C = id, and the
+ *            sheet's own header row is left alone (the template already has it).
+ *
+ * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }`
+ * where `checked` is the read-back of `site` and `content` through the new `/exec`.
+ *
+ * Script Properties (read in this file): TEMPLATE_SHEET_ID, SHEET_FOLDER_ID,
+ * TEMPLATE_SCRIPT_ID. See `docs/generator/apps-script-integration.md` §4.
+ */
+
+/** The hidden sheet `SetupService` uses to make `createTable` idempotent. */
+const SCHEMA_SHEET = "_schema";
+
+/**
+ * Runs every step in contract order. A failure after the copy keeps the copy and the
+ * tables: `Code.js` answers `status:"partial"` with whatever this returned so far.
+ *
+ * @param {{ name?: string, tables?: Array<Object> }} payload
+ * @returns {{ sheet: Object, endpoint: string, apiKey: string, scriptId: string,
+ *             deploymentId: string, tables: Array<Object>, checked: Array<Object> }}
+ */
+function siteAction(payload) {
+  const tables = normaliseTables(payload.tables);
+  const name = safeName(payload.name || `rajutan-site-${Date.now()}`);
+
+  const copied = copyTemplate({ name });
+  const sheet = copied.sheet;
+
+  const spreadsheet = SpreadsheetApp.openById(sheet.id);
+  const written = seedSite(spreadsheet, tables);
+
+  const api = createApiProject({
+    parentId: sheet.id,
+    spreadsheetId: sheet.id,
+    title: name,
+  });
+
+  return {
+    sheet: sheet,
+    endpoint: api.endpoint,
+    apiKey: api.apiKey,
+    scriptId: api.scriptId,
+    deploymentId: api.deploymentId,
+    tables: written,
+    checked: readBack(api.endpoint, api.apiKey),
+  };
+}
+
+/**
+ * Validates the tables the client sent. Empty `rows` are legal (a table may be created
+ * before it has content); a missing header list is not.
+ *
+ * @param {unknown} input
+ * @returns {Array<{ sheetName: string, layout: string, headers: Array<{title: string, type: string}>, rows: CmsRow[] }>}
+ */
+function normaliseTables(input) {
+  if (!Array.isArray(input) || input.length === 0) {
+    throw new Error("`tables` must be a non-empty array.");
+  }
+
+  return input.map((table, index) => {
+    const where = `tables[${index}]`;
+    const sheetName = String((table && table.sheetName) || "").trim();
+    if (!sheetName) throw new Error(`${where}.sheetName is required.`);
+
+    const layout = table.layout === "kv" ? "kv" : "table";
+    const rows = Array.isArray(table.rows) ? table.rows : [];
+    if (layout === "kv") return { sheetName, layout, headers: [], rows };
+
+    const headers = Array.isArray(table.headers) ? table.headers : [];
+    if (headers.length === 0) throw new Error(`${where}.headers must be a non-empty array.`);
+
+    return {
+      sheetName,
+      layout,
+      headers: headers.map((header, column) => {
+        if (typeof header === "string" && header.trim()) return { title: header.trim(), type: "text" };
+        if (header && typeof header.title === "string" && header.title.trim()) {
+          return { title: header.title.trim(), type: String(header.type || "text") };
+        }
+        throw new Error(`${where}.headers[${column}] must be a title or { title, type }.`);
+      }),
+      rows,
+    };
+  });
+}
+
+/**
+ * Writes every table into the copy.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @param {Array<Object>} tables - Normalised, from `normaliseTables()`.
+ * @returns {Array<{ sheetName: string, layout: string, rows: number }>}
+ */
+function seedSite(spreadsheet, tables) {
+  return tables.map((table) => {
+    if (table.layout === "kv") writeKv(spreadsheet, table);
+    else writeTable(spreadsheet, table);
+    return { sheetName: table.sheetName, layout: table.layout, rows: table.rows.length };
+  });
+}
+
+/**
+ * Creates (or reuses) a normal table: header row with one flat JSON note per cell, the
+ * body rows, and the `_schema` registration that makes a later `createTable` a no-op.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @param {Object} table - Normalised table.
+ */
+function writeTable(spreadsheet, table) {
+  const sheet = spreadsheet.getSheetByName(table.sheetName) || spreadsheet.insertSheet(table.sheetName);
+  const width = table.headers.length;
+
+  const header = sheet.getRange(1, 1, 1, width);
+  header.setValues([table.headers.map((cell) => cell.title)]);
+  // A note is flat JSON; the reader derives `id`, `name`, `sheet` and `cell` itself.
+  header.setNotes([table.headers.map((cell) => JSON.stringify({ title: cell.title, type: cell.type }))]);
+  header.setFontWeight("bold");
+
+  clearBody(sheet, width);
+  if (table.rows.length) {
+    sheet.getRange(2, 1, table.rows.length, width).setValues(table.rows.map((row) => padRow(row, width)));
+  }
+
+  registerTable(spreadsheet, table);
+}
+
+/**
+ * Writes the template's kv table (`profile`): label in A, value in B, address id in C.
+ * The header row belongs to the template, so it is never rewritten here.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @param {Object} table - Normalised kv table.
+ */
+function writeKv(spreadsheet, table) {
+  const sheet = spreadsheet.getSheetByName(table.sheetName);
+  if (!sheet) throw new Error(`The template has no \`${table.sheetName}\` sheet.`);
+
+  clearBody(sheet, 3);
+  if (!table.rows.length) return;
+
+  const rows = table.rows.map((row) => [row[0] == null ? "" : row[0], row[1] == null ? "" : row[1], row[2] == null ? "" : row[2]]);
+  sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+}
+
+/** Clears everything under row 1 across the sheet's current width. */
+function clearBody(sheet, width) {
+  const rows = sheet.getMaxRows();
+  if (rows < 2) return;
+  sheet.getRange(2, 1, rows - 1, Math.max(width, sheet.getMaxColumns())).clearContent();
+}
+
+/** Rows may be shorter than the header list; Google Sheets wants the exact width. */
+function padRow(row, width) {
+  const cells = Array.isArray(row) ? row.slice(0, width) : [];
+  while (cells.length < width) cells.push("");
+  return cells;
+}
+
+/** Appends the `_schema` row once per sheet; an existing row is left untouched. */
+function registerTable(spreadsheet, table) {
+  const sheet = spreadsheet.getSheetByName(SCHEMA_SHEET) || spreadsheet.insertSheet(SCHEMA_SHEET);
+  const titles = table.headers.map((cell) => cell.title);
+  const seen = sheet.getLastRow() > 0 ? sheet.getRange(1, 1, sheet.getLastRow(), 1).getValues() : [];
+  if (seen.some((row) => String(row[0]) === table.sheetName)) return;
+
+  const document = { sheet: table.sheetName, layout: "table", tableName: table.sheetName, headers: titles };
+  sheet.appendRow([table.sheetName, "table", table.sheetName, JSON.stringify(document)]);
+}
+
+/**
+ * Reads both tables through the new deployment so a broken seed is reported in the same
+ * job, not discovered by the generated site later.
+ *
+ * @param {string} endpoint - The `/exec` URL.
+ * @param {string} apiKey - Key the bootstrap wrote into the API project's SETTINGS.
+ * @returns {Array<{ sheetName: string, ok: boolean, status: number, rows: number, message: string }>}
+ */
+function readBack(endpoint, apiKey) {
+  const targets = [
+    { sheetName: "site", query: "sheetName=site&limit=1" },
+    { sheetName: "content", query: "sheetName=content&sortBy=order&order=asc&limit=100" },
+  ];
+
+  return targets.map((target) => {
+    const url = `${endpoint}?${target.query}&apiKey=${encodeURIComponent(apiKey)}`;
+    let status = 0;
+    let body = null;
+    try {
+      const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+      status = response.getResponseCode();
+      body = JSON.parse(response.getContentText());
+    } catch (error) {
+      return { sheetName: target.sheetName, ok: false, status, rows: 0, message: messageOf(error) };
+    }
+
+    const rows = body && Array.isArray(body.data) ? body.data.length : 0;
+    const ok = status === 200 && !!body && body.success !== false && rows > 0;
+    return {
+      sheetName: target.sheetName,
+      ok,
+      status,
+      rows,
+      message: body && body.message ? String(body.message) : ok ? "" : "No row returned.",
+    };
+  });
+}

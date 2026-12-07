@@ -3,11 +3,14 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-_(No active card — the queue is clear as of 2026-12-06. Published tags stay in Cross-project.)_
+- **Action `site`, g59 (2026-12-08, handoff)**: `orchestrator/apps-script/Site.js` + `Api.js` seed
+  `profile`/`site`/`content` into a copy, deploy a bound API project and read both tables back.
+  Open: the live ladder (`clasp push`→`version`→`update-deployment`) and the client wiring.
+  → `docs/generator/apps-script-integration.md`
 
 - **CMS contract, g58 (2026-12-08)**: `orchestrator/src/cms.ts` + `docs/generator/cms-content-schema.md`;
   write path (`cmsTables`/`profileCells`) and read path (`cmsRead`/`presetFromCms`) now match the CMS
-  source. Open: the Apps Script `site` action does not seed those tables yet.
+  source. Open: seeding moves into g59.
   → `docs/generator/cms-content-schema.md`
 
 ## Map

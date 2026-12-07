@@ -62,9 +62,10 @@ projects.deployments.create(scriptId, version)    → /exec URL
 Why a _second_ project and not the copied one: its `scriptId` is unknowable, and the API
 project can be pushed with exactly the code we want. Push it **without `onOpen`** — the
 template project already builds the sheet menu, and two simple triggers on one container
-would fight. The API project still needs the CMS library, so its manifest carries the same
-`dependencies.libraries` (decision pending: keep `version:"0"`/HEAD like the template, or
-pin a released library version).
+would fight. `Api.js` clones the template's files and renames every simple-trigger
+identifier (`onOpen`, `onEdit`, `onInstall`, `onChange`) to `api<Name>`, which is the only
+edit applied to cloned sources. The API project still needs the CMS library, so its
+manifest is cloned too (same `dependencies.libraries`).
 
 No spreadsheet rebuild fallback is needed: the ladder above is proven.
 
@@ -79,9 +80,28 @@ Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 | ---------- | ----------------------------------- | ----------------------------------------------------------- |
 | `ask`      | `{ prompt, provider? }`             | `{ text }` — one model call                                 |
 | `sheet`    | `{ name }`                          | `{ sheet: { id, url, title } }`                             |
-| `site`     | `{ name, answers, preset, files? }` | `{ sheet, endpoint, live? }` — copy + seed + deploy the API |
+| `site`     | `{ name, tables }`                  | `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }` |
 | `deploy`   | `{ name, files }`                   | `{ repo, live }` — GitHub Pages                             |
 | `transfer` | `{ sheetId, email }`                | `{ owner, removed }` — Drive ownership hand-off             |
+
+`tables` is built on the client by the pure engine, so the mapping has one source of
+truth (`orchestrator/src/cms.ts`):
+
+```js
+site: {
+  name: "tenun-lestari",
+  tables: [
+    { sheetName: "site",    headers: [{ title: "Slug", type: "text" }, …], rows: [[…]] },
+    { sheetName: "content", headers: [{ title: "Order", type: "number" }, …], rows: [[1, "/", …]] },
+    { sheetName: "profile", layout: "kv", rows: [["Website Category", "store"], …] },
+  ],
+}
+```
+
+`checked` is the read-back: one row per table read through the new `/exec`
+(`{ sheetName, ok, status, rows, message }`). Any `ok: false` turns the answer into
+`status:"partial"` — the copy, the tables and the deployment stay, because they are
+already useful.
 
 Ordering is fixed: **site first** (the published site needs `endpoint`), then `deploy`,
 then `transfer` last. A later step that fails answers `status:"partial"` and keeps the
@@ -106,16 +126,20 @@ OAuth scopes the orchestrator must request (one re-consent):
 
 ## 4. Seeding a copy
 
-1. `DriveApp.getFileById(TEMPLATE_SHEET_ID).makeCopy(name, folder?)`.
+`orchestrator/apps-script/Site.js` (`siteAction`) runs these steps in this order.
+
+1. `DriveApp.getFileById(TEMPLATE_SHEET_ID).makeCopy(name, folder?)` (`Sheet.js` → `copyTemplate`).
 2. Open the copy with `SpreadsheetApp.openById(copyId)` (the orchestrator owns it at
    this point, so no sharing dance is needed).
-3. Write `profile` (kv) from the wizard answers — mapping in the schema doc §2.3.
-4. Create `site` and `content` when absent: header row, one flat JSON note per header
-   (`{ "title": …, "type": … }`), append the `_schema` row.
-5. Append one `site` row and one `content` row per page (`body` = page AST JSON).
-6. Read back `?sheetName=site&limit=1` and `?sheetName=content&limit=1` — with the key the
-   API bootstrap wrote, or without a key when the copy still has no `SETTINGS` — to prove
-   the deployment serves the new data before answering.
+3. **`layout:"table"`** — create the sheet when absent, write row 1 as plain titles, put
+   one flat JSON note on each header cell (`{ "title": …, "type": … }`), clear the body,
+   write the rows, then append the `_schema` row **once** (a sheet already listed there
+   is left untouched, which is what makes `createTable` idempotent).
+4. **`layout:"kv"`** (`profile`) — the template already owns the header row, so only
+   `A2:C` is cleared and rewritten: label, value, address id.
+5. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
+6. Read back `?sheetName=site&limit=1` and `?sheetName=content&sortBy=order&limit=100`
+   with the key the bootstrap wrote, and report the result in `data.checked`.
 
 Products are **not** the orchestrator's job. CSV or manual entry lands in the product
 sheet; the generator only guarantees the table exists and the contract matches.
@@ -191,10 +215,14 @@ GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
 
 ## 8. Open items
 
-- Prove the `projects.create({ parentId })` branch live (copy with/without script).
-- Decide the API-key shape: one per site (generated at seed time) vs the template's key.
+- Prove the whole `site` ladder live (clasp push → `version` → `update-deployment`, then one
+  job with two tables): the first run also tells us whether the bootstrap's property names
+  (`SETTINGS_KEY`, `IS_CONFIGURED`, `spreadsheetId`) match what `AppLoader._resolveSettings()`
+  reads. The read-back in `data.checked` is the signal.
 - `idToken` verification and the wizard UI for it (GIS).
 - The `transfer` action's exact Drive permission sequence, incl. `sendNotificationEmail`.
+- Client wiring: `examples/rajutan` still calls `sheet` + `deploy`; it must call `site` first
+  and put `data.apiKey` into `preset.data[].params.apiKey`.
 
 ---
 

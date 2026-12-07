@@ -9,7 +9,8 @@ Index: `STATUS.md`.
 
 | #   | Task                                                             | State      | Gate                                                    |
 | --- | ---------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
-| 1   | App → orchestrator wiring (`answersToBase` → `retry` → envelope) | landed b55 | client `ask` hits `/exec`, result renders `data.preset` |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g59 | one job returns `{sheet, endpoint, apiKey}` and the read-back sees both tables (live run pending) |
+| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope) | landed b55 | client `ask` hits `/exec`, result renders `data.preset` |
 | 2   | Stage C — sheet copy + generated app (`live` url)                | landed b56 | one job returns a sheet url **and** a live url          |
 | 3   | Stage C — repo create + deploy (`data.repo`, real hosting)       | landed b57 | `live` is a hosted url, not a `blob:`                   |
 
@@ -24,10 +25,11 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Seed the sheets from `cmsTables`** (next): the `site` action still copies the template and
-  deploys the API project; it does not yet write `site` / `content` / `profile` rows
-  (`orchestrator/src/cms.ts` is the writer, unused by Apps Script). Gate: one job returns a copy
-  whose `content` table reads back through `?sheetName=content`.
+- **Run the `site` ladder live** (next): `clasp push` → `clasp version` → `clasp update-deployment`,
+  then one job with two tables. Watch `data.checked`: it proves the bootstrap's property names
+  (`SETTINGS_KEY`, `IS_CONFIGURED`, `spreadsheetId`) against `AppLoader._resolveSettings()`.
+- **Wire the client to `site`**: `examples/rajutan` still calls `sheet` + `deploy`; it must call
+  `site` first and put `data.apiKey` into `preset.data[].params.apiKey`.
 - **Per-site repos + `data[].endpoint`** (next): b57 proved the fixed-repo mode; the product mode
   (one repo per site, named by the preset id) needs a token with **Administration: write**, and
   `data[].endpoint` needs the per-site CMS deployment that follows hosting.
@@ -42,6 +44,17 @@ Index: `STATUS.md`.
   (STATUS card #3). Do not raise it until the orchestrator work is done or the owner asks.
 
 ## Landed
+
+- **g59 (2026-12-08)** — **action `site`**: `orchestrator/apps-script/Site.js` (`siteAction` →
+  `normaliseTables` → `seedSite` → `writeTable`/`writeKv`/`registerTable` → `readBack`) and
+  `Api.js` (`createApiProject`: `projects.create({parentId})` → clone `TEMPLATE_SCRIPT_ID`
+  content with simple triggers renamed `api*` → append `Bootstrap` (writes `SETTINGS_KEY`,
+  `IS_CONFIGURED`, `spreadsheetId`) → `updateContent` → `versions.create` → `deployments.create`).
+  `Code.js` gains the `site` route and answers `partial` when a read-back row is not `ok`;
+  `appsscript.json` gains `spreadsheets`, `script.projects`, `script.deployments`. Client sends
+  `tables` (built by `cms.ts`), so the mapping stays single-source. Proof: `node --check` ×3,
+  manifest JSON parsed, `tsc -p orchestrator/tsconfig.json` clean, `vitest run orchestrator`
+  154 pass / 1 skip. Not proved: the live ladder and the bootstrap's property names.
 
 - **g58 (2026-12-08)** — **CMS contract**: `orchestrator/src/cms.ts` (`cmsTables`, `profileCells`,
   `cmsRead`, `unwrapCms`, `presetFromCms`, `BODY_LIMIT`) writes the `site` + `content` tables and

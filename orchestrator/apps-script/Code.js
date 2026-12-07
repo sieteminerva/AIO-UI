@@ -1,14 +1,16 @@
 /**
  * ORCHESTRATOR — the Apps Script web app the wizard calls.
  *
- * One endpoint, two things a browser cannot do itself:
+ * One endpoint, four things a browser cannot do itself:
  *   action: "ask"   → one model call (Gemini or DeepSeek) → the raw JSON text
  *   action: "sheet" → duplicate TEMPLATE_SHEET_ID for this generated site
+ *   action: "site"  → copy + seed `profile`/`site`/`content` + bound API project + read-back
+ *   action: "deploy" → publish the two emitted files to GitHub Pages
  *
- * The pure chain (answersToBase → retry → assemblePreset) stays on the client for
- * now; this server owns the two secrets: the provider key and Drive custody.
+ * The pure chain (answersToBase → retry → assemblePreset → cmsTables) stays on the
+ * client; this server owns the secrets and the Drive/Sheets custody.
  *
- * Contract: orchestrator/TASK.md §2 and §7.
+ * Contract: orchestrator/TASK.md §2 and §7, docs/generator/apps-script-integration.md §3.
  * Deploy:   docs/generator/GoogleSheets CMS/DEPLOYMENT.MD (Web App, execute as me).
  *
  * Request bodies are sent with `Content-Type: text/plain` on purpose: Apps Script
@@ -42,6 +44,11 @@ function doPost(e) {
         return reply({ status: "success", data: ask(payload) });
       case "sheet":
         return reply({ status: "success", data: copyTemplate(payload) });
+      case "site": {
+        const data = siteAction(payload);
+        const ok = data.checked.every((row) => row.ok);
+        return reply({ status: ok ? "success" : "partial", data: data });
+      }
       case "deploy":
         return reply({ status: "success", data: deploySite(payload) });
       default:

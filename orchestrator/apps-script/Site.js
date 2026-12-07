@@ -150,7 +150,11 @@ function writeKv(spreadsheet, table) {
   clearBody(sheet, 3);
   if (!table.rows.length) return;
 
-  const rows = table.rows.map((row) => [row[0] == null ? "" : row[0], row[1] == null ? "" : row[1], row[2] == null ? "" : row[2]]);
+  const rows = table.rows.map((row) => [
+    row[0] == null ? "" : row[0],
+    row[1] == null ? "" : row[1],
+    row[2] == null ? "" : row[2],
+  ]);
   sheet.getRange(2, 1, rows.length, 3).setValues(rows);
 }
 

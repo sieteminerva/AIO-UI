@@ -7,12 +7,12 @@ Index: `STATUS.md`.
 
 ## Active (max 3)
 
-| #   | Task                                                             | State      | Gate                                                    |
-| --- | ---------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g59 | one job returns `{sheet, endpoint, apiKey}` and the read-back sees both tables (live run pending) |
-| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope) | landed b55 | client `ask` hits `/exec`, result renders `data.preset` |
-| 2   | Stage C — sheet copy + generated app (`live` url)                | landed b56 | one job returns a sheet url **and** a live url          |
-| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)       | landed b57 | `live` is a hosted url, not a `blob:`                   |
+| #   | Task                                                                | State       | Gate                                                                                              |
+| --- | ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g59 | live: CMS returns rows (`success:true`); open: row keys are column letters, `meta.totalItems` 0 |
+| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                           |
+| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                    |
+| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                             |
 
 > `clasp push` is **not** a deploy: the Test deployment stays on the version it was created
 > with. After every push run `clasp version "…"` then `clasp update-deployment <id>` (find the
@@ -25,9 +25,14 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Run the `site` ladder live** (next): `clasp push` → `clasp version` → `clasp update-deployment`,
-  then one job with two tables. Watch `data.checked`: it proves the bootstrap's property names
-  (`SETTINGS_KEY`, `IS_CONFIGURED`, `spreadsheetId`) against `AppLoader._resolveSettings()`.
+- **Row keys must be header titles** (next): live read returns `a,b,c,…` because `GvizQueryBuilder`
+  builds `select A,B,…` without `label`, and `GvizService.paginate()` camelCases the letters.
+  Fix in **AIO-GAS-CMS** (`label` clause, or map letter → `this.headers[sheet][i].title`) and
+  `meta.totalItems` (0 while one row) in the same pass. Until then `unwrapCms()` can normalise
+  letter keys through the response's own `fields`.
+- **`authorizeUrl` in the `site` response** (next): every generated project needs the owner's
+  consent once (`executeAs: USER_DEPLOYING`); the wizard should open it, not the operator.
+  Today the read-back returns `checked[].status 403` until someone clicks Allow.
 - **Wire the client to `site`**: `examples/rajutan` still calls `sheet` + `deploy`; it must call
   `site` first and put `data.apiKey` into `preset.data[].params.apiKey`.
 - **Per-site repos + `data[].endpoint`** (next): b57 proved the fixed-repo mode; the product mode

@@ -19,6 +19,38 @@
 
 const PROPS = PropertiesService.getScriptProperties();
 
+/**
+ * Runs the OAuth consent for every scope this project uses. Apps Script grants scopes
+ * per user, so adding `spreadsheets` / `script.projects` / `script.deployments` to the
+ * manifest only takes effect after the owner authorises once from the editor —
+ * the deployment keeps answering `Anda tidak memiliki izin…` until then.
+ *
+ * Run this from the Apps Script editor (Run → `authorize`) after a manifest change.
+ */
+function authorize() {
+  const id = PROPS.getProperty("TEMPLATE_SHEET_ID");
+  if (id) {
+    DriveApp.getFileById(id).getName();
+    SpreadsheetApp.openById(id).getName();
+  }
+  const token = ScriptApp.getOAuthToken();
+
+  // What the token really carries — the deployment's 403s come from here, not from the
+  // manifest. `tokeninfo` needs only `external_request`, so it always answers.
+  let scopes = "unreadable";
+  try {
+    const info = UrlFetchApp.fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${token}`, {
+      muteHttpExceptions: true,
+    });
+    scopes = String(JSON.parse(info.getContentText()).scope || "");
+  } catch (error) {
+    scopes = `tokeninfo failed: ${messageOf(error)}`;
+  }
+
+  console.log(`scopes: ${scopes}`);
+  return `authorized\n${scopes}`;
+}
+
 function doGet() {
   return reply({
     status: "success",

@@ -73,7 +73,7 @@ function createApiProject(options) {
 
   const template = scriptApi("GET", `/projects/${templateScriptId}/content`);
   const files = template.files
-    .map(cloneSource)
+    .map((file) => cloneSource(file, options.spreadsheetId))
     .filter((file) => file.name !== "Bootstrap");
   files.push({
     name: "Bootstrap",
@@ -93,17 +93,35 @@ function createApiProject(options) {
   const entry = (deployment.entryPoints || []).find((point) => point.webApp);
   if (!entry) throw new Error("The deployment has no web app entry point; check the cloned manifest's `webapp` block.");
 
+  // v1 names the field `url`; `entryPointUrl` is the /dev variant used elsewhere.
+  const url = entry.webApp.url || entry.webApp.entryPointUrl;
+  if (!url) throw new Error("The web app entry point has no URL; is the manifest's `webapp` block present?");
+
   return {
     scriptId,
     apiKey,
     versionNumber: version.versionNumber,
     deploymentId: deployment.deploymentId,
-    endpoint: String(entry.webApp.entryPointUrl).replace(/\/dev$/, "/exec"),
+    endpoint: String(url).replace(/\/dev$/, "/exec"),
   };
 }
 
-/** A file from the template, with simple-trigger identifiers renamed to `api*`. */
-function cloneSource(file) {
+/**
+ * One file from the template, adapted for a web-app-only copy.
+ *
+ * Two edits, both deterministic:
+ * 1. simple-trigger identifiers are prefixed `api*` (the copy must not build a second
+ *    spreadsheet menu next to the template project's own);
+ * 2. the consumer's `CRM.CORE.initialize(_spreadsheetId(), …)` gets the id baked in —
+ *    `_spreadsheetId()` resolves the *active* spreadsheet, which does not exist in a
+ *    web-app request, and the CMS then throws `spreadsheetId is required`.
+ *
+ * @param {{name: string, type: string, source: string}} file
+ * @param {string} spreadsheetId
+ * @returns {{name: string, type: string, source: string}}
+ */
+function cloneSource(file, spreadsheetId) {
+  if (file.type === "JSON") return { name: file.name, type: file.type, source: webAppManifest(file.source) };
   if (file.type !== "SERVER_JS") return { name: file.name, type: file.type, source: file.source };
 
   let source = file.source;
@@ -111,6 +129,10 @@ function cloneSource(file) {
     const renamed = `api${name.charAt(0).toUpperCase()}${name.slice(1)}`;
     source = source.replace(new RegExp(`\\b${name}\\b`, "g"), renamed);
   });
+
+  // `CRM.CORE.initialize(_spreadsheetId(), …)` — a web app has no active spreadsheet.
+  source = source.replace(/(CRM\.CORE\.initialize\()\s*_spreadsheetId\(\s*\)/, `$1 ${JSON.stringify(spreadsheetId)}`);
+
   return { name: file.name, type: file.type, source };
 }
 
@@ -121,6 +143,26 @@ function manifestName(files) {
   return manifest.name;
 }
 
+/**
+ * The template's manifest is a CMS project, not a public web app: force the `webapp`
+ * block so the deployment answers anonymous GETs. Everything else is kept verbatim,
+ * including `dependencies.libraries` and `oauthScopes`.
+ *
+ * @param {string} source - The template's `appsscript` JSON as text.
+ * @returns {string}
+ */
+function webAppManifest(source) {
+  let manifest;
+  try {
+    manifest = JSON.parse(source);
+  } catch (error) {
+    throw new Error(`The template manifest is not valid JSON: ${messageOf(error)}`);
+  }
+
+  manifest.webapp = { executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS" };
+  return JSON.stringify(manifest, null, 2);
+}
+
 /** `CMS` + 16 lowercase/hex characters, the same shape the CMS's own generator uses. */
 function generateApiKey() {
   const random = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
@@ -128,9 +170,19 @@ function generateApiKey() {
 }
 
 /**
- * The bootstrap file's source. It runs at load time (every request) but returns
- * immediately once `AIOSITE_BOOTSTRAP` is set; a failure is swallowed because a read
- * must never 500 over a property write — the orchestrator's read-back reports it instead.
+ * The bootstrap file's source.
+ *
+ * The CMS is the base (its own repo, shipped as the `CRM` library), so the orchestrator
+ * does not re-implement it — it only puts the project into the state the CMS expects:
+ *
+ *   CRM.CORE.initialize(id)      → the library rebinds to this spreadsheet
+ *   setupService.execute()       → the CMS's own setup writes `SETTINGS`
+ *                                  (`manifest.js` `STORAGE.APP_SETTINGS_KEY`) and
+ *                                  `IS_CONFIGURED`, creates `vars` and the upload folder
+ *   SETTINGS.apiKey = <ours>     → the read key the generated site ships
+ *
+ * It runs at load time on every request, so both calls are guarded; a failure is logged
+ * and swallowed — the orchestrator's read-back is what reports a broken site.
  *
  * Placeholders are replaced with `split/join`, so a key can never be read as a regex.
  *
@@ -139,38 +191,51 @@ function generateApiKey() {
  * @returns {string}
  */
 function bootstrapSource(spreadsheetId, apiKey) {
-  return BOOTSTRAP_SOURCE.split("__SPREADSHEET_ID__")
-    .join(spreadsheetId)
-    .split("__API_KEY__")
-    .join(apiKey);
+  return BOOTSTRAP_SOURCE.split("__SPREADSHEET_ID__").join(spreadsheetId).split("__API_KEY__").join(apiKey);
 }
 
 const BOOTSTRAP_SOURCE = `/**
  * BOOTSTRAP — written by the AIO-UI orchestrator (orchestrator/apps-script/Api.js).
- * Gives this API project the Script Properties the CMS expects. Runs once.
+ * Puts this bound copy into the state the CMS library expects, then enforces the key.
  */
-(function aioApiBootstrap() {
+(function aioBootstrap() {
   try {
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty("AIOSITE_BOOTSTRAP") === "1") return;
+    var id = "__SPREADSHEET_ID__";
 
-    var settings = {
-      apiKey: "__API_KEY__",
-      spreadsheetId: "__SPREADSHEET_ID__",
-      appsScriptId: ScriptApp.getScriptId(),
-      deploymentUrl: (ScriptApp.getService() && ScriptApp.getService().getUrl()) || ""
-    };
+    var lib = CRM.CORE.initialize(id, null, props);
 
-    props.setProperties({
-      SETTINGS_KEY: JSON.stringify(settings),
-      IS_CONFIGURED: "true",
-      spreadsheetId: settings.spreadsheetId,
-      scriptId: settings.appsScriptId,
-      deploymentUrl: settings.deploymentUrl,
-      AIOSITE_BOOTSTRAP: "1"
-    }, false);
+    if (props.getProperty("IS_CONFIGURED") !== "true") {
+      lib.setupService.execute();
+    }
+
+    // SetupService pre-warms HEADERS with getHeaderAttributes defaults, which mark
+    // uuid/timestamp as skipped; the GViz builder then rejects a table whose identifier
+    // is UUID. Rebuild with no skips and lift the cell into config, the shape
+    // GvizQueryBuilder reads (config.cell) — a flat cache maps every column to "".
+    if (props.getProperty("AIOSITE_HEADERS") !== "1") {
+      var headers = lib.dataService.getHeaderAttributes([], []);
+      Object.keys(headers).forEach(function (name) {
+        headers[name] = (headers[name] || []).map(function (entry) {
+          if (!entry.config) entry.config = { cell: entry.cell, sheet: entry.sheet };
+          return entry;
+        });
+      });
+      // Through the CMS accessor: the same execution already cached the pre-warm map,
+      // and a raw PropertiesService write would be invisible to the GET that follows.
+      lib.app.getProperties().set("HEADERS", headers);
+      props.setProperty("AIOSITE_HEADERS", "1");
+    }
+
+    var raw = props.getProperty("SETTINGS") || "{}";
+    var settings = JSON.parse(raw);
+    if (settings.apiKey !== "__API_KEY__") {
+      settings.apiKey = "__API_KEY__";
+      settings.spreadsheetId = id;
+      lib.app.getProperties().set("SETTINGS", settings);
+    }
   } catch (error) {
-    console.warn("aioApiBootstrap skipped: " + error);
+    console.error("[aio] bootstrap: " + ((error && error.message) || error));
   }
 })();
 `;

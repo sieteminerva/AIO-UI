@@ -86,6 +86,7 @@ export interface CmsProfileCell {
 export type CmsQuery = Record<string, string | number>;
 
 const SITE_HEADERS: CmsHeader[] = [
+  { title: "UUID", type: "text" },
   { title: "Slug", type: "text" },
   { title: "Name", type: "text" },
   { title: "Tagline", type: "textarea" },
@@ -106,6 +107,7 @@ const SITE_HEADERS: CmsHeader[] = [
 ];
 
 const CONTENT_HEADERS: CmsHeader[] = [
+  { title: "UUID", type: "text" },
   { title: "Order", type: "number" },
   { title: "Route", type: "text" },
   { title: "Title", type: "text" },
@@ -122,7 +124,13 @@ function answer(answers: Record<string, unknown>, dashed: string, camel: string)
   return "";
 }
 
-/** The `site` row, in header order. */
+/**
+ * The `site` row, in header order.
+ *
+ * `UUID` is the CMS's row identifier (`manifest.js` `propertyIdentifier: "UUID"`): a
+ * table without it cannot be read through the API at all, so the site id doubles as a
+ * stable, human-readable one.
+ */
 function siteRow(preset: iWebPreset): CmsCell[] {
   const answers = preset.wizard.answers ?? {};
   const address = [
@@ -134,6 +142,7 @@ function siteRow(preset: iWebPreset): CmsCell[] {
     .join(", ");
 
   return [
+    preset.id,
     preset.id,
     preset.site.name,
     preset.site.tagline ?? "",
@@ -166,7 +175,9 @@ function contentRows(preset: iWebPreset, issues: PresetIssue[]): CmsCell[][] {
       });
       return [];
     }
-    return [[index + 1, page.route, page.id, "", body]];
+    // Route-keyed, so a regeneration keeps the same CMS row identity.
+    const uuid = `${preset.id}:${page.route}`;
+    return [[uuid, index + 1, page.route, page.id, "", body]];
   });
 }
 

@@ -76,13 +76,13 @@ No spreadsheet rebuild fallback is needed: the ladder above is proven.
 Every response is the wizard's envelope: `{ status, meta?, data }` (`Code.js reply()`).
 Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 
-| `action`   | In                                  | Out (`data`)                                                |
-| ---------- | ----------------------------------- | ----------------------------------------------------------- |
-| `ask`      | `{ prompt, provider? }`             | `{ text }` — one model call                                 |
-| `sheet`    | `{ name }`                          | `{ sheet: { id, url, title } }`                             |
-| `site`     | `{ name, tables }`                  | `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }` |
-| `deploy`   | `{ name, files }`                   | `{ repo, live }` — GitHub Pages                             |
-| `transfer` | `{ sheetId, email }`                | `{ owner, removed }` — Drive ownership hand-off             |
+| `action`   | In                      | Out (`data`)                                                           |
+| ---------- | ----------------------- | ---------------------------------------------------------------------- |
+| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                            |
+| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                        |
+| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }` |
+| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                        |
+| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                        |
 
 `tables` is built on the client by the pure engine, so the mapping has one source of
 truth (`orchestrator/src/cms.ts`):

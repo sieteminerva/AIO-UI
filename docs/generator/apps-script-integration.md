@@ -197,14 +197,14 @@ two live in `AIO-GAS-CMS`, the third in the bootstrap:
    with the default skip list (`uuid`, `timestamp`). A skipped header is never given
    `config.cell`, and `GvizQueryBuilder` maps titles to letters through exactly that
    field — so after the 6 h cache expired the API answered `Identifier column "UUID" not
-   found in HEADERS`. Fixed in the CMS (`APIService._getHeaders` → `getHeaderAttributes([], [])`).
+found in HEADERS`. Fixed in the CMS (`APIService._getHeaders` → `getHeaderAttributes([], [])`).
 2. **GViz must read the schema it was given.** `_validateRequest` passes
    `headers[sheetName]` — an **array** — while `paginate` indexed it again by name, so the
    letter→title map was always empty and rows came back as `a,b,c` with no `fields`.
    Fixed in the CMS (`GvizService.paginate` accepts both shapes).
 3. **A marker is not proof.** The map lives in the document cache, which expires and can
    be evicted. `AIOSITE_HEADERS` now records the **sheet set** (`_schema|vars|profile|site|…`)
-   *and* the bootstrap checks the map is actually there, so a stale marker over an empty
+   _and_ the bootstrap checks the map is actually there, so a stale marker over an empty
    cache rebuilds instead of trusting itself. Cost: one Sheets metadata read per request,
    next to the header scan it guards.
 
@@ -261,19 +261,34 @@ GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
 
 ---
 
-## 8. Open items
+## 8. Open items — next batch, in order
 
-- `idToken` verification and the wizard UI for it (GIS).
-- The `transfer` action's exact Drive permission sequence, incl. `sendNotificationEmail`.
-- The wizard must render the consent step: `cms.authorizeUrl` + a "periksa ulang" button
-  that calls `verifyCms()`. `examples/rajutan` now calls `site` (not `sheet`) and puts
-  `data.apiKey` into `preset.data[].params.apiKey`; the result page still shows only
-  `message`, so the button is the remaining UI work.
-- `authorizeUrl` must be opened as the **orchestrator's account** (`USER_DEPLOYING`), not the
-  client's and not necessarily the one signed into the browser.
-- `HEADERS` keeps its signature per project; a manual `SETUP` run on an authorised site
-  rewrites the map with skips, but the next request's bootstrap rebuild sees the stale set
-  and repairs it — `verify` is the cheap way to confirm.
+1. **Wizard: the consent step** (`examples/rajutan`). `runJob` already returns
+   `data.cms = { endpoint, apiKey, authorizeUrl, checked }` (`src/lib/ask.ts` `deployCms`),
+   and `verifyCms(endpoint, apiKey)` is exported but unused. `src/content/result.ts` still
+   renders only `message`, so:
+   - list `cms.checked[]` (sheet, ok, rows, message);
+   - when any row has `reason:"consent"`, link `cms.authorizeUrl` and say it must be opened
+     as the orchestrator's account;
+   - a “periksa ulang” button calls `verifyCms`, replaces `buildStore.response.data.cms.checked`
+     and re-renders; all `ok` flips the envelope to `success`.
+2. **`transfer`** — the Drive permission sequence (role `owner`, `transferOwnership`,
+   `sendNotificationEmail`) and its guard rails (`TASK.md` §5, this file §5). Last step
+   only, never before the seed **and** the read-back.
+3. **Landing-page prompt** (wizard copy) — after `transfer`.
+
+Deferred, not on the path: `idToken` verification and its wizard UI (GIS).
+
+Re-check an existing site without a new copy:
+
+```
+POST {orchestrator}  { "action": "verify", "endpoint": "<exec>", "apiKey": "<key>" }
+→ { status, data: { endpoint, authorizeUrl, checked } }
+```
+
+`HEADERS` keeps its signature per project; a manual `SETUP` run on an authorised site
+rewrites the map with skips, but the next request's bootstrap rebuild sees the stale set
+and repairs it — `verify` is the cheap way to confirm.
 
 ---
 

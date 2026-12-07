@@ -7,12 +7,12 @@ Index: `STATUS.md`.
 
 ## Active (max 3)
 
-| #   | Task                                                                | State       | Gate                                                                                              |
-| --- | ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| #   | Task                                                                | State       | Gate                                                                                            |
+| --- | ------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
 | 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g59 | live: CMS returns rows (`success:true`); open: row keys are column letters, `meta.totalItems` 0 |
-| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                           |
-| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                    |
-| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                             |
+| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                         |
+| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                  |
+| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                           |
 
 > `clasp push` is **not** a deploy: the Test deployment stays on the version it was created
 > with. After every push run `clasp version "…"` then `clasp update-deployment <id>` (find the
@@ -25,11 +25,12 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Row keys must be header titles** (next): live read returns `a,b,c,…` because `GvizQueryBuilder`
-  builds `select A,B,…` without `label`, and `GvizService.paginate()` camelCases the letters.
-  Fix in **AIO-GAS-CMS** (`label` clause, or map letter → `this.headers[sheet][i].title`) and
-  `meta.totalItems` (0 while one row) in the same pass. Until then `unwrapCms()` can normalise
-  letter keys through the response's own `fields`.
+- **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
+  letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
+  cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`
+  returns `{uuid,order,route,title,body}` and `totalItems: 1`. Open: an older probe project still
+  answers `a,b,c` for `site` because its `HEADERS` cache was frozen before the map existed — the
+  bootstrap rebuilds once (`AIOSITE_HEADERS`), so a check should also fire when `site` is absent.
 - **`authorizeUrl` in the `site` response** (next): every generated project needs the owner's
   consent once (`executeAs: USER_DEPLOYING`); the wizard should open it, not the operator.
   Today the read-back returns `checked[].status 403` until someone clicks Allow.

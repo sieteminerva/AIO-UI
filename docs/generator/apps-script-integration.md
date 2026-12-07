@@ -76,13 +76,14 @@ No spreadsheet rebuild fallback is needed: the ladder above is proven.
 Every response is the wizard's envelope: `{ status, meta?, data }` (`Code.js reply()`).
 Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 
-| `action`   | In                      | Out (`data`)                                                           |
-| ---------- | ----------------------- | ---------------------------------------------------------------------- |
-| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                            |
-| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                        |
-| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }` |
-| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                        |
-| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                        |
+| `action`   | In                      | Out (`data`)                                                                          |
+| ---------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                                           |
+| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                                       |
+| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }`   |
+| `verify`   | `{ endpoint, apiKey }`  | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed    |
+| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                                       |
+| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                                       |
 
 `tables` is built on the client by the pure engine, so the mapping has one source of
 truth (`orchestrator/src/cms.ts`):
@@ -99,9 +100,32 @@ site: {
 ```
 
 `checked` is the read-back: one row per table read through the new `/exec`
-(`{ sheetName, ok, status, rows, message }`). Any `ok: false` turns the answer into
-`status:"partial"` — the copy, the tables and the deployment stay, because they are
+(`{ sheetName, ok, status, rows, message, reason }`). Any `ok: false` turns the answer
+into `status:"partial"` — the copy, the tables and the deployment stay, because they are
 already useful.
+
+`reason` is the why, and it decides what the wizard does next:
+
+| `reason`    | Meaning                                                             | Wizard's move                                     |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------- |
+| `""`        | The row came back; nothing to do.                                   | —                                                 |
+| `"consent"` | Google answered 401/403 with a permission page: this project has    | Open `authorizeUrl` once (the owner's account),    |
+|             | never been opened by its owner.                                     | then call `verify`.                               |
+| `"html"`    | A non-JSON 2xx: wrong URL, or not a web app.                        | Report it; nothing to click.                      |
+| `"cms"`     | The CMS answered JSON but no usable row (`success:false`, 0 rows).  | Report `message`; the sheet exists but is empty.  |
+| `"transport"` | `UrlFetchApp` threw (DNS, timeout).                               | Retry `verify`.                                   |
+
+**Consent is the one step no server can do.** A project created through the API has
+never seen its owner, so its first anonymous GET is a permission page — there is no
+headless grant. The owner is the **account the orchestrator runs as**
+(`USER_DEPLOYING`, the one `clasp` is authorised with), *not* the client and not
+necessarily the account signed into the browser: any other account is told “You need
+access”. `site` therefore always returns `authorizeUrl` (the deployment's own
+`/exec`); the operator opens it once as that account and calls `verify`, which repeats
+the read-back without copying, seeding or deploying anything. Proven live 2026-12-08:
+`site` → `partial` with `reason:"consent"`, `verify` → the same 403 permission page.
+The success leg needs the owner account in a browser; a session signed into another
+Google account is refused, which is the check above, not a bug.
 
 Ordering is fixed: **site first** (the published site needs `endpoint`), then `deploy`,
 then `transfer` last. A later step that fails answers `status:"partial"` and keeps the
@@ -164,6 +188,22 @@ sheet; the generator only guarantees the table exists and the contract matches.
   (`setEntitlement`). A copy carries no entitlement, so paid modules stay off until the
   install stage writes one — that stage owns both the entitlement and the key.
 
+### 4c. The `HEADERS` cache and its signature (verified live 2026-12-08)
+
+`SETUP` pre-warms `HEADERS` with `getHeaderAttributes([], [])`, which **skips**
+`uuid`/`timestamp`; GViz then refuses the table (`Identifier column "UUID" not found`).
+The bootstrap rebuilds the map with no skips and lifts `cell` into `config` — the shape
+`GvizQueryBuilder` reads.
+
+The rebuild used to be guarded by a one-shot marker (`"1"`), which froze the map at the
+sheet set of that moment: a table seeded afterwards (the orchestrator's own `site` and
+`content`) was simply absent, and GViz answered with column letters (`a,b,c`) instead of
+header titles. The marker is now the **sheet set itself** (`_schema`, `vars`, `profile`,
+`site`, …), so any add, rename or delete rebuilds exactly once — the same project heals
+without touching Drive. Cost is one Sheets metadata read per request, next to the header
+scan it guards. Anything else that changes a header must bump the sheet set or call
+`verify` after a manual `SETUP`.
+
 ---
 
 ## 5. Deployment and ownership
@@ -215,14 +255,14 @@ GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
 
 ## 8. Open items
 
-- Prove the whole `site` ladder live (clasp push → `version` → `update-deployment`, then one
-  job with two tables): the first run also tells us whether the bootstrap's property names
-  (`SETTINGS_KEY`, `IS_CONFIGURED`, `spreadsheetId`) match what `AppLoader._resolveSettings()`
-  reads. The read-back in `data.checked` is the signal.
 - `idToken` verification and the wizard UI for it (GIS).
 - The `transfer` action's exact Drive permission sequence, incl. `sendNotificationEmail`.
-- Client wiring: `examples/rajutan` still calls `sheet` + `deploy`; it must call `site` first
-  and put `data.apiKey` into `preset.data[].params.apiKey`.
+- The wizard must render the consent step: `cms.authorizeUrl` + a "periksa ulang" button
+  that calls `verifyCms()`. `examples/rajutan` now calls `site` (not `sheet`) and puts
+  `data.apiKey` into `preset.data[].params.apiKey`; the result page still shows only
+  `message`, so the button is the remaining UI work.
+- `HEADERS` keeps its signature per project; a manual `SETUP` run on an authorised site
+  rewrites the cache with skips — `verify` is the cheap way to re-check afterwards.
 
 ---
 

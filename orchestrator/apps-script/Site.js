@@ -12,8 +12,10 @@
  *            `_schema` row appended; layout "kv": A = label, B = value, C = id, and the
  *            sheet's own header row is left alone (the template already has it).
  *
- * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, tables, checked }`
- * where `checked` is the read-back of `site` and `content` through the new `/exec`.
+ * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables,
+ * checked }` where `checked` is the read-back of `site` and `content` through the new
+ * `/exec`, and `authorizeUrl` is that same `/exec` — the one click an owner must make
+ * before Google lets the deployment run (see `readBack`'s `reason: "consent"`).
  *
  * Script Properties (read in this file): TEMPLATE_SHEET_ID, SHEET_FOLDER_ID,
  * TEMPLATE_SCRIPT_ID. See `docs/generator/apps-script-integration.md` §4.
@@ -28,7 +30,8 @@ const SCHEMA_SHEET = "_schema";
  *
  * @param {{ name?: string, tables?: Array<Object> }} payload
  * @returns {{ sheet: Object, endpoint: string, apiKey: string, scriptId: string,
- *             deploymentId: string, tables: Array<Object>, checked: Array<Object> }}
+ *             deploymentId: string, authorizeUrl: string, tables: Array<Object>,
+ *             checked: Array<Object> }}
  */
 function siteAction(payload) {
   const tables = normaliseTables(payload.tables);
@@ -52,9 +55,30 @@ function siteAction(payload) {
     apiKey: api.apiKey,
     scriptId: api.scriptId,
     deploymentId: api.deploymentId,
+    authorizeUrl: api.endpoint,
     tables: written,
     checked: readBack(api.endpoint, api.apiKey),
   };
+}
+
+/**
+ * Re-checks an existing deployment without copying, seeding or deploying anything.
+ *
+ * The wizard calls this after the owner opens `authorizeUrl`: the API project is only
+ * authorised by a browser consent, and the first read-back cannot see the result.
+ *
+ * @param {{ endpoint?: string, apiKey?: string }} payload
+ * @returns {{ endpoint: string, authorizeUrl: string, checked: Array<Object> }}
+ */
+function verifyAction(payload) {
+  const endpoint = String(payload.endpoint || "").trim();
+  const apiKey = String(payload.apiKey || "");
+  // Only a deployment of this product's own shape; never an arbitrary URL fetch.
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+    throw new Error("`endpoint` must be an Apps Script /exec URL.");
+  }
+
+  return { endpoint: endpoint, authorizeUrl: endpoint, checked: readBack(endpoint, apiKey) };
 }
 
 /**
@@ -187,9 +211,17 @@ function registerTable(spreadsheet, table) {
  * Reads both tables through the new deployment so a broken seed is reported in the same
  * job, not discovered by the generated site later.
  *
+ * `reason` names the failure so the wizard can act on it:
+ * - `""`       — read fine;
+ * - `"consent"` — the deployment answered Google's sign-in page: the owner has never
+ *                 authorised this project, and opening `authorizeUrl` fixes it;
+ * - `"html"`   — an HTML answer that is not a sign-in page (wrong deployment, 404);
+ * - `"cms"`    — JSON, but the CMS refused or returned no row;
+ * - `"transport"` — the fetch itself threw.
+ *
  * @param {string} endpoint - The `/exec` URL.
  * @param {string} apiKey - Key the bootstrap wrote into the API project's SETTINGS.
- * @returns {Array<{ sheetName: string, ok: boolean, status: number, rows: number, message: string }>}
+ * @returns {Array<{ sheetName: string, ok: boolean, status: number, rows: number, message: string, reason: string }>}
  */
 function readBack(endpoint, apiKey) {
   const targets = [
@@ -200,23 +232,49 @@ function readBack(endpoint, apiKey) {
   return targets.map((target) => {
     const url = `${endpoint}?${target.query}&apiKey=${encodeURIComponent(apiKey)}`;
     let status = 0;
-    let body = null;
+    let text = "";
     try {
       const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
       status = response.getResponseCode();
-      body = JSON.parse(response.getContentText());
+      text = response.getContentText();
     } catch (error) {
-      return { sheetName: target.sheetName, ok: false, status, rows: 0, message: messageOf(error) };
+      return { sheetName: target.sheetName, ok: false, status, rows: 0, message: messageOf(error), reason: "transport" };
     }
 
-    const rows = body && Array.isArray(body.data) ? body.data.length : 0;
-    const ok = status === 200 && !!body && body.success !== false && rows > 0;
+    let body = null;
+    try {
+      body = JSON.parse(text);
+    } catch (error) {
+      body = null;
+    }
+
+    if (!body || typeof body !== "object") {
+      // A fresh API project has never seen its owner: Google answers 401/403 with a
+      // permission page (or redirects to the account chooser) until that account opens
+      // the deployment once. There is no headless equivalent, so this is the one case
+      // the wizard can fix from the browser.
+      const consent = status === 401 || status === 403 || /accounts\.google\.com|servicelogin/i.test(text);
+      return {
+        sheetName: target.sheetName,
+        ok: false,
+        status,
+        rows: 0,
+        message: consent
+          ? "The API project is not authorised yet; open `authorizeUrl` once, then verify."
+          : "The deployment answered HTML, not JSON — is this an /exec of a web app?",
+        reason: consent ? "consent" : "html",
+      };
+    }
+
+    const rows = Array.isArray(body.data) ? body.data.length : 0;
+    const ok = status === 200 && body.success !== false && rows > 0;
     return {
       sheetName: target.sheetName,
       ok,
       status,
       rows,
-      message: body && body.message ? String(body.message) : ok ? "" : "No row returned.",
+      message: body.message ? String(body.message) : ok ? "" : "No row returned.",
+      reason: ok ? "" : "cms",
     };
   });
 }

@@ -1,10 +1,11 @@
 /**
  * ORCHESTRATOR — the Apps Script web app the wizard calls.
  *
- * One endpoint, four things a browser cannot do itself:
- *   action: "ask"   → one model call (Gemini or DeepSeek) → the raw JSON text
- *   action: "sheet" → duplicate TEMPLATE_SHEET_ID for this generated site
- *   action: "site"  → copy + seed `profile`/`site`/`content` + bound API project + read-back
+ * One endpoint, five things a browser cannot do itself:
+ *   action: "ask"    → one model call (Gemini or DeepSeek) → the raw JSON text
+ *   action: "sheet"  → duplicate TEMPLATE_SHEET_ID for this generated site
+ *   action: "site"   → copy + seed `profile`/`site`/`content` + bound API project + read-back
+ *   action: "verify" → read-back only, for after the owner opens `authorizeUrl`
  *   action: "deploy" → publish the two emitted files to GitHub Pages
  *
  * The pure chain (answersToBase → retry → assemblePreset → cmsTables) stays on the
@@ -78,6 +79,11 @@ function doPost(e) {
         return reply({ status: "success", data: copyTemplate(payload) });
       case "site": {
         const data = siteAction(payload);
+        const ok = data.checked.every((row) => row.ok);
+        return reply({ status: ok ? "success" : "partial", data: data });
+      }
+      case "verify": {
+        const data = verifyAction(payload);
         const ok = data.checked.every((row) => row.ok);
         return reply({ status: ok ? "success" : "partial", data: data });
       }

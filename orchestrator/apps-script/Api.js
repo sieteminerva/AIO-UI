@@ -213,7 +213,15 @@ const BOOTSTRAP_SOURCE = `/**
     // uuid/timestamp as skipped; the GViz builder then rejects a table whose identifier
     // is UUID. Rebuild with no skips and lift the cell into config, the shape
     // GvizQueryBuilder reads (config.cell) — a flat cache maps every column to "".
-    if (props.getProperty("AIOSITE_HEADERS") !== "1") {
+    //
+    // The cache is only as good as the sheet set it was built from: a table seeded after
+    // that (the 'site'/'content' tables the orchestrator writes) is missing from it and
+    // GViz answers with 'a,b,c' keys. The marker is therefore the sheet names, not "1" —
+    // any add, rename or delete rebuilds exactly once.
+    var signature = sheetSignature(id);
+    var cached = props.getProperty("AIOSITE_HEADERS");
+    var stale = signature === null ? !cached : cached !== signature;
+    if (stale) {
       var headers = lib.dataService.getHeaderAttributes([], []);
       Object.keys(headers).forEach(function (name) {
         headers[name] = (headers[name] || []).map(function (entry) {
@@ -224,7 +232,7 @@ const BOOTSTRAP_SOURCE = `/**
       // Through the CMS accessor: the same execution already cached the pre-warm map,
       // and a raw PropertiesService write would be invisible to the GET that follows.
       lib.app.getProperties().set("HEADERS", headers);
-      props.setProperty("AIOSITE_HEADERS", "1");
+      if (signature !== null) props.setProperty("AIOSITE_HEADERS", signature);
     }
 
     var raw = props.getProperty("SETTINGS") || "{}";
@@ -236,6 +244,29 @@ const BOOTSTRAP_SOURCE = `/**
     }
   } catch (error) {
     console.error("[aio] bootstrap: " + ((error && error.message) || error));
+  }
+
+  /**
+   * The sheet set as one comparable string. A Sheets metadata read (no cell values), so
+   * it stays cheap next to the header scan it guards.
+   *
+   * @param {string} spreadsheetId
+   * @returns {string|null} null when the spreadsheet cannot be opened (no scope),
+   *   which falls back to "rebuild only when the marker is absent".
+   */
+  function sheetSignature(spreadsheetId) {
+    try {
+      return SpreadsheetApp.openById(spreadsheetId)
+        .getSheets()
+        .map(function (sheet) {
+          return sheet.getName();
+        })
+        .sort()
+        .join("|");
+    } catch (error) {
+      console.error("[aio] bootstrap: sheet list unreadable: " + ((error && error.message) || error));
+      return null;
+    }
   }
 })();
 `;

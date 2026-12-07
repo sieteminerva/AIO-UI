@@ -218,9 +218,22 @@ const BOOTSTRAP_SOURCE = `/**
     // that (the 'site'/'content' tables the orchestrator writes) is missing from it and
     // GViz answers with 'a,b,c' keys. The marker is therefore the sheet names, not "1" —
     // any add, rename or delete rebuilds exactly once.
+    //
+    // The map itself lives in the document cache, which is a CACHE: it expires (6 h) and
+    // can be evicted. A marker alone would then say "already built" over an empty cache,
+    // and the CMS's own fallback rebuilds with uuid/timestamp skipped — GViz then fails
+    // with "Identifier column UUID not found in HEADERS". So the marker is necessary,
+    // the map is the proof.
     var signature = sheetSignature(id);
     var cached = props.getProperty("AIOSITE_HEADERS");
-    var stale = signature === null ? !cached : cached !== signature;
+    var map = null;
+    try {
+      map = lib.app.getProperties().headers().get();
+    } catch (error) {
+      map = null;
+    }
+    var hasMap = !!map && typeof map === "object" && !Array.isArray(map);
+    var stale = (signature === null ? !cached : cached !== signature) || !hasMap;
     if (stale) {
       var headers = lib.dataService.getHeaderAttributes([], []);
       Object.keys(headers).forEach(function (name) {

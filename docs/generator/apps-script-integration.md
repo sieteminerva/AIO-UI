@@ -76,14 +76,14 @@ No spreadsheet rebuild fallback is needed: the ladder above is proven.
 Every response is the wizard's envelope: `{ status, meta?, data }` (`Code.js reply()`).
 Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 
-| `action`   | In                      | Out (`data`)                                                                          |
-| ---------- | ----------------------- | ------------------------------------------------------------------------------------- |
-| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                                           |
-| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                                       |
-| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }`   |
-| `verify`   | `{ endpoint, apiKey }`  | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed    |
-| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                                       |
-| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                                       |
+| `action`   | In                      | Out (`data`)                                                                         |
+| ---------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                                          |
+| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                                      |
+| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }` |
+| `verify`   | `{ endpoint, apiKey }`  | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed   |
+| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                                      |
+| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                                      |
 
 `tables` is built on the client by the pure engine, so the mapping has one source of
 truth (`orchestrator/src/cms.ts`):
@@ -106,19 +106,19 @@ already useful.
 
 `reason` is the why, and it decides what the wizard does next:
 
-| `reason`    | Meaning                                                             | Wizard's move                                     |
-| ----------- | ------------------------------------------------------------------- | ------------------------------------------------- |
-| `""`        | The row came back; nothing to do.                                   | —                                                 |
-| `"consent"` | Google answered 401/403 with a permission page: this project has    | Open `authorizeUrl` once (the owner's account),    |
-|             | never been opened by its owner.                                     | then call `verify`.                               |
-| `"html"`    | A non-JSON 2xx: wrong URL, or not a web app.                        | Report it; nothing to click.                      |
-| `"cms"`     | The CMS answered JSON but no usable row (`success:false`, 0 rows).  | Report `message`; the sheet exists but is empty.  |
-| `"transport"` | `UrlFetchApp` threw (DNS, timeout).                               | Retry `verify`.                                   |
+| `reason`      | Meaning                                                            | Wizard's move                                    |
+| ------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| `""`          | The row came back; nothing to do.                                  | —                                                |
+| `"consent"`   | Google answered 401/403 with a permission page: this project has   | Open `authorizeUrl` once (the owner's account),  |
+|               | never been opened by its owner.                                    | then call `verify`.                              |
+| `"html"`      | A non-JSON 2xx: wrong URL, or not a web app.                       | Report it; nothing to click.                     |
+| `"cms"`       | The CMS answered JSON but no usable row (`success:false`, 0 rows). | Report `message`; the sheet exists but is empty. |
+| `"transport"` | `UrlFetchApp` threw (DNS, timeout).                                | Retry `verify`.                                  |
 
 **Consent is the one step no server can do.** A project created through the API has
 never seen its owner, so its first anonymous GET is a permission page — there is no
 headless grant. The owner is the **account the orchestrator runs as**
-(`USER_DEPLOYING`, the one `clasp` is authorised with), *not* the client and not
+(`USER_DEPLOYING`, the one `clasp` is authorised with), _not_ the client and not
 necessarily the account signed into the browser: any other account is told “You need
 access”. `site` therefore always returns `authorizeUrl` (the deployment's own
 `/exec`); the operator opens it once as that account and calls `verify`, which repeats
@@ -188,21 +188,29 @@ sheet; the generator only guarantees the table exists and the contract matches.
   (`setEntitlement`). A copy carries no entitlement, so paid modules stay off until the
   install stage writes one — that stage owns both the entitlement and the key.
 
-### 4c. The `HEADERS` cache and its signature (verified live 2026-12-08)
+### 4c. The `HEADERS` map (verified live 2026-12-08)
 
-`SETUP` pre-warms `HEADERS` with `getHeaderAttributes([], [])`, which **skips**
-`uuid`/`timestamp`; GViz then refuses the table (`Identifier column "UUID" not found`).
-The bootstrap rebuilds the map with no skips and lifts `cell` into `config` — the shape
-`GvizQueryBuilder` reads.
+Three things had to be true before a generated site could read its own tables; the first
+two live in `AIO-GAS-CMS`, the third in the bootstrap:
 
-The rebuild used to be guarded by a one-shot marker (`"1"`), which froze the map at the
-sheet set of that moment: a table seeded afterwards (the orchestrator's own `site` and
-`content`) was simply absent, and GViz answered with column letters (`a,b,c`) instead of
-header titles. The marker is now the **sheet set itself** (`_schema`, `vars`, `profile`,
-`site`, …), so any add, rename or delete rebuilds exactly once — the same project heals
-without touching Drive. Cost is one Sheets metadata read per request, next to the header
-scan it guards. Anything else that changes a header must bump the sheet set or call
-`verify` after a manual `SETUP`.
+1. **The identifier column must survive the rebuild.** `SetupService` pre-warms `HEADERS`
+   with the default skip list (`uuid`, `timestamp`). A skipped header is never given
+   `config.cell`, and `GvizQueryBuilder` maps titles to letters through exactly that
+   field — so after the 6 h cache expired the API answered `Identifier column "UUID" not
+   found in HEADERS`. Fixed in the CMS (`APIService._getHeaders` → `getHeaderAttributes([], [])`).
+2. **GViz must read the schema it was given.** `_validateRequest` passes
+   `headers[sheetName]` — an **array** — while `paginate` indexed it again by name, so the
+   letter→title map was always empty and rows came back as `a,b,c` with no `fields`.
+   Fixed in the CMS (`GvizService.paginate` accepts both shapes).
+3. **A marker is not proof.** The map lives in the document cache, which expires and can
+   be evicted. `AIOSITE_HEADERS` now records the **sheet set** (`_schema|vars|profile|site|…`)
+   *and* the bootstrap checks the map is actually there, so a stale marker over an empty
+   cache rebuilds instead of trusting itself. Cost: one Sheets metadata read per request,
+   next to the header scan it guards.
+
+Live proof after the fix: `verify` → `site` and `content` both `ok:true`;
+`GET /exec?sheetName=site&limit=1` → rows 2, keys
+`uuid,slug,name,model,generatedAt`, `fields` 5, stable across three requests.
 
 ---
 
@@ -261,8 +269,11 @@ GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
   that calls `verifyCms()`. `examples/rajutan` now calls `site` (not `sheet`) and puts
   `data.apiKey` into `preset.data[].params.apiKey`; the result page still shows only
   `message`, so the button is the remaining UI work.
+- `authorizeUrl` must be opened as the **orchestrator's account** (`USER_DEPLOYING`), not the
+  client's and not necessarily the one signed into the browser.
 - `HEADERS` keeps its signature per project; a manual `SETUP` run on an authorised site
-  rewrites the cache with skips — `verify` is the cheap way to re-check afterwards.
+  rewrites the map with skips, but the next request's bootstrap rebuild sees the stale set
+  and repairs it — `verify` is the cheap way to confirm.
 
 ---
 

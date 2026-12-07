@@ -55,10 +55,20 @@ function siteAction(payload) {
     apiKey: api.apiKey,
     scriptId: api.scriptId,
     deploymentId: api.deploymentId,
-    authorizeUrl: api.endpoint,
+    // A fresh project has never seen its owner: Google answers an anonymous GET with a
+    // permission page until that account opens the deployment once. There is no headless
+    // way to grant it, so the wizard gets a URL to open — pointed at a real read, so the
+    // page answers `{"success":true,…}` (or 403 while consent is still missing) instead
+    // of the CMS's `Sheet name is required.` for a bare `/exec`.
+    authorizeUrl: siteReadUrl(api.endpoint, api.apiKey),
     tables: written,
     checked: readBack(api.endpoint, api.apiKey),
   };
+}
+
+/** The one-row `site` read, as a clickable URL: the cheapest proof that a CMS is alive. */
+function siteReadUrl(endpoint, apiKey) {
+  return `${endpoint}?sheetName=site&limit=1&apiKey=${encodeURIComponent(apiKey)}`;
 }
 
 /**
@@ -78,7 +88,7 @@ function verifyAction(payload) {
     throw new Error("`endpoint` must be an Apps Script /exec URL.");
   }
 
-  return { endpoint: endpoint, authorizeUrl: endpoint, checked: readBack(endpoint, apiKey) };
+  return { endpoint: endpoint, authorizeUrl: siteReadUrl(endpoint, apiKey), checked: readBack(endpoint, apiKey) };
 }
 
 /**

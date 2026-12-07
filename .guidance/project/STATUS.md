@@ -3,10 +3,10 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
-- **Action `site`, g59 (2026-12-08, handoff)**: live — `{sheet, endpoint, apiKey, authorizeUrl}`
-  + `verify`; `HEADERS` marker is now the sheet set (self-heals a stale gviz map); read-back
-  classifies `reason:"consent"`. Open: consent needs the orchestrator's own account (browser
-  check proved another account gets 403), so the wizard still lacks the “periksa ulang” button.
+- **Action `site`, g59 (2026-12-08, done)**: live — `{sheet, endpoint, apiKey, authorizeUrl}`
+  + `verify`; `HEADERS` self-heals (sheet-set signature **and** a map check) and the CMS keeps
+  `uuid` / returns titles + `fields` (`AIO-GAS-CMS` 718b1b7). Open: the wizard still lacks the
+  “periksa ulang” button (`verifyCms`), then `transfer`, then the landing-page prompt.
   → `docs/generator/apps-script-integration.md`
 
 - **CMS contract, g58 (2026-12-08)**: `orchestrator/src/cms.ts` + `docs/generator/cms-content-schema.md`;

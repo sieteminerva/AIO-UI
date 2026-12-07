@@ -8,7 +8,7 @@
 
 | Agent       | Band      | Task                                                                       | Write scope                                                                                                           | Started    | Checkpoint                 | State  |
 | ----------- | --------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------- | ------ |
-| copilot g59 | Generator | Action `site`: copy → seed tables → bound API project → deploy → read-back | `orchestrator/apps-script/**`, `docs/generator/apps-script-integration.md`, `.guidance/project/{generator,STATUS}.md` | 2026-12-08 | `/memories/session/g59.md` | active |
+| copilot g59 | Generator | Action `site`: copy → seed tables → bound API project → deploy → read-back | `orchestrator/apps-script/**`, `docs/generator/apps-script-integration.md`, `.guidance/project/{generator,STATUS}.md` | 2026-12-08 | `/memories/session/g59.md` | handoff |
 
 ## Row shape
 

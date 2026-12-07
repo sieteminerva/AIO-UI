@@ -5,6 +5,11 @@
 
 _(No active card — the queue is clear as of 2026-12-06. Published tags stay in Cross-project.)_
 
+- **CMS contract, g58 (2026-12-08)**: `orchestrator/src/cms.ts` + `docs/generator/cms-content-schema.md`;
+  write path (`cmsTables`/`profileCells`) and read path (`cmsRead`/`presetFromCms`) now match the CMS
+  source. Open: the Apps Script `site` action does not seed those tables yet.
+  → `docs/generator/cms-content-schema.md`
+
 ## Map
 
 | Need                      | File                                            |

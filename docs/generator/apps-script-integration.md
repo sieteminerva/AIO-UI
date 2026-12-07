@@ -1,6 +1,208 @@
-# Dokumentasi Referensi: Google Apps Script & Integrasi Gemini API
+# Apps Script integration — the actual mechanism
 
-Dokumen ini berisi rangkuman teknis, arsitektur kode, dan solusi optimal terkait otomatisasi Google Apps Script (GAS) dan integrasinya dengan AI Google (Gemini 2.5 Flash).
+Status: **authoritative** (2026-12-08, verified against code and live endpoints).
+Owner: Generator band. Schema shapes live in
+[`cms-content-schema.md`](./cms-content-schema.md); the engine lives in `orchestrator/src/`.
+
+This file replaces the earlier blueprint. That blueprint described an intended SaaS flow;
+this one describes **what exists and what is actually possible**, so nobody has to
+re-derive it from scratch.
+
+---
+
+## 1. The three parties
+
+```
+wizard (examples/rajutan)  ──POST──▶  orchestrator Web App (orchestrator/apps-script)
+        │                                     │  ask      → Gemini/DeepSeek
+        │                                     │  sheet    → Drive copy of the CMS template
+        │                                     │  site     → seed profile + site + content, deploy
+        │                                     │  deploy   → GitHub Pages
+        ▼                                     ▼
+ generated site (static, CDN import map)   site spreadsheet (AIO-GAS-CMS data)
+        │                                     ▲
+        └──── GET {exec}?sheetName=… ─────────┘
+```
+
+- **Orchestrator** holds the only secrets (provider key, GitHub token, Apps Script API
+  access) and the only code that can copy Drive files.
+- **The site** is static; it reads CMS tables over HTTP with a public read key.
+- **The spreadsheet** is the CMS: row 1 + header notes are the schema, `profile` is a kv
+  table edited through the spreadsheet menu.
+
+---
+
+## 2. Verified constraints (do not re-litigate)
+
+| Constraint                                                                                                             | Evidence                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Apps Script API resolves **only a `scriptId`**; a spreadsheet id is not a key                                          | `GET /v1/projects/<sheetId>` → `400 Invalid script key` (probe, 2026-12-08)                              |
+| A Drive copy of the template **carries its bound script** (user-confirmed); that copy's `scriptId` is not discoverable | copy behaviour + no container→script lookup exists                                                       |
+| **A container can hold a second bound project created through the API**                                                | `projects.create({ parentId })` on the template (which already has one) → **200** with a new `scriptId`  |
+| The full deployment ladder works on a project the API owns                                                             | `updateContent(template files)` → `versions.create` → `deployments.create` → `/exec` (probe, 2026-12-08) |
+| Probe projects cannot be deleted through Drive (`403`, `drive.file`)                                                   | delete attempt after the ladder probe; remove them in the Apps Script dashboard instead                  |
+| The template script's content is readable and clonable                                                                 | `projects.getContent(1txRV52…)` → `manifest`, `Code`, `appsscript`                                       |
+| The template manifest pins libraries loosely                                                                           | `CRM` + `Translation`, `version:"0"`, `developmentMode:true` — decide per release                        |
+| Deployment must exist for `/exec`; copying does not copy deployments                                                   | `deployments.list` shows only the template's own (`v2` + draft)                                          |
+| The CMS API requires `apiKey` once one is set                                                                          | live `/exec` → `401 Unauthorized` without it                                                             |
+| GET parameter is `sheetName`; success has no `statusCode`                                                              | `APIService.parsePathInfo`, `GvizService.paginate`                                                       |
+
+**Chosen path (verified):** the copy keeps the template's bound script for the CMS menu,
+and the orchestrator creates a **second bound project for the API only**:
+
+```
+DriveApp.makeCopy(template)                       → copy (template's bound script = CMS menu)
+SpreadsheetApp.openById(copy)                     → seed profile / site / content
+projects.create({ title, parentId: copy })        → scriptId  (200 even when one exists)
+projects.updateContent(scriptId, API consumer)    → doGet/doPost only, no onOpen/onEdit
+projects.versions.create(scriptId)                → versionNumber
+projects.deployments.create(scriptId, version)    → /exec URL
+```
+
+Why a _second_ project and not the copied one: its `scriptId` is unknowable, and the API
+project can be pushed with exactly the code we want. Push it **without `onOpen`** — the
+template project already builds the sheet menu, and two simple triggers on one container
+would fight. The API project still needs the CMS library, so its manifest carries the same
+`dependencies.libraries` (decision pending: keep `version:"0"`/HEAD like the template, or
+pin a released library version).
+
+No spreadsheet rebuild fallback is needed: the ladder above is proven.
+
+---
+
+## 3. Orchestrator actions (contract)
+
+Every response is the wizard's envelope: `{ status, meta?, data }` (`Code.js reply()`).
+Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
+
+| `action`   | In                                  | Out (`data`)                                                |
+| ---------- | ----------------------------------- | ----------------------------------------------------------- |
+| `ask`      | `{ prompt, provider? }`             | `{ text }` — one model call                                 |
+| `sheet`    | `{ name }`                          | `{ sheet: { id, url, title } }`                             |
+| `site`     | `{ name, answers, preset, files? }` | `{ sheet, endpoint, live? }` — copy + seed + deploy the API |
+| `deploy`   | `{ name, files }`                   | `{ repo, live }` — GitHub Pages                             |
+| `transfer` | `{ sheetId, email }`                | `{ owner, removed }` — Drive ownership hand-off             |
+
+Ordering is fixed: **site first** (the published site needs `endpoint`), then `deploy`,
+then `transfer` last. A later step that fails answers `status:"partial"` and keeps the
+earlier artefacts — never roll back a working sheet.
+
+Script Properties:
+
+| Key                                                 | Meaning                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| `TEMPLATE_SHEET_ID`                                 | `11S9ofe9OQdvOGvhoIoRb1Xl2toQ33WqfBckTFXkubHE` (TEST_AIO_GAS_CMS) |
+| `TEMPLATE_SCRIPT_ID`                                | `1txRV52hlPHwki88g-arJqeBz0YQehPo4u1NUb9i-4iwmHOOW7eLHRmpa`       |
+| `TEMPLATE_API_KEY`                                  | read key of the template CMS deployment (used for verification)   |
+| `GITHUB_TOKEN`, `GITHUB_SITE_REPO`, `GITHUB_OWNER`  | Pages deploy (`Deploy.js`)                                        |
+| `AI_PROVIDER`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | model call (`AI.js`)                                              |
+| `CLIENT_TOKEN`                                      | optional shared gate; unset = open                                |
+
+OAuth scopes the orchestrator must request (one re-consent):
+`script.projects`, `script.deployments` for the API above; `spreadsheets` for seeding;
+`drive` is already present for the copy and the ownership transfer.
+
+---
+
+## 4. Seeding a copy
+
+1. `DriveApp.getFileById(TEMPLATE_SHEET_ID).makeCopy(name, folder?)`.
+2. Open the copy with `SpreadsheetApp.openById(copyId)` (the orchestrator owns it at
+   this point, so no sharing dance is needed).
+3. Write `profile` (kv) from the wizard answers — mapping in the schema doc §2.3.
+4. Create `site` and `content` when absent: header row, one flat JSON note per header
+   (`{ "title": …, "type": … }`), append the `_schema` row.
+5. Append one `site` row and one `content` row per page (`body` = page AST JSON).
+6. Read back `?sheetName=site&limit=1` and `?sheetName=content&limit=1` — with the key the
+   API bootstrap wrote, or without a key when the copy still has no `SETTINGS` — to prove
+   the deployment serves the new data before answering.
+
+Products are **not** the orchestrator's job. CSV or manual entry lands in the product
+sheet; the generator only guarantees the table exists and the contract matches.
+
+---
+
+## 4b. `apiKey` lifecycle (verified in `AppLoader.js`)
+
+- `AppLoader._defaultSettings()` **generates** `apiKey` and records `deploymentUrl`,
+  `appsScriptId`, `spreadsheetId`, `driveFolderId`. It only runs inside
+  `SetupService.execute()` — i.e. when the CMS **SETUP** menu item is clicked.
+- A fresh copy therefore has **no** `SETTINGS` and no key: its API is **open** until SETUP
+  runs. After SETUP the key is generated and every request without it gets `401`.
+- The API project the orchestrator creates does **not** share the copy project's Script
+  Properties. Its bootstrap should write `SETTINGS` itself (same shape), including
+  `IS_CONFIGURED="true"` so the client's SETUP never regenerates the key behind the
+  site's back, plus `spreadsheetId` and a generated `apiKey`. `deploymentUrl` /
+  `appsScriptId` come from `ScriptApp.getService().getUrl()` / `getScriptId()`.
+- `apiKey` ships in the browser (`preset.data[].params.apiKey`): it is a rotatable
+  read gate, not a secret.
+- Entitlement is a separate, developer-metadata record written only by the installer
+  (`setEntitlement`). A copy carries no entitlement, so paid modules stay off until the
+  install stage writes one — that stage owns both the entitlement and the key.
+
+---
+
+## 5. Deployment and ownership
+
+- The deployment runs as **`USER_DEPLOYING`** (the agency account) and is
+  `ANYONE_ANONYMOUS` — anonymous visitors must be able to read.
+- Transfer (`PATCH` Drive permissions, role `owner`, `transferOwnership=true`) moves the
+  spreadsheet to the client; Google also hands a **bound** script to the container owner.
+  The `/exec` deployment keeps running under the account that created it until it is
+  redeployed. Therefore:
+  - transfer is the **last** step and optional per job;
+  - the client gets a documented, one-click `Deploy → Manage deployments → New version`
+    if they want the web app to run under their own account;
+  - the agency must keep edit access while it hosts the endpoint — removing it kills
+    `/exec`. Full "self-detach" is only possible after the client redeploys.
+- Never transfer before the seed **and** the read-back proof.
+
+---
+
+## 6. Identity and the dev draft
+
+- Target contract: `idToken` (Google Identity Services) travels with the wizard request;
+  the orchestrator verifies it server-side and uses that identity for custody
+  (`orchestrator/TASK.md` §2). Not implemented yet.
+- The dev draft lives in `examples/rajutan/public/sw.js`: the service worker is the
+  session's single source of truth for the token (`SET_TOKEN` / `GET_TOKEN` /
+  `CLEAR_TOKEN`), with `sessionStorage` as a tab-scoped backup. Until GIS is wired the
+  wizard runs without a token and the orchestrator accepts it (`CLIENT_TOKEN` unset).
+- The same worker is where a later stage adds the request header once the orchestrator
+  verifies tokens.
+
+---
+
+## 7. What the generated site reads
+
+See [`cms-content-schema.md`](./cms-content-schema.md) §4. Short version:
+
+```
+GET {exec}?sheetName=site&limit=1&apiKey=…
+GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
+```
+
+- `sheetName`, never `sheet`.
+- Success = `{ success, message, data, fields, meta }`; empty cells are absent.
+- The public read key ships in the browser; treat it as rotatable, not secret.
+- Writes (forms) go to `POST {exec}?sheetName=<table>` with `{ formData }`.
+
+---
+
+## 8. Open items
+
+- Prove the `projects.create({ parentId })` branch live (copy with/without script).
+- Decide the API-key shape: one per site (generated at seed time) vs the template's key.
+- `idToken` verification and the wizard UI for it (GIS).
+- The `transfer` action's exact Drive permission sequence, incl. `sendNotificationEmail`.
+
+---
+
+# Archive — the earlier blueprint (superseded)
+
+> Everything below predates the verified mechanism above. Some snippets are wrong
+> (`?sheet=`, missing `apiKey`, a placeholder Gemini URL). Do not copy them; they are
+> kept only as the design history.
 
 ---
 

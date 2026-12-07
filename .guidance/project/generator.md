@@ -24,6 +24,10 @@ Index: `STATUS.md`.
 
 ## Next
 
+- **Seed the sheets from `cmsTables`** (next): the `site` action still copies the template and
+  deploys the API project; it does not yet write `site` / `content` / `profile` rows
+  (`orchestrator/src/cms.ts` is the writer, unused by Apps Script). Gate: one job returns a copy
+  whose `content` table reads back through `?sheetName=content`.
 - **Per-site repos + `data[].endpoint`** (next): b57 proved the fixed-repo mode; the product mode
   (one repo per site, named by the preset id) needs a token with **Administration: write**, and
   `data[].endpoint` needs the per-site CMS deployment that follows hosting.
@@ -38,6 +42,18 @@ Index: `STATUS.md`.
   (STATUS card #3). Do not raise it until the orchestrator work is done or the owner asks.
 
 ## Landed
+
+- **g58 (2026-12-08)** — **CMS contract**: `orchestrator/src/cms.ts` (`cmsTables`, `profileCells`,
+  `cmsRead`, `unwrapCms`, `presetFromCms`, `BODY_LIMIT`) writes the `site` + `content` tables and
+  maps wizard answers onto the template's kv `profile` labels. Every shape is copied from
+  `AIO-GAS-CMS/src-server`, not from its handbook: flat header note (`{title,type}`), `sheetName`
+  query param, camelCase keys with empty cells omitted, `_schema` row registers a table.
+  `docs/generator/cms-content-schema.md` is the prose contract; `docs/generator/apps-script-integration.md`
+  was rewritten as authoritative (second bound API project ladder, the five actions, Script
+  Properties, seeding order). Proof: `cms.test.ts` 12 pass, `tsc -p orchestrator/tsconfig.json`
+  clean, `vitest run orchestrator` 154 pass / 1 skip, `npm run test` 1233 pass / 1 skip. Red at
+  HEAD, not this batch: `check:api` (stale gitignored `packages/components/diagram/dist`) and
+  `check:catalogue` (`router → utilities` edge).
 
 - **batch 57 (2026-11-23)** — **publish to GitHub Pages**: `orchestrator/apps-script/Deploy.js`
   (`action:"deploy"`) commits `index.html` + `app.js` through the Contents API, enables Pages once

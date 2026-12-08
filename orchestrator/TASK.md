@@ -1,130 +1,128 @@
-# TASK — Wizard answers contract (wizard → orchestrator → preset)
+# TASK — Editable homepage vertical slice
 
-Status: agreed 2026-11-22 (owner). Shapes below are frozen; the code that consumes
-them lives in `orchestrator/` and `docs/generator/apps-script-integration.md`
-describes the Apps Script side.
+Status: ready for execution, 2026-12-08.
 
-## 1. Why this document exists
+This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
+goal is one real WARNA landing page whose editable homepage content is stored in
+CMS tables, not in one opaque `Body` field.
 
-Three objects meet at the orchestrator and only one of them has a type:
+## 1. Current foundation
 
-| Object         | Owner        | Shape today                                    |
-| -------------- | ------------ | ---------------------------------------------- |
-| Wizard answers | wizard form  | `iFormConfig.schema` (untitled)                |
-| AI content     | Gemini       | `iAiSiteContent` v1 (`orchestrator/src/ai.ts`) |
-| Preset         | orchestrator | `iWebPreset` v1 (`orchestrator/src/types.ts`)  |
+Already available:
 
-This document freezes the first one and states the two transformations that turn it
-into the other two. Nothing here invents vocabulary: every field id is the wizard's own.
+- wizard answers are normalized by `answersToBase()`;
+- AI content is parsed and assembled into an `iWebPreset`;
+- `profileCells()` maps wizard answers to the CMS profile table;
+- `cmsTables()` currently emits site/content tables;
+- `siteAction()` copies, seeds, deploys, and reads back a CMS project;
+- AIO-GAS-CMS derives form fields from header notes;
+- static generated sites and fixed-repository GitHub Pages deployment are proven.
 
-## 2. Request: wizard → Apps Script
+Do not replace the existing `profile` flow. Do not duplicate the CMS header compiler.
 
-```json
-{
-  "idToken": "<Google Identity Services credential>",
-  "answers": { "web-type": "ecommerce", "web-name": "Tenun Lestari" }
-}
+## 2. Required result
+
+The next implementation must produce this chain:
+
+```text
+wizard answers
+→ profile table
+→ AI content model + layout blueprint
+→ section-specific homepage headers and rows
+→ CMS-generated editable forms
+→ read-back rows
+→ frontend transform
+→ dynamic local page
+→ GitHub Pages update
 ```
 
-- `idToken` proves the email; the orchestrator verifies it server-side and uses that
-  identity for Sheet/repo custody.
-- `answers` keeps the wizard's **dashed-case field ids verbatim**. No camelCase
-  transform, because the same ids already name form fields, inputs and Sheet columns.
-- `model` may be sent as an echo, but **the server derives it** (§3); a client value
-  is ignored, never trusted.
+The first vertical slice only needs:
 
-## 3. `web-type` → `model` (server-owned mapping)
+- one singleton section: `hero`;
+- one collection section: `faq` or `benefits`;
+- two valid layout variants: `hero.split` and `collection.accordion`;
+- one theme variation.
 
-| `web-type`  | `model`   |
-| ----------- | --------- |
-| `ecommerce` | `store`   |
-| `gallery`   | `gallery` |
-| `profile`   | `profile` |
-| `portfolio` | `profile` |
-| `blog`      | `blog`    |
-| `news`      | `blog`    |
+Use section-specific tables in this slice: logical keys such as `homepage:hero` and
+`homepage:faq`, with physical Sheets tabs `homepage_hero` and `homepage_faq`.
+Google Sheets does not allow `:` in tab names.
 
-Anything else is a validation error (`UNKNOWN_MODEL`), never a guess.
+## 3. Contract documents
 
-## 4. Wizard fields (source: `.archives/wizard.ts`)
+Read and follow:
 
-| Set                    | Field id            | Type     | Goes to                                        |
-| ---------------------- | ------------------- | -------- | ---------------------------------------------- |
-| `intro-set`            | `web-type`          | select   | `model` (§3)                                   |
-| `intro-set`            | `web-name`          | text     | `site.name` + `id` slug (server-slugged)       |
-| `intro-set`            | `web-reason`        | textarea | prompt only (+ `site.tagline` fallback)        |
-| `intro-set`            | `web-author`        | text     | prompt only (owner identity)                   |
-| `ecommerce-detail-set` | `detail-product`    | file     | template Sheet choice (not in preset)          |
-| `contact-set`          | `contact-email`     | email    | `site.contact.email` (sheet owner)             |
-| `contact-set`          | `contact-company`   | text     | prompt only (brand voice)                      |
-| `contact-set`          | `contact-logo`      | file     | assets hand-off (not in preset)                |
-| `address-set`          | `address-jalan`     | textarea | prompt only                                    |
-| `address-set`          | `address-propinsi`  | select   | `config.address` reference for generated forms |
-| `address-set`          | `address-kota`      | select   | same                                           |
-| `address-set`          | `address-kecamatan` | select   | same                                           |
-| `address-set`          | `address-kelurahan` | select   | same                                           |
-| `address-set`          | `address-kodepos`   | text     | same                                           |
-| `confirmation-set`     | `confirmation`      | checkbox | permission gate (must be `true`)               |
+- `docs/generator/homepage-content-contract.md`;
+- `docs/generator/homepage-layout-contract.md`;
+- `docs/generator/GoogleSheets CMS/INPUT_CONFIGURATION.MD`;
+- `docs/generator/GoogleSheets CMS/API.MD`;
+- `orchestrator/AGENTS.md`.
 
-Rules that follow from the table:
+These documents define the boundary. If implementation reveals a contradiction,
+stop and update the contract before adding a second incompatible shape.
 
-1. Only `web-name`, `web-type` and `contact-email` reach the preset directly; the rest
-   either feeds the prompt or the deployment, never the page content.
-2. Address fields never become page data. They configure the generated form's
-   `config.address`, which is what `@aio-ui/id-address` already expects.
-3. `confirmation` is a server-side gate: `false` stops the job before a Sheet copy.
+## 4. Non-goals
 
-## 5. Server-owned preset base (`assemblePreset` second argument)
+- Do not make `Body` the homepage editing surface.
+- Do not add `fieldType` to orchestrator data.
+- Do not let AI emit arbitrary CSS selectors or package names.
+- Do not implement all four webapp models in this task.
+- Do not make per-site GitHub repositories a prerequisite; fixed-repo mode is enough.
+- Do not redesign the CMS form compiler.
 
-The AI writes content only. Everything below is set by the orchestrator:
+## 5. Deliverables
 
-```json
-{
-  "id": "tenun-lestari",
-  "engine": { "range": "^0.2.4", "resolved": "0.2.4" },
-  "model": "store",
-  "theme": "default",
-  "site": { "name": "Tenun Lestari", "locale": "id" },
-  "data": [{ "id": "products", "sheet": "products", "endpoint": "https://script.google.com/macros/s/…/exec" }]
-}
-```
+### A. Content model
 
-- `id` is `web-name` slugged by the server.
-- `engine.resolved` is the tag the generator was built against (read from
-  `releases/v<version>/registry.json`), never chosen by the AI.
-- `data[].endpoint` is the deployment this job creates; `sheet` names come from the
-  model's table map (`docs/generator/` model tables), not from the AI.
+Add a validated generated content model with one table per homepage section. It must
+emit CMS-compatible flat headers and rows, including stable UUID and, for collection
+tables, order and published metadata. Header notes must contain authored `title` and
+`type` only where needed; `id`, `name`, `sheet`, and `cell` remain CMS-derived.
 
-## 6. AI output (unchanged)
+### B. Layout blueprint
 
-`iAiSiteContent` v1 (`orchestrator/src/ai.ts`): `contentSchema`, `pages[]`, optional
-`site.tagline`/`seo`, `notes[]`. The model may echo `model`/`theme`; the orchestrator
-overwrites both from §3 and the base.
+Add a small validated layout catalogue and a blueprint that maps semantic slots to
+CMS column titles. The initial catalogue must include `hero.split` and
+`collection.accordion`.
 
-## 7. Response envelope (unchanged)
+### C. AI contract
 
-```json
-{ "status": "success | partial | error", "meta": { … }, "data": { "sheet": …, "repo": …, "live": …, "guide": […], "message": … } }
-```
+Extend or version the AI output so it can express content model and layout intent.
+The server must validate and normalize this intent before calling `siteAction()`.
+Unknown tables, fields, sections, variants, slots, and builders are fatal issues.
 
-`data.preset` may be added for the wizard hand-off (`plan-generator.md` §3.6.6). The
-envelope shape itself stays as `BuildApiResponse` in `.archives/wizard.ts`.
+### D. CMS proof
 
-## 8. Validation order (fail before side effects)
+Use the existing `siteAction()` path to create and seed the generated tables. Prove
+read-back of the homepage rows and verify that the CMS exposes their header schema.
 
-1. `confirmation === true` — else `MISSING_FIELD`.
-2. `web-type` known — else `UNKNOWN_MODEL`.
-3. `web-name` non-empty — else `MISSING_FIELD`.
-4. `contact-email` well-formed — else `MISSING_FIELD`.
-5. Copy the Sheet, derive `data[]`, call Gemini.
-6. `parseAiContent()` — issues are fed back verbatim (max 2 retries).
-7. `assemblePreset()` → `parsePreset()` (shape + closed vocabulary).
-8. `plan` → `emit` → `generate`.
+### E. Frontend proof
 
-## 9. Open items
+Implement the smallest transformer that resolves one singleton and one collection
+from CMS rows into the existing AIO-UI page AST. Prove that a changed title and a
+new collection row appear without changing the preset layout.
 
-- Model → Sheet table map (one table per model, column → field type). This is the
-  companion contract and lives next to this file when written.
-- `data.preset` in the response: add now or with stage C wiring.
-- `web-author` vs the Google identity: when they differ, the identity wins for
-  custody; the mismatch is reported as a `notes[]` entry.
+### F. Delivery proof
+
+Connect the Rajutan client to `site`/`verify` as needed, then publish the generated
+dynamic site through the existing fixed GitHub repository path. Prove one CMS edit
+after publish.
+
+## 6. Evidence required
+
+Every completed phase must leave:
+
+- unit tests for validation and normalization;
+- one CMS read-back fixture or live probe;
+- one browser/render proof for the frontend phase;
+- the exact generated table names and row counts;
+- the final endpoint/repository/live URL in the handoff, without secrets.
+
+## 7. Stop conditions
+
+Stop and ask before proceeding if:
+
+- the CMS requires a schema shape different from the documented header contract;
+- the generated content cannot be represented without putting JSON in the primary edit form;
+- a layout needs an unregistered builder or arbitrary selector;
+- a retry would create a second Sheet, API project, or deployment without an idempotency decision;
+- authentication or owner consent blocks a meaningful proof.

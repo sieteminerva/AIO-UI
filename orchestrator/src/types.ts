@@ -31,6 +31,63 @@ export interface PresetPage {
   content: unknown;
 }
 
+/** Homepage sections the generator can expose as their own editable CMS table. */
+export type HomepageSectionId = "hero" | "about" | "stats" | "benefits" | "faq" | "cta";
+
+/** One editable row; keys are CMS column titles (`Title`, `CTA Label`, …). */
+export type HomepageRecord = Record<string, string | number | boolean | undefined>;
+
+/**
+ * Homepage copy the AI authored, keyed by section id. Singleton sections hold one
+ * object, collection sections hold an array; the layout blueprint decides order.
+ */
+export type HomepageContentIntent = Partial<
+  Record<HomepageSectionId, HomepageRecord | HomepageRecord[]>
+>;
+
+/** One section of the presentation blueprint (layout contract §3). */
+export interface HomepageBlueprintSection {
+  id: HomepageSectionId;
+  /** Variant id from the layout catalogue (`hero.split`, `collection.accordion`). */
+  variant: string;
+  source: {
+    /** Logical section key (`homepage:faq`). */
+    table: string;
+    /** Physical CMS tab name (`homepage_faq`); never reconstructed by a caller. */
+    sheetName: string;
+    /** Collection filter; `{ Published: true }` unless the blueprint narrows it. */
+    filter?: Record<string, string | number | boolean>;
+    /** Collection sort column; always `Order`. */
+    orderBy?: string;
+  };
+  /** Semantic slot → CMS column title (`actions` binds a label/url pair). */
+  slots: Record<string, string | { label: string; url: string }>;
+}
+
+/** Presentation plane: section order, variants and bindings. Never user-edited rows. */
+export interface HomepageBlueprint {
+  id: string;
+  route: string;
+  sections: HomepageBlueprintSection[];
+}
+
+/** The manifest entry the frontend reads instead of guessing sheet names (content contract §8). */
+export interface HomepageTableManifest {
+  /** Logical section key. */
+  id: string;
+  sheetName: string;
+  kind: "singleton" | "collection";
+  variant: string;
+  columns: string[];
+}
+
+/** What a preset carries when the site has an editable homepage slice. */
+export interface PresetHomepage {
+  blueprint: HomepageBlueprint;
+  /** Seed values the CMS receives; the CMS owns the rows afterwards. */
+  content: HomepageContentIntent;
+}
+
 export interface PresetDataSource {
   /** Logical id used by page content (`data: "products"`). */
   id: string;
@@ -79,6 +136,8 @@ export interface iWebPreset {
   };
   pages: PresetPage[];
   data?: PresetDataSource[];
+  /** Editable homepage slice; absent for a site that is one opaque page document. */
+  homepage?: PresetHomepage;
   wizard: PresetWizard;
 }
 
@@ -110,7 +169,21 @@ export type PresetIssueCode =
   /** A form node has no `schema`/`config` and no field array. */
   | "FORM_SHAPE"
   | "MISSING_PAGE_ID"
-  | "DUPLICATE_ROUTE";
+  | "DUPLICATE_ROUTE"
+  /** A homepage section id outside the content-model vocabulary. */
+  | "UNKNOWN_SECTION"
+  /** A layout variant id outside the layout catalogue. */
+  | "UNKNOWN_VARIANT"
+  /** A blueprint slot the chosen variant does not declare. */
+  | "UNKNOWN_SLOT"
+  /** A CMS column the bound section table does not author. */
+  | "UNKNOWN_COLUMN"
+  /** A source table/content key that is not the section's own generated table. */
+  | "UNKNOWN_TABLE"
+  /** The same section appears twice in one blueprint. */
+  | "DUPLICATE_SECTION"
+  /** A generated table declares one header title twice. */
+  | "DUPLICATE_HEADER";
 
 /** A problem the generator must report or fix — never silently ignore. */
 export interface PresetIssue {

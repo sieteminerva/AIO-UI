@@ -16,6 +16,7 @@
  * Nothing here touches Drive, Sheets or fetch: the orchestrator's Apps Script side
  * performs the writes, the generated site performs the reads.
  */
+import { homepageTables } from "./homepage.ts";
 import type { PresetIssue, PresetModel, PresetPage, iWebPreset } from "./types.ts";
 
 /** Google Sheets holds 50 000 characters per cell; leave room for escaping. */
@@ -24,12 +25,12 @@ export const BODY_LIMIT = 45_000;
 /** Sheet names the generator writes. `profile` already exists in the template. */
 export const CMS_SHEETS = { site: "site", content: "content", profile: "profile" } as const;
 
-export type CmsCell = string | number;
+export type CmsCell = string | number | boolean;
 
 /** One header cell: its title (also the camelCase key source) and the note `type`. */
 export interface CmsHeader {
   title: string;
-  type: "text" | "textarea" | "number" | "url";
+  type: "text" | "textarea" | "number" | "url" | "checkbox";
 }
 
 /** A table is a header list plus rows of raw cell values, in header order. */
@@ -182,7 +183,11 @@ function contentRows(preset: iWebPreset, issues: PresetIssue[]): CmsCell[][] {
 }
 
 /**
- * Builds the two tables the orchestrator writes into a site spreadsheet.
+ * Builds the tables the orchestrator writes into a site spreadsheet.
+ *
+ * `site` and `content` always exist; a homepage slice (`preset.homepage`) adds one
+ * table per section, so the owner edits `homepage_hero` / `homepage_faq` instead of
+ * one opaque `Body` cell. A blueprint or content-model issue blocks the write.
  *
  * @param preset - Validated preset; `wizard.answers` supplies the contact fields.
  * @returns Tables plus any issue that prevents a faithful write.
@@ -198,12 +203,17 @@ export function cmsTables(preset: iWebPreset): CmsTables {
     });
   }
 
+  const homepage = preset.homepage
+    ? homepageTables({ siteId: preset.id, blueprint: preset.homepage.blueprint, content: preset.homepage.content })
+    : undefined;
+
   return {
     tables: [
       { sheetName: CMS_SHEETS.site, headers: SITE_HEADERS, rows: [siteRow(preset)] },
       { sheetName: CMS_SHEETS.content, headers: CONTENT_HEADERS, rows },
+      ...(homepage?.tables ?? []),
     ],
-    issues,
+    issues: [...issues, ...(homepage?.issues ?? [])],
   };
 }
 

@@ -39,6 +39,8 @@ touch the filesystem. Test data and Node-only checks live in `__test__/`.
 | `src/parse.ts`             | `parsePreset()`, `assertPreset()`, `validatePages()` — schema & closed-vocabulary checks                  |
 | `src/answers.ts`           | `modelFromWebType()`, `validateAnswers()`, `answersToBase()` — wizard answers → server-owned base         |
 | `src/ai.ts`                | AI contract `iAiSiteContent` v1, `parseAiContent()`, `assemblePreset()`, `aiResponseSchema()`             |
+| `src/cms.ts`               | CMS contract: `cmsTables()`, `profileCells()`, `cmsRead()`, `unwrapCms()`, `presetFromCms()`             |
+| `src/homepage.ts`          | Homepage content model + layout blueprint: section tables, variants, slot bindings, manifest              |
 | `src/retry.ts`             | `retry()` / `issueLines()` — re-ask the model with its own issues verbatim (2 retries), no `fetch`        |
 | `src/emit.ts`              | `emitPlan()` → `{ links, importMap, table, bindings, moduleRefs }`; `createCdnResolver()`                 |
 | `src/runtime.ts`           | `emitRuntime()` → build-free `index.html` + `app.js` (import map + registrations + `mount()`)             |
@@ -49,14 +51,15 @@ touch the filesystem. Test data and Node-only checks live in `__test__/`.
 | `src/prompt.content.md`    | Gemini prompt locked to `Object.keys(BUILDER_CATALOGUE)`                                                  |
 | `__test__/fixtures.ts`     | Deterministic presets for plan/emit tests                                                                 |
 | `__test__/release.test.ts` | Validates release artefacts, checksums, closed import map, and `temp/smoke/`                              |
-| `__test__/*.test.ts`       | Unit & integration suite across `plan`, `parse`, `ai`, `emit`, `runtime`, `generate`, `prompt`, `release` |
+| `__test__/*.test.ts`       | Unit & integration suite across `plan`, `parse`, `ai`, `emit`, `runtime`, `generate`, `prompt`, `cms`, `homepage`, `release` |
+| `__test__/golden/warna/`   | Deterministic WARNA fixture: `layout-blueprint.json` + `ai-output.json` in, `content-model.json` out    |
 
 ## Architecture Invariants
 
 1. **AI writes intent, `plan()` resolves packages:** Gemini outputs `pages`, `theme`, and `data` intents (`iAiSiteContent`). Unknown builder words surface as `PresetIssue` items, never broken imports.
 2. **Additive & deterministic:** Signals only accumulate across pages; assets and stylesheets are deduplicated and sorted so identical presets yield byte-identical diffs.
 3. **Dual version pinning:** `presetSchema` versions the preset format; `engine.resolved` pins the exact immutable CDN tag (`@v0.2.4+`) in the generated import map.
-4. **Zero-node core for Apps Script:** Core engine files (`types`, `catalogue`, `plan`, `parse`, `answers`, `ai`, `retry`, `emit`, `runtime`, `generate`) are pure functions with zero Node.js or DOM dependencies, ready to be bundled into Google Apps Script.
+4. **Zero-node core for Apps Script:** Core engine files (`types`, `catalogue`, `plan`, `parse`, `answers`, `ai`, `cms`, `homepage`, `retry`, `emit`, `runtime`, `generate`) are pure functions with zero Node.js or DOM dependencies, ready to be bundled into Google Apps Script.
 
 ## Physical Output (`temp/results/`)
 

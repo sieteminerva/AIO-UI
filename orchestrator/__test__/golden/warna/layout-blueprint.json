@@ -1,0 +1,35 @@
+{
+  "id": "home",
+  "route": "/",
+  "sections": [
+    {
+      "id": "hero",
+      "variant": "hero.split",
+      "source": {
+        "table": "homepage:hero",
+        "sheetName": "homepage_hero"
+      },
+      "slots": {
+        "eyebrow": "Eyebrow",
+        "title": "Title",
+        "description": "Description",
+        "media": "Image",
+        "actions": { "label": "CTA Label", "url": "CTA URL" }
+      }
+    },
+    {
+      "id": "faq",
+      "variant": "collection.accordion",
+      "source": {
+        "table": "homepage:faq",
+        "sheetName": "homepage_faq",
+        "filter": { "Published": true },
+        "orderBy": "Order"
+      },
+      "slots": {
+        "title": "Title",
+        "description": "Description"
+      }
+    }
+  ]
+}

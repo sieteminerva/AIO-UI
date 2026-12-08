@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "Eyebrow": "Private Trip Keluarga",
+    "Title": "Liburan laut yang tenang dan privat.",
+    "Description": "Kami menyusun perjalanan keluarga dengan kapal sendiri, rute yang ringan, dan pemandu lokal yang mengenal setiap pulau.",
+    "Image": "https://example.test/hero-warna.jpg",
+    "CTA Label": "Pesan Sekarang",
+    "CTA URL": "#contact"
+  },
+  "faq": [
+    {
+      "Title": "Apakah jadwal bisa diubah?",
+      "Description": "Ya, selama operasional belum dibatalkan karena cuaca atau kondisi laut."
+    },
+    {
+      "Title": "Berapa kapasitas satu kapal?",
+      "Description": "Hingga dua belas orang, termasuk anak-anak dan pendamping."
+    }
+  ]
+}

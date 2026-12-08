@@ -3,6 +3,13 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
+- **Homepage content model, g60 (2026-12-08, done)**: `orchestrator/src/homepage.ts` +
+  `cmsTables()`; a validated blueprint decides the section tables (`homepage_hero` singleton,
+  `homepage_faq` collection with `UUID`/`Order`/`Published`), golden fixture
+  `orchestrator/__test__/golden/warna/`. Open: AI intent + live read-back (PLAN phase 4), then the
+  frontend transformer (phase 5).
+  → `orchestrator/PLAN.md`
+
 - **Action `site`, g59 (2026-12-08, done)**: live — `{sheet, endpoint, apiKey, authorizeUrl}`
   + `verify`; `HEADERS` self-heals (sheet-set signature **and** a map check) and the CMS keeps
   `uuid` / returns titles + `fields` (`AIO-GAS-CMS` 718b1b7). Open: the wizard still lacks the

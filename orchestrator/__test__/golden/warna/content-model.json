@@ -1,0 +1,160 @@
+{
+  "blueprint": {
+    "id": "home",
+    "route": "/",
+    "sections": [
+      {
+        "id": "hero",
+        "variant": "hero.split",
+        "source": {
+          "table": "homepage:hero",
+          "sheetName": "homepage_hero"
+        },
+        "slots": {
+          "eyebrow": "Eyebrow",
+          "title": "Title",
+          "description": "Description",
+          "media": "Image",
+          "actions": {
+            "label": "CTA Label",
+            "url": "CTA URL"
+          }
+        }
+      },
+      {
+        "id": "faq",
+        "variant": "collection.accordion",
+        "source": {
+          "table": "homepage:faq",
+          "sheetName": "homepage_faq",
+          "orderBy": "Order",
+          "filter": {
+            "Published": true
+          }
+        },
+        "slots": {
+          "title": "Title",
+          "description": "Description"
+        }
+      }
+    ]
+  },
+  "manifest": [
+    {
+      "id": "homepage:hero",
+      "sheetName": "homepage_hero",
+      "kind": "singleton",
+      "variant": "hero.split",
+      "columns": [
+        "UUID",
+        "Eyebrow",
+        "Title",
+        "Description",
+        "Image",
+        "CTA Label",
+        "CTA URL"
+      ]
+    },
+    {
+      "id": "homepage:faq",
+      "sheetName": "homepage_faq",
+      "kind": "collection",
+      "variant": "collection.accordion",
+      "columns": [
+        "UUID",
+        "Order",
+        "Published",
+        "Title",
+        "Description"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "sheetName": "homepage_hero",
+      "headers": [
+        {
+          "title": "UUID",
+          "type": "text"
+        },
+        {
+          "title": "Eyebrow",
+          "type": "text"
+        },
+        {
+          "title": "Title",
+          "type": "text"
+        },
+        {
+          "title": "Description",
+          "type": "textarea"
+        },
+        {
+          "title": "Image",
+          "type": "url"
+        },
+        {
+          "title": "CTA Label",
+          "type": "text"
+        },
+        {
+          "title": "CTA URL",
+          "type": "url"
+        }
+      ],
+      "rows": [
+        [
+          "warna-hero-001",
+          "Private Trip Keluarga",
+          "Liburan laut yang tenang dan privat.",
+          "Kami menyusun perjalanan keluarga dengan kapal sendiri, rute yang ringan, dan pemandu lokal yang mengenal setiap pulau.",
+          "https://example.test/hero-warna.jpg",
+          "Pesan Sekarang",
+          "#contact"
+        ]
+      ]
+    },
+    {
+      "sheetName": "homepage_faq",
+      "headers": [
+        {
+          "title": "UUID",
+          "type": "text"
+        },
+        {
+          "title": "Order",
+          "type": "number"
+        },
+        {
+          "title": "Published",
+          "type": "checkbox"
+        },
+        {
+          "title": "Title",
+          "type": "text"
+        },
+        {
+          "title": "Description",
+          "type": "textarea"
+        }
+      ],
+      "rows": [
+        [
+          "warna-faq-001",
+          1,
+          true,
+          "Apakah jadwal bisa diubah?",
+          "Ya, selama operasional belum dibatalkan karena cuaca atau kondisi laut."
+        ],
+        [
+          "warna-faq-002",
+          2,
+          true,
+          "Berapa kapasitas satu kapal?",
+          "Hingga dua belas orang, termasuk anak-anak dan pendamping."
+        ]
+      ]
+    }
+  ],
+  "issues": []
+}

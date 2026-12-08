@@ -109,6 +109,39 @@ Rules:
   `<key>Name` = display name.
 - `uuid` / `timestamp` are the CMS's to fill; leave them alone.
 
+### 2.4 `homepage_*` — one editable table per homepage section
+
+A preset with a `homepage` slice (`orchestrator/src/homepage.ts`) adds one table per
+section, so the owner edits `homepage_hero` / `homepage_faq` instead of one opaque
+`Body` cell. The logical key and the physical tab name both travel in the manifest
+(`homepage-content-contract.md` §3, §8):
+
+| Logical key        | `sheetName`         | Kind       |
+| ------------------ | ------------------- | ---------- |
+| `homepage:hero`    | `homepage_hero`     | singleton  |
+| `homepage:about`   | `homepage_about`    | singleton  |
+| `homepage:stats`   | `homepage_stats`    | collection |
+| `homepage:benefits`| `homepage_benefits` | collection |
+| `homepage:faq`     | `homepage_faq`      | collection |
+| `homepage:cta`     | `homepage_cta`      | singleton  |
+
+`homepageSheetName()` is the only normalisation (`:` and any other non-alphanumeric
+run → `_`); callers read the manifest rather than rebuilding the name.
+
+Headers are the section's system metadata plus the columns the chosen variant binds.
+Only bound columns are generated, so a variant change changes the form:
+
+| Kind       | System headers (note `type`)              | Authored headers (examples)                       |
+| ---------- | ----------------------------------------- | ------------------------------------------------- |
+| singleton  | `UUID` (text)                             | `Eyebrow`, `Title`, `Description`, `Image`, `CTA Label`, `CTA URL` |
+| collection | `UUID` (text), `Order` (number), `Published` (checkbox) | `Title`, `Description`, `Image`, `Value` |
+
+Rows carry orchestrator-owned metadata: `UUID` = `<siteId>-<section>-<nnn>`,
+`Order` = 1-based row index, `Published` = `true` unless the intent says otherwise.
+Every header note is still flat `{ title, type }`; `id`/`name`/`sheet`/`cell` stay
+CMS-derived. An unknown section, variant, slot, column, or duplicate header blocks
+the whole write — `cmsTables()` then reports the issues and seeds nothing new.
+
 ---
 
 ## 3. Header notes the orchestrator writes
@@ -171,6 +204,11 @@ presetFromCms({ site, content, profile? }): { preset, issues }
 ## 6. Status
 
 - Shapes above are implemented in `orchestrator/src/cms.ts` (pure, tested).
+- The homepage section tables of §2.4 are implemented in `orchestrator/src/homepage.ts`
+  and appended by `cmsTables()`; the deterministic fixture is
+  `orchestrator/__test__/golden/warna/` (blueprint + AI intent in, `content-model.json`
+  out). **Not yet proven:** the live read-back of these tables, the AI prompt that
+  produces the intent, and the frontend transformer (`orchestrator/PLAN.md` phases 4–7).
 - Seeding a copy (`site` + `content` + `profile`) is the `site` action in
   `orchestrator/apps-script/` — see the integration doc §4.
 - The deployment ladder is **proven** (2026-12-08): `projects.create({parentId})` works even

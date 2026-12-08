@@ -9,7 +9,7 @@ import {
   profileCells,
   unwrapCms,
 } from "../src/cms.ts";
-import type { CmsContentRecord, CmsSiteRecord } from "../src/cms.ts";
+import type { CmsCell, CmsContentRecord, CmsSiteRecord } from "../src/cms.ts";
 import type { iWebPreset } from "../src/types.ts";
 import { galleryPreset, storePreset } from "./fixtures.ts";
 
@@ -25,7 +25,7 @@ function keyOf(title: string): string {
 /** Turns the writer's raw cell rows back into the API's camelCase records. */
 function records(preset: iWebPreset): { site: CmsSiteRecord; content: CmsContentRecord[] } {
   const { tables } = cmsTables(preset);
-  const toRecord = (table: (typeof tables)[number], row: (string | number)[]) =>
+  const toRecord = (table: (typeof tables)[number], row: CmsCell[]) =>
     Object.fromEntries(table.headers.map((header, index) => [keyOf(header.title), row[index]]));
 
   const site = toRecord(tables[0], tables[0].rows[0]) as unknown as CmsSiteRecord;

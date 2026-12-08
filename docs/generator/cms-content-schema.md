@@ -207,8 +207,9 @@ presetFromCms({ site, content, profile? }): { preset, issues }
 - The homepage section tables of §2.4 are implemented in `orchestrator/src/homepage.ts`
   and appended by `cmsTables()`; the deterministic fixture is
   `orchestrator/__test__/golden/warna/` (blueprint + AI intent in, `content-model.json`
-  out). **Not yet proven:** the live read-back of these tables, the AI prompt that
-  produces the intent, and the frontend transformer (`orchestrator/PLAN.md` phases 4–7).
+  out). The AI slice is part of the contract (`parseAiContent()` validates it,
+  `assemblePreset()` copies it to `preset.homepage`). **Not yet proven:** the live read-back
+  of these tables and the frontend transformer (`orchestrator/PLAN.md` phases 4–7).
 - Seeding a copy (`site` + `content` + `profile`) is the `site` action in
   `orchestrator/apps-script/` — see the integration doc §4.
 - The deployment ladder is **proven** (2026-12-08): `projects.create({parentId})` works even

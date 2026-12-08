@@ -1,6 +1,7 @@
 # TASK — Editable homepage vertical slice
 
-Status: ready for execution, 2026-12-08.
+Status: phases 1–4 implemented and unit-proven 2026-12-08; the live CMS read-back
+(phase 4 gate) and phases 5–7 are open.
 
 This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
 goal is one real WARNA landing page whose editable homepage content is stored in
@@ -126,3 +127,18 @@ Stop and ask before proceeding if:
 - a layout needs an unregistered builder or arbitrary selector;
 - a retry would create a second Sheet, API project, or deployment without an idempotency decision;
 - authentication or owner consent blocks a meaningful proof.
+
+## 8. Next (start cold here)
+
+1. **Phase 4 gate — live read-back.** Submit one wizard job whose preset carries `homepage`
+   (`assemblePreset()` copies it from the AI slice), then read
+   `GET ?sheetName=homepage_hero&limit=1` and
+   `GET ?sheetName=homepage_faq&sortBy=order&order=asc`. Record the rows in
+   `orchestrator/__test__/golden/warna/cms-readback.json`. Touch: `orchestrator/apps-script/Site.js`
+   (`seedSite`, `readBack`), `examples/rajutan/src/lib/job.ts`.
+2. **Phase 5 — frontend transformer.** Resolve `preset.homepage` (blueprint + `homepageManifest()`)
+   and the two tables into the page AST: singleton by `UUID`, collection filtered on
+   `Published === true` and ordered by `Order`. Touch: `examples/rajutan/src/lib/`.
+3. **Phase 6 — wizard verify loop.** Add the “periksa ulang” button (`verifyCms`), then `transfer`;
+   one Sheet, one API project, one deployment per submission, no second site during verification.
+

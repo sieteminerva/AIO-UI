@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BUILDER_CATALOGUE, UNIMPLEMENTED_BUILDERS } from "../src/catalogue.ts";
+import { HOMEPAGE_SECTIONS, HOMEPAGE_VARIANTS } from "../src/homepage.ts";
 
 /**
  * The prompt is code: it declares the vocabulary the validator enforces. If the
@@ -51,5 +52,10 @@ describe("prompt.content.md", () => {
     ["text", "textarea", "number", "checkbox", "radio", "range", "date", "time", "datetime-local", "color", "email", "password", "url", "tel", "hidden", "select", "dropdown", "file", "actions"].forEach(
       (type) => expect(prompt).toContain(`\`${type}\``),
     );
+  });
+
+  it("lists every homepage section and variant the blueprint validator accepts", () => {
+    Object.keys(HOMEPAGE_SECTIONS).forEach((id) => expect(prompt).toContain(`\`${id}\``));
+    Object.keys(HOMEPAGE_VARIANTS).forEach((id) => expect(prompt).toContain(`\`${id}\``));
   });
 });

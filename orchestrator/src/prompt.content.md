@@ -171,6 +171,73 @@ If INPUT has `data[]`, reference only those ids, e.g.
 and let the runtime fill it from the sheet named `products`. If the list is
 empty, write static content instead of referencing data.
 
+### HOMEPAGE SECTION
+
+When INPUT asks for an editable homepage, add one `homepage` object next to `pages`.
+It has two halves: `blueprint` (layout) and `content` (the copy that layout binds).
+
+```json
+{
+  "homepage": {
+    "blueprint": {
+      "id": "home",
+      "route": "/",
+      "sections": [
+        {
+          "id": "hero",
+          "variant": "hero.split",
+          "source": { "table": "homepage:hero", "sheetName": "homepage_hero" },
+          "slots": {
+            "eyebrow": "Eyebrow",
+            "title": "Title",
+            "description": "Description",
+            "media": "Image",
+            "actions": { "label": "CTA Label", "url": "CTA URL" }
+          }
+        },
+        {
+          "id": "faq",
+          "variant": "collection.accordion",
+          "source": {
+            "table": "homepage:faq",
+            "sheetName": "homepage_faq",
+            "filter": { "Published": true },
+            "orderBy": "Order"
+          },
+          "slots": { "title": "Title", "description": "Description" }
+        }
+      ]
+    },
+    "content": {
+      "hero": { "Eyebrow": "…", "Title": "…", "Description": "…", "Image": "…", "CTA Label": "…", "CTA URL": "#contact" },
+      "faq": [
+        { "Title": "…", "Description": "…" },
+        { "Title": "…", "Description": "…" }
+      ]
+    }
+  }
+}
+```
+
+- Sections: `hero`, `about`, `stats`, `benefits`, `faq`, `cta`. Each appears at most once.
+- Variants by section kind:
+  - hero → `hero.centered`, `hero.split`, `hero.media-right`
+  - about → `content.text-only`, `content.image-left`, `content.image-right`
+  - stats/benefits/faq → `collection.grid`, `collection.list`, `collection.carousel`,
+    `collection.accordion`
+  - cta → `cta.banner`, `cta.centered`, `cta.split`
+- `source.table` is always `homepage:<section>`, `source.sheetName` always
+  `homepage_<section>`. A collection keeps `"filter": { "Published": true }` and
+  `"orderBy": "Order"`.
+- Slots: hero → `eyebrow`, `title`, `description`, `media`, `actions`; content →
+  `title`, `description`, `media`; collection → `title`, `description`, `media`;
+  cta → `title`, `description`, `actions`.
+- A slot binds a **column title**, never a selector: `Title`, `Description`,
+  `Eyebrow`, `Image`, `Value`, and `actions` binds `{ "label": "CTA Label", "url": "CTA URL" }`.
+- `content` keys are the same section ids. A singleton section holds one object, a
+  collection holds an array. Keys are column titles only; never write `UUID`,
+  `Order` or `Published` — the orchestrator owns them.
+
 ### ANIMATION
 
 Allowed only as an attribute: `"attrs": { "animation": "<name>" }` where
@@ -196,6 +263,7 @@ Routes may be fewer, never more; the model recipe is the maximum.
 5. Are all routes unique and starting with `/`?
 6. Did you avoid package names, CSS, `<script>`, and inline JS?
 7. Is every sentence free of placeholders?
+8. Does every `homepage` section use a listed section id, variant and column title?
 
 If a check fails, fix it before answering.
 

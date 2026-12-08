@@ -483,25 +483,32 @@ export interface HomepageTablesResult {
   issues: PresetIssue[];
 }
 
-/**
- * Turns homepage content intent into the section tables `siteAction` seeds.
- *
- * Order of operations matters: the blueprint is validated first, because it decides
- * which columns each table gets. `UUID`, `Order` and `Published` are assigned here so
- * the AI can never invent row identity.
- *
- * @param input - Site id, blueprint and content intent.
- * @returns Manifest, CMS tables and issues; tables are empty when any issue exists.
- */
-export function homepageTables(input: HomepageTablesInput): HomepageTablesResult {
-  const check = validateHomepageBlueprint(input.blueprint);
-  if (!check.blueprint) return { manifest: [], tables: [], issues: check.issues };
+/** Result of checking homepage copy against a blueprint, with no row built. */
+export interface HomepageContentCheck {
+  issues: PresetIssue[];
+}
 
-  const blueprint = check.blueprint;
+/**
+ * Validates the copy against a validated blueprint — the site-independent half.
+ *
+ * Split from `homepageTables()` so the AI gate (`parseAiContent`) can check a section
+ * table without a site id or a built row.
+ *
+ * @param blueprint - Blueprint that passed `validateHomepageBlueprint()`.
+ * @param content - Raw content intent, keyed by section id.
+ * @returns Every unknown section, unknown column and missing required value.
+ */
+export function validateHomepageContent(blueprint: HomepageBlueprint, content: unknown): HomepageContentCheck {
   const issues: PresetIssue[] = [];
-  const content = isRecord(input.content) ? input.content : {};
-  if (input.content !== undefined && !isRecord(input.content)) {
-    issues.push({ code: "INVALID_SHAPE", detail: "`homepage.content` must be a JSON object keyed by section.", where: "homepage.content" });
+  if (content === undefined) {
+    return {
+      issues: [{ code: "MISSING_FIELD", detail: "`homepage.content` is required when a blueprint exists.", where: "homepage.content" }],
+    };
+  }
+  if (!isRecord(content)) {
+    return {
+      issues: [{ code: "INVALID_SHAPE", detail: "`homepage.content` must be a JSON object keyed by section.", where: "homepage.content" }],
+    };
   }
 
   const referenced = new Set(blueprint.sections.map((section) => section.id));
@@ -515,24 +522,58 @@ export function homepageTables(input: HomepageTablesInput): HomepageTablesResult
     }
   });
 
-  const tables: CmsTable[] = [];
   blueprint.sections.forEach((section) => {
     const spec = HOMEPAGE_SECTIONS[section.id];
     const layout = HOMEPAGE_VARIANTS[section.variant];
-    const columns = tableColumns(spec, layout);
-    const records = recordsOf(spec, content[section.id], issues);
-
-    tables.push({
-      sheetName: spec.sheetName,
-      headers: columns.map((column): CmsHeader => ({ title: column.title, type: column.type })),
-      rows: records.map((record, index) => rowOf(section, spec, layout, record, index, input.siteId, issues)),
+    recordsOf(spec, content[section.id], issues).forEach((record, index) => {
+      checkRecord(section, spec, layout, record, index, issues);
     });
   });
 
-  const duplicates = duplicateHeaders(tables);
-  duplicates.forEach((detail) => issues.push({ code: "DUPLICATE_HEADER", detail }));
+  return { issues };
+}
 
-  if (issues.length) return { manifest: [], tables: [], issues };
+/**
+ * Turns homepage content intent into the section tables `siteAction` seeds.
+ *
+ * Order of operations matters: the blueprint is validated first, because it decides
+ * which columns each table gets, then the copy. `UUID`, `Order` and `Published` are
+ * assigned here so the AI can never invent row identity.
+ *
+ * @param input - Site id, blueprint and content intent.
+ * @returns Manifest, CMS tables and issues; tables are empty when any issue exists.
+ */
+export function homepageTables(input: HomepageTablesInput): HomepageTablesResult {
+  const check = validateHomepageBlueprint(input.blueprint);
+  if (!check.blueprint) return { manifest: [], tables: [], issues: check.issues };
+
+  const blueprint = check.blueprint;
+  const contentCheck = validateHomepageContent(blueprint, input.content);
+  if (contentCheck.issues.length) return { manifest: [], tables: [], issues: contentCheck.issues };
+
+  const content = input.content as Record<string, unknown>;
+  const ignored: PresetIssue[] = [];
+  const tables: CmsTable[] = blueprint.sections.map((section) => {
+    const spec = HOMEPAGE_SECTIONS[section.id];
+    const layout = HOMEPAGE_VARIANTS[section.variant];
+    const records = recordsOf(spec, content[section.id], ignored);
+
+    return {
+      sheetName: spec.sheetName,
+      headers: tableColumns(spec, layout).map((column): CmsHeader => ({ title: column.title, type: column.type })),
+      rows: records.map((record, index) => rowOf(spec, layout, record, index, input.siteId)),
+    };
+  });
+
+  const duplicates = duplicateHeaders(tables);
+  if (duplicates.length) {
+    return {
+      manifest: [],
+      tables: [],
+      issues: duplicates.map((detail) => ({ code: "DUPLICATE_HEADER", detail })),
+    };
+  }
+
   return { blueprint, manifest: homepageManifest(blueprint), tables, issues: [] };
 }
 
@@ -579,15 +620,14 @@ function recordsOf(spec: HomepageSectionSpec, raw: unknown, issues: PresetIssue[
   return records;
 }
 
-function rowOf(
+function checkRecord(
   section: HomepageBlueprintSection,
   spec: HomepageSectionSpec,
   layout: HomepageVariant,
   record: HomepageRecord,
   index: number,
-  siteId: string,
   issues: PresetIssue[],
-): CmsCell[] {
+): void {
   const where = `homepage.content.${spec.id}${spec.kind === "collection" ? `[${index}]` : ""}`;
   const authored = new Set(spec.columns.map((column) => column.title));
 
@@ -622,7 +662,15 @@ function rowOf(
       });
     }
   });
+}
 
+function rowOf(
+  spec: HomepageSectionSpec,
+  layout: HomepageVariant,
+  record: HomepageRecord,
+  index: number,
+  siteId: string,
+): CmsCell[] {
   const order = index + 1;
   const uuid = `${siteId}-${spec.id}-${String(order).padStart(3, "0")}`;
   const published = record.Published === undefined ? true : record.Published;

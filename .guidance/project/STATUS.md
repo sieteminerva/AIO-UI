@@ -3,6 +3,13 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
+- **Homepage intent, g61 (2026-12-08, done)**: `parseAiContent()` validates an optional
+  `homepage` slice (`validateHomepageBlueprint` + `validateHomepageContent`) and `assemblePreset()`
+  carries it into `preset.homepage`; `prompt.content.md` lists every section/variant/column in
+  lockstep with the catalogue (test). Open: one live `siteAction` run that seeds **and reads back**
+  `homepage_hero`/`homepage_faq` (PLAN phase 4 gate), then the frontend transformer (phase 5).
+  → `orchestrator/PLAN.md`
+
 - **Homepage content model, g60 (2026-12-08, done)**: `orchestrator/src/homepage.ts` +
   `cmsTables()`; a validated blueprint decides the section tables (`homepage_hero` singleton,
   `homepage_faq` collection with `UUID`/`Order`/`Published`), golden fixture

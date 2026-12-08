@@ -116,6 +116,91 @@ describe("assemblePreset", () => {
   });
 });
 
+describe("parseAiContent homepage slice", () => {
+  const blueprint = {
+    id: "home",
+    route: "/",
+    sections: [
+      {
+        id: "hero",
+        variant: "hero.split",
+        source: { table: "homepage:hero", sheetName: "homepage_hero" },
+        slots: {
+          title: "Title",
+          media: "Image",
+          actions: { label: "CTA Label", url: "CTA URL" },
+        },
+      },
+      {
+        id: "faq",
+        variant: "collection.accordion",
+        source: { table: "homepage:faq", sheetName: "homepage_faq" },
+        slots: { title: "Title", description: "Description" },
+      },
+    ],
+  };
+  const content = {
+    hero: { Title: "Liburan tenang.", Image: "https://example.test/hero.jpg", "CTA Label": "Pesan", "CTA URL": "#contact" },
+    faq: [{ Title: "Bisa reschedule?" }],
+  };
+
+  it("normalises the blueprint and keeps the copy", () => {
+    const result = parseAiContent({ ...minimal, homepage: { blueprint, content } });
+
+    expect(result.issues).toEqual([]);
+    expect(result.homepage?.blueprint.sections[1].source.filter).toEqual({ Published: true });
+    expect(result.homepage?.content).toEqual(content);
+  });
+
+  it("rejects an unknown variant and drops the slice", () => {
+    const result = parseAiContent({
+      ...minimal,
+      homepage: { blueprint: { ...blueprint, sections: [{ ...blueprint.sections[0], variant: "hero.mosaic" }] }, content },
+    });
+
+    expect(result.homepage).toBeUndefined();
+    expect(result.issues.map((issue) => issue.code)).toContain("UNKNOWN_VARIANT");
+  });
+
+  it("rejects a column the section table does not author", () => {
+    const result = parseAiContent({
+      ...minimal,
+      homepage: { blueprint, content: { ...content, hero: { ...content.hero, Subtitle: "tidak ada" } } },
+    });
+
+    expect(result.homepage).toBeUndefined();
+    expect(result.issues.map((issue) => issue.code)).toEqual(["UNKNOWN_COLUMN"]);
+  });
+});
+
+describe("assemblePreset homepage", () => {
+  it("carries the validated slice into the preset", () => {
+    const ai = assertAiContent({
+      ...minimal,
+      homepage: {
+        blueprint: {
+          id: "home",
+          route: "/",
+          sections: [
+            {
+              id: "hero",
+              variant: "hero.split",
+              source: { table: "homepage:hero", sheetName: "homepage_hero" },
+              slots: { title: "Title", media: "Image", actions: { label: "CTA Label", url: "CTA URL" } },
+            },
+          ],
+        },
+        content: { hero: { Title: "Halo", Image: "https://example.test/a.jpg" } },
+      },
+    });
+
+    const preset = assemblePreset(ai, base);
+
+    expect(parsePreset(preset).issues).toEqual([]);
+    expect(preset.homepage?.blueprint.sections[0].variant).toBe("hero.split");
+  });
+});
+
 describe("aiResponseSchema", () => {
   it("requires the schema version and pages", () => {
     const schema = aiResponseSchema() as { required: string[] };

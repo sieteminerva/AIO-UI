@@ -12,6 +12,7 @@ import {
   homepageSheetName,
   homepageTables,
   validateHomepageBlueprint,
+  validateHomepageContent,
 } from "../src/homepage.ts";
 import type { HomepageBlueprint, HomepageContentIntent } from "../src/types.ts";
 import { galleryPreset } from "./fixtures.ts";
@@ -190,6 +191,21 @@ describe("validateHomepageBlueprint", () => {
     const { issues } = validateHomepageBlueprint(bad);
 
     expect(issues.map((issue) => issue.code)).toEqual(["UNKNOWN_COLUMN", "INVALID_SHAPE"]);
+  });
+});
+
+describe("validateHomepageContent", () => {
+  const normalised = validateHomepageBlueprint(blueprint).blueprint as HomepageBlueprint;
+
+  it("accepts the golden copy", () => {
+    expect(validateHomepageContent(normalised, content)).toEqual({ issues: [] });
+  });
+
+  it("requires the copy and matches it to the section kind", () => {
+    expect(validateHomepageContent(normalised, undefined).issues[0].code).toBe("MISSING_FIELD");
+
+    const wrongKind = validateHomepageContent(normalised, { hero: [], faq: {} });
+    expect(wrongKind.issues.map((issue) => issue.code)).toEqual(["INVALID_SHAPE", "INVALID_SHAPE"]);
   });
 });
 

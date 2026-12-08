@@ -21,12 +21,18 @@
  *   "pages": [
  *     { "id": "home", "route": "/", "seo": { "title": "…" }, "content": { "…": "…" } }
  *   ],
+ *   "homepage": {
+ *     "blueprint": { "id": "home", "route": "/", "sections": [ … ] },
+ *     "content": { "hero": { "Title": "…" }, "faq": [ { "Title": "…" } ] }
+ *   },
  *   "notes": ["Asumsi yang diambil model"]
  * }
  * ```
  */
+import { validateHomepageBlueprint, validateHomepageContent } from "./homepage.ts";
 import { validatePages } from "./parse.ts";
 import type {
+  HomepageContentIntent,
   PresetDataSource,
   PresetIssue,
   PresetModel,
@@ -67,6 +73,14 @@ export interface iAiSiteContent {
     seo?: iAiSeo;
   };
   pages: iAiPage[];
+  /**
+   * Optional editable homepage slice — layout intent plus the copy it binds.
+   * Validated by `homepage.ts`; a bad section, variant, slot or column is fatal.
+   */
+  homepage?: {
+    blueprint?: unknown;
+    content?: unknown;
+  };
   /** Caveats for the operator (assumptions, missing inputs) — never rendered. */
   notes?: string[];
 }
@@ -76,6 +90,8 @@ export interface AiParseResult {
   pages: PresetPage[];
   /** Site-level copy, if the model wrote any. */
   site?: iAiSiteContent["site"];
+  /** Editable homepage slice, present only when its blueprint and copy validated. */
+  homepage?: iWebPreset["homepage"];
   /** Operator notes; empty when the model wrote none. */
   notes: string[];
   /** Empty means "safe to assemble". */
@@ -152,12 +168,44 @@ export function parseAiContent(input: unknown): AiParseResult {
     }
     : undefined;
 
+  const homepage = readHomepage(input.homepage, issues);
+
   return {
     pages: pageResult.pages,
     ...(site && Object.keys(site).length ? { site } : {}),
+    ...(homepage ? { homepage } : {}),
     notes,
     issues,
   };
+}
+
+/**
+ * Validates the optional homepage intent — layout first, because the blueprint
+ * decides which columns the copy may use.
+ *
+ * @param raw - `homepage` from the model output.
+ * @param issues - Collected fatal issues; a bad slice never reaches the preset.
+ */
+function readHomepage(raw: unknown, issues: PresetIssue[]): iWebPreset["homepage"] {
+  if (raw === undefined) return undefined;
+  if (!isRecord(raw)) {
+    issues.push({ code: "INVALID_SHAPE", detail: "`homepage` must be a JSON object.", where: "homepage" });
+    return undefined;
+  }
+
+  const check = validateHomepageBlueprint(raw.blueprint);
+  if (!check.blueprint) {
+    issues.push(...check.issues);
+    return undefined;
+  }
+
+  const content = validateHomepageContent(check.blueprint, raw.content);
+  if (content.issues.length) {
+    issues.push(...content.issues);
+    return undefined;
+  }
+
+  return { blueprint: check.blueprint, content: raw.content as HomepageContentIntent };
 }
 
 /**
@@ -216,6 +264,7 @@ export function assemblePreset(ai: AiParseResult, base: PresetAssembly): iWebPre
     },
     pages: ai.pages,
     ...(base.data && base.data.length ? { data: base.data } : {}),
+    ...(ai.homepage ? { homepage: ai.homepage } : {}),
     wizard: { answers: base.answers, generatedAt: base.generatedAt },
   };
 }
@@ -263,6 +312,47 @@ export function aiResponseSchema(): Record<string, unknown> {
         },
       },
       notes: { type: "ARRAY", items: { type: "STRING" } },
+      homepage: {
+        type: "OBJECT",
+        properties: {
+          blueprint: {
+            type: "OBJECT",
+            properties: {
+              id: { type: "STRING" },
+              route: { type: "STRING" },
+              sections: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    id: { type: "STRING" },
+                    variant: { type: "STRING" },
+                    source: { type: "OBJECT" },
+                    slots: { type: "OBJECT" },
+                  },
+                  required: ["id", "variant", "source", "slots"],
+                },
+              },
+            },
+            required: ["sections"],
+          },
+          // Keyed by section id (`hero` object, `faq` array); Gemini cannot express
+          // free-form keys, so the fields are declared per section and the real gate
+          // stays `validateHomepageContent()`.
+          content: {
+            type: "OBJECT",
+            properties: {
+              hero: { type: "OBJECT" },
+              about: { type: "OBJECT" },
+              stats: { type: "ARRAY", items: { type: "OBJECT" } },
+              benefits: { type: "ARRAY", items: { type: "OBJECT" } },
+              faq: { type: "ARRAY", items: { type: "OBJECT" } },
+              cta: { type: "OBJECT" },
+            },
+          },
+        },
+        required: ["blueprint", "content"],
+      },
     },
     required: ["contentSchema", "pages"],
   };

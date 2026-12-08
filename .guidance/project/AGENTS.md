@@ -8,7 +8,6 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
-| copilot g61 | Generator | Homepage intent in the AI contract (PLAN phase 4) | `orchestrator/src/ai.ts` `orchestrator/src/homepage.ts` `orchestrator/src/prompt.content.md` `orchestrator/__test__/` `orchestrator/TASK.md` `orchestrator/PLAN.md` | 2026-12-08 | session | active |
 
 ## Row shape
 

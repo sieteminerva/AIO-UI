@@ -9,7 +9,7 @@ Index: `STATUS.md`.
 
 | #   | Task                                                                | State       | Gate                                                                                            |
 | --- | ------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g59 | live: CMS returns rows (`success:true`); open: row keys are column letters, `meta.totalItems` 0 |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g61 | live: CMS returns rows (`success:true`); homepage tables now seeded from `preset.homepage` (unit-proven), live read-back open |
 | 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                         |
 | 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                  |
 | 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                           |
@@ -25,6 +25,11 @@ Index: `STATUS.md`.
 
 ## Next
 
+- **Homepage slice — live read-back** (PLAN phase 4 gate): `preset.homepage` is wired end to end
+  (`parseAiContent()` → `assemblePreset()` → `cmsTables()` → `siteAction` tables), so the next proof
+  is one real run that seeds `homepage_hero`/`homepage_faq` and reads both back; record it in
+  `orchestrator/__test__/golden/warna/cms-readback.json`. Then phase 5: the frontend transformer
+  resolves `preset.homepage` + rows into the page AST (`examples/rajutan/src/lib/`).
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
   cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`

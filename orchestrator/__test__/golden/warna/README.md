@@ -14,5 +14,6 @@ endpoint, key or token.
 byte-for-byte, so a contract drift fails the test instead of the live site.
 
 Still missing (not proven by this fixture): `cms-readback.json` (needs a live
-`siteAction` run) and `expected-render.md` (needs the frontend transformer).
-Both belong to `orchestrator/PLAN.md` phases 4–7.
+`siteAction` run). The render proof now lives in
+`orchestrator/__test__/homepage-render.test.ts`, which compiles this fixture and
+asserts that a changed CMS title and a new collection row reach the page AST.

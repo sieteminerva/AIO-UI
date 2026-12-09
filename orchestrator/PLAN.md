@@ -5,9 +5,11 @@ Status: execution plan, 2026-12-08.
 The plan is deliberately sequential. Do not start frontend transformation before the
 orchestrator-to-CMS content contract is proven.
 
-Progress (2026-12-08): phases 1–3 done and unit-proven (`homepage.test.ts` + the golden
-fixture); phase 4 implemented (AI `homepage` slice → `preset.homepage`) with the live
-read-back gate still open; phases 5–7 not started.
+Progress (2026-12-09): phases 1–3 done and unit-proven (`homepage.test.ts` + the golden
+fixture); phase 4 implemented with the live read-back gate still open; phase 5 implemented
+and unit-proven (`homepage-render.test.ts` runs the transformer the emitted `app.js`
+ships); phases 6–7 partly landed in the wizard (consent re-check + `transfer`) with the
+live run open.
 
 ## Phase 1 — Freeze catalogue and contracts
 

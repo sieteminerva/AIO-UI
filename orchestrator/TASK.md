@@ -1,7 +1,7 @@
 # TASK — Editable homepage vertical slice
 
-Status: phases 1–4 implemented and unit-proven 2026-12-08; the live CMS read-back
-(phase 4 gate) and phases 5–7 are open.
+Status: phases 1–5 implemented and unit-proven 2026-12-09; the live CMS read-back
+(phase 4 gate) and the published-site proof (phase 7) are open.
 
 This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
 goal is one real WARNA landing page whose editable homepage content is stored in
@@ -134,11 +134,12 @@ Stop and ask before proceeding if:
    (`assemblePreset()` copies it from the AI slice), then read
    `GET ?sheetName=homepage_hero&limit=1` and
    `GET ?sheetName=homepage_faq&sortBy=order&order=asc`. Record the rows in
-   `orchestrator/__test__/golden/warna/cms-readback.json`. Touch: `orchestrator/apps-script/Site.js`
-   (`seedSite`, `readBack`), `examples/rajutan/src/lib/job.ts`.
-2. **Phase 5 — frontend transformer.** Resolve `preset.homepage` (blueprint + `homepageManifest()`)
-   and the two tables into the page AST: singleton by `UUID`, collection filtered on
-   `Published === true` and ordered by `Order`. Touch: `examples/rajutan/src/lib/`.
-3. **Phase 6 — wizard verify loop.** Add the “periksa ulang” button (`verifyCms`), then `transfer`;
-   one Sheet, one API project, one deployment per submission, no second site during verification.
-
+   `orchestrator/__test__/golden/warna/cms-readback.json`. The code landed 2026-12-09:
+   `Site.js` `siteAction` reads every seeded `homepage_*` table, and `verifyAction`
+   accepts `sheets`. Only the live run is missing.
+2. **Phase 7 — publish and prove.** Publish the generated app through the fixed repository
+   and prove one CMS title edit plus one new collection row on the live URL.
+3. **Phase 5/6 audit on a real site.** `emitRuntime` compiles `preset.homepage` and
+   hydrates it from the CMS (`orchestrator/src/runtime.ts`, proven by
+   `__test__/homepage-render.test.ts`); the wizard consent step and `transfer` are in
+   `examples/rajutan/src/content/result.ts`. Check both against one real deployment.

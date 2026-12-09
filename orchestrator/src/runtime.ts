@@ -11,6 +11,7 @@
  * import map; nothing is compiled after generation.
  */
 import type { iWebPreset, PresetPlan } from "./types.ts";
+import { HOMEPAGE_VARIANTS } from "./homepage.ts";
 import type { EmittedSite } from "./emit.ts";
 
 export interface RuntimeFiles {
@@ -71,6 +72,15 @@ export function pageRequires(preset: iWebPreset): Array<{ route: string; require
   return preset.pages.map((page) => {
     const found = new Set<string>();
     walk(page.content, found);
+    // The homepage page is compiled in the browser from the blueprint, so its
+    // builders are invisible to the content walk above; declare them here or the
+    // first route renders before its accordion/carousel module loaded.
+    if (preset.homepage && preset.homepage.blueprint.route === page.route) {
+      preset.homepage.blueprint.sections.forEach((section) => {
+        const builder = HOMEPAGE_VARIANTS[section.variant]?.builder;
+        if (builder) found.add(builder);
+      });
+    }
     return { route: page.id, requires: [...found].sort() };
   });
 }
@@ -87,6 +97,195 @@ function escapeAttribute(value: string): string {
 function metaTag(name: string, value: string | undefined): string {
   return value ? `<meta name="${name}" content="${escapeAttribute(value)}">` : "";
 }
+
+/**
+ * The homepage transformer, emitted as plain browser JS.
+ *
+ * Two halves, both pure data work:
+ * - `compileHomepage()` turns `PRESET.homepage` (blueprint + seed copy) into the
+ *   page AST, so the first paint never waits for the network;
+ * - `homepageHydrate()` replaces every bound value with the row the CMS returned,
+ *   keeping the seed when a source is empty or fails.
+ *
+ * CMS rows arrive camelCased from the header titles (`CTA Label` → `ctaLabel`),
+ * while blueprint slots bind the authored title, so `homepageRow()` bridges both
+ * and the seed copy (exact titles) keeps working.
+ */
+export const HOMEPAGE_RUNTIME = `
+function homepageKey(column) {
+  const parts = String(column).trim().split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return (parts[0] || "").toLowerCase() + parts.slice(1)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join("");
+}
+
+function homepageRow(record, column) {
+  if (!record || column === undefined || column === null) return "";
+  const key = homepageKey(column);
+  const value = record[key] !== undefined ? record[key] : record[column];
+  return value === undefined || value === null ? "" : value;
+}
+
+function homepageRecords(homepage, id) {
+  const raw = homepage.content ? homepage.content[id] : undefined;
+  if (Array.isArray(raw)) return raw.filter((record) => record && typeof record === "object");
+  return raw && typeof raw === "object" ? [raw] : [];
+}
+
+function homepageItemNodes(slots, record) {
+  const item = {};
+  Object.keys(slots).forEach((slot) => {
+    if (slot === "actions") {
+      item["a.action"] = {
+        attrs: { href: homepageRow(record, slots.actions.url) },
+        content: homepageRow(record, slots.actions.label),
+      };
+    } else if (slot === "media") {
+      item["img.media"] = { attrs: { src: homepageRow(record, slots[slot]), alt: "", loading: "lazy" } };
+    } else if (slot === "title") {
+      item["h3.title"] = { content: homepageRow(record, slots[slot]) };
+    } else {
+      item["p." + slot] = { content: homepageRow(record, slots[slot]) };
+    }
+  });
+  return { "article.item": { content: item } };
+}
+
+function homepageItem(variant, slots, record) {
+  if (variant === "collection.accordion") {
+    return { title: homepageRow(record, slots.title), description: homepageRow(record, slots.description) };
+  }
+  if (variant === "collection.carousel") {
+    return {
+      title: homepageRow(record, slots.title),
+      desc: homepageRow(record, slots.description),
+      image: homepageRow(record, slots.media),
+    };
+  }
+  return homepageItemNodes(slots, record);
+}
+
+function homepageSection(section, records) {
+  const variant = String(section.variant || "");
+  const slots = section.slots || {};
+  const collection = variant.indexOf("collection.") === 0;
+
+  if (collection) {
+    const builder = variant === "collection.accordion" ? "accordion" : variant === "collection.carousel" ? "carousel" : "";
+    if (builder) {
+      // "isRoot" makes the component own the section element; without it the renderer
+      // keeps an empty host div, because nothing mounts a builder that did not ask.
+      const node = { builder: builder, isRoot: true, content: records.map((record) => homepageItem(variant, slots, record)) };
+      return {
+        key: "div#" + section.id,
+        node: node,
+        update: (next) => { node.content = next.map((record) => homepageItem(variant, slots, record)); },
+      };
+    }
+    const tag = variant === "collection.list" ? "ul" : "div";
+    const node = { content: records.map((record) => homepageItemNodes(slots, record)) };
+    return {
+      key: tag + "#" + section.id,
+      node: node,
+      update: (next) => { node.content = next.map((record) => homepageItemNodes(slots, record)); },
+    };
+  }
+
+  const row = records[0] || {};
+  const node = { content: {} };
+  const targets = {};
+
+  Object.keys(slots).forEach((slot) => {
+    const column = slots[slot];
+    if (slot === "actions") {
+      const link = {
+        attrs: { href: homepageRow(row, column.url) },
+        content: homepageRow(row, column.label),
+      };
+      node.content["div.actions"] = { content: { "a.action": link } };
+      targets.actions = link;
+    } else if (slot === "media") {
+      const image = { attrs: { src: homepageRow(row, column), alt: "", loading: "lazy" } };
+      node.content["img.media"] = image;
+      targets.media = image;
+    } else {
+      const tag = slot === "title" ? (section.id === "hero" ? "h1" : "h2") : "p";
+      const element = { content: homepageRow(row, column) };
+      node.content[tag + "." + slot] = element;
+      targets[slot] = element;
+    }
+  });
+
+  return {
+    key: "section#" + section.id,
+    node: node,
+    update: (next) => {
+      const live = next[0] || {};
+      Object.keys(targets).forEach((slot) => {
+        const column = slots[slot];
+        if (slot === "actions") {
+          targets.actions.content = homepageRow(live, column.label);
+          targets.actions.attrs.href = homepageRow(live, column.url);
+        } else if (slot === "media") {
+          targets.media.attrs.src = homepageRow(live, column);
+        } else {
+          targets[slot].content = homepageRow(live, column);
+        }
+      });
+    },
+  };
+}
+
+function compileHomepage(homepage) {
+  const page = {};
+  const sections = [];
+  ((homepage.blueprint && homepage.blueprint.sections) || []).forEach((section) => {
+    const compiled = homepageSection(section, homepageRecords(homepage, section.id));
+    page[compiled.key] = compiled.node;
+    sections.push({ section: section, update: compiled.update });
+  });
+  return { page: page, sections: sections };
+}
+
+function homepageSelect(section, rows) {
+  const source = section.source || {};
+  const filter = source.filter || null;
+  const isPublished = (value) => value === true || value === 1 || /^(true|1)$/i.test(String(value));
+
+  let selected = rows.filter((row) => !filter || Object.keys(filter).every((column) => {
+    if (column === "Published" && filter[column] === true) return isPublished(row.published ?? row.Published);
+    return String(homepageRow(row, column)) === String(filter[column]);
+  }));
+
+  if (source.orderBy) {
+    const index = homepageKey(source.orderBy);
+    selected = selected.slice().sort((left, right) => Number(left[index] ?? 0) - Number(right[index] ?? 0));
+  }
+  return selected;
+}
+
+async function homepageHydrate(homepage, source) {
+  if (!source || !source.endpoint) return;
+  const params = source.params || {};
+  const apiKey = params.apiKey ? "&apiKey=" + encodeURIComponent(String(params.apiKey)) : "";
+
+  await Promise.all(homepage.sections.map(async (entry) => {
+    const sheetName = entry.section.source.sheetName;
+    const url = source.endpoint + "?sheetName=" + encodeURIComponent(sheetName) + "&limit=100" + apiKey;
+    try {
+      const response = await fetch(url);
+      const payload = await response.json();
+      if (!payload || payload.success === false || !Array.isArray(payload.data)) return;
+      const rows = homepageSelect(entry.section, payload.data);
+      // An empty source keeps the seed copy: an owner who cleared a table has
+      // edited the site, it has not broken it.
+      if (rows.length) entry.update(rows);
+    } catch (error) {
+      console.warn("[homepage]", sheetName, error);
+    }
+  }));
+}
+`;
 
 /**
  * Emits `index.html` and `app.js` for one preset.
@@ -177,7 +376,7 @@ function emitApp(preset: iWebPreset, plan: PresetPlan, site: EmittedSite): strin
   return `${imports.join("\n")}
 
 /** Generated from preset.json — edit the preset, not this file. */
-const PRESET = ${JSON.stringify(preset, null, 2)};
+const PRESET = ${JSON.stringify(preset, null, 2)};${preset.homepage ? `\n${HOMEPAGE_RUNTIME}` : ""}
 
 const assets = {
   modules: {
@@ -192,6 +391,23 @@ const registry = new ComponentRegistry(assets);
 ${registrations}
 
 const pages = Object.fromEntries(PRESET.pages.map((page) => [page.id, page.content]));
+${
+    preset.homepage
+      ? `
+/**
+ * The homepage page is the blueprint's page: the compiled AST replaces the hand
+ * written one at the same route, so a CMS title edit reaches a node that exists.
+ * Hydration starts here and is awaited before the first render; a slow or failed
+ * source keeps the seed copy already compiled above.
+ */
+const homepage = compileHomepage(PRESET.homepage);
+PRESET.pages.forEach((page) => {
+  if (page.route === PRESET.homepage.blueprint.route) pages[page.id] = homepage.page;
+});
+const homepageReady = homepageHydrate(homepage, (PRESET.data || [])[0]);
+`
+      : "const homepageReady = Promise.resolve();\n"
+  }
 
 /**
  * One page definition per route. A node's "builder" names the component the node IS —
@@ -262,6 +478,7 @@ app
  */
 const requiredComponents = [...new Set(pageDefinitions.flatMap((definition) => definition.requires))];
 await registry.load(requiredComponents);
+await homepageReady;
 
 /**
  * Generated content links by path (/kontak) — that is how a page is named. The app

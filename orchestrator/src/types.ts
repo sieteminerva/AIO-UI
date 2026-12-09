@@ -176,6 +176,8 @@ export type PresetIssueCode =
   | "UNKNOWN_VARIANT"
   /** A blueprint slot the chosen variant does not declare. */
   | "UNKNOWN_SLOT"
+  /** `homepage.blueprint.route` names a route no preset page answers. */
+  | "HOMEPAGE_ROUTE"
   /** A CMS column the bound section table does not author. */
   | "UNKNOWN_COLUMN"
   /** A source table/content key that is not the section's own generated table. */

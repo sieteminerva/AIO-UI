@@ -3,6 +3,18 @@
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
 > user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
 
+- **Homepage transformer + read-back, g62 (2026-12-09, done)**: `emitRuntime` compiles
+  `preset.homepage` into the blueprint-route page and hydrates it from `homepage_*`
+  before the first render (`Published` filter, `Order` sort, seed fallback; builder
+  variants carry `isRoot`); `plan()` registers those builders, preloads them, and
+  refuses a blueprint route no page answers (`HOMEPAGE_ROUTE`). `siteAction` reads the
+  seeded homepage tables back, `verify` accepts `sheets`, and `transfer` is the guarded
+  last step. The wizard consent UI (checked list, `authorizeUrl`, “periksa ulang”,
+  transfer button + landing prompt) lives in the gitignored `examples/rajutan` draft.
+  Open: one live `site` run with `homepage_*` read-back, then the published-site edit
+  proof (PLAN phases 4/7).
+  → `orchestrator/PLAN.md`
+
 - **Homepage intent, g61 (2026-12-08, done)**: `parseAiContent()` validates an optional
   `homepage` slice (`validateHomepageBlueprint` + `validateHomepageContent`) and `assemblePreset()`
   carries it into `preset.homepage`; `prompt.content.md` lists every section/variant/column in

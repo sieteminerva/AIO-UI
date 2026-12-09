@@ -13,9 +13,14 @@
  *            sheet's own header row is left alone (the template already has it).
  *
  * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables,
- * checked }` where `checked` is the read-back of `site` and `content` through the new
- * `/exec`, and `authorizeUrl` is that same `/exec` — the one click an owner must make
- * before Google lets the deployment run (see `readBack`'s `reason: "consent"`).
+ * checked }` where `checked` is the read-back of `site`, `content` and every seeded
+ * `homepage_*` table through the new `/exec`, and `authorizeUrl` is that same `/exec` — the
+ * one click an owner must make before Google lets the deployment run (see `readBack`'s
+ * `reason: "consent"`).
+ *
+ * `transferAction` is the last, optional step: it moves the spreadsheet to the client's
+ * Drive account once the seed and the read-back are proven (`docs/generator/
+ * apps-script-integration.md` §5).
  *
  * Script Properties (read in this file): TEMPLATE_SHEET_ID, SHEET_FOLDER_ID,
  * TEMPLATE_SCRIPT_ID. See `docs/generator/apps-script-integration.md` §4.
@@ -62,8 +67,15 @@ function siteAction(payload) {
     // of the CMS's `Sheet name is required.` for a bare `/exec`.
     authorizeUrl: siteReadUrl(api.endpoint, api.apiKey),
     tables: written,
-    checked: readBack(api.endpoint, api.apiKey),
+    // The homepage tables are proof of the editable slice, so they are read in the
+    // same run as `site`/`content`; the blueprint decided their names, not this file.
+    checked: readBack(api.endpoint, api.apiKey, written.map((table) => table.sheetName).filter(isHomepageSheet)),
   };
+}
+
+/** The generated editable section tables (`homepage_hero`, `homepage_faq`, …). */
+function isHomepageSheet(sheetName) {
+  return /^homepage_[A-Za-z0-9_]+$/.test(String(sheetName || ""));
 }
 
 /** The one-row `site` read, as a clickable URL: the cheapest proof that a CMS is alive. */
@@ -77,7 +89,7 @@ function siteReadUrl(endpoint, apiKey) {
  * The wizard calls this after the owner opens `authorizeUrl`: the API project is only
  * authorised by a browser consent, and the first read-back cannot see the result.
  *
- * @param {{ endpoint?: string, apiKey?: string }} payload
+ * @param {{ endpoint?: string, apiKey?: string, sheets?: Array<string> }} payload
  * @returns {{ endpoint: string, authorizeUrl: string, checked: Array<Object> }}
  */
 function verifyAction(payload) {
@@ -88,7 +100,61 @@ function verifyAction(payload) {
     throw new Error("`endpoint` must be an Apps Script /exec URL.");
   }
 
-  return { endpoint: endpoint, authorizeUrl: siteReadUrl(endpoint, apiKey), checked: readBack(endpoint, apiKey) };
+  // The wizard re-checks the homepage tables it seeded; names are sanitised by
+  // `readBack`, so a hostile list cannot become a URL.
+  const sheets = Array.isArray(payload.sheets) ? payload.sheets.filter(isHomepageSheet) : [];
+
+  return { endpoint: endpoint, authorizeUrl: siteReadUrl(endpoint, apiKey), checked: readBack(endpoint, apiKey, sheets) };
+}
+
+/**
+ * Hands the client's spreadsheet to the client's own Drive account.
+ *
+ * Last step on purpose (contract §5): never before the seed and the read-back,
+ * because a transferred file can no longer be re-seeded by this deployment's
+ * account. The wizard may call it once per site; a second call for the same file
+ * answers the current owner instead of adding a permission twice.
+ *
+ * @param {{ sheetId?: string, email?: string }} payload
+ * @returns {{ file: string, owner: string, transferred: boolean }}
+ */
+function transferAction(payload) {
+  const sheetId = String(payload.sheetId || "").trim();
+  const email = String(payload.email || "").trim();
+
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(sheetId)) throw new Error("`sheetId` must be a Drive file id.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("`email` must be a valid address.");
+
+  const file = DriveApp.getFileById(sheetId);
+  const owner = file.getOwner() ? String(file.getOwner().getEmail() || "") : "";
+  if (owner.toLowerCase() === email.toLowerCase()) {
+    return { file: file.getName(), owner: owner, transferred: false };
+  }
+
+  const me = String(Session.getEffectiveUser().getEmail() || "");
+  if (owner && me && owner.toLowerCase() !== me.toLowerCase()) {
+    throw new Error(
+      `The executing account (${me}) is not the owner (${owner}); Drive ownership can only move from the owner.`,
+    );
+  }
+
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(sheetId)}/permissions`
+    + "?transferOwnership=true&sendNotificationEmail=true&supportsAllDrives=true";
+  const response = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: `Bearer ${ScriptApp.getOAuthToken()}` },
+    payload: JSON.stringify({ role: "owner", type: "user", emailAddress: email }),
+    muteHttpExceptions: true,
+  });
+
+  const status = response.getResponseCode();
+  const text = response.getContentText();
+  if (status < 200 || status >= 300) {
+    throw new Error(`Drive refused the transfer (${status}): ${String(text).slice(0, 200)}`);
+  }
+
+  return { file: file.getName(), owner: email, transferred: true };
 }
 
 /**
@@ -231,13 +297,20 @@ function registerTable(spreadsheet, table) {
  *
  * @param {string} endpoint - The `/exec` URL.
  * @param {string} apiKey - Key the bootstrap wrote into the API project's SETTINGS.
+ * @param {Array<string>} [extraSheets] - Generated section tables (`homepage_hero`, …).
  * @returns {Array<{ sheetName: string, ok: boolean, status: number, rows: number, message: string, reason: string }>}
  */
-function readBack(endpoint, apiKey) {
+function readBack(endpoint, apiKey, extraSheets) {
   const targets = [
     { sheetName: "site", query: "sheetName=site&limit=1" },
     { sheetName: "content", query: "sheetName=content&sortBy=order&order=asc&limit=100" },
   ];
+  (Array.isArray(extraSheets) ? extraSheets : []).forEach((sheetName) => {
+    if (!/^homepage_[A-Za-z0-9_]+$/.test(sheetName)) return;
+    // No `sortBy`: a singleton table has no `Order` column, and the check only
+    // proves the seeded rows are readable.
+    targets.push({ sheetName: sheetName, query: `sheetName=${sheetName}&limit=100` });
+  });
 
   return targets.map((target) => {
     const url = `${endpoint}?${target.query}&apiKey=${encodeURIComponent(apiKey)}`;

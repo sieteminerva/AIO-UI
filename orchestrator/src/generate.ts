@@ -26,7 +26,7 @@
 import { emitPlan } from "./emit.ts";
 import type { AssetResolver, EmittedSite } from "./emit.ts";
 import { plan } from "./plan.ts";
-import { emitRuntime } from "./runtime.ts";
+import { emitRuntime, HOMEPAGE_RUNTIME } from "./runtime.ts";
 import type { iWebPreset, PresetPlan } from "./types.ts";
 
 export interface GenerateInput {
@@ -153,7 +153,7 @@ function buildDevProject(preset: iWebPreset, planned: PresetPlan): Record<string
 ${imports.join("\n")}
 
 /** Generated from preset.json; Vite resolves @aio-ui/* from the workspace. */
-const PRESET = ${JSON.stringify(preset, null, 2)};
+const PRESET = ${JSON.stringify(preset, null, 2)};${preset.homepage ? `\n${HOMEPAGE_RUNTIME}` : ""}
 
 const assets = {
   modules: {
@@ -166,6 +166,17 @@ const registry = new ComponentRegistry(assets as any);
 ${registrations}
 
 const pages = Object.fromEntries(PRESET.pages.map((page) => [page.id, page.content]));
+${
+    preset.homepage
+      ? `
+const homepage = compileHomepage(PRESET.homepage);
+PRESET.pages.forEach((page) => {
+  if (page.route === PRESET.homepage.blueprint.route) pages[page.id] = homepage.page;
+});
+const homepageReady = homepageHydrate(homepage, (PRESET.data || [])[0]);
+`
+      : "const homepageReady = Promise.resolve();\n"
+  }
 
 // A builder node is a host element: the renderer stops there, so the component
 // is mounted with the same bridge every example page uses.
@@ -198,6 +209,7 @@ const app = new AioApp({
   .registerModule(HashRouter)
   .registerModule(DOMRenderer)${httpModule}${animationsModule};
 
+await homepageReady;
 await app.render();
 `,
   };

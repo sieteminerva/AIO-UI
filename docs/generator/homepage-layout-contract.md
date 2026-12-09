@@ -114,6 +114,27 @@ The compiler, not the CMS user, resolves the binding into `content` before the
 renderer mounts the page. A selector may exist inside a layout implementation, but
 it is an implementation detail and is never the primary key of CMS content.
 
+### 4.1 Implemented shape (2026-12-09)
+
+The generated site compiles and hydrates in one pass, at page load, from
+`preset.homepage` (`orchestrator/src/runtime.ts`, proven by
+`__test__/homepage-render.test.ts`):
+
+1. `compileHomepage()` builds the page AST from the blueprint and the **seed copy**,
+   so the first paint never waits for the network. Section roots are real tags
+   (`section#hero`, `div#faq`); collection roots carry the variant builder.
+2. `homepageHydrate()` reads each section's own table
+   (`GET ?sheetName=<sheetName>&limit=100&apiKey=…`), drops `Published === false`,
+   sorts by `Order`, and replaces the bound values in place.
+3. An empty table keeps the seed copy; a failed or unauthorised read keeps the seed
+   copy and logs the source. The page always renders.
+4. CMS rows arrive camelCased from the header titles (`CTA Label` → `ctaLabel`), so
+   the hydrator maps a bound column title to its CMS key instead of assuming one
+   spelling.
+5. A compiled builder node carries `isRoot: true`; the renderer builds a component
+   only for a node that asked to own its element.
+
+
 ## 5. Variation without template lock-in
 
 Templates are layout grammar, not finished pages. Two presets may use different

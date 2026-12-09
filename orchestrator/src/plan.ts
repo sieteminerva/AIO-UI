@@ -24,6 +24,7 @@ import {
   UNIMPLEMENTED_BUILDERS,
 } from "./catalogue.ts";
 import type { CatalogueEntry } from "./catalogue.ts";
+import { HOMEPAGE_VARIANTS } from "./homepage.ts";
 import type { iWebPreset, PresetAsset, PresetBinding, PresetIssue, PresetPlan } from "./types.ts";
 
 /** Anything the walker treats as a node. */
@@ -158,6 +159,37 @@ export function plan(preset: iWebPreset): PresetPlan {
       }),
     });
   });
+
+  // ---- homepage slice ----------------------------------------------------
+  // A blueprint variant may name a builder the emitted app instantiates at runtime
+  // from CMS rows, so no page node carries the word at plan time. Register it here
+  // or the transformed page would build a component the registry never loaded.
+  if (preset.homepage) {
+    const route = preset.homepage.blueprint.route;
+    if (!preset.pages.some((page) => page.route === route)) {
+      issues.push({
+        code: "HOMEPAGE_ROUTE",
+        detail: `Homepage route "${route}" has no page to transform.`,
+        where: "homepage.blueprint.route",
+      });
+    }
+
+    preset.homepage.blueprint.sections.forEach((section, index) => {
+      const variant = HOMEPAGE_VARIANTS[section.variant];
+      if (!variant?.builder) return;
+      const entry = BUILDER_CATALOGUE[variant.builder];
+      if (!entry) {
+        issues.push({
+          code: "UNKNOWN_BUILDER",
+          detail: `Homepage variant "${section.variant}" needs builder "${variant.builder}", which is not in the catalogue.`,
+          where: `homepage.blueprint.sections[${index}].variant`,
+        });
+        return;
+      }
+      addEntry(entry, variant.builder);
+      components.add(entry.modules[0]);
+    });
+  }
 
   // ---- cross-cutting -----------------------------------------------------
   if (preset.pages.length > 1) addCapability("router");

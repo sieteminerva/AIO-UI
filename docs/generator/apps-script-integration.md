@@ -81,9 +81,9 @@ Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 | `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                                          |
 | `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                                      |
 | `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }` |
-| `verify`   | `{ endpoint, apiKey }`  | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed   |
+| `verify`   | `{ endpoint, apiKey, sheets? }` | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed |
 | `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                                      |
-| `transfer` | `{ sheetId, email }`    | `{ owner, removed }` — Drive ownership hand-off                                      |
+| `transfer` | `{ sheetId, email }`    | `{ file, owner, transferred }` — Drive ownership hand-off                            |
 
 `tables` is built on the client by the pure engine, so the mapping has one source of
 truth (`orchestrator/src/cms.ts`):
@@ -100,9 +100,11 @@ site: {
 ```
 
 `checked` is the read-back: one row per table read through the new `/exec`
-(`{ sheetName, ok, status, rows, message, reason }`). Any `ok: false` turns the answer
-into `status:"partial"` — the copy, the tables and the deployment stay, because they are
-already useful.
+(`{ sheetName, ok, status, rows, message, reason }`). `site` reads `site` and `content`
+plus every generated `homepage_*` table it seeded; `verify` re-checks the names the
+wizard sends in `sheets` (sanitised server-side, `homepage_<section>` only). Any
+`ok: false` turns the answer into `status:"partial"` — the copy, the tables and the
+deployment stay, because they are already useful.
 
 `reason` is the why, and it decides what the wizard does next:
 
@@ -263,19 +265,25 @@ GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
 
 ## 8. Open items — next batch, in order
 
-1. **Wizard: the consent step** (`examples/rajutan`). `runJob` already returns
-   `data.cms = { endpoint, apiKey, authorizeUrl, checked }` (`src/lib/ask.ts` `deployCms`),
-   and `verifyCms(endpoint, apiKey)` is exported but unused. `src/content/result.ts` still
-   renders only `message`, so:
-   - list `cms.checked[]` (sheet, ok, rows, message);
-   - when any row has `reason:"consent"`, link `cms.authorizeUrl` and say it must be opened
-     as the orchestrator's account;
-   - a “periksa ulang” button calls `verifyCms`, replaces `buildStore.response.data.cms.checked`
-     and re-renders; all `ok` flips the envelope to `success`.
-2. **`transfer`** — the Drive permission sequence (role `owner`, `transferOwnership`,
-   `sendNotificationEmail`) and its guard rails (`TASK.md` §5, this file §5). Last step
-   only, never before the seed **and** the read-back.
-3. **Landing-page prompt** (wizard copy) — after `transfer`.
+Landed 2026-12-09 (unit-proven, live run still open):
+
+1. **Wizard consent step** (`examples/rajutan`). `src/content/result.ts` lists
+   `cms.checked[]`, links `cms.authorizeUrl` when a row says `reason:"consent"`, and the
+   “periksa ulang” button calls `verifyCms(endpoint, apiKey, sheets)` — no new Sheet, no
+   new deployment; all `ok` flips the envelope to `success`.
+2. **`transfer`** — `Site.js` `transferAction()` posts a Drive v3 owner permission
+   (`transferOwnership=true`, `sendNotificationEmail=true`) and refuses unless the
+   executing account is the current owner. The result page offers it only when every
+   read-back row is green.
+3. **Landing-page prompt** — shown in the result page after a successful transfer: edit
+   the hero title or add a FAQ row in Sheets, reload the site.
+
+Still open (needs a live run plus owner consent):
+
+- one real `site` job whose `checked` includes `homepage_hero`/`homepage_faq` with
+  `ok:true`; record it as `orchestrator/__test__/golden/warna/cms-readback.json`;
+- a published site where one CMS title edit and one new collection row appear after
+  refresh (PLAN phases 6–7).
 
 Deferred, not on the path: `idToken` verification and its wizard UI (GIS).
 

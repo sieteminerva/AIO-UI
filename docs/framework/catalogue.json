@@ -1586,7 +1586,7 @@
       "lead": "Form renders a schema of groups and fields into a real `form`, and owns the parts a plain form does\nnot: multi-step gating, cascading (conditional) fields, live calculation, validation messages, and\nthe submit payload.\n\nFields themselves are components. The form builds the layout and calls the field adapters, so a\nfield's look still belongs to `@aio-ui/input`; the form only positions it.\n\n<!-- part: id=payload -->\n\n**The builder is an element factory.** It assembles the markup below, and `Form.css` only targets\nthose classes and tokens. The CSS therefore behaves like a plain CSS library: the same nesting and\nclass names written by hand are styled identically. Customise it by overriding a selector, or\nretheme it without touching markup by redeclaring a `--app-*` token on an ancestor (or one\n`--form-*` token for this component only). A field's own markup belongs to `@aio-ui/input`.\n\n<!-- install:begin -->",
       "sections": {
         "Install": {
-          "text": "Version — `0.3.2` (tag `v0.3.2`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-form-0.3.2.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/Form.css`\n<!-- install:end -->",
+          "text": "Version — `0.3.2` (tag `v0.3.2`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-form-0.3.2.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/form/dist/Form.css`\n\n<!-- install:end -->",
           "examples": [],
           "tables": []
         },
@@ -1928,7 +1928,7 @@
                 {
                   "key": "`@form>footer`",
                   "defaultTag": "`div`",
-                  "class": "`form-footer`"
+                  "class": "`footer`"
                 },
                 {
                   "key": "`@form>buttons-set`",

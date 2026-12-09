@@ -19,10 +19,10 @@ describe("TemplateRegistry", () => {
     const override = () => undefined;
     const fallback = () => undefined;
 
-    templates.register("cyberpunk", "@masonry>item", override);
+    templates.register("cyberpunk", "@grid>item", override);
 
-    expect(templates.resolve("cyberpunk", "@masonry>item", fallback)).toBe(override);
-    expect(templates.resolve("default", "@masonry>item", fallback)).toBe(fallback);
+    expect(templates.resolve("cyberpunk", "@grid>item", fallback)).toBe(override);
+    expect(templates.resolve("default", "@grid>item", fallback)).toBe(fallback);
     expect(templates.resolve("cyberpunk", "@other", null)).toBeNull();
   });
 
@@ -31,11 +31,11 @@ describe("TemplateRegistry", () => {
     const a = () => undefined;
     const b = () => undefined;
 
-    templates.register("a", "@masonry>item", a);
-    templates.register("b", "@masonry>item", b);
+    templates.register("a", "@grid>item", a);
+    templates.register("b", "@grid>item", b);
 
-    expect(templates.resolve("a", "@masonry>item", null)).toBe(a);
-    expect(templates.resolve("b", "@masonry>item", null)).toBe(b);
+    expect(templates.resolve("a", "@grid>item", null)).toBe(a);
+    expect(templates.resolve("b", "@grid>item", null)).toBe(b);
   });
 
   it("unregisters and clears", () => {

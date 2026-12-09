@@ -22,7 +22,7 @@ import formReadme from "../../../packages/components/form/README.md?raw";
 import idAddressReadme from "../../../packages/components/id-address/README.md?raw";
 import inputReadme from "../../../packages/components/input/README.md?raw";
 import markdownReadme from "../../../packages/components/markdown/README.md?raw";
-import masonryReadme from "../../../packages/components/masonry/README.md?raw";
+import gridReadme from "../../../packages/components/grid/README.md?raw";
 import menuReadme from "../../../packages/components/menu/README.md?raw";
 import messageReadme from "../../../packages/components/message/README.md?raw";
 import modalReadme from "../../../packages/components/modal/README.md?raw";
@@ -57,7 +57,7 @@ const README_TEXT: Record<string, string> = {
   "id-address": idAddressReadme,
   input: inputReadme,
   markdown: markdownReadme,
-  masonry: masonryReadme,
+  grid: gridReadme,
   menu: menuReadme,
   message: messageReadme,
   modal: modalReadme,

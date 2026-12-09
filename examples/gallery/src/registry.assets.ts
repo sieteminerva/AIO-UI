@@ -11,7 +11,7 @@ export const componentAssets = {
   modules: {
     "@aio-ui/form": () => import("@aio-ui/form"),
     "@aio-ui/table": () => import("@aio-ui/table"),
-    "@aio-ui/masonry": () => import("@aio-ui/masonry"),
+    "@aio-ui/grid": () => import("@aio-ui/grid"),
     "@aio-ui/article": () => import("@aio-ui/article"),
     // The message adapter lives on the package root, so the module map needs the root
     // specifier — the CSS entry below only carries the sheet.
@@ -37,7 +37,7 @@ export const componentAssets = {
     "@aio-ui/message/Message.css": () => import("@aio-ui/message/Message.css?inline"),
     "@aio-ui/accordion/Accordion.css": () => import("@aio-ui/accordion/Accordion.css?inline"),
     "@aio-ui/table/Table.css": () => import("@aio-ui/table/Table.css?inline"),
-    "@aio-ui/masonry/Masonry.css": () => import("@aio-ui/masonry/Masonry.css?inline"),
+    "@aio-ui/grid/Grid.css": () => import("@aio-ui/grid/Grid.css?inline"),
     "@aio-ui/article/Article.css": () => import("@aio-ui/article/Article.css?inline"),
   } satisfies Record<string, () => Promise<unknown>>,
 };

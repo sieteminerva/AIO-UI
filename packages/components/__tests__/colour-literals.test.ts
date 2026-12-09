@@ -27,7 +27,7 @@ const componentsRoot = join(here, ".."); // packages/components
 /** Files where a literal is intentional (`packages/styles/TASK.md` §4). */
 const ALLOWLISTED_FILES = new Set([
   "modal/Modal.css", // backdrop + lightbox chrome
-  "masonry/Masonry.css", // lightbox backdrop/controls
+  "grid/Grid.css", // lightbox backdrop/controls
   "carousel/Carousel.css", // caption/controls/dots on media
   "code-block/CodeBlock.css", // theme-independent paper/ink pair
 ]);

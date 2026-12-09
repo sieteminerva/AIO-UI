@@ -28,7 +28,7 @@ export const galleryPreset: iWebPreset = {
               attrs: { animation: "typewriter", "animation-chain": "true" },
               content: "Kriya Nusantara",
             },
-            "div#masonry": { builder: "masonry", content: [] },
+            "div#grid": { builder: "grid", content: [] },
             "div#carousel": { builder: "carousel", content: [] },
           },
         },

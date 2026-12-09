@@ -1951,6 +1951,328 @@
         }
       }
     },
+    "grid": {
+      "package": "@aio-ui/grid",
+      "title": "Grid",
+      "lead": "A cascading gallery: one grid whose column count comes from CSS, a category filter with a sliding\nhighlight, lazy images, batched paging and a keyboard-driven lightbox. `Grid.css` ships with the\npackage and the registry injects it, so the markup below is the whole contract.\n\n**The builder is an element factory.** It assembles the markup below, and `Grid.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--grid-*` token for this component only).\n\n<!-- install:begin -->",
+      "sections": {
+        "Install": {
+          "text": "Version — `0.3.2` (tag `v0.3.2`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-grid-0.3.2.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/grid.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/css/packages/components/grid/Grid.css`\n<!-- install:end -->",
+          "examples": [],
+          "tables": []
+        },
+        "Payload": {
+          "text": "A bare array is wrapped into `{ items: […] }` automatically. The array itself is read from\n`items`; `content` appears only in the node wrapper. Each entry becomes one card; `category` feeds\nthe filter bar, and the filter list is derived from the data, never declared. Items may also be\npre-built `HTMLElement`s.",
+          "examples": [
+            {
+              "lang": "ts",
+              "code": "{\n  id: \"marketing-gallery\",\n  className: \"section grid gallery\",\n  items: [\n    { image: \"https://…\", category: \"Branding\", title: \"Project A\", description: \"Design work\" },\n    { image: \"https://…\", category: \"Web\", title: \"Project B\" },\n  ],\n}"
+            }
+          ],
+          "tables": []
+        },
+        "Config": {
+          "text": "### Data pipeline\n\nItems are kept in a private field (`#items`) and the public `items` setter is the only way in: it\nvalidates that the value is an array, trims the entries and freezes them, so a host script cannot\nmutate rendered state behind the builder's back.",
+          "examples": [
+            {
+              "lang": "ts",
+              "code": "const builder = new GridBuilder(config);\nbuilder.prepare(contentData);\n// Anti-pattern: this mutates the array you were given, not the builder's copy\nbuilder.items.push({ image: \"corrupted-payload.png\" });\n// The supported way: assign a fresh payload, it is cleaned and frozen on the way in\nbuilder.items = freshlyFetchedPayloadFromAPI;"
+            }
+          ],
+          "tables": [
+            {
+              "columns": [
+                "Option",
+                "Default",
+                "Meaning"
+              ],
+              "rows": [
+                {
+                  "option": "`column`",
+                  "default": "`3`",
+                  "meaning": "Column count written to `--grid-columns`; the media queries clamp it"
+                },
+                {
+                  "option": "`appearance`",
+                  "default": "`\"default\"`",
+                  "meaning": "`\"masonry\"` (or `\"default\"`, which resolves to it) flows cards in columns; `\"squared\"` puts one card in one equal cell. Rendered as `data-appearance` on `.cells`"
+                },
+                {
+                  "option": "`lazyload`",
+                  "default": "`true`",
+                  "meaning": "Sets `loading=\"lazy\"` on the card images"
+                },
+                {
+                  "option": "`maxDisplayed`",
+                  "default": "`5`",
+                  "meaning": "Items per batch; the first batch renders immediately"
+                },
+                {
+                  "option": "`useLoadButton`",
+                  "default": "`true`",
+                  "meaning": "`true` renders the \"more\" button, `false` uses a scroll sentinel"
+                },
+                {
+                  "option": "`category`",
+                  "default": "`null`",
+                  "meaning": "Initial filter value"
+                },
+                {
+                  "option": "`defaultCategory`",
+                  "default": "`null`",
+                  "meaning": "Category highlighted on the first render; an unknown name falls back to all"
+                },
+                {
+                  "option": "`container`",
+                  "default": "`null`",
+                  "meaning": "Element (or selector) used as the root instead of the generated `<section>`"
+                },
+                {
+                  "option": "`loadFn`",
+                  "default": "`null`",
+                  "meaning": "`(page, category) => Promise<items>` for server-side paging"
+                },
+                {
+                  "option": "`onScrollEnd`",
+                  "default": "`null`",
+                  "meaning": "Fired when the document is scrolled to the bottom"
+                },
+                {
+                  "option": "`onLoadTriggered`",
+                  "default": "`null`",
+                  "meaning": "Fired with the page number when a batch starts loading"
+                },
+                {
+                  "option": "`selectors`",
+                  "default": "see defaults",
+                  "meaning": "Per-key tag/class override"
+                },
+                {
+                  "option": "`themeId`",
+                  "default": "`\"default\"`",
+                  "meaning": "Passed through to the theme"
+                },
+                {
+                  "option": "`namespace`",
+                  "default": "`null`",
+                  "meaning": "Prefix for generated ids"
+                }
+              ]
+            }
+          ]
+        },
+        "Nodes": {
+          "text": "### Structure\n\nThe filter bar is derived from the items, never declared; `span.slider` is the highlight that\nmoves. One `figure.item` per visible card; a batch is appended as more pages load.",
+          "examples": [
+            {
+              "lang": "html",
+              "code": "<section class=\"grid gallery\">\n  <nav class=\"filter menu\">\n    <button class=\"item active\">All</button>\n    <button class=\"item\">Branding</button>\n    <span class=\"slider\"></span>\n  </nav>\n  <div class=\"grid\">\n    <figure class=\"item is-fade-in\">\n      <img src=\"a.png\" loading=\"lazy\" />\n      <header class=\"caption\"><h3 class=\"title\">Project A</h3></header>\n    </figure>\n  </div>\n</section>"
+            }
+          ],
+          "tables": [
+            {
+              "columns": [
+                "Key",
+                "Default tag",
+                "Class / note"
+              ],
+              "rows": [
+                {
+                  "key": "`@container`",
+                  "defaultTag": "`section`",
+                  "classNote": "`grid gallery` — the root"
+                },
+                {
+                  "key": "`@grid`",
+                  "defaultTag": "`div`",
+                  "classNote": "`grid` — the column container"
+                },
+                {
+                  "key": "`@grid>filter`",
+                  "defaultTag": "`div`",
+                  "classNote": "`filter menu`"
+                },
+                {
+                  "key": "`@grid>filter>item`",
+                  "defaultTag": "`button`",
+                  "classNote": "`item` — one per derived category"
+                },
+                {
+                  "key": "`@grid>filter>slider`",
+                  "defaultTag": "`span`",
+                  "classNote": "`slider` — the sliding highlight"
+                },
+                {
+                  "key": "`@grid>item`",
+                  "defaultTag": "`div`",
+                  "classNote": "`item fade-in` — one card"
+                },
+                {
+                  "key": "`@grid>item>image`",
+                  "defaultTag": "`img`",
+                  "classNote": "no class; fills the card"
+                },
+                {
+                  "key": "`@grid>item>title`",
+                  "defaultTag": "`h3`",
+                  "classNote": "`title`"
+                },
+                {
+                  "key": "`@grid>item>desc`",
+                  "defaultTag": "`p`",
+                  "classNote": "`desc`"
+                },
+                {
+                  "key": "`@grid>item>actions`",
+                  "defaultTag": "`div`",
+                  "classNote": "`actions`"
+                },
+                {
+                  "key": "`@grid>spinner`",
+                  "defaultTag": "`div`",
+                  "classNote": "`spinner hidden`"
+                },
+                {
+                  "key": "`@grid>trigger`",
+                  "defaultTag": "`button`",
+                  "classNote": "`more` — the load button"
+                },
+                {
+                  "key": "`@grid>sentinel`",
+                  "defaultTag": "`div`",
+                  "classNote": "`sentinel` — the observer target"
+                },
+                {
+                  "key": "`@grid>modal`",
+                  "defaultTag": "`div`",
+                  "classNote": "`modal hidden` — the lightbox"
+                },
+                {
+                  "key": "`@grid>modal>close`",
+                  "defaultTag": "`i`",
+                  "classNote": "`.close` wrapper, `icon cross`"
+                },
+                {
+                  "key": "`@grid>modal>next`",
+                  "defaultTag": "`i`",
+                  "classNote": "`.next` wrapper, `icon arrow right`"
+                },
+                {
+                  "key": "`@grid>modal>previous`",
+                  "defaultTag": "`i`",
+                  "classNote": "`.previous` wrapper, `icon arrow left`"
+                }
+              ]
+            }
+          ]
+        },
+        "Tokens": {
+          "text": "Declared once on `:root, [data-theme]` in `Grid.css`. Each derives from an app token with a\nliteral fallback, so a theme retunes the app token and this sheet follows; redeclare a\n`--grid-*` token on an ancestor to retheme the grid alone.\n\n### Stylesheet reference\n\nThe builder only emits layout nodes and toggles state flags (`active`, `hidden`, `fade-in`), so the\nbox model, the column rules and the lightbox positioning all come from the sheet. The block below is\nthe class structure it targets; `--init-columns` in it is an older draft — the builder writes\n`--grid-columns`.\n\n`--grid-columns` is **not** part of the layer: the builder writes it from `config.column`\n(`Grid.ts`), and the two media queries clamp it. Setting it from CSS works but is overwritten\nwhenever the builder re-renders. Older drafts of this document called it `--init-columns`.\n\n`--grid-more-hover-color` used to be `var(--app-accent-accent)`, a token no sheet declares; the\ndeclaration was invalid at computed-value time, so the label simply inherited the body colour.",
+          "examples": [
+            {
+              "lang": "css",
+              "code": "/* /_ Core Structural Layout Rules _/ */\n.grid {\n  & .grid {\n    column-count: var(--init-columns, 3);\n    column-gap: 1.5rem;\n    padding: 1rem 0;\n  }\n\n  & .item {\n    break-inside: avoid;\n    margin-bottom: 1.5rem;\n    display: flex;\n    flex-direction: column;\n    background: rgba(255, 255, 255, 0.03);\n    padding: 1rem;\n    box-sizing: border-box;\n    transform: translate3d(0, 0, 0); /* /_ Hardware GPU Acceleration _/ */\n    backface-visibility: hidden;\n    transition: transform 0.3s ease;\n\n    &:hover {\n      transform: scale(1.02);\n    }\n\n    & img {\n      width: 100%;\n      display: block;\n      cursor: pointer;\n    }\n\n    &.fade-in {\n      opacity: 0;\n      transform: translateY(20px);\n      animation: gridFadeIn 0.4s ease forwards;\n    }\n  }\n\n  /* /_ Dynamic Sliding Category Menu Layout Rules _/ */\n  & .filter.menu {\n    position: relative;\n    display: flex;\n    gap: 0.75rem;\n    margin: 1.5rem auto;\n    flex-wrap: wrap;\n    width: max-content;\n    padding: 5px;\n    border: 2px solid #5b3f86;\n    border-radius: 12px;\n    z-index: 1;\n    & .slider {\n      position: absolute;\n      top: 0;\n      left: 0;\n      background: #5b3f86;\n      border-radius: 6px;\n      z-index: -1;\n      pointer-events: none;\n      transition:\n        transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),\n        width 0.35s cubic-bezier(0.25, 1, 0.5, 1),\n        height 0.35s cubic-bezier(0.25, 1, 0.5, 1);\n    }\n\n    & .item {\n      padding: 0.5rem 1.25rem;\n      background: none;\n      border: none;\n      color: #fff;\n      cursor: pointer;\n      z-index: 2;\n      transition: color 0.3s ease;\n\n      &.active {\n        color: #fff;\n        font-weight: 600;\n        background: none; /* Handled dynamically by .slider container shifts */\n      }\n    }\n  }\n\n  /* /_ Utility Loaders & Scroll Indicators _/ */\n  & .spinner {\n    display: block;\n    margin: 1.5rem auto;\n    width: 40px;\n    height: 40px;\n    /* Mask, not an image: alpha carries the shape, the token carries the colour. */\n    mask-image: var(--grid-spinner);\n    mask-repeat: no-repeat;\n    mask-position: center;\n    mask-size: contain;\n    mask-mode: alpha;\n    background-color: var(--app-primary-color);\n    transition:\n      opacity 0.2s ease,\n      visibility 0.2s ease;\n    opacity: 1;\n    visibility: visible;\n\n    &:is(.hidden) {\n      opacity: 0;\n      visibility: hidden;\n      margin: 0 auto;\n      height: 0;\n    }\n  }\n\n  & .sentinel {\n    width: 100%;\n    pointer-events: none;\n  }\n}\n/* /_ Lightbox Modal Structure Rules _/ */\n.gallery .modal {\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(10, 10, 20, 0.95);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  z-index: 3000;\n  opacity: 1;\n  visibility: visible;\n  transition:\n    opacity 200ms ease,\n    visibility 200ms ease;\n\n  &.hidden {\n    opacity: 0;\n    visibility: hidden;\n    pointer-events: none;\n  }\n\n  & .img {\n    max-width: 90vw;\n    max-height: 90vh;\n    object-fit: contain;\n  }\n\n  & .close,\n  & .next,\n  & .prev {\n    position: absolute;\n    background: rgba(255, 255, 255, 0.1);\n    color: white;\n    border: none;\n    border-radius: 50%;\n    width: 3rem;\n    height: 3rem;\n    font-size: 1.5rem;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: background 0.3s ease;\n\n    &:hover {\n      background: rgba(255, 255, 255, 0.3);\n    }\n  }\n  & .close {\n    top: 1.5rem;\n    right: 1.5rem;\n  }\n  & .prev {\n    left: 1.5rem;\n  }\n  & .next {\n    right: 1.5rem;\n  }\n}\n@keyframes gridFadeIn {\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@media (max-width: 900px) {\n  .grid > .cells {\n    column-count: 2;\n  }\n}\n@media (max-width: 640px) {\n  .grid > .cells {\n    column-count: 1;\n  }\n}"
+            }
+          ],
+          "tables": [
+            {
+              "columns": [
+                "Token",
+                "Derives from",
+                "Used for"
+              ],
+              "rows": [
+                {
+                  "token": "`--grid-card-radius`",
+                  "derivesFrom": "`--app-image-border-radius`",
+                  "usedFor": "Card corner radius"
+                },
+                {
+                  "token": "`--grid-radius`",
+                  "derivesFrom": "`--app-component-border-radius`",
+                  "usedFor": "Filter bar, slider, lightbox image"
+                },
+                {
+                  "token": "`--grid-shadow`",
+                  "derivesFrom": "`--app-shadow-soft`",
+                  "usedFor": "Filter slider shadow"
+                },
+                {
+                  "token": "`--grid-card-hover-shadow`",
+                  "derivesFrom": "_(private)_",
+                  "usedFor": "Card lift on hover"
+                },
+                {
+                  "token": "`--grid-accent`",
+                  "derivesFrom": "`--app-accent-strong`",
+                  "usedFor": "Filter bar hairline, slider, “more” fill"
+                },
+                {
+                  "token": "`--grid-accent-text`",
+                  "derivesFrom": "`--app-text-on-accent`",
+                  "usedFor": "“more” label on the accent fill"
+                },
+                {
+                  "token": "`--grid-border-color`",
+                  "derivesFrom": "`--app-border-color`",
+                  "usedFor": "“more” hairline"
+                },
+                {
+                  "token": "`--grid-text-color`",
+                  "derivesFrom": "`--app-text-color`",
+                  "usedFor": "Filter button label"
+                },
+                {
+                  "token": "`--grid-text-accent`",
+                  "derivesFrom": "`--app-text-accent-color`",
+                  "usedFor": "Filter button label on hover"
+                },
+                {
+                  "token": "`--grid-filter-active-color`",
+                  "derivesFrom": "`--app-surface-muted`",
+                  "usedFor": "Active filter label"
+                },
+                {
+                  "token": "`--grid-more-hover-color`",
+                  "derivesFrom": "`--app-accent-color`",
+                  "usedFor": "“more” label on hover"
+                },
+                {
+                  "token": "`--grid-spinner`",
+                  "derivesFrom": "`--app-spinner-content`",
+                  "usedFor": "Loading spinner"
+                },
+                {
+                  "token": "`--grid-lightbox-backdrop`",
+                  "derivesFrom": "_(private)_",
+                  "usedFor": "Lightbox backdrop"
+                },
+                {
+                  "token": "`--grid-lightbox-control-background`",
+                  "derivesFrom": "_(private)_",
+                  "usedFor": "Lightbox prev/next/close fill"
+                },
+                {
+                  "token": "`--grid-lightbox-control-hover-background`",
+                  "derivesFrom": "_(private)_",
+                  "usedFor": "Same control, hover"
+                },
+                {
+                  "token": "`--grid-lightbox-control-color`",
+                  "derivesFrom": "_(private)_",
+                  "usedFor": "Lightbox control glyph"
+                }
+              ]
+            }
+          ]
+        },
+        "Wiring checklist": {
+          "text": "1. Add `\"grid\"` to `iBuilderRegistry` in `packages/core/src/types/registry.ts`.\n2. Add a loader for `@aio-ui/grid` to the host's asset map.\n3. Add a `stylesheet` loader for `@aio-ui/grid/Grid.css`.\n4. List it in the host's route plan: `registerModule(components, [{ route, components: [\"grid\"] }])`.\n\n### Cleanup\n\n`destroy()` disconnects the `IntersectionObserver`, removes the global keydown listener and drops\nthe lightbox, so a page that removes the gallery from the DOM has to call it to avoid a leak.",
+          "examples": [],
+          "tables": []
+        }
+      }
+    },
     "header": {
       "package": "@aio-ui/header",
       "title": "Header",
@@ -3510,323 +3832,6 @@
         },
         "Wiring checklist": {
           "text": "1. Add `\"markdown\"` to `iBuilderRegistry` in `packages/core/src/types/registry.ts`.\n2. Add a loader for `@aio-ui/markdown` to the host's asset map.\n3. Add a `stylesheet` loader for `@aio-ui/markdown/Markdown.css`.\n4. List it in the host's route plan: `registerModule(components, [{ route, components: [\"markdown\"] }])`.",
-          "examples": [],
-          "tables": []
-        }
-      }
-    },
-    "masonry": {
-      "package": "@aio-ui/masonry",
-      "title": "Masonry",
-      "lead": "A cascading gallery: one grid whose column count comes from CSS, a category filter with a sliding\nhighlight, lazy images, batched paging and a keyboard-driven lightbox. `Masonry.css` ships with the\npackage and the registry injects it, so the markup below is the whole contract.\n\n**The builder is an element factory.** It assembles the markup below, and `Masonry.css` only\ntargets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same\nnesting and class names written by hand are styled identically. Customise it by overriding a\nselector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor\n(or one `--masonry-*` token for this component only).\n\n<!-- install:begin -->",
-      "sections": {
-        "Install": {
-          "text": "Version — `0.3.2` (tag `v0.3.2`)\n\n    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-masonry-0.3.2.tgz\n\nCDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/masonry/dist/index.js`\nStylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/masonry/dist/Masonry.css`\n<!-- install:end -->",
-          "examples": [],
-          "tables": []
-        },
-        "Payload": {
-          "text": "A bare array is wrapped into `{ items: […] }` automatically. The array itself is read from\n`items`; `content` appears only in the node wrapper. Each entry becomes one card; `category` feeds\nthe filter bar, and the filter list is derived from the data, never declared. Items may also be\npre-built `HTMLElement`s.",
-          "examples": [
-            {
-              "lang": "ts",
-              "code": "{\n  id: \"marketing-gallery\",\n  className: \"section masonry gallery\",\n  items: [\n    { image: \"https://…\", category: \"Branding\", title: \"Project A\", description: \"Design work\" },\n    { image: \"https://…\", category: \"Web\", title: \"Project B\" },\n  ],\n}"
-            }
-          ],
-          "tables": []
-        },
-        "Config": {
-          "text": "### Data pipeline\n\nItems are kept in a private field (`#items`) and the public `items` setter is the only way in: it\nvalidates that the value is an array, trims the entries and freezes them, so a host script cannot\nmutate rendered state behind the builder's back.",
-          "examples": [
-            {
-              "lang": "ts",
-              "code": "const builder = new MasonryBuilder(config);\nbuilder.prepare(contentData);\n// Anti-pattern: this mutates the array you were given, not the builder's copy\nbuilder.items.push({ image: \"corrupted-payload.png\" });\n// The supported way: assign a fresh payload, it is cleaned and frozen on the way in\nbuilder.items = freshlyFetchedPayloadFromAPI;"
-            }
-          ],
-          "tables": [
-            {
-              "columns": [
-                "Option",
-                "Default",
-                "Meaning"
-              ],
-              "rows": [
-                {
-                  "option": "`column`",
-                  "default": "`3`",
-                  "meaning": "Column count written to `--masonry-columns`; the media queries clamp it"
-                },
-                {
-                  "option": "`lazyload`",
-                  "default": "`true`",
-                  "meaning": "Sets `loading=\"lazy\"` on the card images"
-                },
-                {
-                  "option": "`maxDisplayed`",
-                  "default": "`5`",
-                  "meaning": "Items per batch; the first batch renders immediately"
-                },
-                {
-                  "option": "`useLoadButton`",
-                  "default": "`true`",
-                  "meaning": "`true` renders the \"more\" button, `false` uses a scroll sentinel"
-                },
-                {
-                  "option": "`category`",
-                  "default": "`null`",
-                  "meaning": "Initial filter value"
-                },
-                {
-                  "option": "`defaultCategory`",
-                  "default": "`null`",
-                  "meaning": "Category highlighted on the first render; an unknown name falls back to all"
-                },
-                {
-                  "option": "`container`",
-                  "default": "`null`",
-                  "meaning": "Element (or selector) used as the root instead of the generated `<section>`"
-                },
-                {
-                  "option": "`loadFn`",
-                  "default": "`null`",
-                  "meaning": "`(page, category) => Promise<items>` for server-side paging"
-                },
-                {
-                  "option": "`onScrollEnd`",
-                  "default": "`null`",
-                  "meaning": "Fired when the document is scrolled to the bottom"
-                },
-                {
-                  "option": "`onLoadTriggered`",
-                  "default": "`null`",
-                  "meaning": "Fired with the page number when a batch starts loading"
-                },
-                {
-                  "option": "`selectors`",
-                  "default": "see defaults",
-                  "meaning": "Per-key tag/class override"
-                },
-                {
-                  "option": "`themeId`",
-                  "default": "`\"default\"`",
-                  "meaning": "Passed through to the theme"
-                },
-                {
-                  "option": "`namespace`",
-                  "default": "`null`",
-                  "meaning": "Prefix for generated ids"
-                }
-              ]
-            }
-          ]
-        },
-        "Nodes": {
-          "text": "### Structure\n\nThe filter bar is derived from the items, never declared; `span.slider` is the highlight that\nmoves. One `figure.item` per visible card; a batch is appended as more pages load.",
-          "examples": [
-            {
-              "lang": "html",
-              "code": "<section class=\"masonry gallery\">\n  <nav class=\"filter menu\">\n    <button class=\"item active\">All</button>\n    <button class=\"item\">Branding</button>\n    <span class=\"slider\"></span>\n  </nav>\n  <div class=\"grid\">\n    <figure class=\"item is-fade-in\">\n      <img src=\"a.png\" loading=\"lazy\" />\n      <header class=\"caption\"><h3 class=\"title\">Project A</h3></header>\n    </figure>\n  </div>\n</section>"
-            }
-          ],
-          "tables": [
-            {
-              "columns": [
-                "Key",
-                "Default tag",
-                "Class / note"
-              ],
-              "rows": [
-                {
-                  "key": "`@container`",
-                  "defaultTag": "`section`",
-                  "classNote": "`masonry gallery` — the root"
-                },
-                {
-                  "key": "`@masonry`",
-                  "defaultTag": "`div`",
-                  "classNote": "`grid` — the column container"
-                },
-                {
-                  "key": "`@masonry>filter`",
-                  "defaultTag": "`div`",
-                  "classNote": "`filter menu`"
-                },
-                {
-                  "key": "`@masonry>filter>item`",
-                  "defaultTag": "`button`",
-                  "classNote": "`item` — one per derived category"
-                },
-                {
-                  "key": "`@masonry>filter>slider`",
-                  "defaultTag": "`span`",
-                  "classNote": "`slider` — the sliding highlight"
-                },
-                {
-                  "key": "`@masonry>item`",
-                  "defaultTag": "`div`",
-                  "classNote": "`item fade-in` — one card"
-                },
-                {
-                  "key": "`@masonry>item>image`",
-                  "defaultTag": "`img`",
-                  "classNote": "no class; fills the card"
-                },
-                {
-                  "key": "`@masonry>item>title`",
-                  "defaultTag": "`h3`",
-                  "classNote": "`title`"
-                },
-                {
-                  "key": "`@masonry>item>desc`",
-                  "defaultTag": "`p`",
-                  "classNote": "`desc`"
-                },
-                {
-                  "key": "`@masonry>item>actions`",
-                  "defaultTag": "`div`",
-                  "classNote": "`actions`"
-                },
-                {
-                  "key": "`@masonry>spinner`",
-                  "defaultTag": "`div`",
-                  "classNote": "`spinner hidden`"
-                },
-                {
-                  "key": "`@masonry>trigger`",
-                  "defaultTag": "`button`",
-                  "classNote": "`more` — the load button"
-                },
-                {
-                  "key": "`@masonry>sentinel`",
-                  "defaultTag": "`div`",
-                  "classNote": "`sentinel` — the observer target"
-                },
-                {
-                  "key": "`@masonry>modal`",
-                  "defaultTag": "`div`",
-                  "classNote": "`modal hidden` — the lightbox"
-                },
-                {
-                  "key": "`@masonry>modal>close`",
-                  "defaultTag": "`i`",
-                  "classNote": "`.close` wrapper, `icon cross`"
-                },
-                {
-                  "key": "`@masonry>modal>next`",
-                  "defaultTag": "`i`",
-                  "classNote": "`.next` wrapper, `icon arrow right`"
-                },
-                {
-                  "key": "`@masonry>modal>previous`",
-                  "defaultTag": "`i`",
-                  "classNote": "`.previous` wrapper, `icon arrow left`"
-                }
-              ]
-            }
-          ]
-        },
-        "Tokens": {
-          "text": "Declared once on `:root, [data-theme]` in `Masonry.css`. Each derives from an app token with a\nliteral fallback, so a theme retunes the app token and this sheet follows; redeclare a\n`--masonry-*` token on an ancestor to retheme the grid alone.\n\n### Stylesheet reference\n\nThe builder only emits layout nodes and toggles state flags (`active`, `hidden`, `fade-in`), so the\nbox model, the column rules and the lightbox positioning all come from the sheet. The block below is\nthe class structure it targets; `--init-columns` in it is an older draft — the builder writes\n`--masonry-columns`.\n\n`--masonry-columns` is **not** part of the layer: the builder writes it from `config.column`\n(`Masonry.ts`), and the two media queries clamp it. Setting it from CSS works but is overwritten\nwhenever the builder re-renders. Older drafts of this document called it `--init-columns`.\n\n`--masonry-more-hover-color` used to be `var(--app-accent-accent)`, a token no sheet declares; the\ndeclaration was invalid at computed-value time, so the label simply inherited the body colour.",
-          "examples": [
-            {
-              "lang": "css",
-              "code": "/* /_ Core Structural Layout Rules _/ */\n.masonry {\n  & .grid {\n    column-count: var(--init-columns, 3);\n    column-gap: 1.5rem;\n    padding: 1rem 0;\n  }\n\n  & .item {\n    break-inside: avoid;\n    margin-bottom: 1.5rem;\n    display: flex;\n    flex-direction: column;\n    background: rgba(255, 255, 255, 0.03);\n    padding: 1rem;\n    box-sizing: border-box;\n    transform: translate3d(0, 0, 0); /* /_ Hardware GPU Acceleration _/ */\n    backface-visibility: hidden;\n    transition: transform 0.3s ease;\n\n    &:hover {\n      transform: scale(1.02);\n    }\n\n    & img {\n      width: 100%;\n      display: block;\n      cursor: pointer;\n    }\n\n    &.fade-in {\n      opacity: 0;\n      transform: translateY(20px);\n      animation: masonryFadeIn 0.4s ease forwards;\n    }\n  }\n\n  /* /_ Dynamic Sliding Category Menu Layout Rules _/ */\n  & .filter.menu {\n    position: relative;\n    display: flex;\n    gap: 0.75rem;\n    margin: 1.5rem auto;\n    flex-wrap: wrap;\n    width: max-content;\n    padding: 5px;\n    border: 2px solid #5b3f86;\n    border-radius: 12px;\n    z-index: 1;\n    & .slider {\n      position: absolute;\n      top: 0;\n      left: 0;\n      background: #5b3f86;\n      border-radius: 6px;\n      z-index: -1;\n      pointer-events: none;\n      transition:\n        transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),\n        width 0.35s cubic-bezier(0.25, 1, 0.5, 1),\n        height 0.35s cubic-bezier(0.25, 1, 0.5, 1);\n    }\n\n    & .item {\n      padding: 0.5rem 1.25rem;\n      background: none;\n      border: none;\n      color: #fff;\n      cursor: pointer;\n      z-index: 2;\n      transition: color 0.3s ease;\n\n      &.active {\n        color: #fff;\n        font-weight: 600;\n        background: none; /* Handled dynamically by .slider container shifts */\n      }\n    }\n  }\n\n  /* /_ Utility Loaders & Scroll Indicators _/ */\n  & .spinner {\n    display: block;\n    margin: 1.5rem auto;\n    width: 40px;\n    height: 40px;\n    /* Mask, not an image: alpha carries the shape, the token carries the colour. */\n    mask-image: var(--masonry-spinner);\n    mask-repeat: no-repeat;\n    mask-position: center;\n    mask-size: contain;\n    mask-mode: alpha;\n    background-color: var(--app-primary-color);\n    transition:\n      opacity 0.2s ease,\n      visibility 0.2s ease;\n    opacity: 1;\n    visibility: visible;\n\n    &:is(.hidden) {\n      opacity: 0;\n      visibility: hidden;\n      margin: 0 auto;\n      height: 0;\n    }\n  }\n\n  & .sentinel {\n    width: 100%;\n    pointer-events: none;\n  }\n}\n/* /_ Lightbox Modal Structure Rules _/ */\n.gallery .modal {\n  position: fixed;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(10, 10, 20, 0.95);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  z-index: 3000;\n  opacity: 1;\n  visibility: visible;\n  transition:\n    opacity 200ms ease,\n    visibility 200ms ease;\n\n  &.hidden {\n    opacity: 0;\n    visibility: hidden;\n    pointer-events: none;\n  }\n\n  & .img {\n    max-width: 90vw;\n    max-height: 90vh;\n    object-fit: contain;\n  }\n\n  & .close,\n  & .next,\n  & .prev {\n    position: absolute;\n    background: rgba(255, 255, 255, 0.1);\n    color: white;\n    border: none;\n    border-radius: 50%;\n    width: 3rem;\n    height: 3rem;\n    font-size: 1.5rem;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: background 0.3s ease;\n\n    &:hover {\n      background: rgba(255, 255, 255, 0.3);\n    }\n  }\n  & .close {\n    top: 1.5rem;\n    right: 1.5rem;\n  }\n  & .prev {\n    left: 1.5rem;\n  }\n  & .next {\n    right: 1.5rem;\n  }\n}\n@keyframes masonryFadeIn {\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n@media (max-width: 900px) {\n  .masonry .grid {\n    column-count: 2;\n  }\n}\n@media (max-width: 640px) {\n  .masonry .grid {\n    column-count: 1;\n  }\n}"
-            }
-          ],
-          "tables": [
-            {
-              "columns": [
-                "Token",
-                "Derives from",
-                "Used for"
-              ],
-              "rows": [
-                {
-                  "token": "`--masonry-card-radius`",
-                  "derivesFrom": "`--app-image-border-radius`",
-                  "usedFor": "Card corner radius"
-                },
-                {
-                  "token": "`--masonry-radius`",
-                  "derivesFrom": "`--app-component-border-radius`",
-                  "usedFor": "Filter bar, slider, lightbox image"
-                },
-                {
-                  "token": "`--masonry-shadow`",
-                  "derivesFrom": "`--app-shadow-soft`",
-                  "usedFor": "Filter slider shadow"
-                },
-                {
-                  "token": "`--masonry-card-hover-shadow`",
-                  "derivesFrom": "_(private)_",
-                  "usedFor": "Card lift on hover"
-                },
-                {
-                  "token": "`--masonry-accent`",
-                  "derivesFrom": "`--app-accent-strong`",
-                  "usedFor": "Filter bar hairline, slider, “more” fill"
-                },
-                {
-                  "token": "`--masonry-accent-text`",
-                  "derivesFrom": "`--app-text-on-accent`",
-                  "usedFor": "“more” label on the accent fill"
-                },
-                {
-                  "token": "`--masonry-border-color`",
-                  "derivesFrom": "`--app-border-color`",
-                  "usedFor": "“more” hairline"
-                },
-                {
-                  "token": "`--masonry-text-color`",
-                  "derivesFrom": "`--app-text-color`",
-                  "usedFor": "Filter button label"
-                },
-                {
-                  "token": "`--masonry-text-accent`",
-                  "derivesFrom": "`--app-text-accent-color`",
-                  "usedFor": "Filter button label on hover"
-                },
-                {
-                  "token": "`--masonry-filter-active-color`",
-                  "derivesFrom": "`--app-surface-muted`",
-                  "usedFor": "Active filter label"
-                },
-                {
-                  "token": "`--masonry-more-hover-color`",
-                  "derivesFrom": "`--app-accent-color`",
-                  "usedFor": "“more” label on hover"
-                },
-                {
-                  "token": "`--masonry-spinner`",
-                  "derivesFrom": "`--app-spinner-content`",
-                  "usedFor": "Loading spinner"
-                },
-                {
-                  "token": "`--masonry-lightbox-backdrop`",
-                  "derivesFrom": "_(private)_",
-                  "usedFor": "Lightbox backdrop"
-                },
-                {
-                  "token": "`--masonry-lightbox-control-background`",
-                  "derivesFrom": "_(private)_",
-                  "usedFor": "Lightbox prev/next/close fill"
-                },
-                {
-                  "token": "`--masonry-lightbox-control-hover-background`",
-                  "derivesFrom": "_(private)_",
-                  "usedFor": "Same control, hover"
-                },
-                {
-                  "token": "`--masonry-lightbox-control-color`",
-                  "derivesFrom": "_(private)_",
-                  "usedFor": "Lightbox control glyph"
-                }
-              ]
-            }
-          ]
-        },
-        "Wiring checklist": {
-          "text": "1. Add `\"masonry\"` to `iBuilderRegistry` in `packages/core/src/types/registry.ts`.\n2. Add a loader for `@aio-ui/masonry/Masonry` to the host's asset map.\n3. Add a `stylesheet` loader for `@aio-ui/masonry/Masonry.css`.\n4. List it in the host's route plan: `registerModule(components, [{ route, components: [\"masonry\"] }])`.\n\n### Cleanup\n\n`destroy()` disconnects the `IntersectionObserver`, removes the global keydown listener and drops\nthe lightbox, so a page that removes the gallery from the DOM has to call it to avoid a leak.",
           "examples": [],
           "tables": []
         }

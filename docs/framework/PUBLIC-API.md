@@ -157,7 +157,7 @@ everywhere else:
 | No stylesheet may be imported from JS                                             | a browser rejects `text/css` as a module. CSS ships as files and the host links them (`BASE_STYLES`, the plan's per-component `styles`, the generated `<link>`s)                                                                                                           |
 
 `scripts/build-pack.mjs` rewrites both after `tsc` runs, and `npm run check:api` fails if
-either comes back. This was not theoretical: before the rewrite, `import("@aio-ui/masonry")`
+either comes back. This was not theoretical: before the rewrite, `import("@aio-ui/grid")`
 failed under Node and every CDN URL pointed at a barrel that could not load.
 
 ## 6. Open decisions (need an answer before coding)
@@ -209,7 +209,7 @@ all enforced rather than agreed:
 ### Root barrels
 
 Added `.` to the 15 single-builder component packages (`accordion`, `article`, `badge`,
-`carousel`, `fab-menu`, `footer`, `masonry`, `menu`, `modal`, `mode-switcher`,
+`carousel`, `fab-menu`, `footer`, `grid`, `menu`, `modal`, `mode-switcher`,
 `pricing-card`, `product`, `section`, `tab`), plus `module-loader` and
 `utilities`. Each barrel is `export * from "./<Entry>";` — the exports are the same
 names that were already public, so nothing new leaks. `product` exports its three
@@ -221,7 +221,7 @@ they were.
 ### Consumers switched
 
 `orchestrator/src/catalogue.ts` now emits barrels for components
-(`@aio-ui/masonry`, not `@aio-ui/masonry/Masonry`) and imports `core` + `base` directly for the
+(`@aio-ui/grid`, not `@aio-ui/grid/Grid`) and imports `core` + `base` directly for the
 base layer instead of an aggregator kit. CSS and adapter subpaths are untouched: those are
 capabilities, not entries.
 

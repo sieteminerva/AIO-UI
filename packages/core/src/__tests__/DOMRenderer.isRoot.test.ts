@@ -7,7 +7,7 @@ import { DOMRenderer } from "../DOMRenderer";
  * A builder node has two shapes, and the difference is one key.
  *
  * Default — the node is a **host**: the key's tag is created and the component is
- * mounted inside it (`div#masonry > section.masonry`).
+ * mounted inside it (`div#grid > section.grid`).
  * `isRoot: true` — the node is a **placeholder**: the builder root becomes the element,
  * so the anchor (`id`, classes, `attrs`) has to move onto the component itself.
  *
@@ -18,10 +18,10 @@ import { DOMRenderer } from "../DOMRenderer";
 
 type BuildFn = (name: string, data: any) => HTMLElement | null;
 
-/** A builder stand-in: returns a `section.masonry` root, recording every call. */
+/** A builder stand-in: returns a `section.grid` root, recording every call. */
 function stubBuilder(build: (name: string, data: any) => HTMLElement | null = () => {
   const node = document.createElement("section");
-  node.className = "masonry";
+  node.className = "grid";
   return node;
 }) {
   return vi.fn(build) as unknown as BuildFn & { mock: { calls: any[] } };
@@ -35,10 +35,10 @@ describe("isRoot — host versus builder root", () => {
   it("wraps the builder output by default and never builds on its own", () => {
     const build = stubBuilder();
 
-    const out = render({ "div#masonry": { builder: "masonry", content: {} } }, build);
+    const out = render({ "div#grid": { builder: "grid", content: {} } }, build);
 
     expect(out.tagName).toBe("DIV");
-    expect(out.id).toBe("masonry");
+    expect(out.id).toBe("grid");
     expect(out.children.length).toBe(0);
     expect(build).not.toHaveBeenCalled();
   });
@@ -46,26 +46,26 @@ describe("isRoot — host versus builder root", () => {
   it("replaces the host with the builder root when isRoot is set", () => {
     const build = stubBuilder();
 
-    const out = render({ "div#masonry": { builder: "masonry", isRoot: true, content: {} } }, build);
+    const out = render({ "div#grid": { builder: "grid", isRoot: true, content: {} } }, build);
 
     expect(out.tagName).toBe("SECTION");
-    expect(out.className).toBe("masonry");
+    expect(out.className).toBe("grid");
     expect(build).toHaveBeenCalledTimes(1);
-    expect(build.mock.calls[0][0]).toBe("masonry");
+    expect(build.mock.calls[0][0]).toBe("grid");
   });
 
   it("moves the key's id, classes and attrs onto the builder root", () => {
     const build = stubBuilder();
 
     const out = render(
-      { "div#masonry.cards[data-role='feed']": { builder: "masonry", isRoot: true, content: {} } },
+      { "div#grid.cards[data-role='feed']": { builder: "grid", isRoot: true, content: {} } },
       build,
     );
 
     expect(out.tagName).toBe("SECTION");
-    expect(out.id).toBe("masonry");
+    expect(out.id).toBe("grid");
     expect(out.classList.contains("cards")).toBe(true);
-    expect(out.classList.contains("masonry")).toBe(true);
+    expect(out.classList.contains("grid")).toBe(true);
     expect(out.getAttribute("data-role")).toBe("feed");
   });
 
@@ -74,7 +74,7 @@ describe("isRoot — host versus builder root", () => {
     const onCreated = vi.fn();
 
     const out = render(
-      { "div#masonry": { builder: "masonry", isRoot: true, content: {}, onCreated } },
+      { "div#grid": { builder: "grid", isRoot: true, content: {}, onCreated } },
       build,
     );
 
@@ -88,10 +88,10 @@ describe("isRoot — host versus builder root", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => { });
     const build = stubBuilder(() => null);
 
-    const out = render({ "div#masonry": { builder: "missing", isRoot: true, content: {} } }, build);
+    const out = render({ "div#grid": { builder: "missing", isRoot: true, content: {} } }, build);
 
     expect(out.tagName).toBe("DIV");
-    expect(out.id).toBe("masonry");
+    expect(out.id).toBe("grid");
     expect(build).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
@@ -116,7 +116,7 @@ describe("isRoot — host versus builder root", () => {
     const inner = document.createElement("div");
     inner.className = "card";
     const root = document.createElement("section");
-    root.className = "masonry";
+    root.className = "grid";
     root.appendChild(inner);
 
     const record = (key: string, element: HTMLElement, parent: string | null) => ({
@@ -126,13 +126,13 @@ describe("isRoot — host versus builder root", () => {
       relations: { scope: "", key, template: key, parent, children: [] as string[] },
     });
 
-    (root as any).getMetadata = () => [record("section.masonry", root, null), record("div.card", inner, "section.masonry")];
+    (root as any).getMetadata = () => [record("section.grid", root, null), record("div.card", inner, "section.grid")];
 
     const build = stubBuilder(() => root);
-    const out = render({ "div#masonry": { builder: "masonry", isRoot: true, content: {} } }, build);
+    const out = render({ "div#grid": { builder: "grid", isRoot: true, content: {} } }, build);
 
     const pool = (out as any).getMetadata() as any[];
-    expect(pool.some((item) => item.element === out && item.relations.template === "@masonry")).toBe(true);
+    expect(pool.some((item) => item.element === out && item.relations.template === "@grid")).toBe(true);
     expect(pool.some((item) => item.element === inner)).toBe(true);
   });
 
@@ -141,8 +141,8 @@ describe("isRoot — host versus builder root", () => {
 
     const out = render(
       {
-        "div#masonry": {
-          builder: "masonry",
+        "div#grid": {
+          builder: "grid",
           isRoot: true,
           content: {},
           "p.note": { content: "under the feed" },

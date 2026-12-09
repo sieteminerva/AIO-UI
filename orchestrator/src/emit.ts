@@ -176,6 +176,72 @@ export interface PackageLayoutEntry {
   subpaths?: Record<string, string>;
 }
 
+/** One package inside `cdn.json` — the flat layer's manifest. */
+export interface FlatPackageRecord {
+  /** Flat name → published file, e.g. `"input/dropdown" → "input/dropdown.js"`. */
+  entries?: Record<string, string>;
+  /** Published sheets, relative to the base. */
+  sheets?: string[];
+  deps?: string[];
+}
+
+/** `cdn.json`: metadata written by `scripts/build-parts.mjs`. */
+export interface FlatManifest {
+  version?: string;
+  packages: Record<string, FlatPackageRecord>;
+}
+
+export interface FlatResolverOptions {
+  /** Base URL ending with `/`. */
+  base: string;
+  manifest: FlatManifest;
+}
+
+/**
+ * Builds a resolver for the **flat** CDN layer (`scripts/build-parts.mjs`).
+ *
+ * The layout is a mirror of the specifier graph: `@aio-ui/input/dropdown` lives at
+ * `<base>/input/dropdown.js`, so the URL is derived, never looked up in a layout table.
+ * The manifest is consulted only to refuse a specifier the publish does not carry —
+ * a generator that emits a URL jsDelivr does not have is worse than one that stops.
+ *
+ * Every key is exact: there are no prefix mappings, because a prefix cannot add `.js`
+ * and every module on this layer already ends with it.
+ *
+ * @param options - Base URL plus the published manifest.
+ * @returns Resolver for `emitPlan()`.
+ */
+export function createFlatResolver(options: FlatResolverOptions): AssetResolver {
+  const base = options.base.endsWith("/") ? options.base : `${options.base}/`;
+  const strip = (specifier: string): string => specifier.replace(/^@aio-ui\//, "");
+  const packageOf = (specifier: string): string => specifier.split("/").slice(0, 2).join("/");
+
+  return {
+    module(specifier) {
+      const record = options.manifest.packages[packageOf(specifier)];
+      const file = record?.entries?.[strip(specifier)];
+      if (!file) return null;
+      return `${base}${file}`;
+    },
+
+    style(specifier) {
+      const sheets = options.manifest.packages[packageOf(specifier)]?.sheets ?? [];
+      const wanted = strip(specifier).split("/").pop() ?? "";
+      const named = sheets.find((sheet) => sheet.endsWith(`/${wanted}`) || sheet === wanted);
+      const file = named ?? sheets[0];
+      return file ? `${base}${file}` : null;
+    },
+
+    exact() {
+      // Intentionally empty: on this layer every module resolves its neighbours by a
+      // relative URL, so the only bare specifiers left are the ones the app itself names,
+      // and `emitPlan()` already derives those. Returning the whole package set here would
+      // rebuild the 85-entry map this layer exists to delete.
+      return {};
+    },
+  };
+}
+
 /** `{ "@aio-ui/form": { dir: "packages/components/form", entry: "dist/Form.js" } }` */
 export type PackageLayout = Record<string, PackageLayoutEntry>;
 

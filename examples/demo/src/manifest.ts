@@ -616,17 +616,17 @@ export const DEMO: iDemoEntry[] = [
     note: "config: { sortable, pageSize }; `editable` is on by default, so every row carries edit/remove actions",
   },
   {
-    name: "masonry",
-    path: "@aio-ui/masonry",
-    stylesheet: "@aio-ui/masonry/Masonry.css",
+    name: "grid",
+    path: "@aio-ui/grid",
+    stylesheet: "@aio-ui/grid/Grid.css",
     category: "layout",
     tier: "advanced",
     kind: "element",
     // The array lives under `items` — the same word `iNormalizedColumn` uses for a column's
     // block list.
     payload: {
-      id: "demo-masonry",
-      className: "section masonry gallery",
+      id: "demo-grid",
+      className: "section grid gallery",
       items: [
         { image: image("Branding 1"), category: "Branding", title: "Identity", description: "Logotype and color guidelines." },
         { image: image("Web 1"), category: "Web", title: "Landing page", description: "One page, one goal." },

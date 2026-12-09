@@ -31,7 +31,7 @@ import { FormBuilder } from "@aio-ui/form";
 import { HeaderBuilder } from "@aio-ui/header";
 import { InputBuilder } from "@aio-ui/input";
 import { MarkdownBuilder } from "@aio-ui/markdown";
-import { MasonryBuilder } from "@aio-ui/masonry";
+import { GridBuilder } from "@aio-ui/grid";
 import { MenuBuilder } from "@aio-ui/menu";
 import { MessageBuilder } from "@aio-ui/message";
 import { ModalBuilder } from "@aio-ui/modal";
@@ -58,7 +58,7 @@ const MOCKUPS: [name: string, make: () => unknown][] = [
   ["header", () => new HeaderBuilder()],
   ["input", () => new InputBuilder()],
   ["markdown", () => new MarkdownBuilder()],
-  ["masonry", () => new MasonryBuilder()],
+  ["masonry", () => new GridBuilder()],
   ["menu", () => new MenuBuilder()],
   ["mode-switcher", () => new ModeSwitcherBuilder()],
   ["pricing-card", () => new PricingCardBuilder()],

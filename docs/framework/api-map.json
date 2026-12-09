@@ -487,14 +487,14 @@
         "iMarkdownOutline"
       ]
     },
-    "@aio-ui/masonry": {
+    "@aio-ui/grid": {
       "kind": "package",
       "barrel": "./index.ts",
       "values": [
-        "MasonryBuilder"
+        "GridBuilder"
       ],
       "types": [
-        "iMasonryConfig"
+        "iGridConfig"
       ]
     },
     "@aio-ui/menu": {

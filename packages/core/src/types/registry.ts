@@ -38,7 +38,7 @@ export interface iBuilderRegistry {
   carousel: iBuilderContent[];
   accordion: iHeaderProperty[];
   "pricing-card": iCardProperty[];
-  masonry: iBuilderContent[];
+  grid: iBuilderContent[];
   section: iBuilderContent[];
   /** `FormNode[]` from `@aio-ui/form`; core cannot import a component package, so the concrete shape is enforced at that package's door. */
   form: any[];

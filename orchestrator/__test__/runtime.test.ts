@@ -50,7 +50,7 @@ describe("emitRuntime — index.html", () => {
 describe("emitRuntime — app.js", () => {
   it("registers only the components the pages use", () => {
     const { "app.js": app } = build(galleryPreset);
-    expect(app).toContain('registry.register("masonry"');
+    expect(app).toContain('registry.register("grid"');
     expect(app).toContain('registry.register("carousel"');
     expect(app).not.toContain('registry.register("form"');
   });
@@ -100,7 +100,7 @@ describe("emitRuntime — app.js", () => {
 
     const nodes = builderNodes(preset.pages);
     expect(nodes.map((node) => node.builder)).toEqual(
-      expect.arrayContaining(["masonry", "carousel"]),
+      expect.arrayContaining(["grid", "carousel"]),
     );
     nodes.forEach((node) => expect(node.isRoot).toBe(true));
   });
@@ -108,20 +108,20 @@ describe("emitRuntime — app.js", () => {
   it("keeps a host container when the content asks for one", () => {
     const preset = JSON.parse(JSON.stringify(galleryPreset)) as typeof galleryPreset;
     const home = preset.pages[0].content as Record<string, any>;
-    home["section#hero"].content["div#masonry"].isRoot = false;
+    home["section#hero"].content["div#grid"].isRoot = false;
 
     const { "app.js": app } = build(preset);
     const emitted = inlinePreset(app);
     inlineMount(app)(emitted.pages.map((page) => page.content));
 
     const nodes = builderNodes(emitted.pages);
-    const masonry = nodes.find((node) => node.builder === "masonry")!;
-    expect(masonry.isRoot).toBe(false);
-    expect(typeof masonry.onCreated).toBe("function");
+    const grid = nodes.find((node) => node.builder === "grid")!;
+    expect(grid.isRoot).toBe(false);
+    expect(typeof grid.onCreated).toBe("function");
 
     // Every other node still owns its element.
     nodes
-      .filter((node) => node.builder !== "masonry")
+      .filter((node) => node.builder !== "grid")
       .forEach((node) => expect(node.isRoot).toBe(true));
   });
 
@@ -184,7 +184,7 @@ describe("emitRuntime — page definitions", () => {
     expect(definitions.map((entry) => entry.route)).toEqual(galleryPreset.pages.map((page) => page.id));
     definitions.forEach((entry) => {
       expect(entry.requires).toEqual([...new Set(entry.requires)].sort());
-      expect(entry.requires).toContain("masonry");
+      expect(entry.requires).toContain("grid");
     });
   });
 

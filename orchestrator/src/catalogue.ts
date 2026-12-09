@@ -76,7 +76,7 @@ export const BUILDER_CATALOGUE: Record<string, CatalogueEntry> = {
   carousel: { capability: "carousel", modules: ["@aio-ui/carousel"], styles: ["@aio-ui/carousel/Carousel.css"] },
   accordion: { capability: "accordion", modules: ["@aio-ui/accordion"], styles: ["@aio-ui/accordion/Accordion.css"] },
   "pricing-card": { capability: "pricing", modules: ["@aio-ui/pricing-card"], styles: ["@aio-ui/pricing-card/PricingCard.css"] },
-  masonry: { capability: "masonry", modules: ["@aio-ui/masonry"], styles: ["@aio-ui/masonry/Masonry.css"] },
+  grid: { capability: "grid", modules: ["@aio-ui/grid"], styles: ["@aio-ui/grid/Grid.css"] },
   section: { capability: "section", modules: ["@aio-ui/section"], styles: ["@aio-ui/section/Section.css"] },
   menu: { capability: "menu", modules: ["@aio-ui/menu"], styles: ["@aio-ui/menu/Menu.css"] },
   footer: { capability: "footer", modules: ["@aio-ui/footer"], styles: ["@aio-ui/footer/Footer.css"] },

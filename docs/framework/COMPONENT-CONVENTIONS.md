@@ -686,7 +686,7 @@ by measuring, and each has cost at least one session.
 - **`Base.resolveConfig(defaultOptions: Required<C> | any)` collapses to `any`**, so a builder's
   default object is never type-checked: a value outside the declared contract compiles and silently
   does nothing. Read the default block by hand.
-- Masonry: `--masonry-columns` stays at `config.column` (responsive clamps live in CSS) and `.item`
+- Grid: `--grid-columns` stays at `config.column` (responsive clamps live in CSS, and a media rule must re-name `section:is(.grid) > .cells` or it loses the cascade) and `.item`
   must be `display: block`, or filtered cards pile into column 1.
 - `@aio-ui/styles` ships `section { margin: auto; padding: 3rem 0 }` — an auto margin stops a grid
   item from stretching.

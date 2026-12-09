@@ -14,7 +14,7 @@ import { FormBuilder } from "@aio-ui/form";
 import { HeaderBuilder } from "@aio-ui/header";
 import { InputBuilder } from "@aio-ui/input";
 import { MarkdownBuilder } from "@aio-ui/markdown";
-import { MasonryBuilder } from "@aio-ui/masonry";
+import { GridBuilder } from "@aio-ui/grid";
 import { MenuBuilder } from "@aio-ui/menu";
 import { MessageBuilder } from "@aio-ui/message";
 import { ModalBuilder } from "@aio-ui/modal";
@@ -48,7 +48,7 @@ const builders: Array<[string, { contract?: iContentContract }]> = [
   ["header", HeaderBuilder],
   ["input", InputBuilder],
   ["markdown", MarkdownBuilder],
-  ["masonry", MasonryBuilder],
+  ["grid", GridBuilder],
   ["menu", MenuBuilder],
   ["message", MessageBuilder],
   ["modal", ModalBuilder],
@@ -91,7 +91,7 @@ const rejections: Array<[string, unknown]> = [
   ["code-block", 42],
   ["fab-menu", 42],
   ["markdown", 42],
-  ["masonry", 42],
+  ["grid", 42],
   ["modal", 42],
   ["product", 42],
 ];

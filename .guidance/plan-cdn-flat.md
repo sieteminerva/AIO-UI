@@ -1,9 +1,9 @@
 # Plan — flat CDN layer (design note, not execution)
 
-Status: **proposal, nothing built.** Written 2026-12-10 at the owner's request, after the
-`v0.3.2` tag failed jsDelivr's 50 MB package limit. It answers one question ("should the CDN be
-one flat path with per-component files and self-injecting CSS?") and records the plus/minus of
-each architecture, so the decision can be made before any code moves.
+Status: **batches 1–4 built 2026-12-10; publishing awaits a version bump.** Written 2026-12-10
+at the owner's request, after the `v0.3.2` tag failed jsDelivr's 50 MB package limit. It answers
+one question ("should the CDN be one flat path with per-component files and self-injecting CSS?")
+and records the plus/minus of each architecture, so the decision can be made before any code moves.
 
 **Revision 2 (2026-12-10, later the same day):** the owner raised the real objection — `form`
 and `input` carry sub-modules, and components depend on each other; that is why there are many
@@ -191,7 +191,6 @@ Until these are answered, nothing beyond this file should move.
 ---
 
 ## 9. Revision 2 — the flat layer is a *mirror of the specifier graph*
-
 The objection that produced this section: `form` and `input` are not simple, they have
 sub-modules, and components depend on one another. That is true, and it is **not** the thing to
 fix. Nothing here merges packages or deletes subpaths. What was actually broken is that a
@@ -285,16 +284,20 @@ table.
 
 ### 9.6 Revised phasing
 
+Landed 2026-12-10 (g67), with the owner's choices: **flat-only tag**, sheets keep their depth
+(so relative `@import` stays valid), no source maps, `masonry → grid` as a hard rename with
+`appearance: "default" | "masonry" | "squared"` (`default` resolves to `masonry`).
+
 | Batch | Content | Proof |
 | --- | --- | --- |
-| 1 | chunk build: `manualChunks` keyed by (package, subpath), derived names, relative edges, `aio-ui.*` from the same run | every chunk's bare imports = 0; chunk graph = the 78 declared edges; two component chunks share one `core.js` instance |
-| 2 | CSS mirror: sheets at derived names, 3 `@import` edges rewritten, `static readonly stylesheet`, `fetch(import.meta.url)` fallback | a 2-link page renders an accordion with its sheet injected; no `@import` left in the published sheets |
-| 3 | `@aio-ui/icons` split (§4.2) | gallery glyphs come from `icons.css`; `styles` no longer carries them |
-| 4 | `publish-cdn.mjs`: flat tree, retention 3, 40 MB guard, `cdn.json` | tag measured < 5 MB; a fresh tag's cold file answers 200 first try |
-| 5 | `emit.ts`: one `CHUNK` constant + `{path, export}` registrations; delete the map branch | generated `index.html` < 3 KB; `inspectPage` unchanged; homepage render suite green |
+| 1 ✅ | `scripts/build-parts.mjs`: 47 entry modules from 39 packages, relative edges, minified, `cdn.json` | 73 JS + 40 sheets, **1.07 MB**; the build fails on any surviving bare `@aio-ui/` import |
+| 2 ✅ | sheets mirrored under `css/packages/**` (depth kept), `data-appearance` on `.cells`, `Grid.css` `squared` rules | browser measure at 1280px: masonry 3 columns with 120/220/160px cards, squared 3 × 181×181; at 856px: 2 columns / 2 × 174×174 |
+| 3 ⏳ | `@aio-ui/icons` split out of `@aio-ui/styles` | not started — deferred, it is independent of the layer |
+| 4 ✅ | `publish-cdn.mjs`: flat tree, retention 3, 40 MB guard | dry run: flat layer 1.07 MB + 3 archives ≈ 15 MB; `--with-packages` restores the old tree |
+| 5 ✅ | `emit.ts` `createFlatResolver()`; `exact()` returns `{}` so the map carries only the names the app uses | gallery fixture: **8 entries / 697 bytes** (old layout: 85 / 10.2 KB); every URL exists on disk |
 
-Batches 1–3 are additive (nothing published yet). Batch 4 is irreversible. Batch 5 is the
-orchestrator payoff and can follow the landing page.
+Still open: a version bump and `publish-cdn.mjs --apply` (the tag is immutable once served), and
+the icons split.
 
 ### 9.7 What this revision changes in §3
 

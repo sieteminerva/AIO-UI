@@ -3,37 +3,45 @@ import { Builder } from "@aio-ui/base";
 import { Skeleton } from "@aio-ui/skeleton";
 import { createImageError } from "@aio-ui/utilities";
 
-export type MasonryElementType =
+export type GridElementType =
   | "@container"
 
-  | "@masonry"
-  | "@masonry>filter"
-  | "@masonry>filter>item"
-  | "@masonry>filter>slider"
+  | "@grid"
+  | "@grid>filter"
+  | "@grid>filter>item"
+  | "@grid>filter>slider"
 
-  | "@masonry>item"
-  | "@masonry>item>image"
-  | "@masonry>item>title"
-  | "@masonry>item>desc"
-  | "@masonry>item>actions"
+  | "@grid>item"
+  | "@grid>item>image"
+  | "@grid>item>title"
+  | "@grid>item>desc"
+  | "@grid>item>actions"
 
-  | "@masonry>modal"
-  | "@masonry>modal>stage"
-  | "@masonry>modal>image"
-  | "@masonry>modal>caption"
-  | "@masonry>modal>title"
-  | "@masonry>modal>desc"
-  | "@masonry>modal>close"
-  | "@masonry>modal>next"
-  | "@masonry>modal>previous"
+  | "@grid>modal"
+  | "@grid>modal>stage"
+  | "@grid>modal>image"
+  | "@grid>modal>caption"
+  | "@grid>modal>title"
+  | "@grid>modal>desc"
+  | "@grid>modal>close"
+  | "@grid>modal>next"
+  | "@grid>modal>previous"
 
-  | "@masonry>spinner"
-  | "@masonry>trigger"
-  | "@masonry>sentinel"
+  | "@grid>spinner"
+  | "@grid>trigger"
+  | "@grid>sentinel"
 
-export interface iMasonryConfig extends iBuilderConfig<MasonryElementType> {
+export type GridAppearance = "default" | "masonry" | "squared";
+
+export interface iGridConfig extends iBuilderConfig<GridElementType> {
   container?: string | HTMLElement | null; // if defined will be the root container to replace <section>
   column: number; // how many column will be displayed on init
+  /**
+   * How the cards are laid out. `masonry` is the column flow where each card keeps
+   * its own height; `squared` puts one card in one equal-sized cell; `default`
+   * resolves to `masonry` so an existing preset keeps its look.
+   */
+  appearance?: GridAppearance;
   lazyload: boolean; // lazyload the image / content
   maxDisplayed: number; // if content > maxDisplayed will create `more / next` button, and the loadMore will check the remaining content and load at maxDisplayed limit, and so on
   useLoadButton?: boolean;
@@ -51,10 +59,10 @@ export interface iMasonryConfig extends iBuilderConfig<MasonryElementType> {
   onLoadTriggered?: null | ((page: number) => void); // Meletup tepat saat hitmundur loading data baru dimulai
 }
 
-export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> {
-  readonly builderId: keyof iBuilderRegistry = "masonry";
-  readonly name: keyof iBuilderRegistry = "masonry";
-  public readonly stylesheet: string = "./Masonry.css";
+export class GridBuilder extends Builder<GridElementType, iGridConfig> {
+  readonly builderId: keyof iBuilderRegistry = "grid";
+  readonly name: keyof iBuilderRegistry = "grid";
+  public readonly stylesheet: string = "./Grid.css";
 
   /** `{ items }` or a bare array (the builder wraps it), and an item may be an element. */
   static readonly contract: iContentContract = {
@@ -108,41 +116,42 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
     });
   }
 
-  constructor(config: Partial<iMasonryConfig> = {}) {
+  constructor(config: Partial<iGridConfig> = {}) {
     super();
 
     const defaultSelectors = {
-      "@container": { tagName: "section", className: "masonry gallery" },
-      "@masonry": { tagName: "div", className: "grid" },
-      "@masonry>filter": { tagName: "nav", className: "filter menu" },
-      "@masonry>filter>item": { tagName: "button", className: "item" },
-      "@masonry>filter>slider": { tagName: "span", className: "slider" },
-      "@masonry>item": { tagName: "figure", className: "item is-fade-in" },
-      "@masonry>item>image": { tagName: "img" },
-      "@masonry>item>title": { tagName: "h3", className: "title" },
-      "@masonry>item>desc": { tagName: "p", className: "desc" },
-      "@masonry>item>actions": { tagName: "div", className: "actions" },
-      "@masonry>modal": { tagName: "div", className: "modal hidden" },
+      "@container": { tagName: "section", className: "grid gallery" },
+      "@grid": { tagName: "div", className: "cells" },
+      "@grid>filter": { tagName: "nav", className: "filter menu" },
+      "@grid>filter>item": { tagName: "button", className: "item" },
+      "@grid>filter>slider": { tagName: "span", className: "slider" },
+      "@grid>item": { tagName: "figure", className: "item is-fade-in" },
+      "@grid>item>image": { tagName: "img" },
+      "@grid>item>title": { tagName: "h3", className: "title" },
+      "@grid>item>desc": { tagName: "p", className: "desc" },
+      "@grid>item>actions": { tagName: "div", className: "actions" },
+      "@grid>modal": { tagName: "div", className: "modal hidden" },
       /* The lightbox shows the whole record: the grid is a preview, so the modal repeats the
          image at full size **and** the text the card only reveals on hover. `stage` is the
          figure that holds both, which is what makes the caption sit under the picture. */
-      "@masonry>modal>stage": { tagName: "figure", className: "stage" },
-      "@masonry>modal>image": { tagName: "img", className: "img" },
-      "@masonry>modal>caption": { tagName: "figcaption", className: "caption" },
-      "@masonry>modal>title": { tagName: "h3", className: "title" },
-      "@masonry>modal>desc": { tagName: "p", className: "desc" },
-      "@masonry>modal>close": { tagName: "i", className: "icon cross", wrapper: ".close" },
-      "@masonry>modal>next": { tagName: "i", className: "icon arrow right", wrapper: ".next" },
-      "@masonry>modal>previous": { tagName: "i", className: "icon arrow left", wrapper: ".previous" },
-      "@masonry>spinner": { tagName: "div", className: "spinner hidden" },
-      "@masonry>sentinel": { tagName: "div", className: "sentinel" },
-      "@masonry>trigger": { tagName: "button", className: "more" },
+      "@grid>modal>stage": { tagName: "figure", className: "stage" },
+      "@grid>modal>image": { tagName: "img", className: "img" },
+      "@grid>modal>caption": { tagName: "figcaption", className: "caption" },
+      "@grid>modal>title": { tagName: "h3", className: "title" },
+      "@grid>modal>desc": { tagName: "p", className: "desc" },
+      "@grid>modal>close": { tagName: "i", className: "icon cross", wrapper: ".close" },
+      "@grid>modal>next": { tagName: "i", className: "icon arrow right", wrapper: ".next" },
+      "@grid>modal>previous": { tagName: "i", className: "icon arrow left", wrapper: ".previous" },
+      "@grid>spinner": { tagName: "div", className: "spinner hidden" },
+      "@grid>sentinel": { tagName: "div", className: "sentinel" },
+      "@grid>trigger": { tagName: "button", className: "more" },
     };
 
-    const defaultConfig: Required<iMasonryConfig> = {
+    const defaultConfig: Required<iGridConfig> = {
       themeId: "default",
       container: null,
       column: 3,
+      appearance: "default",
       lazyload: true,
       maxDisplayed: 5,
       useLoadButton: true,
@@ -165,7 +174,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
   public set items(newItems: (iBasicNode | HTMLElement)[]) {
     // Validasi Keamanan: Pastikan data berupa array dan lakukan pembersihan
     if (!Array.isArray(newItems)) {
-      console.error('Validasi Gagal: Data masonry harus berupa array.');
+      console.error('Validasi Gagal: Data grid harus berupa array.');
       return;
     }
 
@@ -206,13 +215,13 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
     return visibleBatch.filter(item => !!(item.image || item.imageUrl));
   }
 
-  public prepare(data: any, _config?: Partial<iMasonryConfig>): HTMLElement {
+  public prepare(data: any, _config?: Partial<iGridConfig>): HTMLElement {
 
     let normalizedData = data;
     if (Array.isArray(data)) {
       normalizedData = {
-        id: this.config.container instanceof HTMLElement ? this.config.container.id : "masonry-legacy-root",
-        className: "section masonry gallery",
+        id: this.config.container instanceof HTMLElement ? this.config.container.id : "grid-legacy-root",
+        className: "section grid gallery",
         items: data // Bare array is the item list; the payload key is `items`.
       };
     }
@@ -241,7 +250,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
       rootContainer?.appendChild(filterMenuElement!);
     }
 
-    const gridElement = this.render("@masonry", data);
+    const gridElement = this.render("@grid", data);
     rootContainer?.appendChild(gridElement!);
 
     this.modal = this._initModal();
@@ -252,7 +261,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
     return this.load("@container") as HTMLElement;
   }
 
-  protected template(typeKey: MasonryElementType, el: HTMLElement, payload?: any): void {
+  protected template(typeKey: GridElementType, el: HTMLElement, payload?: any): void {
     // 🧱 SELURUH LOGIKA PEMBANGUNAN DOM TERKONSENTRASI DI SINI (pola Accordion).
     // render() pusat menganugerahi setiap balok bersih, lalu template() merakit
     // keturunannya secara rekursif & menanamkan konten/data aktifnya.
@@ -267,18 +276,19 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         }
         break;
 
-      case "@masonry":
-        el.style.setProperty("--masonry-columns", this.config.column.toString());
+      case "@grid":
+        el.dataset.appearance = this.config.appearance === "squared" ? "squared" : "masonry";
+        el.style.setProperty("--grid-columns", this.config.column.toString());
         break;
 
       // ── FILTER MENU ─────────────────────────────────────────────
-      case "@masonry>filter": {
+      case "@grid>filter": {
         const categories: string[] = payload?.categories || [];
         const selected: string | null = payload?.selected ?? null;
         const onSelect = payload?.onSelect;
 
         // Tombol "All" (selalu tersedia sebagai pos default)
-        const allBtn = this.render("@masonry>filter>item", {
+        const allBtn = this.render("@grid>filter>item", {
           label: "All",
           active: selected === null,
           onSelect,
@@ -287,7 +297,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
         // Tombol kategori hasil dedupe data
         categories.forEach((catName) => {
-          const btn = this.render("@masonry>filter>item", {
+          const btn = this.render("@grid>filter>item", {
             label: catName,
             active: selected === catName,
             onSelect,
@@ -296,12 +306,12 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         });
 
         // Indikator slider (digeser presisi oleh _updateSlider)
-        const slider = this.render("@masonry>filter>slider");
+        const slider = this.render("@grid>filter>slider");
         if (slider) el.appendChild(slider);
         break;
       }
 
-      case "@masonry>filter>item":
+      case "@grid>filter>item":
         el.textContent = payload?.label || "";
         el.classList.toggle("active", !!payload?.active);
         (el as any)._categoryToken = payload?.label;
@@ -311,8 +321,8 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         }
         break;
 
-      // ── MASONRY CARD ───────────────────────────────────────────
-      case "@masonry>item": {
+      // ── GRID CARD ─────────────────────────────────────────────
+      case "@grid>item": {
         const content = payload?.item ?? payload;
         const modalIndex = payload?.modalIndex ?? -1;
 
@@ -327,7 +337,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         if (item.id) el.id = item.id;
 
         if (item.image || item.imageUrl) {
-          const img = this.render("@masonry>item>image", { ...item, modalIndex });
+          const img = this.render("@grid>item>image", { ...item, modalIndex });
           if (img) el.appendChild(img);
         }
 
@@ -335,12 +345,12 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
           const overlay = document.createElement("header")
           overlay.className = "caption";
           if (item.title) {
-            const h2 = this.render("@masonry>item>title", item);
+            const h2 = this.render("@grid>item>title", item);
             if (h2) overlay.appendChild(h2);
           }
 
           if (item.description) {
-            const p = this.render("@masonry>item>desc", item);
+            const p = this.render("@grid>item>desc", item);
             if (p) overlay.appendChild(p);
           }
           el.appendChild(overlay);
@@ -348,7 +358,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
 
         if (item.actions && Array.isArray(item.actions)) {
-          const actionsEl = this.render("@masonry>item>actions", item.actions);
+          const actionsEl = this.render("@grid>item>actions", item.actions);
           if (actionsEl) el.appendChild(actionsEl);
         }
 
@@ -369,7 +379,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         break;
       }
 
-      case "@masonry>item>image": {
+      case "@grid>item>image": {
         const img = el as HTMLImageElement;
         img.src = encodeURI(payload?.image || payload?.imageUrl || "");
         img.alt = payload?.title || "Gallery image";
@@ -383,15 +393,15 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         break;
       }
 
-      case "@masonry>item>title":
+      case "@grid>item>title":
         el.textContent = payload?.title || "";
         break;
 
-      case "@masonry>item>desc":
+      case "@grid>item>desc":
         el.textContent = payload?.description || "";
         break;
 
-      case "@masonry>item>actions": {
+      case "@grid>item>actions": {
         const actions: iElementProperty[] = Array.isArray(payload) ? payload : [];
         for (const action of actions) {
           const btn = action.href ? document.createElement("a") : document.createElement("button");
@@ -408,11 +418,11 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
       // Every modal block reads the payload assembled by `_initModal`: one record, already
       // normalised (`image`, `title`, `description`). The lightbox is re-rendered per open,
       // so the markup below is the whole story — nothing patches it afterwards.
-      case "@masonry>modal": {
-        const previous = this.render("@masonry>modal>previous", payload) as HTMLElement & { __outer?: HTMLElement } | null;
-        const stage = this.render("@masonry>modal>stage", payload);
-        const next = this.render("@masonry>modal>next", payload) as HTMLElement & { __outer?: HTMLElement } | null;
-        const close = this.render("@masonry>modal>close", payload) as HTMLElement & { __outer?: HTMLElement } | null;
+      case "@grid>modal": {
+        const previous = this.render("@grid>modal>previous", payload) as HTMLElement & { __outer?: HTMLElement } | null;
+        const stage = this.render("@grid>modal>stage", payload);
+        const next = this.render("@grid>modal>next", payload) as HTMLElement & { __outer?: HTMLElement } | null;
+        const close = this.render("@grid>modal>close", payload) as HTMLElement & { __outer?: HTMLElement } | null;
 
         // The controls are wrapped (`i.icon` inside its `.close` / `.next` / `.previous`
         // wrapper), so the wrapper is the node the overlay lays out; `__outer` is what the
@@ -424,23 +434,23 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         break;
       }
 
-      case "@masonry>modal>stage": {
-        const image = this.render("@masonry>modal>image", payload);
-        const caption = this.render("@masonry>modal>caption", payload);
+      case "@grid>modal>stage": {
+        const image = this.render("@grid>modal>image", payload);
+        const caption = this.render("@grid>modal>caption", payload);
         if (image) el.appendChild(image);
         if (caption) el.appendChild(caption);
         break;
       }
 
-      case "@masonry>modal>caption": {
-        const title = this.render("@masonry>item>title", payload);
-        const desc = this.render("@masonry>item>desc", payload);
+      case "@grid>modal>caption": {
+        const title = this.render("@grid>item>title", payload);
+        const desc = this.render("@grid>item>desc", payload);
         if (title) el.appendChild(title);
         if (desc) el.appendChild(desc);
         break;
       }
 
-      case "@masonry>modal>image": {
+      case "@grid>modal>image": {
         const img = el as HTMLImageElement;
         img.decoding = "async";
         img.src = encodeURI(String(payload?.image || ""));
@@ -448,32 +458,32 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         break;
       }
 
-      case "@masonry>modal>close":
+      case "@grid>modal>close":
         (el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Close image");
         break;
 
-      case "@masonry>modal>next":
+      case "@grid>modal>next":
         (el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Next image");
         break;
 
-      case "@masonry>modal>previous":
+      case "@grid>modal>previous":
         (el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Previous image");
         break;
 
       // ── PAGINATION ─────────────────────────────────────────────
-      case "@masonry>trigger":
+      case "@grid>trigger":
         el.textContent = "Load More";
         break;
     }
   }
 
   public initialize(): void {
-    const activeBtn = (this.load("@masonry>filter") as HTMLElement)?.querySelector(".item.active") as HTMLButtonElement;
+    const activeBtn = (this.load("@grid>filter") as HTMLElement)?.querySelector(".item.active") as HTMLButtonElement;
     if (activeBtn) {
       // Browser sudah sukses menggambar ukuran piksel, hitung slider koordinat dengan presisi 100%!
       requestAnimationFrame(() => this._updateSlider(activeBtn, true));
     }
-    // console.log("[Masonry Lifecycle] Advanced photo gallery layout synchronized successfully.");
+    // console.log("[Grid Lifecycle] Advanced photo gallery layout synchronized successfully.");
   }
 
   public unmount(): void {
@@ -489,7 +499,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
       this.modal.destroy();
     }
 
-    this.remove("@masonry>trigger", "@masonry>spinner")
+    this.remove("@grid>trigger", "@grid>spinner")
 
     // Hancurkan saku Map dan likuidasi RAM via destroy base class terpusat!
     this.destroy();
@@ -498,13 +508,13 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
   private _initPaginationTrigger(root: HTMLElement): void {
     if (this.config.useLoadButton) {
 
-      const button = (this.load("@masonry>trigger") || this.render("@masonry>trigger")) as HTMLButtonElement;
+      const button = (this.load("@grid>trigger") || this.render("@grid>trigger")) as HTMLButtonElement;
       button.onclick = () => this._handleNextBatchTrigger();
       root.append(button);
       // this._handleNextBatchTrigger();
     } else {
-      const sentinel = (this.load("@masonry>sentinel") || this.render("@masonry>sentinel")) as HTMLElement;
-      root.insertBefore(sentinel!, this.load("@masonry>spinner") as HTMLElement || null);
+      const sentinel = (this.load("@grid>sentinel") || this.render("@grid>sentinel")) as HTMLElement;
+      root.insertBefore(sentinel!, this.load("@grid>spinner") as HTMLElement || null);
 
       this.observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -540,7 +550,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
       // Letupkan callback laporan waktu tunggu loading dimulai
       if (this.config.onLoadTriggered && typeof this.config.onLoadTriggered === "function") { this.config.onLoadTriggered(this.currentPage); }
-      (this.load("@masonry>spinner") as HTMLElement)?.classList.remove('hidden');
+      (this.load("@grid>spinner") as HTMLElement)?.classList.remove('hidden');
 
       try {
         console.log(`🚀 [GAS Data Stream] Querying page ${this.currentPage} for category: ${this.selectedCategory}`);
@@ -554,7 +564,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
           // ====================================================
 
           const itemNodesRecord = Array.from(
-            (this.load("@masonry") as HTMLElement).querySelectorAll(".item")
+            (this.load("@grid") as HTMLElement).querySelectorAll(".item")
           );
           if (itemNodesRecord.length > 24) {
             console.log(`🧹 [RAM Shield]: Flushing past batch elements to optimize physical RAM memory.`);
@@ -579,7 +589,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
         console.error(`[GAS Data Stream Error]:`, streamError);
       } finally {
         this.isServerFetching = false;
-        (this.load("@masonry>spinner") as HTMLElement)?.classList.add('hidden');
+        (this.load("@grid>spinner") as HTMLElement)?.classList.add('hidden');
       }
     }
   }
@@ -598,12 +608,12 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
     if (start >= end) return;
 
-    const spinner = this.load("@masonry>spinner") as HTMLElement;
+    const spinner = this.load("@grid>spinner") as HTMLElement;
     spinner?.classList.remove('hidden');
 
     const fragment = document.createDocumentFragment();
     // Hitung index modal dari item yang SUDAH ter-render di grid (bukan dari tabel _nodes pusat)
-    const grid = this.load("@masonry") as HTMLElement;
+    const grid = this.load("@grid") as HTMLElement;
     const renderedItems = grid.querySelectorAll(".item");
     let imageIndexCounter = renderedItems.length;
     let batchIndex = 0;
@@ -624,7 +634,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
       fragment.appendChild(item);
     }
 
-    (this.load("@masonry") as HTMLElement).appendChild(fragment);
+    (this.load("@grid") as HTMLElement).appendChild(fragment);
     this.displayedCount = end;
 
     // Jika seluruh data (lokal + server hantaran baru) sudah benar-benar habis, matikan kontroler
@@ -636,7 +646,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
     if (this.displayedCount >= filtered.length) {
       if (this.observer) this.observer.disconnect();
-      this.remove("@masonry>spinner")
+      this.remove("@grid>spinner")
     }
   }
 
@@ -648,25 +658,25 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
    * clamping the count to the item total (`min(configured, itemCount)`) made a single
    * match stretch across the whole grid, and two matches each half of it — the same
    * card, three different sizes, depending only on how many siblings it had.
-   * The responsive clamps live in `Masonry.css`, which is where viewport width belongs.
+   * The responsive clamps live in `Grid.css`, which is where viewport width belongs.
    */
   private _syncColumnCount(): void {
-    const grid = this.load("@masonry") as HTMLElement | null;
+    const grid = this.load("@grid") as HTMLElement | null;
     if (!grid) return;
 
     const configuredColumns = Math.max(1, Number(this.config.column) || 1);
-    grid.style.setProperty("--masonry-columns", String(configuredColumns));
+    grid.style.setProperty("--grid-columns", String(configuredColumns));
   }
 
   private _killPaginationControls(): void {
     if (this.observer) this.observer.disconnect();
-    this.remove("@masonry>trigger", "@masonry>spinner");
+    this.remove("@grid>trigger", "@grid>spinner");
   }
 
   private _renderFilterMenu(categories: string[], selectedCategory: string) {
     // Seluruh balok menu (tombol "All" + kategori + slider) dirakit oleh template()
     // lewat render("...") — pola Accordion. Di sini hanya menyambungkan wiring pilihan.
-    const menu = this.render("@masonry>filter", {
+    const menu = this.render("@grid>filter", {
       categories,
       selected: selectedCategory,
       onSelect: (category: string | null, activeBtn: HTMLButtonElement) => {
@@ -678,7 +688,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
   }
 
   private _updateSlider = (activeBtn: HTMLButtonElement, isInit = false) => {
-    const slider = this.load("@masonry>filter>slider") as HTMLElement;
+    const slider = this.load("@grid>filter>slider") as HTMLElement;
     if (!slider || !activeBtn) return;
 
     // 1. Jika inisialisasi awal, matikan transisi agar tidak melompat dari atas/kiri screen
@@ -735,7 +745,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
    * Dipisah dari _updateSlider agar panggilan berulang warnanya bersih tanpa animasi lompat.
    */
   private _measureSlider = (activeBtn: HTMLButtonElement) => {
-    const slider = this.load("@masonry>filter>slider") as HTMLElement;
+    const slider = this.load("@grid>filter>slider") as HTMLElement;
     if (!slider || !activeBtn) return;
 
     slider.style.transition = 'none';
@@ -754,7 +764,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
     // Update class active pada tombol menu
     const splitActive = "active";
 
-    (this.load("@masonry>filter") as HTMLElement)?.querySelectorAll(".item").forEach(btn => {
+    (this.load("@grid>filter") as HTMLElement)?.querySelectorAll(".item").forEach(btn => {
       btn.classList.remove(splitActive);
     });
 
@@ -778,16 +788,16 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
     // each card carries its own `onclick` into `modal.show`, so nothing else has to walk a
     // listener list — replacing the children collects the handlers with the nodes.
     this.remove(
-      "@masonry>item",
-      "@masonry>item>actions",
-      "@masonry>item>image",
-      "@masonry>item>title",
-      "@masonry>item>desc",
-      "@masonry>spinner",
-      "@masonry>trigger",
+      "@grid>item",
+      "@grid>item>actions",
+      "@grid>item>image",
+      "@grid>item>title",
+      "@grid>item>desc",
+      "@grid>spinner",
+      "@grid>trigger",
     );
 
-    const grid = this.load("@masonry") as HTMLElement;
+    const grid = this.load("@grid") as HTMLElement;
     grid.replaceChildren();
 
     this.displayedCount = 0;
@@ -802,7 +812,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
   }
 
   private _createSpinner(root: HTMLElement): void {
-    const spinner = (this.load("@masonry>spinner") || this.render("@masonry>spinner"));
+    const spinner = (this.load("@grid>spinner") || this.render("@grid>spinner"));
     root.appendChild(spinner as HTMLElement);
   }
 
@@ -810,7 +820,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
     // Bangun seluruh jeroan kartu (gambar, judul, deskripsi, aksi) secara rekursif
     // lewat template() — pola Accordion. Di sini hanya menyalakan perilaku animasi.
-    const card = this.render("@masonry>item", { item: content, modalIndex }) as HTMLElement;
+    const card = this.render("@grid>item", { item: content, modalIndex }) as HTMLElement;
 
     // SAFE CLASS REMOVAL: Menggunakan `animationend` untuk melepas class animasi
     // tanpa risiko bug macet (lebih andal daripada setTimeout)
@@ -824,7 +834,7 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
   /**
    * The lightbox: one record at a time, re-rendered per open.
    *
-   * The markup is `template()`'s, so opening a card is a `render("@masonry>modal", payload)`
+   * The markup is `template()`'s, so opening a card is a `render("@grid>modal", payload)`
    * with the record reduced to what the modal shows. Nothing here writes text or touches an
    * `img` — that is why this method is only about payload, wiring and teardown.
    */
@@ -892,9 +902,9 @@ export class MasonryBuilder extends Builder<MasonryElementType, iMasonryConfig> 
 
       // Drop the previous lightbox through the builder, so no orphan node keeps a second
       // set of handlers alive; `render()` then owns the new one under the same key.
-      if (modalEl) this.remove("@masonry>modal");
+      if (modalEl) this.remove("@grid>modal");
 
-      modalEl = this.render("@masonry>modal", payloadOf(records[currentIndex])) as HTMLElement;
+      modalEl = this.render("@grid>modal", payloadOf(records[currentIndex])) as HTMLElement;
       wire(modalEl);
       container.appendChild(modalEl);
       modalEl.classList.remove("hidden");

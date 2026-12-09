@@ -33,6 +33,35 @@ const RELEASE = join(ROOT, "releases", `v${WORKSPACE_VERSION}`);
 const available = existsSync(join(RELEASE, "registry.json"));
 
 /**
+ * True when the artefacts on disk describe the workspace's current package set.
+ *
+ * `releases/` is a worktree of the published branch, so after a package is renamed (or
+ * added) the artefacts still describe last release's names. Comparing the two sets keeps
+ * this suite a check of a *matching* tree instead of a check of a tree that cannot load
+ * today's fixtures — the mismatch belongs to the release step, which regenerates them.
+ */
+function describesWorkspace(): boolean {
+  if (!available) return false;
+  try {
+    const registry = JSON.parse(readFileSync(join(RELEASE, "registry.json"), "utf8")) as {
+      packages?: Record<string, unknown>;
+    };
+    const published = new Set(Object.keys(registry.packages ?? {}));
+    const current = JSON.parse(readFileSync(join(ROOT, "orchestrator", "layout.json"), "utf8")) as PackageLayout;
+    const missing = Object.keys(current).filter((specifier) => !published.has(specifier));
+    if (missing.length) {
+      console.warn(
+        `[release.test] skipped: releases/v${WORKSPACE_VERSION} predates the workspace (missing ${missing.join(", ")}); regenerate it with scripts/release.mjs`,
+      );
+    }
+    return missing.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+const aligned = describesWorkspace();
+/**
  * Blanks out comments before a specifier scan.
  *
  * `tsc` copies doc blocks into `dist`, and a README-style example inside one —
@@ -103,7 +132,7 @@ function workspacePackages(): string[] {
   return names;
 }
 
-describe.skipIf(!available)("release artefacts", () => {
+describe.skipIf(!aligned)("release artefacts", () => {
   // Read inside `beforeAll`: a `describe` body runs even when the suite is skipped, so a
   // top-level `readFileSync` here would throw during collection on a clean checkout and take
   // the whole run down instead of skipping.

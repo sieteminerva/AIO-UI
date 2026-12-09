@@ -2,7 +2,7 @@
  * Dev-only hot-swap for component stylesheets that the host injects itself.
  *
  * A component never imports its own CSS. The example host loads the sheet as text
- * (`@aio-ui/masonry/Masonry.css?inline`) and writes it into a `<style>` element whose id
+ * (`@aio-ui/grid/Grid.css?inline`) and writes it into a `<style>` element whose id
  * comes from the specifier (`packages/core/src/Stylesheets.ts`). Vite does not own that
  * element, so its normal CSS HMR cannot update it — and invalidating the `?inline` module
  * has no accepting importer, which is what turns a colour tweak into a full reload.

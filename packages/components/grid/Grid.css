@@ -1,40 +1,40 @@
 /* Masonry Grid Styling */
 
 /* Component token layer — declared once so an app or a theme overrides masonry
-   by redeclaring `--masonry-*` on an ancestor. `--masonry-columns` is NOT here:
+   by redeclaring `--grid-*` on an ancestor. `--grid-columns` is NOT here:
    the builder writes it from `config.column` and the media queries clamp it. */
 :root,
 [data-theme] {
   /* Shape */
-  --masonry-card-radius: var(--app-image-border-radius, 1.25rem);
-  --masonry-radius: var(--app-component-border-radius, 1rem);
-  --masonry-shadow: var(--app-shadow-soft, 0 12px 35px -8px rgba(92, 60, 20, 0.08));
+  --grid-card-radius: var(--app-image-border-radius, 1.25rem);
+  --grid-radius: var(--app-component-border-radius, 1rem);
+  --grid-shadow: var(--app-shadow-soft, 0 12px 35px -8px rgba(92, 60, 20, 0.08));
   /* Card hover lift — no app counterpart, private to the grid. */
-  --masonry-card-hover-shadow: 0 24px 48px rgba(91, 63, 134, 0.2);
+  --grid-card-hover-shadow: 0 24px 48px rgba(91, 63, 134, 0.2);
 
   /* Filter bar + “load more” */
-  --masonry-accent: var(--app-accent-strong, #d9822b);
-  --masonry-accent-text: var(--app-text-on-accent, #1a140e);
-  --masonry-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
-  --masonry-text-color: var(--app-text-color, #2c251e);
-  --masonry-text-accent: var(--app-text-accent-color, #6e5f51);
-  --masonry-filter-active-color: var(--app-surface-muted, rgba(244, 238, 226, 0.7));
-  --masonry-more-hover-color: var(--app-accent-color, #b47828);
+  --grid-accent: var(--app-accent-strong, #d9822b);
+  --grid-accent-text: var(--app-text-on-accent, #1a140e);
+  --grid-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
+  --grid-text-color: var(--app-text-color, #2c251e);
+  --grid-text-accent: var(--app-text-accent-color, #6e5f51);
+  --grid-filter-active-color: var(--app-surface-muted, rgba(244, 238, 226, 0.7));
+  --grid-more-hover-color: var(--app-accent-color, #b47828);
 
   /* Spinner + lightbox */
-  --masonry-spinner: var(--app-spinner-content, none);
-  --masonry-lightbox-backdrop: rgba(10, 10, 20, 0.95);
-  --masonry-lightbox-control-background: rgba(255, 255, 255, 0.1);
-  --masonry-lightbox-control-hover-background: rgba(255, 255, 255, 0.3);
-  --masonry-lightbox-control-color: #ffffff;
+  --grid-spinner: var(--app-spinner-content, none);
+  --grid-lightbox-backdrop: rgba(10, 10, 20, 0.95);
+  --grid-lightbox-control-background: rgba(255, 255, 255, 0.1);
+  --grid-lightbox-control-hover-background: rgba(255, 255, 255, 0.3);
+  --grid-lightbox-control-color: #ffffff;
 }
 
-section:is(.masonry),
-.masonry {
-  & > .grid {
+section:is(.grid),
+.grid {
+  & > .cells {
     display: block;
     grid-template-columns: none;
-    column-count: var(--masonry-columns, 3);
+    column-count: var(--grid-columns, 3);
     column-gap: 1.5rem;
     padding: 1rem 0;
     & > .item,
@@ -51,7 +51,7 @@ section:is(.masonry),
       break-inside: avoid;
       margin-bottom: 1.5rem;
       cursor: pointer;
-      border-radius: var(--masonry-card-radius);
+      border-radius: var(--grid-card-radius);
       overflow: hidden;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
@@ -74,7 +74,7 @@ section:is(.masonry),
       &.is-fade-in {
         opacity: 0;
         transform: translateY(30px);
-        animation: masonryFadeIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        animation: gridFadeIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
         animation-delay: calc(var(--batch-index, 0) * 0.05s);
       }
 
@@ -121,7 +121,7 @@ section:is(.masonry),
       /* Efek Saat Di-Hover */
       &:hover {
         transform: scale(1.02);
-        box-shadow: var(--masonry-card-hover-shadow);
+        box-shadow: var(--grid-card-hover-shadow);
 
         & img {
           transform: scale(1.05); /* Efek zoom halus pada gambar saat hover */
@@ -146,18 +146,18 @@ section:is(.masonry),
     display: block;
     margin: 2rem auto;
     padding: 0.75rem 2rem;
-    background: var(--masonry-accent);
-    color: var(--masonry-accent-text);
-    border: 2px solid var(--masonry-border-color);
-    border-radius: calc(var(--masonry-radius) * 4);
+    background: var(--grid-accent);
+    color: var(--grid-accent-text);
+    border: 2px solid var(--grid-border-color);
+    border-radius: calc(var(--grid-radius) * 4);
     cursor: pointer;
     font-size: 1rem;
     font-weight: bold;
     transition: background 0.3s ease;
     &:hover {
       background: none;
-      color: var(--masonry-more-hover-color);
-      border: 2px solid var(--masonry-border-color);
+      color: var(--grid-more-hover-color);
+      border: 2px solid var(--grid-border-color);
     }
   }
 
@@ -167,7 +167,7 @@ section:is(.masonry),
     width: 40px;
     height: 40px;
     /* Mask, not an image: alpha carries the shape, the token carries the colour. */
-    mask-image: var(--masonry-spinner);
+    mask-image: var(--grid-spinner);
     mask-repeat: no-repeat;
     mask-position: center;
     mask-size: contain;
@@ -204,8 +204,8 @@ section:is(.masonry),
     justify-content: center;
     align-items: center;
     padding: 5px;
-    border: 2px solid var(--masonry-accent);
-    border-radius: calc(var(--masonry-radius) * 2);
+    border: 2px solid var(--grid-accent);
+    border-radius: calc(var(--grid-radius) * 2);
     justify-self: center;
     z-index: 1;
 
@@ -214,9 +214,9 @@ section:is(.masonry),
       position: absolute;
       top: 0;
       left: 0;
-      background: var(--masonry-accent);
-      border-radius: var(--masonry-radius);
-      box-shadow: var(--masonry-shadow);
+      background: var(--grid-accent);
+      border-radius: var(--grid-radius);
+      box-shadow: var(--grid-shadow);
       transition:
         transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
         width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
@@ -231,8 +231,8 @@ section:is(.masonry),
       position: relative;
       padding: 0.5rem 1.25rem;
       margin-bottom: 0;
-      color: var(--masonry-text-color);
-      border-radius: var(--masonry-radius);
+      color: var(--grid-text-color);
+      border-radius: var(--grid-radius);
       cursor: pointer;
       font-size: 0.9rem;
 
@@ -242,13 +242,13 @@ section:is(.masonry),
       outline: none;
 
       &:hover {
-        color: var(--masonry-text-accent);
+        color: var(--grid-text-accent);
       }
 
       &.active {
         background: none;
         box-shadow: none;
-        color: var(--masonry-filter-active-color);
+        color: var(--grid-filter-active-color);
         font-weight: 600;
       }
     }
@@ -260,7 +260,7 @@ section:is(.masonry),
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--masonry-lightbox-backdrop);
+    background: var(--grid-lightbox-backdrop);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -297,7 +297,7 @@ section:is(.masonry),
       /* Leave room for the caption inside the 92vh the stage is allowed. */
       max-height: calc(92vh - 6rem);
       object-fit: contain;
-      border-radius: var(--masonry-radius);
+      border-radius: var(--grid-radius);
     }
 
     & .caption {
@@ -305,7 +305,7 @@ section:is(.masonry),
       gap: 0.25rem;
       max-width: 70ch;
       text-align: center;
-      color: var(--masonry-lightbox-control-color);
+      color: var(--grid-lightbox-control-color);
 
       & .title {
         margin: 0;
@@ -333,15 +333,15 @@ section:is(.masonry),
       width: 3rem;
       height: 3rem;
       padding: 0;
-      background: var(--masonry-lightbox-control-background);
-      color: var(--masonry-lightbox-control-color);
+      background: var(--grid-lightbox-control-background);
+      color: var(--grid-lightbox-control-color);
       border: none;
       border-radius: 50%;
       text-align: center;
       cursor: pointer;
       transition: background 0.3s ease;
       &:hover {
-        background: var(--masonry-lightbox-control-hover-background);
+        background: var(--grid-lightbox-control-hover-background);
       }
       & i.icon {
         flex: 0 0 auto;
@@ -375,20 +375,55 @@ section:is(.masonry),
   }
 }
 
-@keyframes masonryFadeIn {
+@keyframes gridFadeIn {
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
+/* A second appearance beside the default column flow. `squared` lays the same
+   cards on an even grid: one card is one cell, every cell the same size, so a
+   filtered result never changes a card's proportions. */
+.grid > .cells[data-appearance="squared"] {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns, 3), minmax(0, 1fr));
+  column-count: auto;
+  gap: 1.5rem;
+  align-items: stretch;
+
+  & > .item,
+  & > figure {
+    margin-bottom: 0;
+    height: 100%;
+    break-inside: auto;
+    aspect-ratio: 1;
+
+    & img {
+      height: 100%;
+    }
+  }
+}
+
+/* Media queries re-name the selector they scope (house rule): the nested root is
+   `section:is(.grid) > .cells`, so a bare `.grid > .cells` here would lose the cascade. */
 @media (max-width: 900px) {
-  .masonry .grid {
-    column-count: min(2, var(--masonry-columns, 3));
+  section:is(.grid) > .cells,
+  .grid > .cells {
+    column-count: min(2, var(--grid-columns, 3));
+  }
+  section:is(.grid) > .cells[data-appearance="squared"],
+  .grid > .cells[data-appearance="squared"] {
+    grid-template-columns: repeat(min(2, var(--grid-columns, 3)), minmax(0, 1fr));
   }
 }
 @media (max-width: 640px) {
-  .masonry .grid {
+  section:is(.grid) > .cells,
+  .grid > .cells {
     column-count: 1;
+  }
+  section:is(.grid) > .cells[data-appearance="squared"],
+  .grid > .cells[data-appearance="squared"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

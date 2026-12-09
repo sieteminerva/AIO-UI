@@ -100,7 +100,7 @@ These keys are **reserved** and never become elements: `content`, `onCreated`, `
    on a node that must keep children.
 2. **Only declared names are preloaded.** A `builder` word that never appeared in the plan throws
    `module was not preloaded` at render time.
-3. **A key must be a real tag.** `div#masonry` is a node; `masonry` alone is a mystery box.
+3. **A key must be a real tag.** `div#grid` is a node; `grid` alone is a mystery box.
 
 ---
 
@@ -121,7 +121,7 @@ not listed, the package README `## Payload` is the only authority — read it, d
 | `form`              | `@aio-ui/form`                  | `{ config: { fields: [...] } }` — see README for field types                                        |
 | `input`             | `@aio-ui/input`                 | see README                                                                                          |
 | `input-controls`    | `@aio-ui/input/controls`        | see README                                                                                          |
-| `masonry`           | `@aio-ui/masonry`               | see README                                                                                          |
+| `grid`              | `@aio-ui/grid`               | see README                                                                                          |
 | `menu`              | `@aio-ui/menu`                  | `{ navigations: [{ href, label, title }] }`                                                         |
 | `message`           | `@aio-ui/message`               | see README                                                                                          |
 | `modal`             | `@aio-ui/modal`                 | `{ content }` + `config: { id, title }`                                                             |

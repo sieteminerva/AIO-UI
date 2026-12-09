@@ -38,7 +38,7 @@ export class TemplateRegistry {
    * Resolves the override for a theme token.
    *
    * @param themeId - Theme that owns the override, e.g. `"cyberpunk"`.
-   * @param key - Selector token, e.g. `"@masonry>item"`.
+   * @param key - Selector token, e.g. `"@grid>item"`.
    * @param fallback - Handler to use when the theme has no override.
    */
   public resolve(themeId: string, key: string, fallback: TemplateHandler | null): TemplateHandler | null {

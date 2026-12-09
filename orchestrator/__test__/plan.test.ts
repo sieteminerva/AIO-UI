@@ -49,7 +49,7 @@ describe("plan — static site stays static", () => {
 
   it("adds the components the pages use", () => {
     const list = specifiers(result.assets);
-    expect(list).toContain("@aio-ui/masonry");
+    expect(list).toContain("@aio-ui/grid");
     expect(list).toContain("@aio-ui/carousel");
   });
 

@@ -23,13 +23,30 @@
  * It then moves the version tag onto that commit. `registry.base` keeps pointing at
  * `@v<version>/`.
  *
+ * ## Flat layer (default since 2026-12-10)
+ *
+ * The tag carries the **flat layer** built by `scripts/build-parts.mjs` — `accordion.js`,
+ * `input/dropdown.js`, `css/packages/**`, `cdn.json` — and not the 39 unpacked package
+ * directories. `@aio-ui/input/dropdown` is served at `<base>/input/dropdown.js`, so the
+ * URL is derived from the specifier and a generated site needs no import map.
+ *
+ * Why: the old tree also carried every past release's `v<version>/` folder (12 of them,
+ * 46 MB), which pushed the whole tag past jsDelivr's 50 MB package limit; an uncached
+ * file then answered 403. Two rules keep that from returning:
+ *   - **retention** — only the newest `--keep` (default 3) `v<version>/` archives stay;
+ *   - **guard** — the staged tree is measured and the publish stops above 40 MB.
+ * Tags are immutable, so this applies to the next tag onward.
+ *
+ * `--with-packages` restores the old behaviour for a one-off comparison.
+ *
  * Usage:
  *   node scripts/publish-cdn.mjs                 # dry run: assemble the tree
  *   node scripts/publish-cdn.mjs --apply         # commit, tag, push
  *   node scripts/publish-cdn.mjs --apply --remote origin --branch releases
+ *   node scripts/publish-cdn.mjs --with-packages # legacy: unpack the tarballs
  */
 import { execSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { commitWorktree, ensureWorktree, pushBranch } from "./releases-worktree.mjs";
 
@@ -44,6 +61,10 @@ const valueOf = (name) => {
 const apply = flag("--apply");
 const remote = valueOf("--remote") ?? "origin";
 const branch = valueOf("--branch") ?? "releases";
+const withPackages = flag("--with-packages");
+const keep = Number(valueOf("--keep") ?? 3);
+/** jsDelivr refuses a package above 50 MB; 40 leaves room for a release's own growth. */
+const LIMIT = 40 * 1024 * 1024;
 const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
 const releaseDir = join(ROOT, "releases", `v${version}`);
 // Staging lives inside the worktree so the unpacked tree is inspectable; the branch
@@ -60,7 +81,12 @@ const registry = JSON.parse(readFileSync(join(releaseDir, "registry.json"), "utf
 
 // ---- 1. Assemble the tree from the tarballs --------------------------------
 rmSync(treeDir, { recursive: true, force: true });
+if (!withPackages) {
+  // The flat layer: one file per specifier, sheets under `css/`, `cdn.json` beside them.
+  execSync(`node scripts/build-parts.mjs --out "${treeDir.replace(/\\/g, "/")}"`, { cwd: ROOT, stdio: "inherit" });
+}
 for (const [name, entry] of Object.entries(registry.packages)) {
+  if (!withPackages) break;
   const tarball = join(releaseDir, entry.tarball.split("/").pop());
   const target = join(treeDir, entry.dir);
   mkdirSync(target, { recursive: true });
@@ -115,7 +141,37 @@ function renderReadme() {
 }
 
 writeFileSync(join(treeDir, "README.md"), renderReadme());
-console.log(`[cdn] assembled ${Object.keys(registry.packages).length} packages for ${tag}`);
+console.log(`[cdn] assembled ${Object.keys(registry.packages).length} packages for ${tag} (${withPackages ? "packages tree" : "flat layer"})`);
+
+// ---- 1c. Retention + size guard ------------------------------------------
+/** `v0.3.2` → `[0,3,2]`; anything else sorts last. */
+function versionKey(name) {
+  const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(name);
+  return match ? match.slice(1).map(Number) : null;
+}
+
+/** The `v<version>/` archives kept beside the tree, newest first. */
+function retained(root) {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && versionKey(entry.name))
+    .map((entry) => entry.name)
+    .sort((left, right) => versionKey(right).join(".").localeCompare(versionKey(left).join("."), undefined, { numeric: true }));
+}
+
+function treeBytes(root) {
+  let total = 0;
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    total += statSync(join(entry.parentPath ?? entry.path, entry.name)).size;
+  }
+  return total;
+}
+
+const retainedArchives = retained(join(ROOT, "releases"));
+console.log(
+  `[cdn] archives in releases/: ${retainedArchives.length ? retainedArchives.join(", ") : "none"} — keeping ${keep}`,
+);
 
 if (!apply) {
   console.log(`[cdn] dry run — tree at ${relative(ROOT, treeDir)}; pass --apply to commit and push`);
@@ -125,27 +181,40 @@ if (!apply) {
 // ---- 2. Commit on the orphan `releases` branch -----------------------------
 const worktree = ensureWorktree({ root: ROOT, branch, remote });
 
-// Same checkout the tarballs live in, so only the unpacked tree at the root is
-// replaced. A wipe would delete `v<version>/`, and a published URL is a contract.
-for (const entry of [
-  "packages",
-  ...bundleFiles,
-  ...(bundleImgs ? [bundleImgs] : []),
-  "registry.json",
-  "layout.json",
-  "checksums.txt",
-  "README.md",
-]) {
-  rmSync(join(worktree, entry), { recursive: true, force: true });
+// Replace everything the tree owns, but never the `v<version>/` archives: they are
+// release history and a published URL is a contract. Retention below decides how many
+// of those stay; a wipe would delete all of them.
+for (const entry of readdirSync(worktree, { withFileTypes: true })) {
+  if (entry.name === ".git" || entry.name === ".stage") continue;
+  if (entry.isDirectory() && versionKey(entry.name)) continue;
+  rmSync(join(worktree, entry.name), { recursive: true, force: true });
+}
+
+// Retention: only the newest `keep` archives travel with the next commit. The older
+// ones stay reachable through their own tags; they just stop being re-added to a tree
+// that jsDelivr must keep under 50 MB.
+const archives = retained(worktree);
+for (const stale of archives.slice(keep)) {
+  rmSync(join(worktree, stale), { recursive: true, force: true });
+  console.log(`[cdn] pruned ${stale} (keeping ${keep} archive(s))`);
 }
 
 // Node's own recursive copy: no `cp` in cmd.exe.
 cpSync(treeDir, worktree, { recursive: true });
 writeFileSync(join(worktree, ".gitignore"), "/.stage/\n", "utf8");
 
+// ---- 3. Size guard --------------------------------------------------------
+const published = treeBytes(treeDir) + retained(worktree).reduce((sum, name) => sum + treeBytes(join(worktree, name)), 0);
+const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+console.log(`[cdn] staged tree ${mb(published)} (limit ${mb(LIMIT)})`);
+if (published > LIMIT) {
+  console.error(`[cdn] FAIL — the tag would exceed the 40 MB guard; prune archives or shrink the layer first.`);
+  process.exit(1);
+}
+
 commitWorktree(worktree, `releases: ${tag}`);
 pushBranch(worktree, { branch, remote, tag });
 
 rmSync(treeDir, { recursive: true, force: true });
 console.log(`[cdn] pushed ${branch} branch + ${tag} to ${remote}`);
-console.log(`[cdn] verify: https://cdn.jsdelivr.net/gh/<owner>/<repo>@${tag}/registry.json`);
+console.log(`[cdn] verify: https://cdn.jsdelivr.net/gh/<owner>/<repo>@${tag}/cdn.json`);

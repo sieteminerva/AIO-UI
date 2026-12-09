@@ -58,7 +58,7 @@ file names in a copy; match by content, not by spelling.
 One copied folder maps to one package, by folder name:
 
 ```text
-src/components/masonry/**   →  @aio-ui/masonry
+src/components/masonry/**   →  @aio-ui/grid
 src/components/form/**      →  @aio-ui/form      (+ its subpath exports, see below)
 src/components/id-address/** →  @aio-ui/id-address
 ```

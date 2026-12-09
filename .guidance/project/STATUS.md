@@ -5,27 +5,17 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
-### g66 — Flat CDN layer: design written (2026-12-09, awaiting decision)
+### g67 — Flat CDN layer + `masonry → grid` (2026-12-10, done)
 
-`.guidance/plan-cdn-flat.md` compares the flat path against bundle-only, per-component-inlined
-core and npm, with measured numbers (tag 55.1 MB / packages 6.0 MB / 85 import-map entries /
-68 requests) and two blocking defects in the CSS seam. **Revision 2** adds the rule that answers
-"form and input have sub-modules and cross-dependencies": the published name **is** the
-specifier (`@aio-ui/input/dropdown` → `input/dropdown.js`), derived from 39 packages / 78 edges,
-so the map disappears with no package merged. Five batches, risks and open questions inside.
-Nothing built.
-Open: the owner's answers on tag contents, icons timing, source maps, npm.
-→ `.guidance/plan-cdn-flat.md`
-
-### g65 — jsDelivr tag size (2026-12-09, queued)
-
-The `v0.3.2` tag tree is **55.1 MB** uncompressed — **46.1 MB** of it is the 12 archived
-`v0.2.x/`…`v0.3.2/` folders, while `packages/**` is only 6.0 MB. jsDelivr refuses a package
-above 50 MB, so any file it has not cached answers `403 "Package size exceeded … 50 MB"` and a
-first visit can fail to boot (mirrors answered 200 seconds later). Tags are immutable: the fix
-is the next release's tag tree + a `check:live` retry.
-Open: scheduled with the next release, not blocking orchestrator work.
-→ `.guidance/project/framework.md` (Next)
+`build-parts.mjs` publishes one module per specifier (`@aio-ui/input/dropdown` → `input/dropdown.js`),
+73 JS + 40 sheets = 1.07 MB, relative edges, and it fails the build on a surviving bare import.
+`publish-cdn.mjs` writes that tree, keeps 3 archives and refuses >40 MB; `emit.ts`
+`createFlatResolver()` cut the gallery import map from 85 entries / 10.2 KB to 8 / 697 bytes.
+The rename is hard: `@aio-ui/grid`, builder word `grid`, `appearance: "default" | "masonry" |
+"squared"` (`default` → `masonry`), measured in a browser at 1280px (3 columns; squared = 3 ×
+181 px) and 856px (2 columns; 2 × 174 px). Suite: 108 files / 1259 pass / 18 skip.
+Open: version bump + `publish-cdn.mjs --apply`, then the `@aio-ui/icons` split.
+→ `.guidance/plan-cdn-flat.md` §9.6
 
 ### g64 — Published-site edit proved (2026-12-09, done)
 

@@ -80,7 +80,7 @@ readable.
 | `--app-text-on-accent`  | `--app-accent-color`  | `#1a140e` | `#1a140e` | on `#b47828`: ink 4.9:1, white 3.7:1 |
 
 Consumers: `section` (`.section-cta`), `input` (`InputControls` buttons and the filesize chip,
-via `--input-text-on-primary`), `masonry` (load-more button), `tab` (the active button, via
+via `--input-text-on-primary`), `grid` (load-more button), `tab` (the active button, via
 `--tab-active-foreground`), `product` (the card's swatch ring uses `--app-text-on-primary` as the
 light ring, and `--app-text-on-accent` is the ink of the card's action fill). Both brand fills are
 light in dark mode, so the foreground flips there.
@@ -113,7 +113,7 @@ rethemeable without touching its CSS.
 | `footer/Footer.css`              | `--footer-*`                                                                   |
 | `id-address/IdAddress.css`       | `--id-address-*`                                                               |
 | `input/Input.css`                | `--input-*` (also read by `form`, `Dropdown`, `InputControls`, `FileUploader`) |
-| `masonry/Masonry.css`            | `--masonry-*`                                                                  |
+| `grid/Grid.css`               | `--grid-*`                                                                  |
 | `markdown/Markdown.css`          | `--markdown-*` (imports `CodeBlock.css` for the fences it renders)             |
 | `menu/Menu.css`                  | `--menu-*`                                                                     |
 | `message/Message.css`            | `--toast-*` (prefix predates the package name)                                 |

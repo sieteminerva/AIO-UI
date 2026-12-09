@@ -88,11 +88,11 @@ _is_; never put several names in it, and never treat it as a dependency list.
 
 **The key is always a real HTML tag** (`div`, `section`, `main`, `ul`, …), never
 the builder word. A builder node is a host: the renderer creates that element and
-mounts the component inside it. `"masonry": { "builder": "masonry" }` produces a
-`<masonry>` custom element with no styles; write `"div#masonry"` instead.
+mounts the component inside it. `"grid": { "builder": "grid" }` produces a
+`<grid>` custom element with no styles; write `"div#grid"` instead.
 
 ```json
-{ "div#masonry": { "builder": "masonry", "content": [] } }
+{ "div#grid": { "builder": "grid", "content": [] } }
 ```
 
 ### ALLOWED BUILDERS
@@ -104,7 +104,7 @@ Use a `builder` only from this list. Any other word is rejected by validation.
 carousel
 accordion
 pricing-card
-masonry
+grid
 section
 menu
 footer

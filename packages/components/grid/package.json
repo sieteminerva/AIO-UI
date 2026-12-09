@@ -1,5 +1,5 @@
 {
-  "name": "@aio-ui/masonry",
+  "name": "@aio-ui/grid",
   "version": "0.3.2",
   "type": "module",
   "files": [
@@ -20,9 +20,9 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./Masonry.css": {
-      "types": "./Masonry.css.d.ts",
-      "default": "./Masonry.css"
+    "./Grid.css": {
+      "types": "./Grid.css.d.ts",
+      "default": "./Grid.css"
     }
   },
   "scripts": {

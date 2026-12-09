@@ -1,24 +1,24 @@
-# Masonry (`@aio-ui/masonry`)
+# Grid (`@aio-ui/grid`)
 
 A cascading gallery: one grid whose column count comes from CSS, a category filter with a sliding
-highlight, lazy images, batched paging and a keyboard-driven lightbox. `Masonry.css` ships with the
+highlight, lazy images, batched paging and a keyboard-driven lightbox. `Grid.css` ships with the
 package and the registry injects it, so the markup below is the whole contract.
 
-**The builder is an element factory.** It assembles the markup below, and `Masonry.css` only
+**The builder is an element factory.** It assembles the markup below, and `Grid.css` only
 targets those classes and tokens. The CSS therefore behaves like a plain CSS library: the same
 nesting and class names written by hand are styled identically. Customise it by overriding a
 selector, or retheme it without touching markup by redeclaring a `--app-*` token on an ancestor
-(or one `--masonry-*` token for this component only).
+(or one `--grid-*` token for this component only).
 
 <!-- install:begin -->
 ## Install
 
 Version — `0.3.2` (tag `v0.3.2`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-masonry-0.3.2.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-grid-0.3.2.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/masonry/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/masonry/dist/Masonry.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/grid.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/css/packages/components/grid/Grid.css`
 <!-- install:end -->
 
 ## Payload
@@ -26,7 +26,7 @@ Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/
 ```ts
 {
   id: "marketing-gallery",
-  className: "section masonry gallery",
+  className: "section grid gallery",
   items: [
     { image: "https://…", category: "Branding", title: "Project A", description: "Design work" },
     { image: "https://…", category: "Web", title: "Project B" },
@@ -41,9 +41,10 @@ pre-built `HTMLElement`s.
 
 ## Config
 
-| Option            | Default      | Meaning                                                                     |
-| ----------------- | ------------ | --------------------------------------------------------------------------- |
-| `column`          | `3`          | Column count written to `--masonry-columns`; the media queries clamp it     |
+| Option            | Default        | Meaning                                                                     |
+| ----------------- | -------------- | --------------------------------------------------------------------------- |
+| `column`          | `3`            | Column count written to `--grid-columns`; the media queries clamp it     |
+| `appearance`      | `"default"`    | `"masonry"` (or `"default"`, which resolves to it) flows cards in columns; `"squared"` puts one card in one equal cell. Rendered as `data-appearance` on `.cells` |
 | `lazyload`        | `true`       | Sets `loading="lazy"` on the card images                                    |
 | `maxDisplayed`    | `5`          | Items per batch; the first batch renders immediately                        |
 | `useLoadButton`   | `true`       | `true` renders the "more" button, `false` uses a scroll sentinel            |
@@ -64,7 +65,7 @@ validates that the value is an array, trims the entries and freezes them, so a h
 mutate rendered state behind the builder's back.
 
 ```ts
-const builder = new MasonryBuilder(config);
+const builder = new GridBuilder(config);
 builder.prepare(contentData);
 // Anti-pattern: this mutates the array you were given, not the builder's copy
 builder.items.push({ image: "corrupted-payload.png" });
@@ -76,23 +77,23 @@ builder.items = freshlyFetchedPayloadFromAPI;
 
 | Key                       | Default tag | Class / note                           |
 | ------------------------- | ----------- | -------------------------------------- |
-| `@container`              | `section`   | `masonry gallery` — the root           |
-| `@masonry`                | `div`       | `grid` — the column container          |
-| `@masonry>filter`         | `div`       | `filter menu`                          |
-| `@masonry>filter>item`    | `button`    | `item` — one per derived category      |
-| `@masonry>filter>slider`  | `span`      | `slider` — the sliding highlight       |
-| `@masonry>item`           | `div`       | `item fade-in` — one card              |
-| `@masonry>item>image`     | `img`       | no class; fills the card               |
-| `@masonry>item>title`     | `h3`        | `title`                                |
-| `@masonry>item>desc`      | `p`         | `desc`                                 |
-| `@masonry>item>actions`   | `div`       | `actions`                              |
-| `@masonry>spinner`        | `div`       | `spinner hidden`                       |
-| `@masonry>trigger`        | `button`    | `more` — the load button               |
-| `@masonry>sentinel`       | `div`       | `sentinel` — the observer target       |
-| `@masonry>modal`          | `div`       | `modal hidden` — the lightbox          |
-| `@masonry>modal>close`    | `i`         | `.close` wrapper, `icon cross`         |
-| `@masonry>modal>next`     | `i`         | `.next` wrapper, `icon arrow right`    |
-| `@masonry>modal>previous` | `i`         | `.previous` wrapper, `icon arrow left` |
+| `@container`              | `section`   | `grid gallery` — the root           |
+| `@grid`                | `div`       | `grid` — the column container          |
+| `@grid>filter`         | `div`       | `filter menu`                          |
+| `@grid>filter>item`    | `button`    | `item` — one per derived category      |
+| `@grid>filter>slider`  | `span`      | `slider` — the sliding highlight       |
+| `@grid>item`           | `div`       | `item fade-in` — one card              |
+| `@grid>item>image`     | `img`       | no class; fills the card               |
+| `@grid>item>title`     | `h3`        | `title`                                |
+| `@grid>item>desc`      | `p`         | `desc`                                 |
+| `@grid>item>actions`   | `div`       | `actions`                              |
+| `@grid>spinner`        | `div`       | `spinner hidden`                       |
+| `@grid>trigger`        | `button`    | `more` — the load button               |
+| `@grid>sentinel`       | `div`       | `sentinel` — the observer target       |
+| `@grid>modal`          | `div`       | `modal hidden` — the lightbox          |
+| `@grid>modal>close`    | `i`         | `.close` wrapper, `icon cross`         |
+| `@grid>modal>next`     | `i`         | `.next` wrapper, `icon arrow right`    |
+| `@grid>modal>previous` | `i`         | `.previous` wrapper, `icon arrow left` |
 
 ### Structure
 
@@ -100,7 +101,7 @@ The filter bar is derived from the items, never declared; `span.slider` is the h
 moves. One `figure.item` per visible card; a batch is appended as more pages load.
 
 ```html
-<section class="masonry gallery">
+<section class="grid gallery">
   <nav class="filter menu">
     <button class="item active">All</button>
     <button class="item">Branding</button>
@@ -117,20 +118,20 @@ moves. One `figure.item` per visible card; a batch is appended as more pages loa
 
 ## Tokens
 
-Declared once on `:root, [data-theme]` in `Masonry.css`. Each derives from an app token with a
+Declared once on `:root, [data-theme]` in `Grid.css`. Each derives from an app token with a
 literal fallback, so a theme retunes the app token and this sheet follows; redeclare a
-`--masonry-*` token on an ancestor to retheme the grid alone.
+`--grid-*` token on an ancestor to retheme the grid alone.
 
 ### Stylesheet reference
 
 The builder only emits layout nodes and toggles state flags (`active`, `hidden`, `fade-in`), so the
 box model, the column rules and the lightbox positioning all come from the sheet. The block below is
 the class structure it targets; `--init-columns` in it is an older draft — the builder writes
-`--masonry-columns`.
+`--grid-columns`.
 
 ```css
 /* /_ Core Structural Layout Rules _/ */
-.masonry {
+.grid {
   & .grid {
     column-count: var(--init-columns, 3);
     column-gap: 1.5rem;
@@ -162,7 +163,7 @@ the class structure it targets; `--init-columns` in it is an older draft — the
     &.fade-in {
       opacity: 0;
       transform: translateY(20px);
-      animation: masonryFadeIn 0.4s ease forwards;
+      animation: gridFadeIn 0.4s ease forwards;
     }
   }
 
@@ -216,7 +217,7 @@ the class structure it targets; `--init-columns` in it is an older draft — the
     width: 40px;
     height: 40px;
     /* Mask, not an image: alpha carries the shape, the token carries the colour. */
-    mask-image: var(--masonry-spinner);
+    mask-image: var(--grid-spinner);
     mask-repeat: no-repeat;
     mask-position: center;
     mask-size: contain;
@@ -303,19 +304,19 @@ the class structure it targets; `--init-columns` in it is an older draft — the
     right: 1.5rem;
   }
 }
-@keyframes masonryFadeIn {
+@keyframes gridFadeIn {
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 @media (max-width: 900px) {
-  .masonry .grid {
+  .grid > .cells {
     column-count: 2;
   }
 }
 @media (max-width: 640px) {
-  .masonry .grid {
+  .grid > .cells {
     column-count: 1;
   }
 }
@@ -323,36 +324,36 @@ the class structure it targets; `--init-columns` in it is an older draft — the
 
 | Token                                         | Derives from                    | Used for                                 |
 | --------------------------------------------- | ------------------------------- | ---------------------------------------- |
-| `--masonry-card-radius`                       | `--app-image-border-radius`     | Card corner radius                       |
-| `--masonry-radius`                            | `--app-component-border-radius` | Filter bar, slider, lightbox image       |
-| `--masonry-shadow`                            | `--app-shadow-soft`             | Filter slider shadow                     |
-| `--masonry-card-hover-shadow`                 | _(private)_                     | Card lift on hover                       |
-| `--masonry-accent`                            | `--app-accent-strong`           | Filter bar hairline, slider, “more” fill |
-| `--masonry-accent-text`                       | `--app-text-on-accent`          | “more” label on the accent fill          |
-| `--masonry-border-color`                      | `--app-border-color`            | “more” hairline                          |
-| `--masonry-text-color`                        | `--app-text-color`              | Filter button label                      |
-| `--masonry-text-accent`                       | `--app-text-accent-color`       | Filter button label on hover             |
-| `--masonry-filter-active-color`               | `--app-surface-muted`           | Active filter label                      |
-| `--masonry-more-hover-color`                  | `--app-accent-color`            | “more” label on hover                    |
-| `--masonry-spinner`                           | `--app-spinner-content`         | Loading spinner                          |
-| `--masonry-lightbox-backdrop`                 | _(private)_                     | Lightbox backdrop                        |
-| `--masonry-lightbox-control-background`       | _(private)_                     | Lightbox prev/next/close fill            |
-| `--masonry-lightbox-control-hover-background` | _(private)_                     | Same control, hover                      |
-| `--masonry-lightbox-control-color`            | _(private)_                     | Lightbox control glyph                   |
+| `--grid-card-radius`                       | `--app-image-border-radius`     | Card corner radius                       |
+| `--grid-radius`                            | `--app-component-border-radius` | Filter bar, slider, lightbox image       |
+| `--grid-shadow`                            | `--app-shadow-soft`             | Filter slider shadow                     |
+| `--grid-card-hover-shadow`                 | _(private)_                     | Card lift on hover                       |
+| `--grid-accent`                            | `--app-accent-strong`           | Filter bar hairline, slider, “more” fill |
+| `--grid-accent-text`                       | `--app-text-on-accent`          | “more” label on the accent fill          |
+| `--grid-border-color`                      | `--app-border-color`            | “more” hairline                          |
+| `--grid-text-color`                        | `--app-text-color`              | Filter button label                      |
+| `--grid-text-accent`                       | `--app-text-accent-color`       | Filter button label on hover             |
+| `--grid-filter-active-color`               | `--app-surface-muted`           | Active filter label                      |
+| `--grid-more-hover-color`                  | `--app-accent-color`            | “more” label on hover                    |
+| `--grid-spinner`                           | `--app-spinner-content`         | Loading spinner                          |
+| `--grid-lightbox-backdrop`                 | _(private)_                     | Lightbox backdrop                        |
+| `--grid-lightbox-control-background`       | _(private)_                     | Lightbox prev/next/close fill            |
+| `--grid-lightbox-control-hover-background` | _(private)_                     | Same control, hover                      |
+| `--grid-lightbox-control-color`            | _(private)_                     | Lightbox control glyph                   |
 
-`--masonry-columns` is **not** part of the layer: the builder writes it from `config.column`
-(`Masonry.ts`), and the two media queries clamp it. Setting it from CSS works but is overwritten
+`--grid-columns` is **not** part of the layer: the builder writes it from `config.column`
+(`Grid.ts`), and the two media queries clamp it. Setting it from CSS works but is overwritten
 whenever the builder re-renders. Older drafts of this document called it `--init-columns`.
 
-`--masonry-more-hover-color` used to be `var(--app-accent-accent)`, a token no sheet declares; the
+`--grid-more-hover-color` used to be `var(--app-accent-accent)`, a token no sheet declares; the
 declaration was invalid at computed-value time, so the label simply inherited the body colour.
 
 ## Wiring checklist
 
-1. Add `"masonry"` to `iBuilderRegistry` in `packages/core/src/types/registry.ts`.
-2. Add a loader for `@aio-ui/masonry/Masonry` to the host's asset map.
-3. Add a `stylesheet` loader for `@aio-ui/masonry/Masonry.css`.
-4. List it in the host's route plan: `registerModule(components, [{ route, components: ["masonry"] }])`.
+1. Add `"grid"` to `iBuilderRegistry` in `packages/core/src/types/registry.ts`.
+2. Add a loader for `@aio-ui/grid` to the host's asset map.
+3. Add a `stylesheet` loader for `@aio-ui/grid/Grid.css`.
+4. List it in the host's route plan: `registerModule(components, [{ route, components: ["grid"] }])`.
 
 ### Cleanup
 

@@ -22,29 +22,35 @@ the source; `dist/` is gitignored there, which is why this orphan `releases` bra
 
 | Path | Meaning |
 | --- | --- |
-| `packages/<dir>/dist/**` | built JavaScript, type declarations and copied CSS |
-| `packages/styles/src/**` | the CSS-only package ships its sources (no build step) |
-| `packages/<dir>/package.json` | the published manifest — its `exports` map is the authoritative subpath list |
+| `<name>.js` | one module per specifier, named after the specifier: `@aio-ui/input/dropdown` → `input/dropdown.js` |
+| `css/packages/<group>/<package>/*.css` | the sheets, keeping their depth so a parent sheet's relative `@import` still resolves |
+| `chunks/*.js` | code shared between several components — fetched once, then cached for every later component |
+| `cdn.json` | metadata: per-file bytes + sha256, and which entries/sheets each package carries (nothing resolves through it) |
 | `registry.json` | version, `base` URL, and per-package `dir` / `subpaths` / `tarball` / `integrity` / `size` |
-| `layout.json` | flat name → directory map used by the generator and the resolver |
+| `layout.json` | legacy name → directory map, still used by the release tooling |
 | `checksums.txt` | `sha256` of every artefact, verifiable with `sha256sum -c checksums.txt` |
 | `v__VERSION__/*.tgz` | the installable tarball per package — one file, one URL |
 | `aio-ui{,.min}.{js,css}` | the bundled pair — two links, no import map, no build step |
+
+This branch keeps only the newest three `v*` archives; every older release stays reachable through
+its own tag. The tag is deliberately kept under 40 MB — jsDelivr refuses a package above 50 MB, and
+an over-limit tag makes every uncached file answer `403`.
 
 Nothing in this branch is hand-written. If a file looks wrong, it is wrong on `main`.
 
 ## 2. Use it from a browser (no bundler)
 
-An import map cannot invent a `.js` suffix, so map the package root **and** every exact `exports`
-subpath you import.
+Every module is at its own name: import `<base>/grid.js` directly, or map `@aio-ui/grid` to it. A
+chunk resolves its own dependencies relatively, so a page needs no map entry for anything it does
+not name.
 
 ```html
 <script type="importmap">
   {
     "imports": {
-      "@aio-ui/core": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/packages/core/dist/index.js",
-      "@aio-ui/code-block": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/packages/components/code-block/dist/index.js",
-      "@aio-ui/code-block/CodeBlock.css": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/packages/components/code-block/dist/CodeBlock.css"
+      "@aio-ui/core": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/core.js",
+      "@aio-ui/code-block": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/code-block.js",
+      "@aio-ui/code-block/CodeBlock.css": "https://cdn.jsdelivr.net/gh/__REPOSITORY__@__TAG__/css/packages/components/code-block/CodeBlock.css"
     }
   }
 </script>

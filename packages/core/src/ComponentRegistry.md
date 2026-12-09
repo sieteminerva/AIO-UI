@@ -90,14 +90,14 @@ The Registry accepts all three architectural formats interchangeably based on yo
 
 ```ts
 import { BuilderRegistry } from "./BuilderRegistry.ts";
-import { MasonryBuilder } from "./Builders/MasonryBuilder.ts"; // Pre-imported for Style 1
+import { GridBuilder } from "./Builders/GridBuilder.ts"; // Pre-imported for Style 1
 const app = {
   component: new BuilderRegistry(),
 };
 
 app.component
   // 🔹 STYLE 1: Synchronous Old Way (Component class is pre-imported at the top)
-  .register("masonry", (data) => new MasonryBuilder({ category: "category" }).create(data.content))
+  .register("masonry", (data) => new GridBuilder({ category: "category" }).create(data.content))
 
   // 🔹 STYLE 2: Configurable Async Way (Explicit parameter mapping and precise control over file endpoints)
   .register("accordion", async (data, load) => {

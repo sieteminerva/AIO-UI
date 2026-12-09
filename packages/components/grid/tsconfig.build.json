@@ -10,10 +10,10 @@
     "outDir": "./dist",
     "rootDir": ".",
     "paths": {
-      "@aio-ui/masonry": [
+      "@aio-ui/grid": [
         "./index.ts"
       ],
-      "@aio-ui/masonry/*": [
+      "@aio-ui/grid/*": [
         "./*"
       ]
     }

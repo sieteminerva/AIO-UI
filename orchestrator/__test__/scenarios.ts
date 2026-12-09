@@ -58,7 +58,7 @@ export const galleryScenario = {
                   attrs: { animation: "fade-in" },
                   content: "Setiap anyaman membawa nama pengrajinnya.",
                 },
-                "div#masonry": { builder: "masonry", content: [] },
+                "div#grid": { builder: "grid", content: [] },
                 "div#carousel": { builder: "carousel", content: [] },
               },
             },

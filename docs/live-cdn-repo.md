@@ -115,6 +115,37 @@ installs a package and one ref serves it to the browser.
 
 ## 2. Live URLs
 
+### 2.0 Flat layer (from the next release)
+
+The tag carries the **flat layer**, built by `scripts/build-parts.mjs`: the published module
+name **is** the specifier with the scope stripped, so nothing has to be looked up.
+
+```text
+@aio-ui/grid                     …@v0.4.0/grid.js
+@aio-ui/input/dropdown           …@v0.4.0/input/dropdown.js
+@aio-ui/form/multistep-adapter   …@v0.4.0/form/multistep-adapter.js
+
+sheet for @aio-ui/input/Dropdown.css
+                                 …@v0.4.0/css/packages/components/input/Dropdown.css
+
+manifest                         …@v0.4.0/cdn.json
+no-build pair                    …@v0.4.0/aio-ui.js   …/aio-ui.min.js   …/aio-ui.css   …/aio-ui.min.css
+```
+
+- A chunk resolves its neighbours by a relative URL, so a generated site needs **no import map**
+  beyond the specifiers it names (`emit.ts` → `createFlatResolver()`, 8 entries for the gallery
+  fixture where the package tree needed 85).
+- Sheets keep the `css/packages/<group>/<package>/` depth because a parent component `@import`s
+  its child's sheet by a relative path.
+- `cdn.json` is metadata (per-file bytes + sha256); nothing resolves through it.
+- `packages/**` is **not** on the tag any more: the tarballs are the install path, GitHub Release
+  assets are the archive. Reason: the tag had grown to 55.1 MB (46 MB of it archived past
+  releases) and jsDelivr refuses a package above 50 MB, so a cold file answered 403.
+- Retention keeps the newest 3 `v<version>/` archives; `publish-cdn.mjs` refuses to push a tree
+  above 40 MB.
+
+Legacy layout (tags up to `v0.3.2`) — kept here for the URLs older sites pin:
+
 ```text
 registry     https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.8/registry.json
 layout       https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.8/layout.json
@@ -281,7 +312,7 @@ The CDN URL of any row is the tag base + `Directory` + the file, e.g.
 | `@aio-ui/id-address`       | `packages/components/id-address`    | `dist/index.js`        | `IdAddress.css` → `dist/IdAddress.css`                                                                                                                                                                                                                         |
 | `@aio-ui/input`            | `packages/components/input`         | `dist/index.js`        | `Input.css` → `dist/Input.css`, `Dropdown.css` → `dist/Dropdown/Dropdown.css`, `FileUploader.css` → `dist/FileUploader/FileUploader.css`, `InputControls.css` → `dist/InputControls/InputControls.css`, `InputPicker.css` → `dist/InputPicker/InputPicker.css` |
 | `@aio-ui/markdown`         | `packages/components/markdown`      | `dist/index.js`        | `Markdown.css` → `dist/Markdown.css`                                                                                                                                                                                                                           |
-| `@aio-ui/masonry`          | `packages/components/masonry`       | `dist/index.js`        | `Masonry.css` → `dist/Masonry.css`                                                                                                                                                                                                                             |
+| `@aio-ui/grid`          | `packages/components/masonry`       | `dist/index.js`        | `Grid.css` → `dist/Grid.css`                                                                                                                                                                                                                             |
 | `@aio-ui/menu`             | `packages/components/menu`          | `dist/index.js`        | `Menu.css` → `dist/Menu.css`                                                                                                                                                                                                                                   |
 | `@aio-ui/message`          | `packages/components/message`       | `dist/index.js`        | `Message.css` → `dist/Message.css`                                                                                                                                                                                                                             |
 | `@aio-ui/modal`            | `packages/components/modal`         | `dist/index.js`        | `Modal.css` → `dist/Modal.css`                                                                                                                                                                                                                                 |
@@ -390,14 +421,21 @@ node scripts/publish-cdn.mjs                 # dry run: assembles releases/.stag
 node scripts/publish-cdn.mjs --apply         # unpacked tree + tag, push branch + tag
 ```
 
-What `publish-cdn.mjs` does:
+What `publish-cdn.mjs` does (from `2026-12-10`, the **flat** mode):
 
-1. unpacks every tarball into `releases/.stage/cdn/<package dir>` (exactly what `npm i` gets);
-2. copies `registry.json`, `layout.json`, `checksums.txt` to the tree root;
-3. renders `README.md` from `templates/cdn/README.md.tpl` (version, tag, package table from
-   `registry.json`);
-4. replaces only the unpacked entries at the branch root — `v<version>/` folders are left alone;
-5. commits, moves tag `v<version>` onto that commit, force-pushes `releases` and the tag.
+1. runs `scripts/build-parts.mjs` into `releases/.stage/cdn` — `accordion.js`, `input/dropdown.js`,
+   `css/packages/**`, `cdn.json` (one file per specifier, derived name, relative edges);
+2. copies the no-build pair (`aio-ui.js/.min.js/.css/.min.css`), `imgs/` and the metadata
+   (`registry.json`, `layout.json`, `checksums.txt`);
+3. renders `README.md` from `templates/cdn/README.md.tpl`;
+4. wipes the branch root except `.git` and the `v<version>/` archives, prunes archives beyond the
+   newest **3** (`--keep <n>`), then copies the staged tree in;
+5. refuses to continue when the resulting tag would exceed **40 MB**;
+6. commits, moves tag `v<version>` onto that commit, force-pushes `releases` and the tag.
+
+`--with-packages` restores the pre-2026-12-10 behaviour (unpack every tarball into the tag) for a
+one-off comparison. The flat mode is the default because the old tag reached 55.1 MB — past
+jsDelivr's 50 MB package limit, which made uncached files answer 403.
 
 > **Never re-move a tag jsDelivr already served.** It pins the tag to the first commit it saw
 > (`immutable, max-age=31536000`) and ignores purges, so the ref would report a new commit while

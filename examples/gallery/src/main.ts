@@ -76,7 +76,7 @@ const pages = {
  * brings its own table sub-module, so the route does not repeat it.
  */
 const componentRoutes: iComponentRoute[] = [
-  { route: 'gallery', components: ['masonry'] },
+  { route: 'gallery', components: ['grid'] },
   { route: 'blog', components: ['article'] },
   { route: 'form', components: ['form'] },
 ];
@@ -122,10 +122,10 @@ async function start(container: HTMLElement) {
       };
     })
 
-    .register("masonry", () => {
+    .register("grid", () => {
       return {
-        path: "@aio-ui/masonry",
-        stylesheet: "@aio-ui/masonry/Masonry.css",
+        path: "@aio-ui/grid",
+        stylesheet: "@aio-ui/grid/Grid.css",
       };
     })
 

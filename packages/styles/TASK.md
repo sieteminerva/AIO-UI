@@ -48,7 +48,7 @@ dark)` pairs + `color-scheme: light dark`, plus a small dark branch for the thre
 | #   | Stage                                                        | Files                                                                                                                            | State               |
 | --- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | T0  | This doc                                                     | `packages/styles/TASK.md`                                                                                                        | done                |
-| T1  | Root `light-dark()` rewrite + spinner mask + skeleton derive | `packages/styles/src/variables.css`, spinner consumers (`Dropdown.css`, `Masonry.css`, `Tab.css`, `examples/demo/src/style.css`) | **done (b86)**      |
+| T1  | Root `light-dark()` rewrite + spinner mask + skeleton derive | `packages/styles/src/variables.css`, spinner consumers (`Dropdown.css`, `Grid.css`, `Tab.css`, `examples/demo/src/style.css`) | **done (b86)**      |
 | T2  | Form path text/border tokens                                 | `packages/components/input/{Input.css,InputControls,FileUploader,Dropdown}`, `form/Form.css`                                     | **done (b87, b91)** |
 | T2b | Popup = one sheet with the control (owner request)           | `input/Input.css`, `input/Dropdown/{Dropdown.css,Dropdown.ts}`, `form/Form.css`                                                  | **done (b88–b91)**  |
 | T3  | Hardcoded-palette components                                 | `article/Article.css`, `table/Table.css`, `message/Message.css`, `carousel/Carousel.css`, `tab/Tab.css`                          | **done (b92)**      |
@@ -90,7 +90,7 @@ var(--app-primary-color)` (Form/Input already do this). Then the URI's colours s
   tokens or to `color-mix()` of them.
 - `Tab.css` base block has dark assumptions (`--tab-hover-wash: rgba(255,255,255,.06)`,
   `--tab-divider-color: rgba(255,255,255,.08)`).
-- Lightbox/backdrop literals in `Modal.css`, `Masonry.css`, `Carousel.css` are intentional overlays
+- Lightbox/backdrop literals in `Modal.css`, `Grid.css`, `Carousel.css` are intentional overlays
   — keep, but mark.
 
 ## Evidence so far (measured in the demo, HMR)

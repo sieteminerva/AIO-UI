@@ -93,10 +93,10 @@ The retainer path from the heap snapshot (`WeakRef` + forced GC never released i
 
 ```
 Window → HTMLDocument → … → EventListener → V8EventListener
-       → handleKeyDown [closure] → Context → this = MasonryBuilder
+       → handleKeyDown [closure] → Context → this = GridBuilder
 ```
 
-21 `MasonryBuilder` instances were alive after ~12 mounts: the modal added
+21 `GridBuilder` instances were alive after ~12 mounts: the modal added
 `document.addEventListener("keydown", handleKeyDown)`, and that closure reads
 `this.currentVisibleImages`. `destroy()` was never called, so the listener — and through it
 the builder and its detached page — outlived every navigation. Fix

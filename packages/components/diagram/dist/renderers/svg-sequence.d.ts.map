@@ -1,1 +1,0 @@
-{"version":3,"file":"svg-sequence.d.ts","sourceRoot":"","sources":["../../renderers/svg-sequence.ts"],"names":[],"mappings":"AAAA;;;;;GAKG;AACH,OAAO,KAAK,EAAE,cAAc,EAAE,gBAAgB,EAAE,oBAAoB,EAAE,MAAM,mBAAmB,CAAC;AAWhG,MAAM,WAAW,YAAY;IAC3B,YAAY,EAAE,oBAAoB,EAAE,CAAC;IACrC,QAAQ,EAAE,gBAAgB,EAAE,CAAC;CAC9B;AAED,wBAAgB,cAAc,CAAC,GAAG,EAAE,YAAY,EAAE,IAAI,EAAE,cAAc,GAAG,UAAU,CAwDlF"}

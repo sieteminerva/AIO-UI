@@ -448,7 +448,7 @@ details {
 /* ─── Icons: the `<i>` behaviour ───
    Everything an icon element needs to be an icon: its box, its ink (the glyph is a mask, so
    `background-color: currentColor` is the colour), and the setup that keeps the mask centred
-   and crisp. Which SHAPE appears is not decided here — `packages/styles/icons/icons.css` owns
+   and crisp. Which SHAPE appears is not decided here — `@aio-ui/icons` (`Icons.css`) owns
    the links, one mask-image per glyph. One place for the behaviour, one place for the store.
    (No literal `url(` in this note: the bundle's glyph proof parses the text, comments included.) */
 i.icon {
@@ -605,19 +605,18 @@ i.icon.spinner {
 }
 
 /* ==========================================================================
-   The icon channel — `@aio-ui/styles/icons.css`.
+   The icon channel — `@aio-ui/icons/Icons.css`.
 
    LINKS ONLY. This sheet is the store: one rule per glyph, each pointing at a real
    file under `imgs/` through a relative `url()`. Nothing here declares a shape, a
    size or a colour — the `<i>` behaviour (size, ink, mask setup, the spinner's
-   rotation) lives in `../src/components.css`. `index.css` loads that sheet first, so
-   link the entry point; linking this channel on its own needs `src/components.css`
-   before it.
+   rotation) is global component styling in `@aio-ui/styles`
+   (`src/components.css`), which a page must load before this sheet.
 
    The browser fetches only the glyphs a page draws; the old inline data-URI base was
    238 kB of sheet before the first icon rendered.
 
-   CDN: `<cdn>/packages/styles/icons/icons.css` — `imgs/` must sit beside it.
+   CDN: `<cdn>/css/packages/icons/Icons.css` — `imgs/` sits beside it.
    Bundlers: keep the SVGs out of the CSS (Vite: `assetsInlineLimit: 0`).
    ========================================================================== */
 
@@ -3039,7 +3038,7 @@ section:is(.article) {
   --footer-accent-color: var(--app-primary-color, darkgoldenrod);
 }
 
-.footer {
+footer:is(.footer) {
   box-sizing: border-box;
   display: grid;
   gap: var(--footer-gap);
@@ -3460,14 +3459,14 @@ section:is(.article) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer .unstyled-list .item a,
-  .footer > .socials > .item,
-  .footer > .navigations .link {
+  footer:is(.footer) .unstyled-list .item a,
+  footer:is(.footer) > .socials > .item,
+  footer:is(.footer) > .navigations .link {
     transition: none;
   }
 
-  .footer .unstyled-list .item a:hover,
-  .footer > .socials > .item:hover {
+  footer:is(.footer) .unstyled-list .item a:hover,
+  footer:is(.footer) > .socials > .item:hover {
     transform: none;
   }
 }
@@ -3670,7 +3669,7 @@ form:not(.loading),
 }
 
 /* ==========================================================================
-   8. Footer (`.form-footer`)
+   8. Footer (`.footer`)
    --------------------------------------------------------------------------
    `config.footer` appends `@form>footer` after the submit button. It is a note
    line — terms, a help link, a build stamp — not a second action bar, so it is
@@ -3684,7 +3683,7 @@ form.form:not(i.form) {
   --form-footer-border: var(--app-border-color);
   --form-footer-text: var(--app-text-accent-color);
   min-height: var(--form-min-height, 400px);
-  &:has(> .form-footer) {
+  &:has(> .footer) {
     padding-bottom: 0.75em;
   }
   & button.submit {
@@ -3696,7 +3695,7 @@ form.form:not(i.form) {
   }
 }
 
-.form > .form-footer {
+.form > .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4280,6 +4279,435 @@ form.form:not(i.form) {
   }
 }
 
+/* Masonry Grid Styling */
+
+/* Component token layer — declared once so an app or a theme overrides masonry
+   by redeclaring `--grid-*` on an ancestor. `--grid-columns` is NOT here:
+   the builder writes it from `config.column` and the media queries clamp it. */
+:root,
+[data-theme] {
+  /* Shape */
+  --grid-card-radius: var(--app-image-border-radius, 1.25rem);
+  --grid-radius: var(--app-component-border-radius, 1rem);
+  --grid-shadow: var(--app-shadow-soft, 0 12px 35px -8px rgba(92, 60, 20, 0.08));
+  /* Card hover lift — no app counterpart, private to the grid. */
+  --grid-card-hover-shadow: 0 24px 48px rgba(91, 63, 134, 0.2);
+
+  /* Filter bar + “load more” */
+  --grid-accent: var(--app-accent-strong, #d9822b);
+  --grid-accent-text: var(--app-text-on-accent, #1a140e);
+  --grid-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
+  --grid-text-color: var(--app-text-color, #2c251e);
+  --grid-text-accent: var(--app-text-accent-color, #6e5f51);
+  --grid-filter-active-color: var(--app-surface-muted, rgba(244, 238, 226, 0.7));
+  --grid-more-hover-color: var(--app-accent-color, #b47828);
+
+  /* Spinner + lightbox */
+  --grid-spinner: var(--app-spinner-content, none);
+  --grid-lightbox-backdrop: rgba(10, 10, 20, 0.95);
+  --grid-lightbox-control-background: rgba(255, 255, 255, 0.1);
+  --grid-lightbox-control-hover-background: rgba(255, 255, 255, 0.3);
+  --grid-lightbox-control-color: #ffffff;
+}
+
+section:is(.grid),
+.grid {
+  & > .cells {
+    display: block;
+    grid-template-columns: none;
+    column-count: var(--grid-columns, 3);
+    column-gap: 1.5rem;
+    padding: 1rem 0;
+    & > .item,
+    & > figure {
+      /* The overlay is absolute inside the card, so the card must be its containing block.
+         (The `translate3d` would do it too, but a transform is an animation detail and this
+         is a layout fact — say it out loud.) */
+      position: relative;
+      margin: 0;
+      display: block;
+      width: 100%;
+      height: fit-content;
+      align-self: start;
+      break-inside: avoid;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+      border-radius: var(--grid-card-radius);
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+      /* Gambar dibuat full-size memenuhi .item tanpa ruang kosong */
+      & img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover; /* Mengisi penuh area kartu secara proporsional */
+        min-height: 0;
+        z-index: 0;
+        transition: transform 0.4s ease;
+      }
+
+      /* State Animasi Muncul */
+      &.is-fade-in {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: gridFadeIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        animation-delay: calc(var(--batch-index, 0) * 0.05s);
+      }
+
+      /* Pembungkus Teks Overlay (Melayang di atas gambar bagian bawah) */
+      & .caption,
+      & header.caption {
+        position: absolute;
+        inset: 0; /* Memenuhi seluruh area kartu */
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end; /* Teks rata bawah */
+        padding: 1.25rem;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 60%);
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+        z-index: 1;
+      }
+
+      /* Teks Judul & Deskripsi */
+      & .title,
+      & h3 {
+        color: #ffffff;
+        margin: 0 0 0.25rem 0;
+        font-size: 1.1rem;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition:
+          transform 0.3s ease-in-out,
+          visibility 0.3s ease-in-out;
+      }
+
+      & .desc,
+      & p {
+        color: #e2e8f0;
+        margin: 0;
+        font-size: 0.875rem;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition:
+          transform 0.3s ease-in-out 0.05s,
+          visibility 0.3s ease-in-out 0.05s; /* Sedikit delay agar berurutan */
+      }
+
+      /* Efek Saat Di-Hover */
+      &:hover {
+        transform: scale(1.02);
+        box-shadow: var(--grid-card-hover-shadow);
+
+        & img {
+          transform: scale(1.05); /* Efek zoom halus pada gambar saat hover */
+        }
+
+        & .caption {
+          opacity: 1;
+        }
+
+        & .title,
+        & h3,
+        & .desc,
+        & p {
+          visibility: visible;
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+
+  & .more {
+    display: block;
+    margin: 2rem auto;
+    padding: 0.75rem 2rem;
+    background: var(--grid-accent);
+    color: var(--grid-accent-text);
+    border: 2px solid var(--grid-border-color);
+    border-radius: calc(var(--grid-radius) * 4);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: background 0.3s ease;
+    &:hover {
+      background: none;
+      color: var(--grid-more-hover-color);
+      border: 2px solid var(--grid-border-color);
+    }
+  }
+
+  & .spinner {
+    display: block;
+    margin: 1.5rem auto;
+    width: 40px;
+    height: 40px;
+    /* Mask, not an image: alpha carries the shape, the token carries the colour. */
+    mask-image: var(--grid-spinner);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    mask-mode: alpha;
+    background-color: var(--app-primary-color);
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+    opacity: 1;
+    visibility: visible;
+    &:is(.hidden) {
+      opacity: 0;
+      visibility: hidden;
+      margin: 0 auto;
+      height: 0;
+    }
+  }
+
+  & .sentinel {
+    width: 100%;
+    pointer-events: none;
+  }
+
+  & > .filter.menu,
+  & > nav.filter.menu {
+    background: transparent;
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    margin: 1.5rem auto;
+    flex-wrap: wrap;
+    width: max-content;
+    height: fit-content;
+    justify-content: center;
+    align-items: center;
+    padding: 5px;
+    border: 2px solid var(--grid-accent);
+    border-radius: calc(var(--grid-radius) * 2);
+    justify-self: center;
+    z-index: 1;
+
+    /* STYLING ELEMEN SLIDER */
+    & .slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--grid-accent);
+      border-radius: var(--grid-radius);
+      box-shadow: var(--grid-shadow);
+      transition:
+        transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+        width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+        height 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+      z-index: -1;
+      pointer-events: none;
+      min-width: 45px;
+      min-height: 30px;
+    }
+
+    & button {
+      position: relative;
+      padding: 0.5rem 1.25rem;
+      margin-bottom: 0;
+      color: var(--grid-text-color);
+      border-radius: var(--grid-radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+
+      transition: color 0.3s ease;
+      background: none;
+      border: none;
+      outline: none;
+
+      &:hover {
+        color: var(--grid-text-accent);
+      }
+
+      &.active {
+        background: none;
+        box-shadow: none;
+        color: var(--grid-filter-active-color);
+        font-weight: 600;
+      }
+    }
+  }
+
+  & .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--grid-lightbox-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 200ms ease,
+      visibility 200ms ease;
+    &:is(.hidden) {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    /*
+     * The stage is the picture plus its caption. The grid is a preview — it only reveals the
+     * text on hover — so the lightbox has to show the whole record, not just the image.
+     */
+    & .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      margin: 0;
+      max-width: min(92vw, 1100px);
+      max-height: 92vh;
+      /* Room for the arrows, which are positioned against the overlay, not the stage. */
+      padding: 0 4rem;
+      box-sizing: border-box;
+    }
+
+    & .img {
+      max-width: 100%;
+      /* Leave room for the caption inside the 92vh the stage is allowed. */
+      max-height: calc(92vh - 6rem);
+      object-fit: contain;
+      border-radius: var(--grid-radius);
+    }
+
+    & .caption {
+      display: grid;
+      gap: 0.25rem;
+      max-width: 70ch;
+      text-align: center;
+      color: var(--grid-lightbox-control-color);
+
+      & .title {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      & .desc {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        opacity: 0.85;
+      }
+    }
+
+    & .close,
+    & .next,
+    & .previous {
+      /* `box-sizing: border-box` plus zero padding: with the default content-box, a 3rem box
+         plus padding became an ellipse, which is why the arrows looked squeezed flat. */
+      box-sizing: border-box;
+      display: flex;
+      position: absolute;
+      align-items: center;
+      justify-content: center;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      background: var(--grid-lightbox-control-background);
+      color: var(--grid-lightbox-control-color);
+      border: none;
+      border-radius: 50%;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      &:hover {
+        background: var(--grid-lightbox-control-hover-background);
+      }
+      & i.icon {
+        flex: 0 0 auto;
+        position: static;
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    & .close {
+      top: 1.5rem;
+      right: 1.5rem;
+      /* The × reads as destructive, so it keeps the error colour for its glyph only. */
+      & i.icon {
+        background-color: var(--app-status-error, #ff114d);
+      }
+    }
+
+    & .next,
+    & .previous {
+      font-size: 1.3rem;
+    }
+
+    & .previous {
+      left: 1.5rem;
+    }
+
+    & .next {
+      right: 1.5rem;
+    }
+  }
+}
+
+@keyframes gridFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A second appearance beside the default column flow. `squared` lays the same
+   cards on an even grid: one card is one cell, every cell the same size, so a
+   filtered result never changes a card's proportions. */
+.grid > .cells[data-appearance="squared"] {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns, 3), minmax(0, 1fr));
+  column-count: auto;
+  gap: 1.5rem;
+  align-items: stretch;
+
+  & > .item,
+  & > figure {
+    margin-bottom: 0;
+    height: 100%;
+    break-inside: auto;
+    aspect-ratio: 1;
+
+    & img {
+      height: 100%;
+    }
+  }
+}
+
+/* Media queries re-name the selector they scope (house rule): the nested root is
+   `section:is(.grid) > .cells`, so a bare `.grid > .cells` here would lose the cascade. */
+@media (max-width: 900px) {
+  section:is(.grid) > .cells,
+  .grid > .cells {
+    column-count: min(2, var(--grid-columns, 3));
+  }
+  section:is(.grid) > .cells[data-appearance="squared"],
+  .grid > .cells[data-appearance="squared"] {
+    grid-template-columns: repeat(min(2, var(--grid-columns, 3)), minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  section:is(.grid) > .cells,
+  .grid > .cells {
+    column-count: 1;
+  }
+  section:is(.grid) > .cells[data-appearance="squared"],
+  .grid > .cells[data-appearance="squared"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 :root,
 [data-theme] {
   --header-title-color: var(--app-text-heading-color, #1a140e);
@@ -7450,400 +7878,6 @@ fieldset,
   }
 }
 
-/* Masonry Grid Styling */
-
-/* Component token layer — declared once so an app or a theme overrides masonry
-   by redeclaring `--masonry-*` on an ancestor. `--masonry-columns` is NOT here:
-   the builder writes it from `config.column` and the media queries clamp it. */
-:root,
-[data-theme] {
-  /* Shape */
-  --masonry-card-radius: var(--app-image-border-radius, 1.25rem);
-  --masonry-radius: var(--app-component-border-radius, 1rem);
-  --masonry-shadow: var(--app-shadow-soft, 0 12px 35px -8px rgba(92, 60, 20, 0.08));
-  /* Card hover lift — no app counterpart, private to the grid. */
-  --masonry-card-hover-shadow: 0 24px 48px rgba(91, 63, 134, 0.2);
-
-  /* Filter bar + “load more” */
-  --masonry-accent: var(--app-accent-strong, #d9822b);
-  --masonry-accent-text: var(--app-text-on-accent, #1a140e);
-  --masonry-border-color: var(--app-border-color, rgba(168, 137, 102, 0.28));
-  --masonry-text-color: var(--app-text-color, #2c251e);
-  --masonry-text-accent: var(--app-text-accent-color, #6e5f51);
-  --masonry-filter-active-color: var(--app-surface-muted, rgba(244, 238, 226, 0.7));
-  --masonry-more-hover-color: var(--app-accent-color, #b47828);
-
-  /* Spinner + lightbox */
-  --masonry-spinner: var(--app-spinner-content, none);
-  --masonry-lightbox-backdrop: rgba(10, 10, 20, 0.95);
-  --masonry-lightbox-control-background: rgba(255, 255, 255, 0.1);
-  --masonry-lightbox-control-hover-background: rgba(255, 255, 255, 0.3);
-  --masonry-lightbox-control-color: #ffffff;
-}
-
-section:is(.masonry),
-.masonry {
-  & > .grid {
-    display: block;
-    grid-template-columns: none;
-    column-count: var(--masonry-columns, 3);
-    column-gap: 1.5rem;
-    padding: 1rem 0;
-    & > .item,
-    & > figure {
-      /* The overlay is absolute inside the card, so the card must be its containing block.
-         (The `translate3d` would do it too, but a transform is an animation detail and this
-         is a layout fact — say it out loud.) */
-      position: relative;
-      margin: 0;
-      display: block;
-      width: 100%;
-      height: fit-content;
-      align-self: start;
-      break-inside: avoid;
-      margin-bottom: 1.5rem;
-      cursor: pointer;
-      border-radius: var(--masonry-card-radius);
-      overflow: hidden;
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
-
-      /* Gambar dibuat full-size memenuhi .item tanpa ruang kosong */
-      & img {
-        width: 100%;
-        height: auto;
-        display: block;
-        object-fit: cover; /* Mengisi penuh area kartu secara proporsional */
-        min-height: 0;
-        z-index: 0;
-        transition: transform 0.4s ease;
-      }
-
-      /* State Animasi Muncul */
-      &.is-fade-in {
-        opacity: 0;
-        transform: translateY(30px);
-        animation: masonryFadeIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-        animation-delay: calc(var(--batch-index, 0) * 0.05s);
-      }
-
-      /* Pembungkus Teks Overlay (Melayang di atas gambar bagian bawah) */
-      & .caption,
-      & header.caption {
-        position: absolute;
-        inset: 0; /* Memenuhi seluruh area kartu */
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end; /* Teks rata bawah */
-        padding: 1.25rem;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 60%);
-        opacity: 0;
-        transition: opacity 0.3s ease-in-out;
-        z-index: 1;
-      }
-
-      /* Teks Judul & Deskripsi */
-      & .title,
-      & h3 {
-        color: #ffffff;
-        margin: 0 0 0.25rem 0;
-        font-size: 1.1rem;
-        visibility: hidden;
-        transform: translateY(20px);
-        transition:
-          transform 0.3s ease-in-out,
-          visibility 0.3s ease-in-out;
-      }
-
-      & .desc,
-      & p {
-        color: #e2e8f0;
-        margin: 0;
-        font-size: 0.875rem;
-        visibility: hidden;
-        transform: translateY(20px);
-        transition:
-          transform 0.3s ease-in-out 0.05s,
-          visibility 0.3s ease-in-out 0.05s; /* Sedikit delay agar berurutan */
-      }
-
-      /* Efek Saat Di-Hover */
-      &:hover {
-        transform: scale(1.02);
-        box-shadow: var(--masonry-card-hover-shadow);
-
-        & img {
-          transform: scale(1.05); /* Efek zoom halus pada gambar saat hover */
-        }
-
-        & .caption {
-          opacity: 1;
-        }
-
-        & .title,
-        & h3,
-        & .desc,
-        & p {
-          visibility: visible;
-          transform: translateY(0);
-        }
-      }
-    }
-  }
-
-  & .more {
-    display: block;
-    margin: 2rem auto;
-    padding: 0.75rem 2rem;
-    background: var(--masonry-accent);
-    color: var(--masonry-accent-text);
-    border: 2px solid var(--masonry-border-color);
-    border-radius: calc(var(--masonry-radius) * 4);
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: bold;
-    transition: background 0.3s ease;
-    &:hover {
-      background: none;
-      color: var(--masonry-more-hover-color);
-      border: 2px solid var(--masonry-border-color);
-    }
-  }
-
-  & .spinner {
-    display: block;
-    margin: 1.5rem auto;
-    width: 40px;
-    height: 40px;
-    /* Mask, not an image: alpha carries the shape, the token carries the colour. */
-    mask-image: var(--masonry-spinner);
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-    mask-mode: alpha;
-    background-color: var(--app-primary-color);
-    transition:
-      opacity 0.2s ease,
-      visibility 0.2s ease;
-    opacity: 1;
-    visibility: visible;
-    &:is(.hidden) {
-      opacity: 0;
-      visibility: hidden;
-      margin: 0 auto;
-      height: 0;
-    }
-  }
-
-  & .sentinel {
-    width: 100%;
-    pointer-events: none;
-  }
-
-  & > .filter.menu,
-  & > nav.filter.menu {
-    background: transparent;
-    position: relative;
-    display: flex;
-    gap: 0.75rem;
-    margin: 1.5rem auto;
-    flex-wrap: wrap;
-    width: max-content;
-    height: fit-content;
-    justify-content: center;
-    align-items: center;
-    padding: 5px;
-    border: 2px solid var(--masonry-accent);
-    border-radius: calc(var(--masonry-radius) * 2);
-    justify-self: center;
-    z-index: 1;
-
-    /* STYLING ELEMEN SLIDER */
-    & .slider {
-      position: absolute;
-      top: 0;
-      left: 0;
-      background: var(--masonry-accent);
-      border-radius: var(--masonry-radius);
-      box-shadow: var(--masonry-shadow);
-      transition:
-        transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-        width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-        height 0.35s cubic-bezier(0.25, 1, 0.5, 1);
-      z-index: -1;
-      pointer-events: none;
-      min-width: 45px;
-      min-height: 30px;
-    }
-
-    & button {
-      position: relative;
-      padding: 0.5rem 1.25rem;
-      margin-bottom: 0;
-      color: var(--masonry-text-color);
-      border-radius: var(--masonry-radius);
-      cursor: pointer;
-      font-size: 0.9rem;
-
-      transition: color 0.3s ease;
-      background: none;
-      border: none;
-      outline: none;
-
-      &:hover {
-        color: var(--masonry-text-accent);
-      }
-
-      &.active {
-        background: none;
-        box-shadow: none;
-        color: var(--masonry-filter-active-color);
-        font-weight: 600;
-      }
-    }
-  }
-
-  & .modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--masonry-lightbox-backdrop);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 3000;
-    opacity: 1;
-    visibility: visible;
-    transition:
-      opacity 200ms ease,
-      visibility 200ms ease;
-    &:is(.hidden) {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    /*
-     * The stage is the picture plus its caption. The grid is a preview — it only reveals the
-     * text on hover — so the lightbox has to show the whole record, not just the image.
-     */
-    & .stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.9rem;
-      margin: 0;
-      max-width: min(92vw, 1100px);
-      max-height: 92vh;
-      /* Room for the arrows, which are positioned against the overlay, not the stage. */
-      padding: 0 4rem;
-      box-sizing: border-box;
-    }
-
-    & .img {
-      max-width: 100%;
-      /* Leave room for the caption inside the 92vh the stage is allowed. */
-      max-height: calc(92vh - 6rem);
-      object-fit: contain;
-      border-radius: var(--masonry-radius);
-    }
-
-    & .caption {
-      display: grid;
-      gap: 0.25rem;
-      max-width: 70ch;
-      text-align: center;
-      color: var(--masonry-lightbox-control-color);
-
-      & .title {
-        margin: 0;
-        font-size: 1.15rem;
-      }
-
-      & .desc {
-        margin: 0;
-        font-size: 0.9rem;
-        line-height: 1.6;
-        opacity: 0.85;
-      }
-    }
-
-    & .close,
-    & .next,
-    & .previous {
-      /* `box-sizing: border-box` plus zero padding: with the default content-box, a 3rem box
-         plus padding became an ellipse, which is why the arrows looked squeezed flat. */
-      box-sizing: border-box;
-      display: flex;
-      position: absolute;
-      align-items: center;
-      justify-content: center;
-      width: 3rem;
-      height: 3rem;
-      padding: 0;
-      background: var(--masonry-lightbox-control-background);
-      color: var(--masonry-lightbox-control-color);
-      border: none;
-      border-radius: 50%;
-      text-align: center;
-      cursor: pointer;
-      transition: background 0.3s ease;
-      &:hover {
-        background: var(--masonry-lightbox-control-hover-background);
-      }
-      & i.icon {
-        flex: 0 0 auto;
-        position: static;
-        width: 24px;
-        height: 24px;
-      }
-    }
-
-    & .close {
-      top: 1.5rem;
-      right: 1.5rem;
-      /* The × reads as destructive, so it keeps the error colour for its glyph only. */
-      & i.icon {
-        background-color: var(--app-status-error, #ff114d);
-      }
-    }
-
-    & .next,
-    & .previous {
-      font-size: 1.3rem;
-    }
-
-    & .previous {
-      left: 1.5rem;
-    }
-
-    & .next {
-      right: 1.5rem;
-    }
-  }
-}
-
-@keyframes masonryFadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 900px) {
-  .masonry .grid {
-    column-count: min(2, var(--masonry-columns, 3));
-  }
-}
-@media (max-width: 640px) {
-  .masonry .grid {
-    column-count: 1;
-  }
-}
 /* ==========================================================================
    4. NAVIGATION SPECIFICATION (.nav Framework)
    ========================================================================== */

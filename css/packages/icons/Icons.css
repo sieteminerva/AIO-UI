@@ -1,0 +1,589 @@
+/* ==========================================================================
+   The icon channel — `@aio-ui/icons/Icons.css`.
+
+   LINKS ONLY. This sheet is the store: one rule per glyph, each pointing at a real
+   file under `imgs/` through a relative `url()`. Nothing here declares a shape, a
+   size or a colour — the `<i>` behaviour (size, ink, mask setup, the spinner's
+   rotation) is global component styling in `@aio-ui/styles`
+   (`src/components.css`), which a page must load before this sheet.
+
+   The browser fetches only the glyphs a page draws; the old inline data-URI base was
+   238 kB of sheet before the first icon rendered.
+
+   CDN: `<cdn>/css/packages/icons/Icons.css` — `imgs/` sits beside it.
+   Bundlers: keep the SVGs out of the CSS (Vite: `assetsInlineLimit: 0`).
+   ========================================================================== */
+
+i.icon.add.cart,
+i.add.cart.icon {
+  mask-image: url("imgs/add-cart.svg");
+}
+
+i.icon.add.file.circle,
+i.add.file.circle.icon {
+  mask-image: url("imgs/add-file-circle.svg");
+}
+
+i.icon.add.file,
+i.add.file.icon {
+  mask-image: url("imgs/add-file.svg");
+}
+
+i.icon.add.folder.circle,
+i.add.folder.circle.icon {
+  mask-image: url("imgs/add-folder-circle.svg");
+}
+
+i.icon.add.folder,
+i.add.folder.icon {
+  mask-image: url("imgs/add-folder.svg");
+}
+
+i.icon.adobe.illustrator.file,
+i.adobe.illustrator.file.icon {
+  mask-image: url("imgs/adobe-illustrator-file.svg");
+}
+
+i.icon.adobe.illustrator.logo,
+i.adobe.illustrator.logo.icon {
+  mask-image: url("imgs/adobe-illustrator-logo.svg");
+}
+
+i.icon.adobe.pdf.file,
+i.adobe.pdf.file.icon {
+  mask-image: url("imgs/adobe-pdf-file.svg");
+}
+
+i.icon.adobe.photoshop.file,
+i.adobe.photoshop.file.icon {
+  mask-image: url("imgs/adobe-photoshop-file.svg");
+}
+
+i.icon.adobe.photoshop.logo,
+i.adobe.photoshop.logo.icon {
+  mask-image: url("imgs/adobe-photoshop-logo.svg");
+}
+
+i.icon.api,
+i.api.icon {
+  mask-image: url("imgs/api.svg");
+}
+
+i.icon.arrow.left.circle,
+i.arrow.left.circle.icon {
+  mask-image: url("imgs/arrow-left-circle.svg");
+}
+
+i.icon.arrow.left,
+i.arrow.left.icon {
+  mask-image: url("imgs/arrow-left.svg");
+}
+
+i.icon.arrow.right.circle,
+i.arrow.right.circle.icon {
+  mask-image: url("imgs/arrow-right-circle.svg");
+}
+
+i.icon.arrow.right,
+i.arrow.right.icon {
+  mask-image: url("imgs/arrow-right.svg");
+}
+
+i.icon.barcode,
+i.barcode.icon {
+  mask-image: url("imgs/barcode.svg");
+}
+
+i.icon.bell.warning,
+i.bell.warning.icon {
+  mask-image: url("imgs/bell-warning.svg");
+}
+
+i.icon.bell,
+i.bell.icon {
+  mask-image: url("imgs/bell.svg");
+}
+
+i.icon.cart,
+i.cart.icon {
+  mask-image: url("imgs/cart.svg");
+}
+
+i.icon.checklist.todo,
+i.checklist.todo.icon {
+  mask-image: url("imgs/checklist-todo.svg");
+}
+
+i.icon.checkmark.circle,
+i.checkmark.circle.icon {
+  mask-image: url("imgs/checkmark-circle.svg");
+}
+
+i.icon.checkmark,
+i.checkmark.icon {
+  mask-image: url("imgs/checkmark.svg");
+}
+
+i.icon.copy.file.round,
+i.copy.file.round.icon {
+  mask-image: url("imgs/copy-file-round.svg");
+}
+
+i.icon.copy.file,
+i.copy.file.icon {
+  mask-image: url("imgs/copy-file.svg");
+}
+
+i.icon.cross.circle,
+i.cross.circle.icon {
+  mask-image: url("imgs/cross-circle.svg");
+}
+
+i.icon.cross,
+i.cross.icon {
+  mask-image: url("imgs/cross.svg");
+}
+
+i.icon.css.file,
+i.css.file.icon {
+  mask-image: url("imgs/css-file.svg");
+}
+
+i.icon.csv.file,
+i.csv.file.icon {
+  mask-image: url("imgs/csv-file.svg");
+}
+
+i.icon.doc.file,
+i.doc.file.icon {
+  mask-image: url("imgs/doc-file.svg");
+}
+
+i.icon.double.arrow.left,
+i.double.arrow.left.icon {
+  mask-image: url("imgs/double-arrow-left.svg");
+}
+
+i.icon.double.arrow.right,
+i.double.arrow.right.icon {
+  mask-image: url("imgs/double-arrow-right.svg");
+}
+
+i.icon.edit.file.round,
+i.edit.file.round.icon {
+  mask-image: url("imgs/edit-file-round.svg");
+}
+
+i.icon.edit.file,
+i.edit.file.icon {
+  mask-image: url("imgs/edit-file.svg");
+}
+
+i.icon.edit,
+i.edit.icon {
+  mask-image: url("imgs/edit.svg");
+}
+
+i.icon.editor.component,
+i.editor.component.icon {
+  mask-image: url("imgs/editor-component.svg");
+}
+
+i.icon.editor.form,
+i.editor.form.icon {
+  mask-image: url("imgs/editor-form.svg");
+}
+
+i.icon.editor.report,
+i.editor.report.icon {
+  mask-image: url("imgs/editor-report.svg");
+}
+
+i.icon.error,
+i.error.icon {
+  mask-image: url("imgs/error.svg");
+}
+
+i.icon.expand.arrow,
+i.expand.arrow.icon {
+  mask-image: url("imgs/expand-arrow.svg");
+}
+
+i.icon.expand,
+i.expand.icon {
+  mask-image: url("imgs/expand.svg");
+}
+
+i.icon.file.download,
+i.file.download.icon {
+  mask-image: url("imgs/file-download.svg");
+}
+
+i.icon.file.edit,
+i.file.edit.icon {
+  mask-image: url("imgs/file-edit.svg");
+}
+
+i.icon.file.outline.dotted,
+i.file.outline.dotted.icon {
+  mask-image: url("imgs/file-outline-dotted.svg");
+}
+
+i.icon.file.sheets,
+i.file.sheets.icon {
+  mask-image: url("imgs/file-sheets.svg");
+}
+
+i.icon.file,
+i.file.icon {
+  mask-image: url("imgs/file.svg");
+}
+
+i.icon.floppy.disk,
+i.floppy.disk.icon {
+  mask-image: url("imgs/floppy-disk.svg");
+}
+
+i.icon.folder,
+i.folder.icon {
+  mask-image: url("imgs/folder.svg");
+}
+
+i.icon.form,
+i.form.icon {
+  mask-image: url("imgs/form.svg");
+}
+
+i.icon.gear,
+i.gear.icon {
+  mask-image: url("imgs/gear.svg");
+}
+
+i.icon.github.logo,
+i.github.logo.icon {
+  mask-image: url("imgs/github-logo.svg");
+}
+
+i.icon.google.logo,
+i.google.logo.icon {
+  mask-image: url("imgs/google-logo.svg");
+}
+
+i.icon.hand.swipe,
+i.hand.swipe.icon {
+  mask-image: url("imgs/hand-swipe.svg");
+}
+
+i.icon.html.file,
+i.html.file.icon {
+  mask-image: url("imgs/html-file.svg");
+}
+
+i.icon.inbox,
+i.inbox.icon {
+  mask-image: url("imgs/inbox.svg");
+}
+
+i.icon.info,
+i.info.icon {
+  mask-image: url("imgs/info.svg");
+}
+
+i.icon.input.search,
+i.input.search.icon {
+  mask-image: url("imgs/input-search.svg");
+}
+
+i.icon.instagram.logo,
+i.instagram.logo.icon {
+  mask-image: url("imgs/instagram-logo.svg");
+}
+
+i.icon.itunes.logo,
+i.itunes.logo.icon {
+  mask-image: url("imgs/itunes-logo.svg");
+}
+
+i.icon.javascript.file,
+i.javascript.file.icon {
+  mask-image: url("imgs/javascript-file.svg");
+}
+
+i.icon.jpg.file,
+i.jpg.file.icon {
+  mask-image: url("imgs/jpg-file.svg");
+}
+
+i.icon.json.file,
+i.json.file.icon {
+  mask-image: url("imgs/json-file.svg");
+}
+
+i.icon.mixer,
+i.mixer.icon {
+  mask-image: url("imgs/mixer.svg");
+}
+
+i.icon.moon.dark,
+i.moon.dark.icon {
+  mask-image: url("imgs/moon-dark.svg");
+}
+
+i.icon.moon.sleep,
+i.moon.sleep.icon {
+  mask-image: url("imgs/moon-sleep.svg");
+}
+
+i.icon.moon.sun,
+i.moon.sun.icon {
+  mask-image: url("imgs/moon-sun.svg");
+}
+
+i.icon.mp3.file,
+i.mp3.file.icon {
+  mask-image: url("imgs/mp3-file.svg");
+}
+
+i.icon.mp4.file,
+i.mp4.file.icon {
+  mask-image: url("imgs/mp4-file.svg");
+}
+
+i.icon.notification,
+i.notification.icon {
+  mask-image: url("imgs/notification.svg");
+}
+
+i.icon.paper.clip,
+i.paper.clip.icon {
+  mask-image: url("imgs/paper-clip.svg");
+}
+
+i.icon.plus.circle,
+i.plus.circle.icon {
+  mask-image: url("imgs/plus-circle.svg");
+}
+
+i.icon.plus.square,
+i.plus.square.icon {
+  mask-image: url("imgs/plus-square.svg");
+}
+
+i.icon.plus,
+i.plus.icon {
+  mask-image: url("imgs/plus.svg");
+}
+
+i.icon.png.file,
+i.png.file.icon {
+  mask-image: url("imgs/png-file.svg");
+}
+
+i.icon.programming,
+i.programming.icon {
+  mask-image: url("imgs/programming.svg");
+}
+
+i.icon.qrcode,
+i.qrcode.icon {
+  mask-image: url("imgs/qrcode.svg");
+}
+
+i.icon.recycled,
+i.recycled.icon {
+  mask-image: url("imgs/recycled.svg");
+}
+
+i.icon.report.card,
+i.report.card.icon {
+  mask-image: url("imgs/report-card.svg");
+}
+
+i.icon.responsive.design,
+i.responsive.design.icon {
+  mask-image: url("imgs/responsive-design.svg");
+}
+
+i.icon.rotate,
+i.rotate.icon {
+  mask-image: url("imgs/rotate.svg");
+}
+
+i.icon.scan.qrcode,
+i.scan.qrcode.icon {
+  mask-image: url("imgs/scan-qrcode.svg");
+}
+
+i.icon.search,
+i.search.icon {
+  mask-image: url("imgs/search.svg");
+}
+
+i.icon.server.gear,
+i.server.gear.icon {
+  mask-image: url("imgs/server-gear.svg");
+}
+
+i.icon.sunrise,
+i.sunrise.icon {
+  mask-image: url("imgs/sunrise.svg");
+}
+
+i.icon.svg.file,
+i.svg.file.icon {
+  mask-image: url("imgs/svg-file.svg");
+}
+
+i.icon.template,
+i.template.icon {
+  mask-image: url("imgs/template.svg");
+}
+
+i.icon.text.edit,
+i.text.edit.icon {
+  mask-image: url("imgs/text-edit.svg");
+}
+
+i.icon.three.dots.framed,
+i.three.dots.framed.icon {
+  mask-image: url("imgs/three-dots-framed.svg");
+}
+
+i.icon.three.dots.horizontal,
+i.three.dots.horizontal.icon {
+  mask-image: url("imgs/three-dots-horizontal.svg");
+}
+
+i.icon.three.dots.square.vertical,
+i.three.dots.square.vertical.icon {
+  mask-image: url("imgs/three-dots-square-vertical.svg");
+}
+
+i.icon.three.dots.vertical,
+i.three.dots.vertical.icon {
+  mask-image: url("imgs/three-dots-vertical.svg");
+}
+
+i.icon.tools,
+i.tools.icon {
+  mask-image: url("imgs/tools.svg");
+}
+
+i.icon.translate,
+i.translate.icon {
+  mask-image: url("imgs/translate.svg");
+}
+
+i.icon.trash,
+i.trash.icon {
+  mask-image: url("imgs/trash.svg");
+}
+
+i.icon.tree.structure,
+i.tree.structure.icon {
+  mask-image: url("imgs/tree-structure.svg");
+}
+
+i.icon.txt.file,
+i.txt.file.icon {
+  mask-image: url("imgs/txt-file.svg");
+}
+
+i.icon.user.list,
+i.user.list.icon {
+  mask-image: url("imgs/user-list.svg");
+}
+
+i.icon.user.settings,
+i.user.settings.icon {
+  mask-image: url("imgs/user-settings.svg");
+}
+
+i.icon.user,
+i.user.icon {
+  mask-image: url("imgs/user.svg");
+}
+
+i.icon.web.content,
+i.web.content.icon {
+  mask-image: url("imgs/web-content.svg");
+}
+
+i.icon.web.layout,
+i.web.layout.icon {
+  mask-image: url("imgs/web-layout.svg");
+}
+
+i.icon.web.profile,
+i.web.profile.icon {
+  mask-image: url("imgs/web-profile.svg");
+}
+
+i.icon.web.url,
+i.web.url.icon {
+  mask-image: url("imgs/web-url.svg");
+}
+
+i.icon.web.wireframe.layered,
+i.web.wireframe.layered.icon {
+  mask-image: url("imgs/web-wireframe-layered.svg");
+}
+
+i.icon.website,
+i.website.icon {
+  mask-image: url("imgs/website.svg");
+}
+
+i.icon.write.mail,
+i.write.mail.icon {
+  mask-image: url("imgs/write-mail.svg");
+}
+
+i.icon.xls.file,
+i.xls.file.icon {
+  mask-image: url("imgs/xls-file.svg");
+}
+
+i.icon.zip.file,
+i.zip.file.icon {
+  mask-image: url("imgs/zip-file.svg");
+}
+
+/* The glyphs that used to be inline data-URIs in the old base sheet, now files like every
+   other icon: a spinner (its rotation is behaviour, `src/components.css`), the hamburger,
+   the web address and the download-into-folder arrow. There is no separate `close`: the
+   generic mark is `cross` (`imgs/cross.svg`, plain and circled). */
+i.icon.spinner,
+i.spinner.icon {
+  mask-image: url("imgs/spinner.svg");
+}
+
+i.icon.hamburger,
+i.hamburger.icon {
+  mask-image: url("imgs/hamburger.svg");
+}
+
+i.icon.weburl,
+i.weburl.icon {
+  mask-image: url("imgs/weburl.svg");
+}
+
+i.icon.download.file,
+i.download.file.icon {
+  mask-image: url("imgs/download-file.svg");
+}
+
+i.icon.display.list,
+i.display.list.icon {
+  mask-image: url("imgs/display-list.svg");
+}
+
+i.icon.home,
+i.home.icon {
+  mask-image: url("imgs/home.svg");
+}
+
+i.icon.phone,
+i.phone.icon {
+  mask-image: url("imgs/phone.svg");
+}

@@ -1,0 +1,8 @@
+/* Presentation order matters: tokens first, then type, then shared component
+   surfaces, then layout. Iconography moved to `@aio-ui/icons` (`Icons.css` +
+   `Flags.css`) — this entry no longer links it, so a host that wants glyphs
+   links that package too. `components.css` still owns the `<i>` behaviour. */
+@import "./variables.css";
+@import "./typography.css";
+@import "./components.css";
+@import "./layout.css";

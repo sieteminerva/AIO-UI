@@ -15,13 +15,21 @@
       ".": "dist/index.js"
     }
   },
+  "@aio-ui/icons": {
+    "dir": "packages/icons",
+    "stylesRoot": "src",
+    "bare": false,
+    "subpaths": {
+      "./Icons.css": "Icons.css",
+      "./Flags.css": "Flags.css"
+    }
+  },
   "@aio-ui/styles": {
     "dir": "packages/styles",
     "stylesRoot": "src",
     "bare": false,
     "subpaths": {
-      "./index.css": "src/index.css",
-      "./icons.css": "icons/icons.css"
+      "./index.css": "src/index.css"
     }
   },
   "@aio-ui/utilities": {
@@ -118,6 +126,15 @@
       "./validation-adapter": "dist/adapters/Validation.js"
     }
   },
+  "@aio-ui/grid": {
+    "dir": "packages/components/grid",
+    "entry": "dist/index.js",
+    "stylesRoot": "dist",
+    "subpaths": {
+      ".": "dist/index.js",
+      "./Grid.css": "dist/Grid.css"
+    }
+  },
   "@aio-ui/header": {
     "dir": "packages/components/header",
     "entry": "dist/index.js",
@@ -160,15 +177,6 @@
     "subpaths": {
       ".": "dist/index.js",
       "./Markdown.css": "dist/Markdown.css"
-    }
-  },
-  "@aio-ui/masonry": {
-    "dir": "packages/components/masonry",
-    "entry": "dist/index.js",
-    "stylesRoot": "dist",
-    "subpaths": {
-      ".": "dist/index.js",
-      "./Masonry.css": "dist/Masonry.css"
     }
   },
   "@aio-ui/menu": {

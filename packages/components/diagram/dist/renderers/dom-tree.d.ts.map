@@ -1,1 +1,0 @@
-{"version":3,"file":"dom-tree.d.ts","sourceRoot":"","sources":["../../renderers/dom-tree.ts"],"names":[],"mappings":"AAAA;;;;;GAKG;AACH,OAAO,KAAK,EAAE,cAAc,EAAE,iBAAiB,EAAE,MAAM,mBAAmB,CAAC;AAE3E,0CAA0C;AAC1C,wBAAgB,aAAa,CAAC,OAAO,EAAE,iBAAiB,EAAE,EAAE,IAAI,EAAE,cAAc,GAAG,WAAW,CAI7F"}

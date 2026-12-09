@@ -1703,7 +1703,7 @@ var AioUI = (function() {
 		* Resolves the override for a theme token.
 		*
 		* @param themeId - Theme that owns the override, e.g. `"cyberpunk"`.
-		* @param key - Selector token, e.g. `"@masonry>item"`.
+		* @param key - Selector token, e.g. `"@grid>item"`.
 		* @param fallback - Handler to use when the theme has no override.
 		*/
 		resolve(themeId, key, fallback) {
@@ -9662,7 +9662,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* Resolves the override for a theme token.
 		*
 		* @param themeId - Theme that owns the override, e.g. `"cyberpunk"`.
-		* @param key - Selector token, e.g. `"@masonry>item"`.
+		* @param key - Selector token, e.g. `"@grid>item"`.
 		* @param fallback - Handler to use when the theme has no override.
 		*/
 		resolve(themeId, key, fallback) {
@@ -10559,44 +10559,48 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	var PAD$4 = 24;
 	var GAP_X$1 = 40;
 	var GAP_Y$1 = 62;
-	var WIDTH$1 = 138;
-	var HEIGHT$1 = 48;
-	var DECISION_WIDTH$1 = 116;
-	var DECISION_HEIGHT$1 = 76;
+	var MIN_WIDTH$1 = 138;
+	var MIN_HEIGHT$1 = 48;
+	var MAX_WIDTH$1 = 280;
+	var DECISION_MIN_WIDTH$1 = 116;
+	var DECISION_MIN_HEIGHT$1 = 76;
+	/** A diamond spends its width on the slants, so its label needs extra room. */
+	var DECISION_EXTRA$1 = 56;
+	/** Average advance of the 12px system sans in `Diagram.css`, in viewBox units. */
+	var CHAR_WIDTH$1 = 6.6;
+	var LINE_HEIGHT$1 = 16;
+	var MAX_CHARS$1 = 30;
 	var markerSeq$2 = 0;
 	function renderFlowchart$1(ast, make) {
 		const nodes = ast.nodes;
-		const size = (node) => node.shape === "decision" ? {
-			w: DECISION_WIDTH$1,
-			h: DECISION_HEIGHT$1
-		} : {
-			w: WIDTH$1,
-			h: HEIGHT$1
-		};
+		const sizes = new Map(nodes.map((node) => [node.id, sizeOf$1(node)]));
+		const size = (node) => sizes.get(node.id);
 		const layers = layerOf$1(nodes, ast.edges);
 		const placed = /* @__PURE__ */ new Map();
 		const horizontal = ast.direction === "LR";
-		const layerCount = layers.length;
-		const layerSpan = (index) => {
-			const member = layers[index];
+		const bands = layers.map((member) => Math.max(...member.map((node) => horizontal ? size(node).w : size(node).h), 1));
+		const bandGap = horizontal ? GAP_X$1 : GAP_Y$1;
+		const bandsTotal = bands.reduce((sum, band) => sum + band, 0) + Math.max(bands.length - 1, 0) * bandGap;
+		const extentOf = (member) => {
 			const gap = horizontal ? GAP_Y$1 : GAP_X$1;
-			return {
-				extent: member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap,
-				gap
-			};
+			return member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap;
 		};
-		const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
-		const step = (horizontal ? DECISION_WIDTH$1 : DECISION_HEIGHT$1) + (horizontal ? 100 : 70);
-		const naturalWidth = horizontal ? 48 + (layerCount - 1) * step + DECISION_WIDTH$1 : trackExtent + 48;
-		const width = Math.max(naturalWidth, 420);
-		const height = horizontal ? trackExtent + 48 : 48 + (layerCount - 1) * 110 + DECISION_HEIGHT$1;
+		const trackExtent = Math.max(...layers.map(extentOf), 1);
+		const width = horizontal ? 48 + bandsTotal : Math.max(trackExtent + 48, 420);
+		const height = horizontal ? Math.max(trackExtent + 48, 420) : 48 + bandsTotal;
+		const bandStart = (index) => {
+			let offset = PAD$4;
+			for (let i = 0; i < index; i++) offset += bands[i] + bandGap;
+			return offset;
+		};
 		layers.forEach((member, layerIndex) => {
-			const span = layerSpan(layerIndex);
-			let cursor = horizontal ? PAD$4 : (width - span.extent) / 2;
+			const gap = horizontal ? GAP_Y$1 : GAP_X$1;
+			const band = bandStart(layerIndex);
+			let cursor = horizontal ? PAD$4 : (width - extentOf(member)) / 2;
 			for (const node of member) {
 				const { w, h } = size(node);
-				const cx = horizontal ? PAD$4 + layerIndex * step + w / 2 : cursor + w / 2;
-				const cy = horizontal ? cursor + h / 2 : PAD$4 + layerIndex * 110 + h / 2;
+				const cx = horizontal ? band + w / 2 : cursor + w / 2;
+				const cy = horizontal ? cursor + h / 2 : band + h / 2;
 				placed.set(node.id, {
 					node,
 					cx,
@@ -10604,7 +10608,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					w,
 					h
 				});
-				cursor += (horizontal ? h : w) + span.gap;
+				cursor += (horizontal ? h : w) + gap;
 			}
 		});
 		const svg = make.svg("svg", {
@@ -10680,8 +10684,53 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	function levels$1(level) {
 		return level.size ? [...level.values()] : [0];
 	}
+	/**
+	* Node box derived from the label, not the other way round.
+	*
+	* The renderer never touches `document`, so there is no measuring pass: the label is wrapped
+	* on a character budget and the box is sized from the wrapped lines (average advance of the
+	* CSS font). Long labels therefore grow their node instead of spilling out of it.
+	*/
+	function sizeOf$1(node) {
+		const lines = wrapLabel$1(node.label);
+		const textWidth = Math.max(...lines.map((line) => line.length), 1) * CHAR_WIDTH$1;
+		const textHeight = lines.length * LINE_HEIGHT$1;
+		if (node.shape === "decision") return {
+			w: Math.max(DECISION_MIN_WIDTH$1, Math.min(336, textWidth * 1.5 + DECISION_EXTRA$1)),
+			h: Math.max(DECISION_MIN_HEIGHT$1, textHeight * 1.8 + 28),
+			lines
+		};
+		return {
+			w: Math.max(MIN_WIDTH$1, Math.min(MAX_WIDTH$1, textWidth + 28)),
+			h: Math.max(MIN_HEIGHT$1, textHeight + 20),
+			lines
+		};
+	}
+	/** Greedy word wrap; a single word longer than the budget is chunked. */
+	function wrapLabel$1(label, maxChars = MAX_CHARS$1) {
+		const words = String(label ?? "").trim().split(/\s+/).filter(Boolean);
+		if (!words.length) return [""];
+		const lines = [];
+		let line = "";
+		for (const word of words) {
+			if (!line && word.length > maxChars) {
+				for (let index = 0; index < word.length; index += maxChars) lines.push(word.slice(index, index + maxChars));
+				continue;
+			}
+			const candidate = line ? `${line} ${word}` : word;
+			if (candidate.length <= maxChars) {
+				line = candidate;
+				continue;
+			}
+			lines.push(line);
+			line = word;
+		}
+		if (line) lines.push(line);
+		return lines.length ? lines : [""];
+	}
 	function nodeShape$1(make, item) {
 		const { node, cx, cy, w, h } = item;
+		const { lines } = sizeOf$1(node);
 		if (node.shape === "decision") {
 			const points = [
 				`${cx},${cy - h / 2}`,
@@ -10692,7 +10741,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			return withText$1(make, make.svg("polygon", {
 				points,
 				class: "diagram-node"
-			}), node.label, cx, cy);
+			}), lines, cx, cy);
 		}
 		return withText$1(make, make.svg("rect", {
 			x: cx - w / 2,
@@ -10701,18 +10750,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			height: h,
 			rx: node.shape === "rounded" ? h / 2 : 6,
 			class: "diagram-node"
-		}), node.label, cx, cy);
+		}), lines, cx, cy);
 	}
-	function withText$1(make, shape, text, cx, cy) {
+	function withText$1(make, shape, lines, cx, cy) {
 		const group = make.svg("g");
 		group.appendChild(shape);
 		const label = make.svg("text", {
 			x: cx,
-			y: cy + 4,
+			y: cy - (lines.length - 1) * LINE_HEIGHT$1 / 2 + 4,
 			class: "diagram-text",
 			"text-anchor": "middle"
 		});
-		label.appendChild(make.text(text));
+		lines.forEach((line, index) => {
+			const span = make.svg("tspan", {
+				x: cx,
+				dy: index === 0 ? 0 : LINE_HEIGHT$1
+			});
+			span.appendChild(make.text(line));
+			label.appendChild(span);
+		});
 		group.appendChild(label);
 		return group;
 	}
@@ -17593,7 +17649,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					},
 					"@form>footer": {
 						tagName: "div",
-						className: "form-footer"
+						className: "footer"
 					},
 					"@form>buttons-set": {
 						tagName: "div",
@@ -19664,6 +19720,725 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		messageDraft: () => messageDraft$1,
 		resolveStyle: () => resolveStyle$1
 	});
+	// packages/components/grid/Grid.ts
+	var _items$2 = /* @__PURE__ */ new WeakMap();
+	var GridBuilder = class extends Builder$1 {
+		/**
+		* 🪶 LOADING MOCKUP — the filter row and three staggered boards, drawn with the mandatory
+		* `@aio-ui/skeleton` primitive. The aspect ratios (not a payload loop) are what make the
+		* grid read as masonry, and they are geometry, not data.
+		*/
+		loading() {
+			return Skeleton$1.create({
+				shape: "stack",
+				children: [{
+					shape: "row",
+					gap: "0.5rem",
+					children: [{
+						shape: "bone",
+						width: "4.5rem",
+						height: "1.4rem",
+						count: 3
+					}]
+				}, {
+					shape: "row",
+					gap: "0.9rem",
+					children: [
+						{
+							shape: "bone",
+							width: "28%",
+							aspect: "3 / 4"
+						},
+						{
+							shape: "bone",
+							width: "28%",
+							aspect: "1 / 1.6"
+						},
+						{
+							shape: "bone",
+							width: "28%",
+							aspect: "3 / 5"
+						}
+					]
+				}]
+			});
+		}
+		constructor(config = {}) {
+			super();
+			_defineProperty(this, "builderId", "grid");
+			_defineProperty(this, "name", "grid");
+			_defineProperty(this, "stylesheet", "./Grid.css");
+			_classPrivateFieldInitSpec(this, _items$2, []);
+			_defineProperty(this, "displayedCount", 0);
+			_defineProperty(this, "selectedCategory", null);
+			_defineProperty(this, "currentPage", 1);
+			_defineProperty(this, "isServerFetching", false);
+			_defineProperty(this, "modal", void 0);
+			_defineProperty(this, "observer", void 0);
+			_defineProperty(this, "_updateSlider", (activeBtn, isInit = false) => {
+				const slider = this.load("@grid>filter>slider");
+				if (!slider || !activeBtn) return;
+				if (isInit) slider.style.transition = "none";
+				else slider.style.transition = "";
+				const leftPosition = activeBtn.offsetLeft;
+				const topPosition = activeBtn.offsetTop;
+				const width = activeBtn.offsetWidth;
+				const height = activeBtn.offsetHeight;
+				slider.style.width = `${width}px`;
+				slider.style.height = `${height}px`;
+				slider.style.transform = `translate3d(${leftPosition}px, ${topPosition}px, 0)`;
+				if (activeBtn.offsetWidth === 0 && isInit) {
+					requestAnimationFrame(() => {
+						this._updateSlider(activeBtn, true);
+					});
+					return;
+				}
+				if (isInit) {
+					const settle = () => this._measureSlider(activeBtn);
+					requestAnimationFrame(() => requestAnimationFrame(settle));
+					window.setTimeout(settle, 350);
+				}
+				if (isInit) requestAnimationFrame(() => {
+					setTimeout(() => {
+						slider.style.transition = "";
+					}, 50);
+				});
+			});
+			_defineProperty(
+				this,
+				/**
+				* Pengukur ulang slider dengan transisi dimatikan (untuk koreksi posisi saat init).
+				* Dipisah dari _updateSlider agar panggilan berulang warnanya bersih tanpa animasi lompat.
+				*/
+				"_measureSlider",
+				(activeBtn) => {
+					const slider = this.load("@grid>filter>slider");
+					if (!slider || !activeBtn) return;
+					slider.style.transition = "none";
+					slider.style.width = `${activeBtn.offsetWidth}px`;
+					slider.style.height = `${activeBtn.offsetHeight}px`;
+					slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+					requestAnimationFrame(() => {
+						slider.style.transition = "";
+					});
+				}
+			);
+			const defaultConfig = {
+				themeId: "default",
+				container: null,
+				column: 3,
+				appearance: "default",
+				lazyload: true,
+				maxDisplayed: 5,
+				useLoadButton: true,
+				category: null,
+				defaultCategory: null,
+				selectors: {
+					"@container": {
+						tagName: "section",
+						className: "grid gallery"
+					},
+					"@grid": {
+						tagName: "div",
+						className: "cells"
+					},
+					"@grid>filter": {
+						tagName: "nav",
+						className: "filter menu"
+					},
+					"@grid>filter>item": {
+						tagName: "button",
+						className: "item"
+					},
+					"@grid>filter>slider": {
+						tagName: "span",
+						className: "slider"
+					},
+					"@grid>item": {
+						tagName: "figure",
+						className: "item is-fade-in"
+					},
+					"@grid>item>image": { tagName: "img" },
+					"@grid>item>title": {
+						tagName: "h3",
+						className: "title"
+					},
+					"@grid>item>desc": {
+						tagName: "p",
+						className: "desc"
+					},
+					"@grid>item>actions": {
+						tagName: "div",
+						className: "actions"
+					},
+					"@grid>modal": {
+						tagName: "div",
+						className: "modal hidden"
+					},
+					"@grid>modal>stage": {
+						tagName: "figure",
+						className: "stage"
+					},
+					"@grid>modal>image": {
+						tagName: "img",
+						className: "img"
+					},
+					"@grid>modal>caption": {
+						tagName: "figcaption",
+						className: "caption"
+					},
+					"@grid>modal>title": {
+						tagName: "h3",
+						className: "title"
+					},
+					"@grid>modal>desc": {
+						tagName: "p",
+						className: "desc"
+					},
+					"@grid>modal>close": {
+						tagName: "i",
+						className: "icon cross",
+						wrapper: ".close"
+					},
+					"@grid>modal>next": {
+						tagName: "i",
+						className: "icon arrow right",
+						wrapper: ".next"
+					},
+					"@grid>modal>previous": {
+						tagName: "i",
+						className: "icon arrow left",
+						wrapper: ".previous"
+					},
+					"@grid>spinner": {
+						tagName: "div",
+						className: "spinner hidden"
+					},
+					"@grid>sentinel": {
+						tagName: "div",
+						className: "sentinel"
+					},
+					"@grid>trigger": {
+						tagName: "button",
+						className: "more"
+					}
+				},
+				loadFn: null,
+				onScrollEnd: null,
+				onLoadTriggered: null,
+				namespace: null,
+				emit: null
+			};
+			this.config = this.resolveConfig(defaultConfig, config);
+		}
+		/**
+		* SETTER: Tempat validasi pusat untuk mengamankan data sebelum masuk ke aplikasi
+		*/
+		set items(newItems) {
+			if (!Array.isArray(newItems)) {
+				console.error("Validasi Gagal: Data grid harus berupa array.");
+				return;
+			}
+			_classPrivateFieldSet2(_items$2, this, newItems.map((item) => {
+				if (item instanceof HTMLElement) return item;
+				return Object.freeze({
+					...item,
+					title: item.title ? String(item.title).trim() : void 0,
+					description: item.description ? String(item.description).trim() : void 0,
+					category: item.category ? String(item.category).trim() : void 0,
+					image: item.image || item.imageUrl ? String(item.image || item.imageUrl).trim() : void 0
+				});
+			}));
+		}
+		/**
+		* GETTER KATEGORI: record yang AKTIF dan SUDAH TER-RENDER di layar.
+		*
+		* The whole record, not just its URL: the grid is a preview, so the lightbox has to repeat
+		* the picture **and** the text the card only reveals on hover. Filtering by "is on screen"
+		* is what keeps the arrows inside the current filter instead of walking hidden records.
+		*/
+		get currentVisibleRecords() {
+			return _classPrivateFieldGet2(_items$2, this).filter((item) => {
+				if (item instanceof HTMLElement) return false;
+				return this.selectedCategory === null || item.category === this.selectedCategory;
+			}).slice(0, this.displayedCount).filter((item) => !!(item.image || item.imageUrl));
+		}
+		prepare(data, _config) {
+			let normalizedData = data;
+			if (Array.isArray(data)) normalizedData = {
+				id: this.config.container instanceof HTMLElement ? this.config.container.id : "grid-legacy-root",
+				className: "section grid gallery",
+				items: data
+			};
+			this.items = normalizedData.items || [];
+			this.displayedCount = 0;
+			this.currentPage = 1;
+			const rootContainer = this.render("@container", normalizedData);
+			const categoriesSet = /* @__PURE__ */ new Set();
+			_classPrivateFieldGet2(_items$2, this).forEach((item) => {
+				if (!(item instanceof HTMLElement) && item.category) categoriesSet.add(item.category.trim());
+			});
+			const categories = Array.from(categoriesSet);
+			const preferred = this.config.defaultCategory;
+			this.selectedCategory = preferred && categories.includes(preferred) ? preferred : null;
+			if (categories.length > 0) {
+				const filterMenuElement = this._renderFilterMenu(categories, this.selectedCategory);
+				rootContainer?.appendChild(filterMenuElement);
+			}
+			const gridElement = this.render("@grid", data);
+			rootContainer?.appendChild(gridElement);
+			this.modal = this._initModal();
+			this._applyFilter(this.selectedCategory);
+			return this.load("@container");
+		}
+		template(typeKey, el, payload) {
+			switch (typeKey) {
+				case "@container":
+					if (this.config.container instanceof HTMLElement) {
+						el.id = this.config.container.id || el.id;
+						el.className = `${this.config.container.className} ${el.className}`.trim();
+					} else if (typeof this.config.container === "string") {
+						const target = document.querySelector(this.config.container);
+						if (target) el.id = target.id;
+					}
+					break;
+				case "@grid":
+					el.dataset.appearance = this.config.appearance === "squared" ? "squared" : "masonry";
+					el.style.setProperty("--grid-columns", this.config.column.toString());
+					break;
+				case "@grid>filter": {
+					const categories = payload?.categories || [];
+					const selected = payload?.selected ?? null;
+					const onSelect = payload?.onSelect;
+					const allBtn = this.render("@grid>filter>item", {
+						label: "All",
+						active: selected === null,
+						onSelect
+					});
+					if (allBtn) el.appendChild(allBtn);
+					categories.forEach((catName) => {
+						const btn = this.render("@grid>filter>item", {
+							label: catName,
+							active: selected === catName,
+							onSelect
+						});
+						if (btn) el.appendChild(btn);
+					});
+					const slider = this.render("@grid>filter>slider");
+					if (slider) el.appendChild(slider);
+					break;
+				}
+				case "@grid>filter>item":
+					el.textContent = payload?.label || "";
+					el.classList.toggle("active", !!payload?.active);
+					el._categoryToken = payload?.label;
+					if (typeof payload?.onSelect === "function") el.onclick = () => payload.onSelect(payload.label, el);
+					break;
+				case "@grid>item": {
+					const content = payload?.item ?? payload;
+					const modalIndex = payload?.modalIndex ?? -1;
+					if (content instanceof HTMLElement) {
+						el.appendChild(content);
+						break;
+					}
+					const item = content;
+					if (item.className) el.classList.add(...String(item.className).split(" "));
+					if (item.id) el.id = item.id;
+					if (item.image || item.imageUrl) {
+						const img = this.render("@grid>item>image", {
+							...item,
+							modalIndex
+						});
+						if (img) el.appendChild(img);
+					}
+					if (item.title || item.description) {
+						const overlay = document.createElement("header");
+						overlay.className = "caption";
+						if (item.title) {
+							const h2 = this.render("@grid>item>title", item);
+							if (h2) overlay.appendChild(h2);
+						}
+						if (item.description) {
+							const p = this.render("@grid>item>desc", item);
+							if (p) overlay.appendChild(p);
+						}
+						el.appendChild(overlay);
+					}
+					if (item.actions && Array.isArray(item.actions)) {
+						const actionsEl = this.render("@grid>item>actions", item.actions);
+						if (actionsEl) el.appendChild(actionsEl);
+					}
+					if (payload?.modalIndex !== void 0 && payload?.modalIndex !== -1) el.onclick = (event) => {
+						event.stopPropagation();
+						this.modal.show(payload.modalIndex);
+					};
+					break;
+				}
+				case "@grid>item>image": {
+					const img = el;
+					img.src = encodeURI(payload?.image || payload?.imageUrl || "");
+					img.alt = payload?.title || "Gallery image";
+					if (this.config.lazyload) img.loading = "lazy";
+					img.onerror = () => {
+						img.src = createImageError$1();
+					};
+					break;
+				}
+				case "@grid>item>title":
+					el.textContent = payload?.title || "";
+					break;
+				case "@grid>item>desc":
+					el.textContent = payload?.description || "";
+					break;
+				case "@grid>item>actions": {
+					const actions = Array.isArray(payload) ? payload : [];
+					for (const action of actions) {
+						const btn = action.href ? document.createElement("a") : document.createElement("button");
+						if (action.id) btn.id = action.id;
+						if (btn instanceof HTMLAnchorElement && action.href) btn.href = action.href;
+						btn.textContent = action.label || "Click";
+						if (action.onClick) btn.addEventListener("click", (e) => action.onClick(e));
+						el.appendChild(btn);
+					}
+					break;
+				}
+				case "@grid>modal": {
+					const previous = this.render("@grid>modal>previous", payload);
+					const stage = this.render("@grid>modal>stage", payload);
+					const next = this.render("@grid>modal>next", payload);
+					const close = this.render("@grid>modal>close", payload);
+					if (previous) el.appendChild(previous.__outer ?? previous);
+					if (stage) el.appendChild(stage);
+					if (next) el.appendChild(next.__outer ?? next);
+					if (close) el.appendChild(close.__outer ?? close);
+					break;
+				}
+				case "@grid>modal>stage": {
+					const image = this.render("@grid>modal>image", payload);
+					const caption = this.render("@grid>modal>caption", payload);
+					if (image) el.appendChild(image);
+					if (caption) el.appendChild(caption);
+					break;
+				}
+				case "@grid>modal>caption": {
+					const title = this.render("@grid>item>title", payload);
+					const desc = this.render("@grid>item>desc", payload);
+					if (title) el.appendChild(title);
+					if (desc) el.appendChild(desc);
+					break;
+				}
+				case "@grid>modal>image": {
+					const img = el;
+					img.decoding = "async";
+					img.src = encodeURI(String(payload?.image || ""));
+					img.alt = payload?.title || "Gallery image";
+					break;
+				}
+				case "@grid>modal>close":
+					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Close image");
+					break;
+				case "@grid>modal>next":
+					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Next image");
+					break;
+				case "@grid>modal>previous":
+					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Previous image");
+					break;
+				case "@grid>trigger": el.textContent = "Load More";
+			}
+		}
+		initialize() {
+			const activeBtn = this.load("@grid>filter")?.querySelector(".item.active");
+			if (activeBtn) requestAnimationFrame(() => this._updateSlider(activeBtn, true));
+		}
+		unmount() {
+			if (this.observer) {
+				this.observer.disconnect();
+				this.observer = void 0;
+			}
+			if (this.modal && typeof this.modal.destroy === "function") this.modal.destroy();
+			this.remove("@grid>trigger", "@grid>spinner");
+			this.destroy();
+		}
+		_initPaginationTrigger(root) {
+			if (this.config.useLoadButton) {
+				const button = this.load("@grid>trigger") || this.render("@grid>trigger");
+				button.onclick = () => this._handleNextBatchTrigger();
+				root.append(button);
+			} else {
+				const sentinel = this.load("@grid>sentinel") || this.render("@grid>sentinel");
+				root.insertBefore(sentinel, this.load("@grid>spinner") || null);
+				this.observer = new IntersectionObserver((entries) => {
+					entries.forEach((entry) => {
+						const totalInActiveCat = _classPrivateFieldGet2(_items$2, this).filter((item) => {
+							if (item instanceof HTMLElement) return false;
+							return this.selectedCategory === null || item.category === this.selectedCategory;
+						}).length;
+						if (entry.isIntersecting && this.displayedCount < totalInActiveCat) this._handleNextBatchTrigger();
+					});
+				}, { rootMargin: "200px" });
+				this.observer.observe(sentinel);
+			}
+			this._handleNextBatchTrigger();
+		}
+		async _handleNextBatchTrigger() {
+			const filteredPool = _classPrivateFieldGet2(_items$2, this).filter((item) => this.selectedCategory === null || item.category === this.selectedCategory);
+			if (this.displayedCount < filteredPool.length) {
+				this._loadNextBatch();
+				return;
+			}
+			if (typeof this.config.loadFn === "function" && !this.isServerFetching) {
+				this.isServerFetching = true;
+				this.currentPage++;
+				if (this.config.onLoadTriggered && typeof this.config.onLoadTriggered === "function") this.config.onLoadTriggered(this.currentPage);
+				this.load("@grid>spinner")?.classList.remove("hidden");
+				try {
+					console.log(`🚀 [GAS Data Stream] Querying page ${this.currentPage} for category: ${this.selectedCategory}`);
+					const freshServerItems = await this.config.loadFn(this.currentPage, this.selectedCategory);
+					if (freshServerItems && freshServerItems.length > 0) {
+						const itemNodesRecord = Array.from(this.load("@grid").querySelectorAll(".item"));
+						if (itemNodesRecord.length > 24) {
+							console.log(`🧹 [RAM Shield]: Flushing past batch elements to optimize physical RAM memory.`);
+							for (let i = 0; i < 8; i++) itemNodesRecord.shift()?.remove();
+						}
+						_classPrivateFieldSet2(_items$2, this, [..._classPrivateFieldGet2(_items$2, this), ...freshServerItems]);
+						this._loadNextBatch();
+					} else {
+						console.log(`🏁 [GAS Data Stream] Reach end of server rows database table.`);
+						if (this.config.onScrollEnd && typeof this.config.onScrollEnd === "function") this.config.onScrollEnd();
+						this._killPaginationControls();
+					}
+				} catch (streamError) {
+					console.error(`[GAS Data Stream Error]:`, streamError);
+				} finally {
+					this.isServerFetching = false;
+					this.load("@grid>spinner")?.classList.add("hidden");
+				}
+			}
+		}
+		_loadNextBatch() {
+			const filtered = _classPrivateFieldGet2(_items$2, this).filter((item) => {
+				if (item instanceof HTMLElement) return false;
+				return this.selectedCategory === null || item.category === this.selectedCategory;
+			});
+			const start = this.displayedCount;
+			const end = Math.min(start + this.config.maxDisplayed, filtered.length);
+			this._syncColumnCount();
+			if (start >= end) return;
+			const spinner = this.load("@grid>spinner");
+			spinner?.classList.remove("hidden");
+			const fragment = document.createDocumentFragment();
+			let imageIndexCounter = this.load("@grid").querySelectorAll(".item").length;
+			let batchIndex = 0;
+			for (let i = start; i < end; i++) {
+				const content = filtered[i];
+				let assignedIndex = -1;
+				if (!(content instanceof HTMLElement) && (content.image || content.imageUrl)) {
+					assignedIndex = imageIndexCounter;
+					imageIndexCounter++;
+				}
+				const item = this._createItem(content, assignedIndex);
+				item.style.setProperty("--batch-index", batchIndex.toString());
+				batchIndex++;
+				fragment.appendChild(item);
+			}
+			this.load("@grid").appendChild(fragment);
+			this.displayedCount = end;
+			if (this.displayedCount >= filtered.length && !this.config.loadFn) this._killPaginationControls();
+			setTimeout(() => {
+				spinner?.classList.add("hidden");
+			}, 200);
+			if (this.displayedCount >= filtered.length) {
+				if (this.observer) this.observer.disconnect();
+				this.remove("@grid>spinner");
+			}
+		}
+		/**
+		* Pins the column count to the configuration, never to how many items a filter
+		* happened to leave behind.
+		*
+		* A card is one column wide, so its size must not change when the visitor filters:
+		* clamping the count to the item total (`min(configured, itemCount)`) made a single
+		* match stretch across the whole grid, and two matches each half of it — the same
+		* card, three different sizes, depending only on how many siblings it had.
+		* The responsive clamps live in `Grid.css`, which is where viewport width belongs.
+		*/
+		_syncColumnCount() {
+			const grid = this.load("@grid");
+			if (!grid) return;
+			const configuredColumns = Math.max(1, Number(this.config.column) || 1);
+			grid.style.setProperty("--grid-columns", String(configuredColumns));
+		}
+		_killPaginationControls() {
+			if (this.observer) this.observer.disconnect();
+			this.remove("@grid>trigger", "@grid>spinner");
+		}
+		_renderFilterMenu(categories, selectedCategory) {
+			return this.render("@grid>filter", {
+				categories,
+				selected: selectedCategory,
+				onSelect: (category, activeBtn) => {
+					this._handleCategoryChange(category === "All" ? null : category, activeBtn);
+				}
+			});
+		}
+		_handleCategoryChange(category, activeBtn) {
+			const splitActive = "active";
+			this.load("@grid>filter")?.querySelectorAll(".item").forEach((btn) => {
+				btn.classList.remove(splitActive);
+			});
+			activeBtn.classList.add(splitActive);
+			this._updateSlider(activeBtn);
+			this.selectedCategory = category;
+			this._applyFilter(category);
+		}
+		_applyFilter(category) {
+			if (this.observer) {
+				this.observer.disconnect();
+				this.observer = void 0;
+			}
+			this.remove("@grid>item", "@grid>item>actions", "@grid>item>image", "@grid>item>title", "@grid>item>desc", "@grid>spinner", "@grid>trigger");
+			this.load("@grid").replaceChildren();
+			this.displayedCount = 0;
+			this.currentPage = 1;
+			this.selectedCategory = category;
+			this._syncColumnCount();
+			const container = this.load("@container");
+			this._createSpinner(container);
+			this._initPaginationTrigger(container);
+		}
+		_createSpinner(root) {
+			const spinner = this.load("@grid>spinner") || this.render("@grid>spinner");
+			root.appendChild(spinner);
+		}
+		_createItem(content, modalIndex) {
+			const card = this.render("@grid>item", {
+				item: content,
+				modalIndex
+			});
+			card?.addEventListener("animationend", () => {
+				card.classList.remove("is-fade-in");
+			}, { once: true });
+			return card;
+		}
+		/**
+		* The lightbox: one record at a time, re-rendered per open.
+		*
+		* The markup is `template()`'s, so opening a card is a `render("@grid>modal", payload)`
+		* with the record reduced to what the modal shows. Nothing here writes text or touches an
+		* `img` — that is why this method is only about payload, wiring and teardown.
+		*/
+		_initModal() {
+			let currentIndex = 0;
+			let isModalOpen = false;
+			let modalEl = null;
+			const container = this.load("@container");
+			/** What the modal shows of a record: the grid is a preview, so the text comes along. */
+			const payloadOf = (record) => ({
+				image: record.image || record.imageUrl || "",
+				title: record.title,
+				description: record.description
+			});
+			const hide = () => {
+				if (!modalEl) return;
+				modalEl.classList.add("hidden");
+				isModalOpen = false;
+			};
+			const handleKeyDown = (event) => {
+				if (!isModalOpen) return;
+				if (event.key === "ArrowRight") {
+					event.preventDefault();
+					show(currentIndex + 1);
+				}
+				if (event.key === "ArrowLeft") {
+					event.preventDefault();
+					show(currentIndex - 1);
+				}
+				if (event.key === "Escape") {
+					event.preventDefault();
+					hide();
+				}
+			};
+			/** A click on the backdrop (i.e. outside the stage) closes the lightbox. */
+			const handleBackdropClick = (event) => {
+				if (event.target === modalEl) hide();
+			};
+			/**
+			* Wires one freshly rendered lightbox. The arrow handlers read `currentIndex` live, so
+			* a re-render can never leave them pointing at a record that is no longer shown — which
+			* is why nothing outside has to refresh them.
+			*/
+			const wire = (element) => {
+				element.setAttribute("tabindex", "-1");
+				element.addEventListener("keydown", handleKeyDown);
+				element.addEventListener("click", handleBackdropClick);
+				const close = element.querySelector(".close");
+				const next = element.querySelector(".next");
+				const previous = element.querySelector(".previous");
+				if (close) close.onclick = hide;
+				if (next) next.onclick = () => show(currentIndex + 1);
+				if (previous) previous.onclick = () => show(currentIndex - 1);
+			};
+			const show = (index) => {
+				const records = this.currentVisibleRecords;
+				if (!records.length) return;
+				currentIndex = (index + records.length) % records.length;
+				if (modalEl) this.remove("@grid>modal");
+				modalEl = this.render("@grid>modal", payloadOf(records[currentIndex]));
+				wire(modalEl);
+				container.appendChild(modalEl);
+				modalEl.classList.remove("hidden");
+				isModalOpen = true;
+				setTimeout(() => modalEl?.focus(), 50);
+			};
+			const destroy = () => {
+				modalEl?.removeEventListener("keydown", handleKeyDown);
+				modalEl?.removeEventListener("click", handleBackdropClick);
+				modalEl?.remove();
+				modalEl = null;
+				isModalOpen = false;
+			};
+			return {
+				show,
+				destroy
+			};
+		}
+	};
+	_defineProperty(GridBuilder, "contract", {
+		schema: {
+			t: "union",
+			of: [{
+				t: "record",
+				open: true,
+				of: { items: {
+					t: "list",
+					req: true,
+					of: {
+						t: "union",
+						of: [{ t: "element" }, {
+							t: "record",
+							open: true
+						}]
+					}
+				} }
+			}, {
+				t: "list",
+				of: {
+					t: "union",
+					of: [{ t: "element" }, {
+						t: "record",
+						open: true
+					}]
+				}
+			}]
+		},
+		example: { items: [{
+			image: "a.png",
+			category: "Branding",
+			title: "Project A"
+		}] }
+	});
+	// packages/components/grid/index.ts
+	var grid_exports = /* @__PURE__ */ __exportAll({ GridBuilder: () => GridBuilder });
 	// packages/components/header/Header.kit.ts
 	var DEFAULT_SELECTORS$5 = {
 		"@header": {
@@ -23011,7 +23786,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					},
 					"@form>footer": {
 						tagName: "div",
-						className: "form-footer"
+						className: "footer"
 					},
 					"@form>buttons-set": {
 						tagName: "div",
@@ -30442,44 +31217,48 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	var PAD$1 = 24;
 	var GAP_X = 40;
 	var GAP_Y = 62;
-	var WIDTH = 138;
-	var HEIGHT = 48;
-	var DECISION_WIDTH = 116;
-	var DECISION_HEIGHT = 76;
+	var MIN_WIDTH = 138;
+	var MIN_HEIGHT = 48;
+	var MAX_WIDTH = 280;
+	var DECISION_MIN_WIDTH = 116;
+	var DECISION_MIN_HEIGHT = 76;
+	/** A diamond spends its width on the slants, so its label needs extra room. */
+	var DECISION_EXTRA = 56;
+	/** Average advance of the 12px system sans in `Diagram.css`, in viewBox units. */
+	var CHAR_WIDTH = 6.6;
+	var LINE_HEIGHT = 16;
+	var MAX_CHARS = 30;
 	var markerSeq = 0;
 	function renderFlowchart(ast, make) {
 		const nodes = ast.nodes;
-		const size = (node) => node.shape === "decision" ? {
-			w: DECISION_WIDTH,
-			h: DECISION_HEIGHT
-		} : {
-			w: WIDTH,
-			h: HEIGHT
-		};
+		const sizes = new Map(nodes.map((node) => [node.id, sizeOf(node)]));
+		const size = (node) => sizes.get(node.id);
 		const layers = layerOf(nodes, ast.edges);
 		const placed = /* @__PURE__ */ new Map();
 		const horizontal = ast.direction === "LR";
-		const layerCount = layers.length;
-		const layerSpan = (index) => {
-			const member = layers[index];
+		const bands = layers.map((member) => Math.max(...member.map((node) => horizontal ? size(node).w : size(node).h), 1));
+		const bandGap = horizontal ? GAP_X : GAP_Y;
+		const bandsTotal = bands.reduce((sum, band) => sum + band, 0) + Math.max(bands.length - 1, 0) * bandGap;
+		const extentOf = (member) => {
 			const gap = horizontal ? GAP_Y : GAP_X;
-			return {
-				extent: member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap,
-				gap
-			};
+			return member.reduce((sum, node) => sum + (horizontal ? size(node).h : size(node).w), 0) + Math.max(member.length - 1, 0) * gap;
 		};
-		const trackExtent = Math.max(...layers.map((_, index) => layerSpan(index).extent), 1);
-		const step = (horizontal ? DECISION_WIDTH : DECISION_HEIGHT) + (horizontal ? 100 : 70);
-		const naturalWidth = horizontal ? 48 + (layerCount - 1) * step + DECISION_WIDTH : trackExtent + 48;
-		const width = Math.max(naturalWidth, 420);
-		const height = horizontal ? trackExtent + 48 : 48 + (layerCount - 1) * 110 + DECISION_HEIGHT;
+		const trackExtent = Math.max(...layers.map(extentOf), 1);
+		const width = horizontal ? 48 + bandsTotal : Math.max(trackExtent + 48, 420);
+		const height = horizontal ? Math.max(trackExtent + 48, 420) : 48 + bandsTotal;
+		const bandStart = (index) => {
+			let offset = PAD$1;
+			for (let i = 0; i < index; i++) offset += bands[i] + bandGap;
+			return offset;
+		};
 		layers.forEach((member, layerIndex) => {
-			const span = layerSpan(layerIndex);
-			let cursor = horizontal ? PAD$1 : (width - span.extent) / 2;
+			const gap = horizontal ? GAP_Y : GAP_X;
+			const band = bandStart(layerIndex);
+			let cursor = horizontal ? PAD$1 : (width - extentOf(member)) / 2;
 			for (const node of member) {
 				const { w, h } = size(node);
-				const cx = horizontal ? PAD$1 + layerIndex * step + w / 2 : cursor + w / 2;
-				const cy = horizontal ? cursor + h / 2 : PAD$1 + layerIndex * 110 + h / 2;
+				const cx = horizontal ? band + w / 2 : cursor + w / 2;
+				const cy = horizontal ? cursor + h / 2 : band + h / 2;
 				placed.set(node.id, {
 					node,
 					cx,
@@ -30487,7 +31266,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					w,
 					h
 				});
-				cursor += (horizontal ? h : w) + span.gap;
+				cursor += (horizontal ? h : w) + gap;
 			}
 		});
 		const svg = make.svg("svg", {
@@ -30563,8 +31342,53 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	function levels(level) {
 		return level.size ? [...level.values()] : [0];
 	}
+	/**
+	* Node box derived from the label, not the other way round.
+	*
+	* The renderer never touches `document`, so there is no measuring pass: the label is wrapped
+	* on a character budget and the box is sized from the wrapped lines (average advance of the
+	* CSS font). Long labels therefore grow their node instead of spilling out of it.
+	*/
+	function sizeOf(node) {
+		const lines = wrapLabel(node.label);
+		const textWidth = Math.max(...lines.map((line) => line.length), 1) * CHAR_WIDTH;
+		const textHeight = lines.length * LINE_HEIGHT;
+		if (node.shape === "decision") return {
+			w: Math.max(DECISION_MIN_WIDTH, Math.min(336, textWidth * 1.5 + DECISION_EXTRA)),
+			h: Math.max(DECISION_MIN_HEIGHT, textHeight * 1.8 + 28),
+			lines
+		};
+		return {
+			w: Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, textWidth + 28)),
+			h: Math.max(MIN_HEIGHT, textHeight + 20),
+			lines
+		};
+	}
+	/** Greedy word wrap; a single word longer than the budget is chunked. */
+	function wrapLabel(label, maxChars = MAX_CHARS) {
+		const words = String(label ?? "").trim().split(/\s+/).filter(Boolean);
+		if (!words.length) return [""];
+		const lines = [];
+		let line = "";
+		for (const word of words) {
+			if (!line && word.length > maxChars) {
+				for (let index = 0; index < word.length; index += maxChars) lines.push(word.slice(index, index + maxChars));
+				continue;
+			}
+			const candidate = line ? `${line} ${word}` : word;
+			if (candidate.length <= maxChars) {
+				line = candidate;
+				continue;
+			}
+			lines.push(line);
+			line = word;
+		}
+		if (line) lines.push(line);
+		return lines.length ? lines : [""];
+	}
 	function nodeShape(make, item) {
 		const { node, cx, cy, w, h } = item;
+		const { lines } = sizeOf(node);
 		if (node.shape === "decision") {
 			const points = [
 				`${cx},${cy - h / 2}`,
@@ -30575,7 +31399,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			return withText(make, make.svg("polygon", {
 				points,
 				class: "diagram-node"
-			}), node.label, cx, cy);
+			}), lines, cx, cy);
 		}
 		return withText(make, make.svg("rect", {
 			x: cx - w / 2,
@@ -30584,18 +31408,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			height: h,
 			rx: node.shape === "rounded" ? h / 2 : 6,
 			class: "diagram-node"
-		}), node.label, cx, cy);
+		}), lines, cx, cy);
 	}
-	function withText(make, shape, text, cx, cy) {
+	function withText(make, shape, lines, cx, cy) {
 		const group = make.svg("g");
 		group.appendChild(shape);
 		const label = make.svg("text", {
 			x: cx,
-			y: cy + 4,
+			y: cy - (lines.length - 1) * LINE_HEIGHT / 2 + 4,
 			class: "diagram-text",
 			"text-anchor": "middle"
 		});
-		label.appendChild(make.text(text));
+		lines.forEach((line, index) => {
+			const span = make.svg("tspan", {
+				x: cx,
+				dy: index === 0 ? 0 : LINE_HEIGHT
+			});
+			span.appendChild(make.text(line));
+			label.appendChild(span);
+		});
 		group.appendChild(label);
 		return group;
 	}
@@ -31886,723 +32717,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	});
 	// packages/components/markdown/index.ts
 	var markdown_exports = /* @__PURE__ */ __exportAll({ MarkdownBuilder: () => MarkdownBuilder });
-	// packages/components/masonry/Masonry.ts
-	var _items$2 = /* @__PURE__ */ new WeakMap();
-	var MasonryBuilder = class extends Builder$1 {
-		/**
-		* 🪶 LOADING MOCKUP — the filter row and three staggered boards, drawn with the mandatory
-		* `@aio-ui/skeleton` primitive. The aspect ratios (not a payload loop) are what make the
-		* grid read as masonry, and they are geometry, not data.
-		*/
-		loading() {
-			return Skeleton$1.create({
-				shape: "stack",
-				children: [{
-					shape: "row",
-					gap: "0.5rem",
-					children: [{
-						shape: "bone",
-						width: "4.5rem",
-						height: "1.4rem",
-						count: 3
-					}]
-				}, {
-					shape: "row",
-					gap: "0.9rem",
-					children: [
-						{
-							shape: "bone",
-							width: "28%",
-							aspect: "3 / 4"
-						},
-						{
-							shape: "bone",
-							width: "28%",
-							aspect: "1 / 1.6"
-						},
-						{
-							shape: "bone",
-							width: "28%",
-							aspect: "3 / 5"
-						}
-					]
-				}]
-			});
-		}
-		constructor(config = {}) {
-			super();
-			_defineProperty(this, "builderId", "masonry");
-			_defineProperty(this, "name", "masonry");
-			_defineProperty(this, "stylesheet", "./Masonry.css");
-			_classPrivateFieldInitSpec(this, _items$2, []);
-			_defineProperty(this, "displayedCount", 0);
-			_defineProperty(this, "selectedCategory", null);
-			_defineProperty(this, "currentPage", 1);
-			_defineProperty(this, "isServerFetching", false);
-			_defineProperty(this, "modal", void 0);
-			_defineProperty(this, "observer", void 0);
-			_defineProperty(this, "_updateSlider", (activeBtn, isInit = false) => {
-				const slider = this.load("@masonry>filter>slider");
-				if (!slider || !activeBtn) return;
-				if (isInit) slider.style.transition = "none";
-				else slider.style.transition = "";
-				const leftPosition = activeBtn.offsetLeft;
-				const topPosition = activeBtn.offsetTop;
-				const width = activeBtn.offsetWidth;
-				const height = activeBtn.offsetHeight;
-				slider.style.width = `${width}px`;
-				slider.style.height = `${height}px`;
-				slider.style.transform = `translate3d(${leftPosition}px, ${topPosition}px, 0)`;
-				if (activeBtn.offsetWidth === 0 && isInit) {
-					requestAnimationFrame(() => {
-						this._updateSlider(activeBtn, true);
-					});
-					return;
-				}
-				if (isInit) {
-					const settle = () => this._measureSlider(activeBtn);
-					requestAnimationFrame(() => requestAnimationFrame(settle));
-					window.setTimeout(settle, 350);
-				}
-				if (isInit) requestAnimationFrame(() => {
-					setTimeout(() => {
-						slider.style.transition = "";
-					}, 50);
-				});
-			});
-			_defineProperty(
-				this,
-				/**
-				* Pengukur ulang slider dengan transisi dimatikan (untuk koreksi posisi saat init).
-				* Dipisah dari _updateSlider agar panggilan berulang warnanya bersih tanpa animasi lompat.
-				*/
-				"_measureSlider",
-				(activeBtn) => {
-					const slider = this.load("@masonry>filter>slider");
-					if (!slider || !activeBtn) return;
-					slider.style.transition = "none";
-					slider.style.width = `${activeBtn.offsetWidth}px`;
-					slider.style.height = `${activeBtn.offsetHeight}px`;
-					slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
-					requestAnimationFrame(() => {
-						slider.style.transition = "";
-					});
-				}
-			);
-			const defaultConfig = {
-				themeId: "default",
-				container: null,
-				column: 3,
-				lazyload: true,
-				maxDisplayed: 5,
-				useLoadButton: true,
-				category: null,
-				defaultCategory: null,
-				selectors: {
-					"@container": {
-						tagName: "section",
-						className: "masonry gallery"
-					},
-					"@masonry": {
-						tagName: "div",
-						className: "grid"
-					},
-					"@masonry>filter": {
-						tagName: "nav",
-						className: "filter menu"
-					},
-					"@masonry>filter>item": {
-						tagName: "button",
-						className: "item"
-					},
-					"@masonry>filter>slider": {
-						tagName: "span",
-						className: "slider"
-					},
-					"@masonry>item": {
-						tagName: "figure",
-						className: "item is-fade-in"
-					},
-					"@masonry>item>image": { tagName: "img" },
-					"@masonry>item>title": {
-						tagName: "h3",
-						className: "title"
-					},
-					"@masonry>item>desc": {
-						tagName: "p",
-						className: "desc"
-					},
-					"@masonry>item>actions": {
-						tagName: "div",
-						className: "actions"
-					},
-					"@masonry>modal": {
-						tagName: "div",
-						className: "modal hidden"
-					},
-					"@masonry>modal>stage": {
-						tagName: "figure",
-						className: "stage"
-					},
-					"@masonry>modal>image": {
-						tagName: "img",
-						className: "img"
-					},
-					"@masonry>modal>caption": {
-						tagName: "figcaption",
-						className: "caption"
-					},
-					"@masonry>modal>title": {
-						tagName: "h3",
-						className: "title"
-					},
-					"@masonry>modal>desc": {
-						tagName: "p",
-						className: "desc"
-					},
-					"@masonry>modal>close": {
-						tagName: "i",
-						className: "icon cross",
-						wrapper: ".close"
-					},
-					"@masonry>modal>next": {
-						tagName: "i",
-						className: "icon arrow right",
-						wrapper: ".next"
-					},
-					"@masonry>modal>previous": {
-						tagName: "i",
-						className: "icon arrow left",
-						wrapper: ".previous"
-					},
-					"@masonry>spinner": {
-						tagName: "div",
-						className: "spinner hidden"
-					},
-					"@masonry>sentinel": {
-						tagName: "div",
-						className: "sentinel"
-					},
-					"@masonry>trigger": {
-						tagName: "button",
-						className: "more"
-					}
-				},
-				loadFn: null,
-				onScrollEnd: null,
-				onLoadTriggered: null,
-				namespace: null,
-				emit: null
-			};
-			this.config = this.resolveConfig(defaultConfig, config);
-		}
-		/**
-		* SETTER: Tempat validasi pusat untuk mengamankan data sebelum masuk ke aplikasi
-		*/
-		set items(newItems) {
-			if (!Array.isArray(newItems)) {
-				console.error("Validasi Gagal: Data masonry harus berupa array.");
-				return;
-			}
-			_classPrivateFieldSet2(_items$2, this, newItems.map((item) => {
-				if (item instanceof HTMLElement) return item;
-				return Object.freeze({
-					...item,
-					title: item.title ? String(item.title).trim() : void 0,
-					description: item.description ? String(item.description).trim() : void 0,
-					category: item.category ? String(item.category).trim() : void 0,
-					image: item.image || item.imageUrl ? String(item.image || item.imageUrl).trim() : void 0
-				});
-			}));
-		}
-		/**
-		* GETTER KATEGORI: record yang AKTIF dan SUDAH TER-RENDER di layar.
-		*
-		* The whole record, not just its URL: the grid is a preview, so the lightbox has to repeat
-		* the picture **and** the text the card only reveals on hover. Filtering by "is on screen"
-		* is what keeps the arrows inside the current filter instead of walking hidden records.
-		*/
-		get currentVisibleRecords() {
-			return _classPrivateFieldGet2(_items$2, this).filter((item) => {
-				if (item instanceof HTMLElement) return false;
-				return this.selectedCategory === null || item.category === this.selectedCategory;
-			}).slice(0, this.displayedCount).filter((item) => !!(item.image || item.imageUrl));
-		}
-		prepare(data, _config) {
-			let normalizedData = data;
-			if (Array.isArray(data)) normalizedData = {
-				id: this.config.container instanceof HTMLElement ? this.config.container.id : "masonry-legacy-root",
-				className: "section masonry gallery",
-				items: data
-			};
-			this.items = normalizedData.items || [];
-			this.displayedCount = 0;
-			this.currentPage = 1;
-			const rootContainer = this.render("@container", normalizedData);
-			const categoriesSet = /* @__PURE__ */ new Set();
-			_classPrivateFieldGet2(_items$2, this).forEach((item) => {
-				if (!(item instanceof HTMLElement) && item.category) categoriesSet.add(item.category.trim());
-			});
-			const categories = Array.from(categoriesSet);
-			const preferred = this.config.defaultCategory;
-			this.selectedCategory = preferred && categories.includes(preferred) ? preferred : null;
-			if (categories.length > 0) {
-				const filterMenuElement = this._renderFilterMenu(categories, this.selectedCategory);
-				rootContainer?.appendChild(filterMenuElement);
-			}
-			const gridElement = this.render("@masonry", data);
-			rootContainer?.appendChild(gridElement);
-			this.modal = this._initModal();
-			this._applyFilter(this.selectedCategory);
-			return this.load("@container");
-		}
-		template(typeKey, el, payload) {
-			switch (typeKey) {
-				case "@container":
-					if (this.config.container instanceof HTMLElement) {
-						el.id = this.config.container.id || el.id;
-						el.className = `${this.config.container.className} ${el.className}`.trim();
-					} else if (typeof this.config.container === "string") {
-						const target = document.querySelector(this.config.container);
-						if (target) el.id = target.id;
-					}
-					break;
-				case "@masonry":
-					el.style.setProperty("--masonry-columns", this.config.column.toString());
-					break;
-				case "@masonry>filter": {
-					const categories = payload?.categories || [];
-					const selected = payload?.selected ?? null;
-					const onSelect = payload?.onSelect;
-					const allBtn = this.render("@masonry>filter>item", {
-						label: "All",
-						active: selected === null,
-						onSelect
-					});
-					if (allBtn) el.appendChild(allBtn);
-					categories.forEach((catName) => {
-						const btn = this.render("@masonry>filter>item", {
-							label: catName,
-							active: selected === catName,
-							onSelect
-						});
-						if (btn) el.appendChild(btn);
-					});
-					const slider = this.render("@masonry>filter>slider");
-					if (slider) el.appendChild(slider);
-					break;
-				}
-				case "@masonry>filter>item":
-					el.textContent = payload?.label || "";
-					el.classList.toggle("active", !!payload?.active);
-					el._categoryToken = payload?.label;
-					if (typeof payload?.onSelect === "function") el.onclick = () => payload.onSelect(payload.label, el);
-					break;
-				case "@masonry>item": {
-					const content = payload?.item ?? payload;
-					const modalIndex = payload?.modalIndex ?? -1;
-					if (content instanceof HTMLElement) {
-						el.appendChild(content);
-						break;
-					}
-					const item = content;
-					if (item.className) el.classList.add(...String(item.className).split(" "));
-					if (item.id) el.id = item.id;
-					if (item.image || item.imageUrl) {
-						const img = this.render("@masonry>item>image", {
-							...item,
-							modalIndex
-						});
-						if (img) el.appendChild(img);
-					}
-					if (item.title || item.description) {
-						const overlay = document.createElement("header");
-						overlay.className = "caption";
-						if (item.title) {
-							const h2 = this.render("@masonry>item>title", item);
-							if (h2) overlay.appendChild(h2);
-						}
-						if (item.description) {
-							const p = this.render("@masonry>item>desc", item);
-							if (p) overlay.appendChild(p);
-						}
-						el.appendChild(overlay);
-					}
-					if (item.actions && Array.isArray(item.actions)) {
-						const actionsEl = this.render("@masonry>item>actions", item.actions);
-						if (actionsEl) el.appendChild(actionsEl);
-					}
-					if (payload?.modalIndex !== void 0 && payload?.modalIndex !== -1) el.onclick = (event) => {
-						event.stopPropagation();
-						this.modal.show(payload.modalIndex);
-					};
-					break;
-				}
-				case "@masonry>item>image": {
-					const img = el;
-					img.src = encodeURI(payload?.image || payload?.imageUrl || "");
-					img.alt = payload?.title || "Gallery image";
-					if (this.config.lazyload) img.loading = "lazy";
-					img.onerror = () => {
-						img.src = createImageError$1();
-					};
-					break;
-				}
-				case "@masonry>item>title":
-					el.textContent = payload?.title || "";
-					break;
-				case "@masonry>item>desc":
-					el.textContent = payload?.description || "";
-					break;
-				case "@masonry>item>actions": {
-					const actions = Array.isArray(payload) ? payload : [];
-					for (const action of actions) {
-						const btn = action.href ? document.createElement("a") : document.createElement("button");
-						if (action.id) btn.id = action.id;
-						if (btn instanceof HTMLAnchorElement && action.href) btn.href = action.href;
-						btn.textContent = action.label || "Click";
-						if (action.onClick) btn.addEventListener("click", (e) => action.onClick(e));
-						el.appendChild(btn);
-					}
-					break;
-				}
-				case "@masonry>modal": {
-					const previous = this.render("@masonry>modal>previous", payload);
-					const stage = this.render("@masonry>modal>stage", payload);
-					const next = this.render("@masonry>modal>next", payload);
-					const close = this.render("@masonry>modal>close", payload);
-					if (previous) el.appendChild(previous.__outer ?? previous);
-					if (stage) el.appendChild(stage);
-					if (next) el.appendChild(next.__outer ?? next);
-					if (close) el.appendChild(close.__outer ?? close);
-					break;
-				}
-				case "@masonry>modal>stage": {
-					const image = this.render("@masonry>modal>image", payload);
-					const caption = this.render("@masonry>modal>caption", payload);
-					if (image) el.appendChild(image);
-					if (caption) el.appendChild(caption);
-					break;
-				}
-				case "@masonry>modal>caption": {
-					const title = this.render("@masonry>item>title", payload);
-					const desc = this.render("@masonry>item>desc", payload);
-					if (title) el.appendChild(title);
-					if (desc) el.appendChild(desc);
-					break;
-				}
-				case "@masonry>modal>image": {
-					const img = el;
-					img.decoding = "async";
-					img.src = encodeURI(String(payload?.image || ""));
-					img.alt = payload?.title || "Gallery image";
-					break;
-				}
-				case "@masonry>modal>close":
-					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Close image");
-					break;
-				case "@masonry>modal>next":
-					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Next image");
-					break;
-				case "@masonry>modal>previous":
-					(el.closest("button") ?? el.parentElement ?? el).setAttribute("aria-label", "Previous image");
-					break;
-				case "@masonry>trigger": el.textContent = "Load More";
-			}
-		}
-		initialize() {
-			const activeBtn = this.load("@masonry>filter")?.querySelector(".item.active");
-			if (activeBtn) requestAnimationFrame(() => this._updateSlider(activeBtn, true));
-		}
-		unmount() {
-			if (this.observer) {
-				this.observer.disconnect();
-				this.observer = void 0;
-			}
-			if (this.modal && typeof this.modal.destroy === "function") this.modal.destroy();
-			this.remove("@masonry>trigger", "@masonry>spinner");
-			this.destroy();
-		}
-		_initPaginationTrigger(root) {
-			if (this.config.useLoadButton) {
-				const button = this.load("@masonry>trigger") || this.render("@masonry>trigger");
-				button.onclick = () => this._handleNextBatchTrigger();
-				root.append(button);
-			} else {
-				const sentinel = this.load("@masonry>sentinel") || this.render("@masonry>sentinel");
-				root.insertBefore(sentinel, this.load("@masonry>spinner") || null);
-				this.observer = new IntersectionObserver((entries) => {
-					entries.forEach((entry) => {
-						const totalInActiveCat = _classPrivateFieldGet2(_items$2, this).filter((item) => {
-							if (item instanceof HTMLElement) return false;
-							return this.selectedCategory === null || item.category === this.selectedCategory;
-						}).length;
-						if (entry.isIntersecting && this.displayedCount < totalInActiveCat) this._handleNextBatchTrigger();
-					});
-				}, { rootMargin: "200px" });
-				this.observer.observe(sentinel);
-			}
-			this._handleNextBatchTrigger();
-		}
-		async _handleNextBatchTrigger() {
-			const filteredPool = _classPrivateFieldGet2(_items$2, this).filter((item) => this.selectedCategory === null || item.category === this.selectedCategory);
-			if (this.displayedCount < filteredPool.length) {
-				this._loadNextBatch();
-				return;
-			}
-			if (typeof this.config.loadFn === "function" && !this.isServerFetching) {
-				this.isServerFetching = true;
-				this.currentPage++;
-				if (this.config.onLoadTriggered && typeof this.config.onLoadTriggered === "function") this.config.onLoadTriggered(this.currentPage);
-				this.load("@masonry>spinner")?.classList.remove("hidden");
-				try {
-					console.log(`🚀 [GAS Data Stream] Querying page ${this.currentPage} for category: ${this.selectedCategory}`);
-					const freshServerItems = await this.config.loadFn(this.currentPage, this.selectedCategory);
-					if (freshServerItems && freshServerItems.length > 0) {
-						const itemNodesRecord = Array.from(this.load("@masonry").querySelectorAll(".item"));
-						if (itemNodesRecord.length > 24) {
-							console.log(`🧹 [RAM Shield]: Flushing past batch elements to optimize physical RAM memory.`);
-							for (let i = 0; i < 8; i++) itemNodesRecord.shift()?.remove();
-						}
-						_classPrivateFieldSet2(_items$2, this, [..._classPrivateFieldGet2(_items$2, this), ...freshServerItems]);
-						this._loadNextBatch();
-					} else {
-						console.log(`🏁 [GAS Data Stream] Reach end of server rows database table.`);
-						if (this.config.onScrollEnd && typeof this.config.onScrollEnd === "function") this.config.onScrollEnd();
-						this._killPaginationControls();
-					}
-				} catch (streamError) {
-					console.error(`[GAS Data Stream Error]:`, streamError);
-				} finally {
-					this.isServerFetching = false;
-					this.load("@masonry>spinner")?.classList.add("hidden");
-				}
-			}
-		}
-		_loadNextBatch() {
-			const filtered = _classPrivateFieldGet2(_items$2, this).filter((item) => {
-				if (item instanceof HTMLElement) return false;
-				return this.selectedCategory === null || item.category === this.selectedCategory;
-			});
-			const start = this.displayedCount;
-			const end = Math.min(start + this.config.maxDisplayed, filtered.length);
-			this._syncColumnCount();
-			if (start >= end) return;
-			const spinner = this.load("@masonry>spinner");
-			spinner?.classList.remove("hidden");
-			const fragment = document.createDocumentFragment();
-			let imageIndexCounter = this.load("@masonry").querySelectorAll(".item").length;
-			let batchIndex = 0;
-			for (let i = start; i < end; i++) {
-				const content = filtered[i];
-				let assignedIndex = -1;
-				if (!(content instanceof HTMLElement) && (content.image || content.imageUrl)) {
-					assignedIndex = imageIndexCounter;
-					imageIndexCounter++;
-				}
-				const item = this._createItem(content, assignedIndex);
-				item.style.setProperty("--batch-index", batchIndex.toString());
-				batchIndex++;
-				fragment.appendChild(item);
-			}
-			this.load("@masonry").appendChild(fragment);
-			this.displayedCount = end;
-			if (this.displayedCount >= filtered.length && !this.config.loadFn) this._killPaginationControls();
-			setTimeout(() => {
-				spinner?.classList.add("hidden");
-			}, 200);
-			if (this.displayedCount >= filtered.length) {
-				if (this.observer) this.observer.disconnect();
-				this.remove("@masonry>spinner");
-			}
-		}
-		/**
-		* Pins the column count to the configuration, never to how many items a filter
-		* happened to leave behind.
-		*
-		* A card is one column wide, so its size must not change when the visitor filters:
-		* clamping the count to the item total (`min(configured, itemCount)`) made a single
-		* match stretch across the whole grid, and two matches each half of it — the same
-		* card, three different sizes, depending only on how many siblings it had.
-		* The responsive clamps live in `Masonry.css`, which is where viewport width belongs.
-		*/
-		_syncColumnCount() {
-			const grid = this.load("@masonry");
-			if (!grid) return;
-			const configuredColumns = Math.max(1, Number(this.config.column) || 1);
-			grid.style.setProperty("--masonry-columns", String(configuredColumns));
-		}
-		_killPaginationControls() {
-			if (this.observer) this.observer.disconnect();
-			this.remove("@masonry>trigger", "@masonry>spinner");
-		}
-		_renderFilterMenu(categories, selectedCategory) {
-			return this.render("@masonry>filter", {
-				categories,
-				selected: selectedCategory,
-				onSelect: (category, activeBtn) => {
-					this._handleCategoryChange(category === "All" ? null : category, activeBtn);
-				}
-			});
-		}
-		_handleCategoryChange(category, activeBtn) {
-			const splitActive = "active";
-			this.load("@masonry>filter")?.querySelectorAll(".item").forEach((btn) => {
-				btn.classList.remove(splitActive);
-			});
-			activeBtn.classList.add(splitActive);
-			this._updateSlider(activeBtn);
-			this.selectedCategory = category;
-			this._applyFilter(category);
-		}
-		_applyFilter(category) {
-			if (this.observer) {
-				this.observer.disconnect();
-				this.observer = void 0;
-			}
-			this.remove("@masonry>item", "@masonry>item>actions", "@masonry>item>image", "@masonry>item>title", "@masonry>item>desc", "@masonry>spinner", "@masonry>trigger");
-			this.load("@masonry").replaceChildren();
-			this.displayedCount = 0;
-			this.currentPage = 1;
-			this.selectedCategory = category;
-			this._syncColumnCount();
-			const container = this.load("@container");
-			this._createSpinner(container);
-			this._initPaginationTrigger(container);
-		}
-		_createSpinner(root) {
-			const spinner = this.load("@masonry>spinner") || this.render("@masonry>spinner");
-			root.appendChild(spinner);
-		}
-		_createItem(content, modalIndex) {
-			const card = this.render("@masonry>item", {
-				item: content,
-				modalIndex
-			});
-			card?.addEventListener("animationend", () => {
-				card.classList.remove("is-fade-in");
-			}, { once: true });
-			return card;
-		}
-		/**
-		* The lightbox: one record at a time, re-rendered per open.
-		*
-		* The markup is `template()`'s, so opening a card is a `render("@masonry>modal", payload)`
-		* with the record reduced to what the modal shows. Nothing here writes text or touches an
-		* `img` — that is why this method is only about payload, wiring and teardown.
-		*/
-		_initModal() {
-			let currentIndex = 0;
-			let isModalOpen = false;
-			let modalEl = null;
-			const container = this.load("@container");
-			/** What the modal shows of a record: the grid is a preview, so the text comes along. */
-			const payloadOf = (record) => ({
-				image: record.image || record.imageUrl || "",
-				title: record.title,
-				description: record.description
-			});
-			const hide = () => {
-				if (!modalEl) return;
-				modalEl.classList.add("hidden");
-				isModalOpen = false;
-			};
-			const handleKeyDown = (event) => {
-				if (!isModalOpen) return;
-				if (event.key === "ArrowRight") {
-					event.preventDefault();
-					show(currentIndex + 1);
-				}
-				if (event.key === "ArrowLeft") {
-					event.preventDefault();
-					show(currentIndex - 1);
-				}
-				if (event.key === "Escape") {
-					event.preventDefault();
-					hide();
-				}
-			};
-			/** A click on the backdrop (i.e. outside the stage) closes the lightbox. */
-			const handleBackdropClick = (event) => {
-				if (event.target === modalEl) hide();
-			};
-			/**
-			* Wires one freshly rendered lightbox. The arrow handlers read `currentIndex` live, so
-			* a re-render can never leave them pointing at a record that is no longer shown — which
-			* is why nothing outside has to refresh them.
-			*/
-			const wire = (element) => {
-				element.setAttribute("tabindex", "-1");
-				element.addEventListener("keydown", handleKeyDown);
-				element.addEventListener("click", handleBackdropClick);
-				const close = element.querySelector(".close");
-				const next = element.querySelector(".next");
-				const previous = element.querySelector(".previous");
-				if (close) close.onclick = hide;
-				if (next) next.onclick = () => show(currentIndex + 1);
-				if (previous) previous.onclick = () => show(currentIndex - 1);
-			};
-			const show = (index) => {
-				const records = this.currentVisibleRecords;
-				if (!records.length) return;
-				currentIndex = (index + records.length) % records.length;
-				if (modalEl) this.remove("@masonry>modal");
-				modalEl = this.render("@masonry>modal", payloadOf(records[currentIndex]));
-				wire(modalEl);
-				container.appendChild(modalEl);
-				modalEl.classList.remove("hidden");
-				isModalOpen = true;
-				setTimeout(() => modalEl?.focus(), 50);
-			};
-			const destroy = () => {
-				modalEl?.removeEventListener("keydown", handleKeyDown);
-				modalEl?.removeEventListener("click", handleBackdropClick);
-				modalEl?.remove();
-				modalEl = null;
-				isModalOpen = false;
-			};
-			return {
-				show,
-				destroy
-			};
-		}
-	};
-	_defineProperty(MasonryBuilder, "contract", {
-		schema: {
-			t: "union",
-			of: [{
-				t: "record",
-				open: true,
-				of: { items: {
-					t: "list",
-					req: true,
-					of: {
-						t: "union",
-						of: [{ t: "element" }, {
-							t: "record",
-							open: true
-						}]
-					}
-				} }
-			}, {
-				t: "list",
-				of: {
-					t: "union",
-					of: [{ t: "element" }, {
-						t: "record",
-						open: true
-					}]
-				}
-			}]
-		},
-		example: { items: [{
-			image: "a.png",
-			category: "Branding",
-			title: "Project A"
-		}] }
-	});
-	// packages/components/masonry/index.ts
-	var masonry_exports = /* @__PURE__ */ __exportAll({ MasonryBuilder: () => MasonryBuilder });
 	// packages/components/menu/Menu.kit.ts
 	var DEFAULT_MENU_SELECTORS = {
 		"@container": {
@@ -39205,7 +39319,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	}
 	// temp/bundle/entry.js
 	var AioUI = {
-		version: "0.3.2",
+		version: "0.3.3",
 		packages: {
 			accordion: accordion_exports,
 			animations: animations_exports,
@@ -39220,12 +39334,12 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			fabMenu: fab_menu_exports,
 			footer: footer_exports,
 			form: form_exports,
+			grid: grid_exports,
 			header: header_exports,
 			httpService: http_service_exports,
 			idAddress: id_address_exports,
 			input: input_exports,
 			markdown: markdown_exports,
-			masonry: masonry_exports,
 			menu: menu_exports,
 			message: message_exports,
 			modal: modal_exports,
@@ -39332,6 +39446,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	AioUI.FORM_ADAPTER_DEFINITIONS = FORM_ADAPTER_DEFINITIONS$1;
 	AioUI.FORM_ADAPTER_IDS = FORM_ADAPTER_IDS$1;
 	AioUI.inputFormAdapter = inputFormAdapter$1;
+	AioUI.GridBuilder = GridBuilder;
 	AioUI.HeaderBuilder = HeaderBuilder;
 	AioUI.HttpService = HttpService$1;
 	AioUI.IdAddressBuilder = IdAddressBuilder;
@@ -39357,7 +39472,6 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	AioUI.collectFormValues = collectFormValues;
 	AioUI.InputAttributeBuilder = InputAttributeBuilder;
 	AioUI.MarkdownBuilder = MarkdownBuilder;
-	AioUI.MasonryBuilder = MasonryBuilder;
 	AioUI.MenuBuilder = MenuBuilder;
 	AioUI.MessageBuilder = MessageBuilder;
 	AioUI.messageFormAdapter = messageFormAdapter;

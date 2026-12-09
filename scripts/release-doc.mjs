@@ -232,6 +232,22 @@ async function runProbe() {
   const firstPackage = Object.values(packages)[0];
   if (firstPackage?.tarball) urls.push(firstPackage.tarball);
 
+  // The flat layer: `cdn.json` names every published file, so probe one sheet and one of the
+  // files it links beside it. The bundled `imgs/` sample above only proves the root folder a
+  // built page uses — not the sheet a generated site loads by specifier.
+  try {
+    const response = await fetch(`${base}cdn.json`, { redirect: "follow" });
+    if (response.ok) {
+      const manifest = await response.json();
+      const record = Object.values(manifest.packages ?? {}).find(
+        (entry) => (entry.sheets?.length ?? 0) > 0 && (entry.assets?.length ?? 0) > 0,
+      );
+      if (record) urls.push(`${base}${record.sheets[0]}`, `${base}${record.assets[0]}`);
+    }
+  } catch {
+    // A registry without a flat layer has no `cdn.json`; the fixed URLs above still apply.
+  }
+
   if (!urls.length) {
     console.error("[probe] the registry names no URL to check");
     return 1;

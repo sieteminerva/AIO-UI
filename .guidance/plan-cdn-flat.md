@@ -5,6 +5,11 @@ Status: **proposal, nothing built.** Written 2026-12-10 at the owner's request, 
 one flat path with per-component files and self-injecting CSS?") and records the plus/minus of
 each architecture, so the decision can be made before any code moves.
 
+**Revision 2 (2026-12-10, later the same day):** the owner raised the real objection — `form`
+and `input` carry sub-modules, and components depend on each other; that is why there are many
+packages. §9 answers it with a rule that keeps every package and subpath exactly as it is and
+still removes the import map. Read §9 before §3's verdicts.
+
 Read with: `docs/live-cdn-repo.md` (the current ritual), `scripts/build-bundle.mjs` (the bundle
 that already exists), `packages/core/src/Stylesheets.ts` (the lazy-CSS seam).
 
@@ -182,3 +187,118 @@ exist first.
 4. **npm:** park it until the flat layer ships, or keep it as a parallel goal?
 
 Until these are answered, nothing beyond this file should move.
+
+---
+
+## 9. Revision 2 — the flat layer is a *mirror of the specifier graph*
+
+The objection that produced this section: `form` and `input` are not simple, they have
+sub-modules, and components depend on one another. That is true, and it is **not** the thing to
+fix. Nothing here merges packages or deletes subpaths. What was actually broken is that a
+*name* could not be turned into a *URL*, so every consumer had to carry a map.
+
+### 9.1 Measured shape of the graph (2026-12-10)
+
+| Fact | Value |
+| --- | --- |
+| packages | **39** |
+| declared internal edges | **78** (`node scripts/edges.mjs` → clean) |
+| fan-in: `core` | **35** packages depend on it |
+| fan-in: `base` | **23** |
+| fan-in: `utilities` | **11** |
+| fan-in: `module-loader` | **5** |
+| leaves (nobody imports) | **25** — the ones a page picks by hand |
+| widest fan-out | `form` 7 · `table` 5 · `input`/`id-address`/`message` 4 |
+| subpaths on one package | `input` 9 export entries (root + 4 modules + 4 sheets) · `form` 7 |
+| CSS edges between packages | 3: `Diagram.css`/`Markdown.css` → `../code-block/CodeBlock.css`; `ProductGrid.css` → `ProductCard.css` |
+
+### 9.2 The rule
+
+```text
+<base>/<specifier with "@aio-ui/" removed>.js      ← the module
+<base>/<same path>.css                             ← its sheet, when it has one
+```
+
+| Specifier | URL |
+| --- | --- |
+| `@aio-ui/accordion` | `<base>/accordion.js` |
+| `@aio-ui/input/dropdown` | `<base>/input/dropdown.js` |
+| `@aio-ui/form/multistep-adapter` | `<base>/form/multistep-adapter.js` |
+| `@aio-ui/form` (sheet) | `<base>/form.css` |
+
+**Every specifier in the repo becomes derivable.** That is what removes the import map — not
+flattening the package set. Today the map exists precisely because a subpath is *not* derivable
+(`emit.ts:33`: `input/dropdown/module` → `dist/Dropdown/Dropdown.InputModule.js`); once the
+published name is the specifier path, the map has nothing left to say.
+
+### 9.3 Consequences, stated as build rules
+
+1. **Node = (package, subpath).** ±60 published modules, not 39 and not 2538 files. A subpath
+   that the manifest does not export cannot exist on the CDN.
+2. **Edges are relative imports inside the chunks.** `form.js` imports `./core.js`,
+   `./base.js`, `./utilities.js`, … and `form/multistep-adapter.js` imports `./../form.js`.
+   The browser resolves them; a bare `@aio-ui/` import left in any chunk fails the build.
+3. **Hubs are single chunks, by construction.** `core.js` / `base.js` / `utilities.js` /
+   `module-loader.js` are shared nodes of the split, so there is exactly one
+   `ComponentRegistry` — the duplicate-singleton risk disappears instead of being policed.
+4. **The chunk graph must equal the declared edge graph.** `edges.mjs` already knows the 78
+   edges; the chunk build reads the same manifests, so a mismatch (an edge that is imported but
+   not declared, or the reverse) fails the same way it does today.
+5. **Sub-modules stay separate files.** Merging `form`'s four adapters into `form.js` would drag
+   `cascade` (31 KB) and `calculation` (11 KB) into every page with a form. They stay lazy at
+   `form/cascade-adapter.js`, exactly as `modules: iComponentModuleRef[]` already declares.
+6. **CSS follows the same rule, including cross-package `@import`.** The 3 measured edges are
+   rewritten at build to the derived flat name and then asserted absent — a surviving
+   `@import "../code-block/CodeBlock.css"` would be a 404 plus an extra request chain.
+7. **`cdn.json` is metadata, never resolution.** `{ version, base, files: { "<specifier>":
+   { js, css?, deps[], exports[], bytes, sha256 } } }` feeds the smoke test, the release test,
+   the docs and an optional integrity check. Nothing resolves through it — if anything did, we
+   would have rebuilt the import map under a new name.
+8. **One door per use case, one build.** `aio-ui.js` + `aio-ui.css` (no-build, global `AioUI`)
+   and the chunks (module) are produced in one run from the same entry set; a package missing
+   from either fails the build.
+
+### 9.4 What the generated app carries
+
+Today: 85 map entries. After: **one constant**.
+
+```js
+const CHUNK = "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.4.0/";
+registry.register("form", { path: "form.js", export: "FormBuilder" });
+registry.register("accordion", { path: "accordion.js" });
+```
+
+`ModuleLoader`/`ComponentRegistry` already accept an injectable importer
+(`packages/modules/module-loader/Resolve.ts` — "so a host can swap in its own loader (import
+maps, a CDN shim)"), so `specifier → CHUNK + specifier + ".js"` is a host rule, not a lookup
+table.
+
+### 9.5 Budget
+
+| Metric | Today | Mirror rule |
+| --- | --- | --- |
+| Files on the tag | 2538 | ≈60 chunks + ≈20 sheets + `aio-ui.*` + `cdn.json` ≈ **85** |
+| Tag size | 55.1 MB | ≈**4 MB** per version |
+| Requests, one small app | **68** | ≈**8** (1 sheet + app + core + the used leaves) |
+| `index.html` | 11.1 KB (10.2 KB map) | **< 3 KB** |
+| New package added | +2 map entries in every site | **+1 chunk, no consumer change** |
+
+### 9.6 Revised phasing
+
+| Batch | Content | Proof |
+| --- | --- | --- |
+| 1 | chunk build: `manualChunks` keyed by (package, subpath), derived names, relative edges, `aio-ui.*` from the same run | every chunk's bare imports = 0; chunk graph = the 78 declared edges; two component chunks share one `core.js` instance |
+| 2 | CSS mirror: sheets at derived names, 3 `@import` edges rewritten, `static readonly stylesheet`, `fetch(import.meta.url)` fallback | a 2-link page renders an accordion with its sheet injected; no `@import` left in the published sheets |
+| 3 | `@aio-ui/icons` split (§4.2) | gallery glyphs come from `icons.css`; `styles` no longer carries them |
+| 4 | `publish-cdn.mjs`: flat tree, retention 3, 40 MB guard, `cdn.json` | tag measured < 5 MB; a fresh tag's cold file answers 200 first try |
+| 5 | `emit.ts`: one `CHUNK` constant + `{path, export}` registrations; delete the map branch | generated `index.html` < 3 KB; `inspectPage` unchanged; homepage render suite green |
+
+Batches 1–3 are additive (nothing published yet). Batch 4 is irreversible. Batch 5 is the
+orchestrator payoff and can follow the landing page.
+
+### 9.7 What this revision changes in §3
+
+Option **B** stands, but "flat" now means *flat names mirroring the specifier*, not "one file
+per component". Option **D** stays rejected for a second reason: it would also duplicate the
+shared hubs. Options **F/G** are unchanged. Option **E** (npm) becomes cheaper later, because
+the same derived-name rule is what an npm `exports` map already is.

@@ -7,11 +7,13 @@
 
 ### g66 — Flat CDN layer: design written (2026-12-09, awaiting decision)
 
-`.guidance/plan-cdn-flat.md` compares the flat code-split path (`core.js`, `accordion.js` +
-`accordion.css` self-injected, `@aio-ui/icons` as its own component) against bundle-only,
-per-component-inlined core and npm, with measured numbers (tag 55.1 MB / packages 6.0 MB /
-85 import-map entries / 68 requests) and two blocking defects found in the CSS seam. Four
-batches, risks and open questions are inside. Nothing built.
+`.guidance/plan-cdn-flat.md` compares the flat path against bundle-only, per-component-inlined
+core and npm, with measured numbers (tag 55.1 MB / packages 6.0 MB / 85 import-map entries /
+68 requests) and two blocking defects in the CSS seam. **Revision 2** adds the rule that answers
+"form and input have sub-modules and cross-dependencies": the published name **is** the
+specifier (`@aio-ui/input/dropdown` → `input/dropdown.js`), derived from 39 packages / 78 edges,
+so the map disappears with no package merged. Five batches, risks and open questions inside.
+Nothing built.
 Open: the owner's answers on tag contents, icons timing, source maps, npm.
 → `.guidance/plan-cdn-flat.md`
 

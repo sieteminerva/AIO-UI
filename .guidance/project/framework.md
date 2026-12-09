@@ -60,7 +60,10 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 - **Flat CDN layer — design only, awaiting a decision.** `.guidance/plan-cdn-flat.md` compares
   one flat path (code-split `core.js`/`accordion.js` + self-injecting CSS + `@aio-ui/icons` as a
   component) against the bundle-only, per-component-inlined and npm options, with measured
-  numbers, four batches, risks and four open questions. Nothing is built; the tag-size item
+  numbers, four batches, risks and four open questions. §9 (revision 2) adds the rule that
+  answers "but form/input have sub-modules and cross-dependencies": the published name **is** the
+  specifier (`@aio-ui/input/dropdown` → `input/dropdown.js`), so every name is derivable and the
+  import map disappears without merging a single package. Nothing is built; the tag-size item
   above is the smaller, independent half of the same problem.
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number

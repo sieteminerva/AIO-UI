@@ -15,12 +15,12 @@ selector, or retheme it without touching markup by redeclaring a `--app-*` token
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.2` (tag `v0.3.2`)
+Version — `0.3.3` (tag `v0.3.3`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-carousel-0.3.2.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-carousel-0.3.3.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/carousel/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/carousel/dist/Carousel.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/carousel.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/components/carousel/Carousel.css`
 <!-- install:end -->
 
 ## Payload

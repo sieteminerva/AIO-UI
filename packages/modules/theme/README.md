@@ -7,11 +7,11 @@ it ships.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.2` (tag `v0.3.2`)
+Version — `0.3.3` (tag `v0.3.3`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-theme-0.3.2.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-theme-0.3.3.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/modules/theme/dist/index.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/theme.js`
 <!-- install:end -->
 
 ## Payload

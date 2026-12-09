@@ -12,12 +12,12 @@ redeclare a `--app-*` token on an ancestor to retheme a view without touching it
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.2` (tag `v0.3.2`)
+Version — `0.3.3` (tag `v0.3.3`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-product-0.3.2.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-product-0.3.3.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/product/dist/index.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/components/product/dist/index.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/product.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/components/product/index.css`
 <!-- install:end -->
 
 ## Payload

@@ -6,11 +6,11 @@ theme, and a redirect instead of a blank screen when the hash names a route nobo
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.2` (tag `v0.3.2`)
+Version — `0.3.3` (tag `v0.3.3`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.2/aio-ui-router-0.3.2.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-router-0.3.3.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.2/packages/modules/router/dist/index.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/router.js`
 <!-- install:end -->
 
 ## Payload

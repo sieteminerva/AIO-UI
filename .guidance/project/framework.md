@@ -14,6 +14,10 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Landed (newest first)
 
+- **v0.3.3 (2026-12-10)** — flat CDN layer + `@aio-ui/icons` (CSS only, 114 glyphs + 7 flags) in
+  one tag. 40 packages, mode B, layer 1.43 MB, 121 sidecars copied beside their sheets and audited
+  by `scripts/probe-parts.mjs`, `check:live` 9/9. `main` @ `877447d`, tag @ `b513f44`.
+  → `docs/framework/TASK-cdn-flat.md`
 - **v0.3.2 (2026-12-06)** — `@aio-ui/diagram` debuts; 39 packages bumped whole-family, mode B
   1.51 MB, `imgs/` 121 links (incl. the 7 flag glyphs), `check:live` 7/7, `release.test.ts`
   17 pass / 1 skip. Tag `v0.3.2` @ `5f6a7bc`, `main` @ `74bc253`. Also closed the 13 open tests
@@ -45,13 +49,13 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
-- **Publish the flat layer — start at `docs/framework/TASK-cdn-flat.md`.** Built and committed
-  (`f12bf8c`); the only thing left is the version bump and the push. That file lists the exact
-  command order (bump → `verify:pkgs` → `release.mjs --apply` → `publish-cdn.mjs` dry run →
-  `--apply`), the owner decisions already taken (flat-only tag, sheet depth kept, no source maps,
-  hard rename, `appearance` default → `masonry`), and the traps found (media rules must re-name the
-  selector they scope; `dist` must come from `build-pack.mjs`; `npm install` after a rename).
-  After the tag: `@aio-ui/icons` as its own package (batch 3 of `.guidance/plan-cdn-flat.md` §9.6).
+- **Flat layer + `@aio-ui/icons`: published.** `v0.3.3` (2026-12-10) carries both — the layer is
+  one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
+  glyphs are their own CSS-only package. `check:live` 9/9. The traps and the command order stay in
+  `docs/framework/TASK-cdn-flat.md` for the next tag; nothing there is queued.
+- **Generator wizard — phase 6.** The published-site edit is proved (g64); the wizard still calls
+  `sheet` + `deploy` instead of `site` / `authorizeUrl` / `verify`.
+  → `.guidance/project/generator.md`
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.

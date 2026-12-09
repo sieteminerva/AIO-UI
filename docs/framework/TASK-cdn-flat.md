@@ -1,7 +1,8 @@
-# TASK — publish the flat CDN layer (`v0.4.0`)
+# TASK — publish the flat CDN layer (`v0.3.3`)
 
-Status: **built and committed at `f12bf8c`; publishing awaits the version bump.** Written as the
-pre-compact handoff for batch g67, so the next session starts cold without re-reading anything.
+Status: **published as `v0.3.3` (2026-12-10)** — `check:live` 9/9, including the flat
+`css/packages/icons/Icons.css` and a glyph beside it. Tag carries the flat layer **and** the
+`@aio-ui/icons` split; owner decision: one patch tag for both, because nothing is released yet.
 
 Why this exists: `v0.3.2`'s tag tree was 55.1 MB (46 MB of archived past releases), over jsDelivr's
 50 MB package limit, and an uncached file answered `403 "Package size exceeded…"`. The flat layer
@@ -25,7 +26,9 @@ is a **hard** rename; `appearance` default is `"default"` which resolves to `mas
 ## Next — in this order
 
 1. **Bump the family version.** Tags are immutable once jsDelivr serves them, so `v0.3.2` cannot be
-   reused for a different tree. `0.4.0` is right: the published URL shape changes.
+   reused for a different tree. The original plan said `0.4.0` ("the URL shape changes"); the owner
+   overrode it to **`0.3.3`** for everything — pre-release, one tag for the flat layer and the icons
+   split. Do not "correct" this back to `0.4.0`.
    ```bash
    node scripts/version.mjs --apply --version 0.4.0   # then inspect: git --no-pager diff --stat
    npm run version:check
@@ -61,11 +64,11 @@ is a **hard** rename; `appearance` default is `"default"` which resolves to `mas
 6. **Notify the generator of the new pin.** `examples/rajutan/src/lib/app.ts` `CDN_BASE` still says
    `@v0.2.4` and uses `createCdnResolver`; switching it to `@v0.4.0` + `createFlatResolver` is the
    client half (file is gitignored, so it is a local edit only).
-7. **Batch 3 of the plan — `@aio-ui/icons`.** Move `packages/styles/icons/**` into its own package
-   with `./Icons.css` + `./Flags.css` exports, drop the two `@import`s from
-   `packages/styles/src/index.css`, then update `emit.ts` `baseStyles`, `examples/demo`,
-   `examples/gallery`, `orchestrator/layout.json` and `catalogue.json`. Do it as its own commit:
-   every app that relied on icons arriving with `@aio-ui/styles` is affected.
+7. **Batch 3 of the plan — `@aio-ui/icons`.** **Done** in `877447d`: `packages/icons` ships
+   `Icons.css` + `Flags.css` (CSS only, no builder), `packages/styles` dropped both `@import`s and
+   the `./icons.css` export, `BASE_STYLES` gained both sheets, and the 13 glyph-emitting packages
+   declare an install edge. The flat layer copies a sheet's sidecars and audits them, so the tag
+   serves the 121 glyph files the sheet links.
 
 ## Traps found the hard way (save the next session the time)
 

@@ -13,7 +13,7 @@
  * Usage: node scripts/probe-parts.mjs [--out temp/parts] [--quiet]
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join, posix, relative, resolve } from "node:path";
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -21,12 +21,14 @@ const valueOf = (name) => {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
 };
-const OUT = join(ROOT, valueOf("--out") ?? join("temp", "parts"));
+// `resolve`, not `join`: an absolute `--out` (publish-cdn passes one) must not be appended
+// to the cwd — `join` produced `…/AIO-UI/C:/…/releases/.stage/cdn`.
+const OUT = resolve(ROOT, valueOf("--out") ?? join("temp", "parts"));
 const quiet = args.includes("--quiet");
 
 const manifestPath = join(OUT, "cdn.json");
 if (!existsSync(manifestPath)) {
-  console.error(`[probe-parts] no cdn.json at ${posix.join(OUT, "cdn.json")} — build the layer first`);
+  console.error(`[probe-parts] no cdn.json at ${relative(ROOT, OUT).replace(/\\/g, "/")} — build the layer first`);
   process.exit(1);
 }
 

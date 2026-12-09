@@ -1,14 +1,14 @@
 {
   "name": "@aio-ui/core",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "files": [
     "dist",
     "src"
   ],
   "dependencies": {
-    "@aio-ui/utilities": "^0.3.2",
-    "@aio-ui/styles": "^0.3.2"
+    "@aio-ui/utilities": "^0.3.3",
+    "@aio-ui/styles": "^0.3.3"
   },
   "exports": {
     ".": {

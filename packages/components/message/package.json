@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/message",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "files": [
     "dist",
@@ -9,13 +9,13 @@
     "adapters"
   ],
   "dependencies": {
-    "@aio-ui/icons": "^0.3.2"
+    "@aio-ui/icons": "^0.3.3"
   },
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.2",
-    "@aio-ui/core": "^0.3.2",
-    "@aio-ui/form": "^0.3.2",
-    "@aio-ui/module-loader": "^0.3.2"
+    "@aio-ui/base": "^0.3.3",
+    "@aio-ui/core": "^0.3.3",
+    "@aio-ui/form": "^0.3.3",
+    "@aio-ui/module-loader": "^0.3.3"
   },
   "exports": {
     ".": {

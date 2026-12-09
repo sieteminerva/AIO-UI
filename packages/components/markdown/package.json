@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/markdown",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "files": [
     "dist",
@@ -8,12 +8,12 @@
     "*.css"
   ],
   "dependencies": {
-    "@aio-ui/icons": "^0.3.2"
+    "@aio-ui/icons": "^0.3.3"
   },
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.2",
-    "@aio-ui/core": "^0.3.2",
-    "@aio-ui/diagram": "^0.3.2"
+    "@aio-ui/base": "^0.3.3",
+    "@aio-ui/core": "^0.3.3",
+    "@aio-ui/diagram": "^0.3.3"
   },
   "exports": {
     ".": {

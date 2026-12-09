@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/skeleton",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "files": [
     "dist",
@@ -8,8 +8,8 @@
     "*.css"
   ],
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.2",
-    "@aio-ui/core": "^0.3.2"
+    "@aio-ui/base": "^0.3.3",
+    "@aio-ui/core": "^0.3.3"
   },
   "exports": {
     ".": {

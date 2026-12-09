@@ -73,6 +73,27 @@ const base = registry.base ?? "";
 const packages = registry.packages ?? {};
 const bundleFiles = registry.bundle?.files ?? [];
 
+/**
+ * The flat layer's manifest, when the tree has been staged or published.
+ *
+ * `registry.json` describes the package directories, but a flat tag serves each specifier at
+ * `(specifier minus "@aio-ui/").js` and each sheet under `css/`. Without this map every URL a
+ * note or a README prints points at a `packages/…/dist/…` path the tag does not carry.
+ */
+const flatPath = valueOf("--flat") ?? join("releases", "cdn.json");
+const flat = existsSync(join(ROOT, flatPath)) ? JSON.parse(readFileSync(join(ROOT, flatPath), "utf8")) : null;
+
+/** Where a specifier actually lives on the flat tag, or null when the layer has no such file. */
+function flatFile(name, key) {
+  const record = flat?.packages?.[name];
+  if (!record) return null;
+  const flatName = specifierOf(name, key).replace(/^@aio-ui\//, "");
+  const module = record.entries?.[flatName];
+  if (module) return module;
+  const wanted = key.slice(key.lastIndexOf("/") + 1);
+  return (record.sheets ?? []).find((sheet) => sheet.endsWith(`/${wanted}`) || sheet === wanted) ?? null;
+}
+
 // ---- table rendering --------------------------------------------------------
 
 /** Pads a column to the width of its widest cell, the shape `prettier` writes. */
@@ -110,7 +131,8 @@ function cdnPathsTable() {
     const entry = packages[name];
     const subpaths = entry.subpaths ?? {};
     for (const key of Object.keys(subpaths).sort(byKey)) {
-      const url = `${base}${entry.dir}/${subpaths[key]}`;
+      const file = flatFile(name, key);
+      const url = file ? `${base}${file}` : `${base}${entry.dir}/${subpaths[key]}`;
       rows.push([`\`${name}\``, `\`${specifierOf(name, key)}\``, url]);
     }
   }
@@ -166,7 +188,11 @@ function pickStylesheet(name, entry) {
  * the tag says which folder, the version says which file.
  */
 function installInner(name, entry) {
-  const url = (subpath) => `${base}${entry.dir}/${subpath}`;
+  // Flat layer first: the tag serves `(specifier minus scope)` and `css/…`, not `packages/…`.
+  const url = (key) => {
+    const file = flatFile(name, key);
+    return `${base}${file ?? `${entry.dir}/${entry.subpaths[key]}`}`;
+  };
   const root = entry.subpaths?.["."];
   const css = pickStylesheet(name, entry);
   const packageVersion = entry.version ?? registry.version;
@@ -181,11 +207,11 @@ function installInner(name, entry) {
 
   if (root && root.endsWith(".js")) {
     // A real ES module: the URL the import map points at.
-    lines.push(`CDN (ES module, no build step) — \`${url(root)}\``);
-    if (css) lines.push(`Stylesheet — \`${url(entry.subpaths[css])}\``);
+    lines.push(`CDN (ES module, no build step) — \`${url(".")}\``);
+    if (css) lines.push(`Stylesheet — \`${url(css)}\``);
   } else if (css) {
     // No JS root (e.g. `styles`): the map a host actually loads, never a fake `import`.
-    lines.push(`CDN (no build step) — \`${url(entry.subpaths[css])}\``);
+    lines.push(`CDN (no build step) — \`${url(css)}\``);
   }
   return lines.join("\n");
 }

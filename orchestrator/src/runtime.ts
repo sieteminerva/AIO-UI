@@ -264,6 +264,37 @@ function homepageSelect(section, rows) {
   return selected;
 }
 
+/**
+ * True when every cell the record carries repeats its own column title — the CMS
+ * answered the header row as data. Measured on the 2026-12-09 live run: the singleton
+ * \`homepage_hero\` table came back as [labels, row] while the collection
+ * \`homepage_faq\` came back clean, and a label row bound as content renders the word
+ * "Title" where a hero title belongs.
+ *
+ * The walk runs over the record's own keys, not the field list: the CMS omits empty
+ * cells, so a label row can arrive as a subset of the columns. One unknown or
+ * mismatched key means this is content, not a header.
+ */
+function homepageHeaderRow(record, fields) {
+  if (!record || !Array.isArray(fields) || !fields.length) return false;
+  const titles = {};
+  fields.forEach((field) => {
+    const title = field && field.title !== undefined ? field.title : undefined;
+    if (title === undefined || title === null || title === "") return;
+    titles[homepageKey(title)] = title;
+  });
+  const keys = Object.keys(record);
+  if (!keys.length) return false;
+  let matched = 0;
+  for (const key of keys) {
+    const title = titles[key];
+    if (title === undefined) return false;
+    if (String(record[key]) !== String(title)) return false;
+    matched++;
+  }
+  return matched > 0;
+}
+
 async function homepageHydrate(homepage, source) {
   if (!source || !source.endpoint) return;
   const params = source.params || {};
@@ -276,7 +307,8 @@ async function homepageHydrate(homepage, source) {
       const response = await fetch(url);
       const payload = await response.json();
       if (!payload || payload.success === false || !Array.isArray(payload.data)) return;
-      const rows = homepageSelect(entry.section, payload.data);
+      const live = payload.data.filter((record) => !homepageHeaderRow(record, payload.fields));
+      const rows = homepageSelect(entry.section, live);
       // An empty source keeps the seed copy: an owner who cleared a table has
       // edited the site, it has not broken it.
       if (rows.length) entry.update(rows);

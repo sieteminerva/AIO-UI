@@ -186,6 +186,80 @@ describe("homepageHydrate", () => {
     expect(compiled.page["div#faq"].content).toHaveLength(2);
   });
 
+  it("ignores the header row the CMS answers as data", async () => {
+    const heroFields = [
+      { title: "UUID" },
+      { title: "Eyebrow" },
+      { title: "Title" },
+      { title: "Description" },
+      { title: "Image" },
+      { title: "CTA Label" },
+      { title: "CTA URL" },
+    ];
+    const faqFields = [
+      { title: "UUID" },
+      { title: "Order" },
+      { title: "Published" },
+      { title: "Title" },
+      { title: "Description" },
+    ];
+    const answer = (rows: Record<string, unknown>[], fields: unknown[]) => ({
+      json: async () => ({ success: true, data: rows, fields, meta: {} }),
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        // Measured live 2026-12-09: the singleton table echoed its labels as `data[0]`
+        // while the collection table did not.
+        if (url.includes("sheetName=homepage_hero")) {
+          return answer([{ uuid: "UUID", eyebrow: "Eyebrow", title: "Title" } as Record<string, unknown>,
+            {
+              uuid: "warna-hero-001",
+              eyebrow: "Private Trip Keluarga",
+              title: "Judul dari CMS",
+              description: "Deskripsi dari CMS.",
+              image: "https://example.test/hero-cms.jpg",
+              ctaLabel: "Pesan Sekarang",
+              ctaUrl: "#contact",
+            }], heroFields);
+        }
+        return answer([{ uuid: "UUID", order: "Order", published: "Published", title: "Title", description: "Description" },
+          { uuid: "warna-faq-001", order: 1, published: true, title: "Hanya satu", description: "Satu." }], faqFields);
+      }),
+    );
+
+    const compiled = runtime.compileHomepage(homepagePreset.homepage);
+    await runtime.homepageHydrate(compiled, source);
+
+    const hero = compiled.page["section#hero"].content;
+    expect(hero["h1.title"].content).toBe("Judul dari CMS");
+    expect(hero["p.eyebrow"].content).toBe("Private Trip Keluarga");
+    expect(compiled.page["div#faq"].content).toEqual([{ title: "Hanya satu", description: "Satu." }]);
+  });
+
+  it("keeps the seed copy when the source answers nothing but its labels", async () => {
+    const fields = [{ title: "UUID" }, { title: "Title" }, { title: "Description" }];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        json: async () => ({
+          success: true,
+          data: [{ uuid: "UUID", title: "Title", description: "Description" }],
+          fields,
+          meta: {},
+        }),
+      })),
+    );
+
+    const compiled = runtime.compileHomepage(homepagePreset.homepage);
+    await runtime.homepageHydrate(compiled, source);
+
+    expect(compiled.page["section#hero"].content["h1.title"].content).toBe(
+      "Liburan laut yang tenang dan privat.",
+    );
+  });
+
   it("keeps the seed copy when a source fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     vi.stubGlobal("fetch", vi.fn(async () => {

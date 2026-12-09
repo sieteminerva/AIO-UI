@@ -278,12 +278,17 @@ Landed 2026-12-09 (unit-proven, live run still open):
 3. **Landing-page prompt** — shown in the result page after a successful transfer: edit
    the hero title or add a FAQ row in Sheets, reload the site.
 
-Still open (needs a live run plus owner consent):
+Landed 2026-12-09 (live, deployment @30): one real `site` job whose `checked` includes
+`homepage_hero`/`homepage_faq` with `ok:true`; recorded as
+`orchestrator/__test__/golden/warna/cms-readback.json`. The run also surfaced one CMS
+behaviour the client now defends against: the **singleton** table answers its own label row
+as `data[0]` (`meta.totalItems` still counts only the seeded row) while the collection table
+does not, so `emitRuntime` drops a record whose every cell repeats its column title
+(`homepage-render.test.ts` locks both halves). Re-run the evidence with
+`node temp/probe-g63-homepage.mjs` (writes a site) or `node temp/probe-g63-render.mjs`.
 
-- one real `site` job whose `checked` includes `homepage_hero`/`homepage_faq` with
-  `ok:true`; record it as `orchestrator/__test__/golden/warna/cms-readback.json`;
-- a published site where one CMS title edit and one new collection row appear after
-  refresh (PLAN phases 6–7).
+Still open: a published site where one CMS title edit and one new collection row appear
+after refresh (PLAN phases 6–7).
 
 Deferred, not on the path: `idToken` verification and its wizard UI (GIS).
 

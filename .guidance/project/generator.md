@@ -1,7 +1,7 @@
 # Generator — status (`orchestrator/**`)
 
-Status: g62 complete (homepage transformer + CMS read-back + guarded transfer). Gate: `npm run
-typecheck` clean, `npm run test` 109 files / 1269 pass, `node --check` on the emitted `app.js`.
+Status: g63 complete (live homepage read-back + the singleton label-row guard). Gate: `npm run
+typecheck` clean, `npm test` 109 files / 1271 pass / 1 skip.
 Band rules: `orchestrator/AGENTS.md`. Why: `.guidance/plan-generator.md`.
 Index: `STATUS.md`.
 
@@ -9,7 +9,7 @@ Index: `STATUS.md`.
 
 | #   | Task                                                                | State       | Gate                                                                                            |
 | --- | ------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | handoff g62 | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` reads `site`/`content`/`homepage_*` back, the run itself is open |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g63  | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63, `golden/warna/cms-readback.json`); the published-site edit is still open |
 | 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                         |
 | 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                  |
 | 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                           |
@@ -25,12 +25,14 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Homepage slice — live read-back** (PLAN phase 4 gate): the transformer (phase 5) is landed in
-  `orchestrator/src/runtime.ts` and unit-proven; `siteAction` now also reads every `homepage_*` table
-  back and `verify` accepts `sheets`. The next proof is one real run that seeds `homepage_hero`/
-  `homepage_faq` and reads both back; record it in
-  `orchestrator/__test__/golden/warna/cms-readback.json`, then publish and prove one CMS edit
-  (PLAN phase 7). The wizard consent UI + `transfer` live in the gitignored `examples/rajutan` draft.
+- **Homepage slice — published-site edit** (PLAN phases 6–7): the live read-back is proven
+  (g63: deployment @30, `homepage_hero`/`homepage_faq` both `ok`, evidence in
+  `orchestrator/__test__/golden/warna/cms-readback.json`). What is left is the client half:
+  publish a generated app on the fixed repo, then prove that one CMS title edit and one new
+  FAQ row appear after refresh with a clean console. Re-runs: `node temp/probe-g63-homepage.mjs`
+  (writes a site), `node temp/probe-g63-render.mjs` (hydrates the live payload), and
+  `{action:"verify"}` for the cheap check. The wizard consent UI + `transfer` live in the
+  gitignored `examples/rajutan` draft.
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
   cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`

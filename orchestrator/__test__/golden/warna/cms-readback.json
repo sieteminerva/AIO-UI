@@ -1,0 +1,17 @@
+{
+  "note": "Recorded from one live `siteAction` run and a `verify` on the same site (2026-12-09, deployment @30). No endpoint, key or sheet id is kept here.",
+  "recordedAt": "2026-12-09",
+  "site": "gallery",
+  "sheets": ["homepage_hero", "homepage_faq"],
+  "checked": [
+    { "sheetName": "site", "ok": true, "status": 200, "rows": 1 },
+    { "sheetName": "content", "ok": true, "status": 200, "rows": 1 },
+    { "sheetName": "homepage_hero", "ok": true, "status": 200, "rows": 2 },
+    { "sheetName": "homepage_faq", "ok": true, "status": 200, "rows": 2 }
+  ],
+  "readBack": {
+    "homepage_hero": { "data": 2, "fields": 7, "headerRowInData": true },
+    "homepage_faq": { "data": 2, "fields": 5, "headerRowInData": false }
+  },
+  "finding": "The singleton table answers its own label row as data[0] while `meta.totalItems` counts only the seeded row; the collection table does not. `emitRuntime` drops a record whose every cell repeats its column title, so the label row cannot bind as content."
+}

@@ -5,9 +5,20 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g63 — Live homepage read-back + label-row guard (2026-12-09, done)
+
+Deployment @30; one live `site` job seeded `homepage_hero`/`homepage_faq` and `verify`
+answered `ok` for both (evidence `orchestrator/__test__/golden/warna/cms-readback.json`).
+The run found the singleton table echoing its own label row as `data[0]`; `emitRuntime`
+now drops a record whose every cell repeats its column title.
+Open: the published-site edit proof (PLAN phases 6–7).
+→ `.guidance/project/generator.md`
+
 ### g62 — Homepage transformer + read-back (2026-12-09, done)
 
-Open: one live `site` run with `homepage_*` read-back, then the published-site edit proof.
+`emitRuntime` compiles and hydrates `preset.homepage` from `homepage_*`; `plan()` registers
+the variant builders; `transfer` is the guarded last step.
+Open: none — g63 ran the live read-back this card asked for.
 → `orchestrator/PLAN.md`
 
 ## Map

@@ -69,6 +69,17 @@ is a **hard** rename; `appearance` default is `"default"` which resolves to `mas
 
 ## Traps found the hard way (save the next session the time)
 
+- **A sheet's linked files are not implied by `cdn.json`.** The layer used to copy `.css` only, so
+  `icons.css` published with **121 `url()` links and 0 glyphs** — invisible to the emitter probe,
+  which only asks for URLs `cdn.json` lists. `build-parts.mjs` now copies sidecar assets
+  (`svg/png/woff…`) at the sheet's own depth, `cdn.json` records them as `packages[n].assets`, and
+  `scripts/probe-parts.mjs` resolves every link against the staged tree;
+  `publish-cdn.mjs` runs that audit before it commits.
+- **`--no-minify` is not a safe switch for the bare-import guard.** The old regex let
+  `[^"'()]*?` bridge newlines, so a doc comment mentioning `"@aio-ui/input/dropdown"` looked like a
+  surviving bare import (`chunks/dist-*.js`, `input.js`, `module-loader.js` all "failed"). Comments
+  are stripped first and the bridge stops at `;`/quote/paren; the guard now fails only on a real
+  statement, side-effect or dynamic import.
 - **A media rule must re-name the selector it scopes.** The root is written as
   `section:is(.grid), .grid { & > .cells {…} }`, whose specificity is `(0,2,1)`. A media query with a
   bare `.grid > .cells` is `(0,2,0)` and silently loses — that is why the responsive column clamp

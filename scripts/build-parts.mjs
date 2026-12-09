@@ -26,7 +26,7 @@
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -165,14 +165,26 @@ console.log(`[parts] wrote ${chunks.length} JS file(s) to ${slash(relative(ROOT,
 
 // Rule 2: a chunk resolves its neighbours by relative path. A bare `@aio-ui/` import
 // surviving into the CDN would need an import map — the exact thing this layer removes.
-const BARE = /(?:^|[;\s])import\s*(?:[^"'()]*?from\s*)?["']@aio-ui\/|import\s*\(\s*["']@aio-ui\//;
-const bare = chunks.filter((rel) => BARE.test(readFileSync(join(OUT, rel), "utf8")));
+//
+// The source text is stripped of comments first, and the bridge between `import` and its
+// string never crosses a statement boundary (`;`, quote or paren). Without both, `--no-minify`
+// reported every doc comment that merely *mentions* a specifier (`path: "@aio-ui/input/dropdown"`)
+// as a surviving bare import.
+const stripComments = (text) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+const BARE = /(?:^|[;\s])import\s+[^;"'()]*?\bfrom\s*["']@aio-ui\/|(?:^|[;\s])import\s*["']@aio-ui\/|import\s*\(\s*["']@aio-ui\//;
+const bare = chunks.filter((rel) => BARE.test(stripComments(readFileSync(join(OUT, rel), "utf8"))));
 if (bare.length) {
   console.error(`[parts] FAIL — bare imports survived in ${bare.join(", ")}`);
   process.exit(1);
 }
 
 // ---- 3. Sheets keep their depth ----------------------------------------
+// A sheet may link files beside it (`url("imgs/x.svg")`). The layer is built from source
+// packages, so those sidecars travel with the sheet at the same relative depth; without
+// them the published sheet is a list of 404s that no JS check would notice.
+const SIDECAR = new Set([".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ttf", ".otf"]);
+
 function copySheets() {
   const copied = [];
   for (const pkg of packages) {
@@ -184,12 +196,14 @@ function copySheets() {
           walk(path);
           continue;
         }
-        if (!entry.name.endsWith(".css")) continue;
+        const ext = extname(entry.name).toLowerCase();
+        const sheet = ext === ".css";
+        if (!sheet && !SIDECAR.has(ext)) continue;
         const rel = slash(relative(join(ROOT, "packages"), path));
         const target = join(OUT, "css", "packages", rel);
         mkdirSync(dirname(target), { recursive: true });
         copyFileSync(path, target);
-        copied.push(`css/packages/${rel}`);
+        copied.push({ pkg: pkg.name, rel: `css/packages/${rel}`, sheet });
       }
     };
     walk(pkg.dir ?? "");
@@ -199,8 +213,12 @@ function copySheets() {
 
 // `entriesOf` keeps the directory on the package record through this closure.
 for (const [index, dir] of dirs().entries()) packages[index].dir = dir;
-const sheets = copySheets();
-console.log(`[parts] copied ${sheets.length} stylesheet(s) under css/packages/`);
+const copied = copySheets();
+const sheets = copied.filter((entry) => entry.sheet).map((entry) => entry.rel);
+const assets = copied.filter((entry) => !entry.sheet);
+console.log(
+  `[parts] copied ${sheets.length} stylesheet(s) and ${assets.length} asset(s) under css/packages/`,
+);
 
 // ---- 4. cdn.json — metadata, never routing -----------------------------
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -218,7 +236,7 @@ const manifest = {
 };
 
 for (const pkg of packages) {
-  const record = { entries: {}, sheets: [], deps: [] };
+  const record = { entries: {}, sheets: [], assets: [], deps: [] };
   for (const entry of pkg.entries) {
     const rel = `${entry.name}.js`;
     while (!existsSync(join(OUT, rel))) break;
@@ -233,11 +251,13 @@ for (const pkg of packages) {
   }
   const deps = { ...(pkg.manifest.dependencies ?? {}), ...(pkg.manifest.peerDependencies ?? {}) };
   record.deps = Object.keys(deps).filter((name) => name.startsWith(SCOPE));
+  record.assets = assets.filter((asset) => asset.pkg === pkg.name).map((asset) => asset.rel);
   manifest.packages[pkg.name] = record;
 }
 
 for (const rel of chunks) manifest.files[rel] = fileRecord(rel);
 for (const rel of sheets) manifest.files[rel] = fileRecord(rel);
+for (const asset of assets) manifest.files[asset.rel] = fileRecord(asset.rel);
 
 writeFileSync(join(OUT, "cdn.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 const bytes = Object.values(manifest.files).reduce((sum, file) => sum + file.bytes, 0);

@@ -84,6 +84,9 @@ rmSync(treeDir, { recursive: true, force: true });
 if (!withPackages) {
   // The flat layer: one file per specifier, sheets under `css/`, `cdn.json` beside them.
   execSync(`node scripts/build-parts.mjs --out "${treeDir.replace(/\\/g, "/")}"`, { cwd: ROOT, stdio: "inherit" });
+  // A sheet may link files beside it (`url("imgs/x.svg")`); those 404 invisibly on the CDN,
+  // so the staged tree is audited before it can be committed.
+  execSync(`node scripts/probe-parts.mjs --out "${treeDir.replace(/\\/g, "/")}"`, { cwd: ROOT, stdio: "inherit" });
 }
 for (const [name, entry] of Object.entries(registry.packages)) {
   if (!withPackages) break;

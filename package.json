@@ -38,7 +38,7 @@
     "build:pkgs": "node scripts/build-pack.mjs --build",
     "build:bundle": "node scripts/build-bundle.mjs",
     "build:parts": "node scripts/build-parts.mjs",
-    "check:parts": "node scripts/build-parts.mjs --out temp/parts-check",
+    "check:parts": "node scripts/build-parts.mjs --out temp/parts-check && node scripts/probe-parts.mjs --out temp/parts-check",
     "check:api": "node scripts/api.mjs --check",
     "check:catalogue": "node scripts/catalogue.mjs --check",
     "check:live": "node scripts/release-doc.mjs --probe",

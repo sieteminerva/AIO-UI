@@ -45,13 +45,13 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
-- **Flat CDN layer — built, awaiting a version bump to publish.** g67 landed batches 1–4 of
-  `.guidance/plan-cdn-flat.md` §9.6: `scripts/build-parts.mjs` (73 JS + 40 sheets, 1.07 MB, one
-  module per specifier, relative edges, build fails on a bare import), `publish-cdn.mjs` flat tree
-  with retention 3 and a 40 MB guard, `createFlatResolver()` in `emit.ts` (the gallery fixture's
-  import map went 85 entries / 10.2 KB → 8 / 697 bytes). Open: bump the version and run
-  `publish-cdn.mjs --apply` — the tag is immutable once jsDelivr serves it; then the `@aio-ui/icons`
-  split (batch 3, still not started).
+- **Publish the flat layer — start at `docs/framework/TASK-cdn-flat.md`.** Built and committed
+  (`f12bf8c`); the only thing left is the version bump and the push. That file lists the exact
+  command order (bump → `verify:pkgs` → `release.mjs --apply` → `publish-cdn.mjs` dry run →
+  `--apply`), the owner decisions already taken (flat-only tag, sheet depth kept, no source maps,
+  hard rename, `appearance` default → `masonry`), and the traps found (media rules must re-name the
+  selector they scope; `dist` must come from `build-pack.mjs`; `npm install` after a rename).
+  After the tag: `@aio-ui/icons` as its own package (batch 3 of `.guidance/plan-cdn-flat.md` §9.6).
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.

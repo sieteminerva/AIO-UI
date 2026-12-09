@@ -15,7 +15,7 @@ The rename is hard: `@aio-ui/grid`, builder word `grid`, `appearance: "default" 
 "squared"` (`default` → `masonry`), measured in a browser at 1280px (3 columns; squared = 3 ×
 181 px) and 856px (2 columns; 2 × 174 px). Suite: 108 files / 1259 pass / 18 skip.
 Open: version bump + `publish-cdn.mjs --apply`, then the `@aio-ui/icons` split.
-→ `.guidance/plan-cdn-flat.md` §9.6
+→ `docs/framework/TASK-cdn-flat.md`
 
 ### g64 — Published-site edit proved (2026-12-09, done)
 

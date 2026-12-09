@@ -13,5 +13,11 @@
     "homepage_hero": { "data": 2, "fields": 7, "headerRowInData": true },
     "homepage_faq": { "data": 2, "fields": 5, "headerRowInData": false }
   },
-  "finding": "The singleton table answers its own label row as data[0] while `meta.totalItems` counts only the seeded row; the collection table does not. `emitRuntime` drops a record whose every cell repeats its column title, so the label row cannot bind as content."
+  "finding": "The singleton table answers its own label row as data[0] while `meta.totalItems` counts only the seeded row; the collection table does not. `emitRuntime` drops a record whose every cell repeats its column title, so the label row cannot bind as content.",
+  "resolved": {
+    "where": "AIO-GAS-CMS b5e5eab + 7763f7f",
+    "rootCause": "GViz decided for itself whether row 1 was a header: on an all-text sheet it labelled the columns from row 1 and also returned that row as data, which shifted every `offset` by one as well.",
+    "fix": "`run()` states `headers=1`; `paginate()`/`paginateManualLoad()` drop a label-echo record as a safety net for API projects cloned before the fix.",
+    "reprovedLive": "Third probe site from the re-pushed template: `site` and `homepage_hero` answer 1 row at `limit=100`, `page=1` answers the real row, `page=2` answers nothing, `homepage_faq` answers its 2 rows."
+  }
 }

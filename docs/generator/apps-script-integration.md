@@ -280,12 +280,14 @@ Landed 2026-12-09 (unit-proven, live run still open):
 
 Landed 2026-12-09 (live, deployment @30): one real `site` job whose `checked` includes
 `homepage_hero`/`homepage_faq` with `ok:true`; recorded as
-`orchestrator/__test__/golden/warna/cms-readback.json`. The run also surfaced one CMS
-behaviour the client now defends against: the **singleton** table answers its own label row
-as `data[0]` (`meta.totalItems` still counts only the seeded row) while the collection table
-does not, so `emitRuntime` drops a record whose every cell repeats its column title
-(`homepage-render.test.ts` locks both halves). Re-run the evidence with
-`node temp/probe-g63-homepage.mjs` (writes a site) or `node temp/probe-g63-render.mjs`.
+`orchestrator/__test__/golden/warna/cms-readback.json`. The run also surfaced a **CMS defect** —
+the singleton table answered its own label row as `data[0]` (`meta.totalItems` still counted only
+the seeded row) and, once the header row was inside GViz's row space, every `offset` was off by
+one. Fixed in **AIO-GAS-CMS** `b5e5eab` (`_dropHeaderRecords`) + `7763f7f` (`headers=1`) and
+re-proved live on a site cloned from the re-pushed template. `emitRuntime` keeps its own guard —
+a record whose every cell repeats its column title is never bound — because an API project cloned
+before that fix still answers the echo. Re-run the evidence with `node temp/probe-g63-homepage.mjs`
+(writes a site) or `node temp/probe-g63-render.mjs`.
 
 Still open: a published site where one CMS title edit and one new collection row appear
 after refresh (PLAN phases 6–7).

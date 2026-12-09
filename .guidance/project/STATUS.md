@@ -9,9 +9,9 @@
 
 Deployment @30; one live `site` job seeded `homepage_hero`/`homepage_faq` and `verify`
 answered `ok` for both (evidence `orchestrator/__test__/golden/warna/cms-readback.json`).
-The run found the singleton table echoing its own label row as `data[0]`; `emitRuntime`
-now drops a record whose every cell repeats its column title.
-Open: the published-site edit proof (PLAN phases 6–7).
+The run found the singleton echoing its own label row as `data[0]` — a CMS defect, now fixed
+and re-proved live in **AIO-GAS-CMS** (`b5e5eab` + `7763f7f`); `emitRuntime` keeps its guard for
+projects cloned before the fix. Open: the published-site edit proof (PLAN phases 6–7).
 → `.guidance/project/generator.md`
 
 ### g62 — Homepage transformer + read-back (2026-12-09, done)

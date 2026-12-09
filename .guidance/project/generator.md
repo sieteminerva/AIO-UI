@@ -27,12 +27,13 @@ Index: `STATUS.md`.
 
 - **Homepage slice — published-site edit** (PLAN phases 6–7): the live read-back is proven
   (g63: deployment @30, `homepage_hero`/`homepage_faq` both `ok`, evidence in
-  `orchestrator/__test__/golden/warna/cms-readback.json`). What is left is the client half:
-  publish a generated app on the fixed repo, then prove that one CMS title edit and one new
-  FAQ row appear after refresh with a clean console. Re-runs: `node temp/probe-g63-homepage.mjs`
-  (writes a site), `node temp/probe-g63-render.mjs` (hydrates the live payload), and
-  `{action:"verify"}` for the cheap check. The wizard consent UI + `transfer` live in the
-  gitignored `examples/rajutan` draft.
+  `orchestrator/__test__/golden/warna/cms-readback.json`). The label-row echo that run found was
+  a CMS defect, fixed there in `b5e5eab` + `7763f7f` and re-proved live; the client guard stays
+  for API projects cloned before that fix. What is left is the client half: publish a generated
+  app on the fixed repo, then prove that one CMS title edit and one new FAQ row appear after
+  refresh with a clean console. Re-runs: `node temp/probe-g63-homepage.mjs` (writes a site),
+  `node temp/probe-g63-render.mjs` (hydrates the live payload), and `{action:"verify"}` for the
+  cheap check. The wizard consent UI + `transfer` live in the gitignored `examples/rajutan` draft.
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
   cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`

@@ -8,6 +8,15 @@
     "*.css",
     "adapters"
   ],
+  "dependencies": {
+    "@aio-ui/icons": "^0.3.2"
+  },
+  "peerDependencies": {
+    "@aio-ui/base": "^0.3.2",
+    "@aio-ui/core": "^0.3.2",
+    "@aio-ui/form": "^0.3.2",
+    "@aio-ui/module-loader": "^0.3.2"
+  },
   "exports": {
     ".": {
       "development": "./index.ts",
@@ -18,12 +27,6 @@
       "types": "./Message.css.d.ts",
       "default": "./Message.css"
     }
-  },
-  "peerDependencies": {
-    "@aio-ui/base": "^0.3.2",
-    "@aio-ui/core": "^0.3.2",
-    "@aio-ui/form": "^0.3.2",
-    "@aio-ui/module-loader": "^0.3.2"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -118,7 +118,9 @@ installs a package and one ref serves it to the browser.
 ### 2.0 Flat layer (from the next release)
 
 The tag carries the **flat layer**, built by `scripts/build-parts.mjs`: the published module
-name **is** the specifier with the scope stripped, so nothing has to be looked up.
+name **is** the specifier with the scope stripped, so nothing has to be looked up. Files a sheet
+links (`url("imgs/…")`) travel beside it, and `scripts/probe-parts.mjs` resolves every link
+against the staged tree before `publish-cdn.mjs` commits.
 
 ```text
 @aio-ui/grid                     …@v0.4.0/grid.js

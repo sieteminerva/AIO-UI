@@ -1,0 +1,21 @@
+{
+  "name": "@aio-ui/icons",
+  "version": "0.3.2",
+  "type": "module",
+  "files": [
+    "Icons.css",
+    "Flags.css",
+    "imgs",
+    "flags"
+  ],
+  "exports": {
+    "./Icons.css": {
+      "types": "./Icons.css.d.ts",
+      "default": "./Icons.css"
+    },
+    "./Flags.css": {
+      "types": "./Flags.css.d.ts",
+      "default": "./Flags.css"
+    }
+  }
+}

@@ -17,6 +17,7 @@
     "@aio-ui/fab-menu": "*",
     "@aio-ui/footer": "*",
     "@aio-ui/http-service": "*",
+    "@aio-ui/icons": "*",
     "@aio-ui/menu": "*",
     "@aio-ui/modal": "*",
     "@aio-ui/mode-switcher": "*",

@@ -1,7 +1,7 @@
 /**
  * The icon catalogue.
  *
- * `packages/styles/icons/icons.css` declares every glyph as `i.icon.<name>` (a multi-word
+ * `packages/icons/Icons.css` declares every glyph as `i.icon.<name>` (a multi-word
  * name uses dots: `user.list`) and points at a file under `imgs/`. It is storage only — the
  * `<i>` behaviour lives in `packages/styles/src/components.css`. A browser bundle cannot read
  * the sheet at runtime, so the names live here — and `__tests__/icons.test.ts` re-parses it

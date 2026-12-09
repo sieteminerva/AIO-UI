@@ -3,17 +3,12 @@
   "version": "0.3.2",
   "type": "module",
   "files": [
-    "src",
-    "icons"
+    "src"
   ],
   "exports": {
     "./index.css": {
       "types": "./src/index.css.d.ts",
       "default": "./src/index.css"
-    },
-    "./icons.css": {
-      "types": "./icons/icons.css.d.ts",
-      "default": "./icons/icons.css"
     }
   }
 }

@@ -8,6 +8,9 @@
     "*.css",
     "adapters"
   ],
+  "dependencies": {
+    "@aio-ui/icons": "^0.3.2"
+  },
   "peerDependencies": {
     "@aio-ui/base": "^0.3.2",
     "@aio-ui/core": "^0.3.2",

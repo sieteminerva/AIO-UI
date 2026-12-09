@@ -161,16 +161,15 @@ function walk(dir, out = []) {
 
 const sheets = [];
 for (const name of STYLES_ORDER) sheets.push({ kind: 0, path: join(ROOT, "packages", "styles", "src", name) });
-// The icon channel is its own export (`@aio-ui/styles/icons.css`), so it is not one of the
-// `src` sheets above. Without this line `walk` below reports it as "not bundled" and the
-// release CSS loses every glyph. It imports nothing: the `<i>` behaviour is in
+// The icon channel is its own package (`@aio-ui/icons/Icons.css`) since 0.3.3, so it is not
+// one of the `src` sheets above. Without this line `walk` below reports it as "not bundled"
+// and the release CSS loses every glyph. It imports nothing: the `<i>` behaviour is in
 // `src/components.css` (already listed above) and this sheet is only the links.
-sheets.push({ kind: 0, path: join(ROOT, "packages", "styles", "icons", "icons.css") });
-// The flag channel (`i.icon.us.flag`, …). It reaches a consumer only through
-// `src/index.css`'s `@import`, and `index.css` is deliberately not one of the listed
-// sheets — so without this line the released `aio-ui.css` shipped zero flag rules and
-// the `flags/*.svg` glyphs never reached the CDN tree.
-sheets.push({ kind: 0, path: join(ROOT, "packages", "styles", "icons", "flags.css") });
+sheets.push({ kind: 0, path: join(ROOT, "packages", "icons", "Icons.css") });
+// The flag channel (`i.icon.us.flag`, …). It is a second sheet of the same package, and a
+// page that ships language chrome links it; without this line the released `aio-ui.css`
+// shipped zero flag rules and the `flags/*.svg` glyphs never reached the CDN tree.
+sheets.push({ kind: 0, path: join(ROOT, "packages", "icons", "Flags.css") });
 const themeSheets = walk(join(ROOT, "packages", "themes"));
 for (const path of themeSheets.sort()) sheets.push({ kind: 1, path });
 const componentSheets = walk(join(ROOT, "packages", "components"));

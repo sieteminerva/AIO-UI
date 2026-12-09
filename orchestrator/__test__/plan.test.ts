@@ -25,7 +25,11 @@ describe("plan — base layer", () => {
         "@aio-ui/theme-default",
       ]),
     );
-    expect(result.baseStyles).toEqual(["@aio-ui/styles/index.css"]);
+    expect(result.baseStyles).toEqual([
+      "@aio-ui/styles/index.css",
+      "@aio-ui/icons/Icons.css",
+      "@aio-ui/icons/Flags.css",
+    ]);
   });
 
   it("resolves the theme package from the preset, and reports an unknown one", () => {

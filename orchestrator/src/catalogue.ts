@@ -56,8 +56,13 @@ export const BASE_ASSETS: PresetAsset[] = [
  * `@aio-ui/utilities` is deliberately absent from the base assets: it is a set of
  * named helpers with no single entry that every site needs, so components pull the
  * subpaths they want through the import-map prefixes.
+ *
+ * Iconography is a separate package since `0.3.3`; it is listed here rather than reached
+ * through `styles/index.css`, because the split exists precisely to stop one sheet from
+ * carrying another package's files. Components that draw a glyph also declare it as an
+ * install edge (see `scripts/edges.mjs`), so an app never has to know this list.
  */
-export const BASE_STYLES = ["@aio-ui/styles/index.css"];
+export const BASE_STYLES = ["@aio-ui/styles/index.css", "@aio-ui/icons/Icons.css", "@aio-ui/icons/Flags.css"];
 
 /** Theme package per theme id. A preset names a theme; the plan resolves the package. */
 export const THEME_ASSETS: Record<string, PresetAsset> = {

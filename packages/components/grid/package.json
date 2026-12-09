@@ -8,7 +8,8 @@
     "*.css"
   ],
   "dependencies": {
-    "@aio-ui/utilities": "^0.3.2"
+    "@aio-ui/utilities": "^0.3.2",
+    "@aio-ui/icons": "^0.3.2"
   },
   "peerDependencies": {
     "@aio-ui/base": "^0.3.2",

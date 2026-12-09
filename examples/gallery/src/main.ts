@@ -8,6 +8,9 @@ import { HashRouter } from '@aio-ui/router';
 import { HomepageContent } from './content/home';
 
 import '@aio-ui/styles/index.css';
+// The glyph channel left `@aio-ui/styles` in 0.3.3 — link it right after the token layer.
+import '@aio-ui/icons/Icons.css';
+import '@aio-ui/icons/Flags.css';
 // Stylesheets are files, not module side effects: the package JS never imports its own CSS
 // (a browser import map would reject text/css as a module), so the host links them.
 import '@aio-ui/animations/Animations.css';

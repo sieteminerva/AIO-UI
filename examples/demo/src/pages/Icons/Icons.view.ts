@@ -2,7 +2,7 @@
  * The icons route's view: the live glyph grid plus the two README-driven tabs.
  *
  * The same docs shape as the element route — one tab, Display · Usage · API — assembled by
- * `Base/View.ts`. The prose is not written here; it is `packages/styles/icons/README.md`, split
+ * `Base/View.ts`. The prose is not written here; it is `packages/icons/README.md`, split
  * by heading and rendered by the `markdown` builder (see `readme.ts`). Display assembles the live
  * grid — one square tile per glyph — while Usage and API are README sections, so the page cannot
  * drift from the sheet's documentation.
@@ -76,9 +76,9 @@ function apiPanel(build: BuildFn): HTMLElement {
 
   const rows = node("table", "api-rows");
   for (const [label, value] of [
-    ["Package", "@aio-ui/styles (v0.2.7)"],
-    ["File", "packages/styles/icons/icons.css"],
-    ["Imported by", "packages/styles/src/index.css"],
+    ["Package", "@aio-ui/icons"],
+    ["File", "packages/icons/Icons.css"],
+    ["Loaded by", "the app shell, after @aio-ui/styles"],
     ["Glyphs", String(ICON_NAMES.length)],
   ]) {
     const line = node("tr");
@@ -101,7 +101,7 @@ export function iconsTab(host: HTMLElement, build: BuildFn): void {
   mountTabs(host, build, {
     eyebrow: ICONS_LABELS.eyebrow,
     title: ICONS_LABELS.title,
-    description: `${ICON_NAMES.length} glyphs from @aio-ui/styles`,
+    description: `${ICON_NAMES.length} glyphs from @aio-ui/icons`,
     usage: usagePanel(build),
     api: apiPanel(build),
     config: ICONS_TAB,

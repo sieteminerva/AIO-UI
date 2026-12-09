@@ -22,6 +22,11 @@ import '@aio-ui/theme-cyberpunk/CyberpunkTheme.css';
 // Stylesheets are files, not module side effects: package JS never imports its own CSS
 // (a browser import map would reject text/css as a module), so the host links them.
 import '@aio-ui/styles/index.css';
+// Iconography is its own package since 0.3.3: the glyph store left `@aio-ui/styles`, so a host
+// that wants `.icon` to draw links these two channels itself (the `<i>` base still comes from
+// `styles`).
+import '@aio-ui/icons/Icons.css';
+import '@aio-ui/icons/Flags.css';
 import '@aio-ui/animations/Animations.css';
 // Mandatory, like the tokens: the placeholder primitive styles a component *while that
 // component's own sheet is still on its way*, so it can never be loaded lazily.

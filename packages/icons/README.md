@@ -1,27 +1,37 @@
-# Icons (`@aio-ui/styles/icons.css`)
+# Icons (`@aio-ui/icons`)
 
-The icon channel of `@aio-ui/styles`. Every glyph is a real `.svg` under `imgs/`, referenced by a
+The glyph store of the framework. Every glyph is a real `.svg` under `imgs/`, referenced by a
 relative `mask-image`, so an icon takes the colour of the text around it and needs no font file, no
 sprite and no build step. The sheet is ~14 kB whatever the set grows to: the browser fetches only
 the glyphs a page actually draws.
 
-Nothing here is a second package — `@aio-ui/styles` ships both folders (`files: ["src", "icons"]`),
-so the channel has its own entry file and its own CDN path while staying on one version.
+Since `0.3.3` this is its own package — **CSS only, no builder, no JavaScript**. It was carved out
+of `@aio-ui/styles` because the glyph files belong to the icons, not to the token layer: `styles`
+keeps the `<i>` behaviour (`src/components.css`), this package keeps the shapes.
 
+<!-- install:begin -->
 ## Install
 
-Link the channel — `index.css` already imports it, so a host that links the package entry point
-needs nothing else:
+Version — `0.3.3` (tag `v0.3.3`)
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.8/packages/styles/icons/icons.css" />
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-icons-0.3.3.tgz
+
+CDN (no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/icons/Icons.css`
+<!-- install:end -->
+
+Two sheets ship here: `Icons.css` (the glyph names) and `Flags.css` (`i.icon.us.flag`, seven
+flags). A page that shows flags links both:
+
+```css
+@import "@aio-ui/styles/index.css"; /* tokens + the `<i>` behaviour */
+@import "@aio-ui/icons/Icons.css";
+@import "@aio-ui/icons/Flags.css";
 ```
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.2.8/aio-ui-styles-0.2.8.tgz
-
-`import "@aio-ui/styles/icons.css";` when a bundler resolves the package. The paths inside the sheet
-are relative, so `imgs/` must sit beside it wherever it is served — the tarball, the CDN and the
-bundled pair (`<cdn>/aio-ui.css` + `<cdn>/imgs/`) all carry it.
+The paths inside each sheet are relative, so `imgs/` and `flags/` must sit beside the sheet
+wherever it is served — the tarball, `<cdn>/css/packages/icons/`, and the bundled pair
+(`<cdn>/aio-ui.css` + `<cdn>/imgs/`) all carry them. `scripts/build-parts.mjs` copies those
+sidecars into the flat layer and `scripts/probe-parts.mjs` fails the build when a link has no file.
 
 **Bundlers:** keep the SVGs out of the CSS. Vite inlines assets under 4 kB by default, which turns
 the links back into base64 and gives up the whole win — set `assetsInlineLimit: 0` (or take the
@@ -32,9 +42,8 @@ as a `data:` URI.
 
 A global icon system. This sheet is storage: one rule per glyph, each a `mask-image` pointing at a
 file. The behaviour behind it — `i.icon` sizing, ink, the mask setup, the spinner's rotation — is
-global component styling and lives in `../src/components.css`, which the package entry point
-(`index.css`) loads before this sheet. A page that links the channel on its own has to link
-`src/components.css` first.
+global component styling and lives in `@aio-ui/styles` (`src/components.css`), which a page must
+load before this sheet. Link the token entry point first, then this package.
 
 ### Usage
 
@@ -75,7 +84,9 @@ referenced, or when a rule goes back to a `data:` URI.
 
 ### Built with it
 
-The builders already use these classes, so a component that needs an icon takes a name, not a URL:
+The builders already use these classes, so a component that needs an icon takes a name, not a URL.
+Each of these packages declares `@aio-ui/icons` as an install edge, so `npm install` puts the
+sheets on disk; the host links them once.
 
 | Component           | How it uses the set                                        |
 | ------------------- | ---------------------------------------------------------- |
@@ -84,14 +95,15 @@ The builders already use these classes, so a component that needs an icon takes 
 | Header              | `config.icon` (the builder appends `icon`)                 |
 | Menu                | `icon arrow right` for a branch                            |
 | Input               | FileUploader, InputControls, InputPicker buttons           |
-| Masonry             | `icon cross`, `icon arrow left`, `icon arrow right`        |
+| Grid                | `icon cross`, `icon arrow left`, `icon arrow right`        |
 | Message             | `notification icon`, `cross circle icon`                   |
 | Table               | `icon: "edit"`, `"trash"`, `"plus square"`, `"arrow left"` |
 
 ### Sources
 
-- sheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.8/packages/styles/icons/icons.css`
-- glyphs — `.../packages/styles/icons/imgs/<name>.svg`
-- behaviour — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.2.8/packages/styles/src/components.css`
+- sheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/icons/Icons.css`
+- flags — `.../css/packages/icons/Flags.css`
+- glyphs — `.../css/packages/icons/imgs/<name>.svg`
+- behaviour — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/styles/src/components.css`
 
-The parent README covers the token system and the other four sheets.
+The `@aio-ui/styles` README covers the token system and the four sheets that stayed there.

@@ -15,12 +15,19 @@
       ".": "dist/index.js"
     }
   },
+  "@aio-ui/icons": {
+    "dir": "packages/icons",
+    "stylesRoot": "src",
+    "subpaths": {
+      "./Icons.css": "Icons.css",
+      "./Flags.css": "Flags.css"
+    }
+  },
   "@aio-ui/styles": {
     "dir": "packages/styles",
     "stylesRoot": "src",
     "subpaths": {
-      "./index.css": "src/index.css",
-      "./icons.css": "icons/icons.css"
+      "./index.css": "src/index.css"
     }
   },
   "@aio-ui/utilities": {
@@ -123,7 +130,7 @@
     "stylesRoot": "dist",
     "subpaths": {
       ".": "dist/index.js",
-      "./Grid.css": "Grid.css"
+      "./Grid.css": "dist/Grid.css"
     }
   },
   "@aio-ui/header": {

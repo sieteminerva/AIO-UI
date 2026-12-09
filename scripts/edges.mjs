@@ -42,7 +42,26 @@ const PEER = new Set(["core", "base"]);
 /** Edges that arrive through another package's install edge, never repeated per package. */
 const PROVIDED = { skeleton: "base" };
 /** Install-only edges: declared so a consumer cannot forget them, never imported by JS. */
-const INSTALL_ONLY = { base: ["skeleton"], core: ["styles"] };
+const INSTALL_ONLY = {
+  base: ["skeleton"],
+  core: ["styles"],
+  // A component that emits `<i class="icon …">` needs the glyph store on the page; the sheet is
+  // linked by the host, so no JS ever imports it. Without the edge, `npm install @aio-ui/header`
+  // puts no `Icons.css` on disk and every icon draws nothing.
+  article: ["icons"],
+  "code-block": ["icons"],
+  diagram: ["icons"],
+  footer: ["icons"],
+  form: ["icons"],
+  grid: ["icons"],
+  header: ["icons"],
+  input: ["icons"],
+  markdown: ["icons"],
+  menu: ["icons"],
+  message: ["icons"],
+  modal: ["icons"],
+  table: ["icons"],
+};
 /** Manifest key order, so a rewrite never reshuffles a file for no reason. */
 const ORDER = [
   "name",

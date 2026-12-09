@@ -33,7 +33,7 @@ import sectionReadme from "../../../packages/components/section/README.md?raw";
 import skeletonReadme from "../../../packages/components/skeleton/README.md?raw";
 import tabReadme from "../../../packages/components/tab/README.md?raw";
 import tableReadme from "../../../packages/components/table/README.md?raw";
-import iconsReadme from "../../../packages/styles/icons/README.md?raw";
+import iconsReadme from "../../../packages/icons/README.md?raw";
 
 /** The five headings every package README must carry, in this order. */
 export const README_REQUIRED = ["Payload", "Config", "Nodes", "Tokens", "Wiring checklist"] as const;

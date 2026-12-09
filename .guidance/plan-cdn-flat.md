@@ -292,12 +292,35 @@ Landed 2026-12-10 (g67), with the owner's choices: **flat-only tag**, sheets kee
 | --- | --- | --- |
 | 1 ✅ | `scripts/build-parts.mjs`: 47 entry modules from 39 packages, relative edges, minified, `cdn.json` | 73 JS + 40 sheets, **1.07 MB**; the build fails on any surviving bare `@aio-ui/` import |
 | 2 ✅ | sheets mirrored under `css/packages/**` (depth kept), `data-appearance` on `.cells`, `Grid.css` `squared` rules | browser measure at 1280px: masonry 3 columns with 120/220/160px cards, squared 3 × 181×181; at 856px: 2 columns / 2 × 174×174 |
-| 3 ⏳ | `@aio-ui/icons` split out of `@aio-ui/styles` | not started — deferred, it is independent of the layer |
+| 3 ✅ | `@aio-ui/icons` split out of `@aio-ui/styles` — CSS only, no builder: `Icons.css` + `Flags.css` beside `imgs/` and `flags/`, `BASE_STYLES` links both, 13 glyph-emitting packages declare an install edge | 114 + 7 glyph files; suite 1264 pass / 18 skip; flat tag serves `css/packages/icons/Icons.css` and its glyphs (browser: `mask-image` 200, 16×16) |
 | 4 ✅ | `publish-cdn.mjs`: flat tree, retention 3, 40 MB guard | dry run: flat layer 1.07 MB + 3 archives ≈ 15 MB; `--with-packages` restores the old tree |
 | 5 ✅ | `emit.ts` `createFlatResolver()`; `exact()` returns `{}` so the map carries only the names the app uses | gallery fixture: **8 entries / 697 bytes** (old layout: 85 / 10.2 KB); every URL exists on disk |
 
-Still open: a version bump and `publish-cdn.mjs --apply` (the tag is immutable once served), and
-the icons split.
+Published as **`v0.3.3`** (2026-12-10, `releases` @ `b513f44`): 40 packages, layer 1.43 MB (tree
+17.63 MB with three archives), `check:live` 9/9. The owner overrode the planned `0.4.0` to a patch
+number — nothing is externally released yet, so one tag carries the layer and the icons split.
+
+### 9.8 Traps that cost time (read before the next tag)
+
+- **A sheet's linked files are not implied by `cdn.json`.** The layer shipped `icons.css` with 121
+  `url()` links and 0 glyphs; the emitter probe only asks for URLs `cdn.json` lists. `build-parts.mjs`
+  now copies sidecar assets (svg/png/woff) at the sheet's depth, records them as
+  `packages[n].assets`, and `scripts/probe-parts.mjs` resolves every link — `publish-cdn.mjs` runs
+  it before committing.
+- **A media rule must re-name the selector it scopes.** Root `section:is(.grid), .grid` is
+  `(0,2,1)`; a media query with bare `.grid > .cells` is `(0,2,0)` and silently loses.
+- **`dist/` must come from `build-pack.mjs`**, not `tsc`: only that pipeline adds `.js` to relative
+  imports (`node scripts/api.mjs --check` fails otherwise).
+- **`npm install` after a package move** — `node_modules/@aio-ui/*` are workspace junctions and
+  keep pointing at the old directory.
+- **`--no-minify` is not a safe switch for the bare-import guard**: the old regex bridged newlines,
+  so a doc comment naming a specifier looked like a surviving import. Comments are stripped first;
+  the bridge stops at `;`/quote/paren.
+- **`check:live` reads `cdn.json`** and probes one flat sheet plus one glyph; without a flat layer
+  it falls back to the registry paths. `release-doc` maps subpaths through `releases/cdn.json`, so
+  notes and README install blocks print URLs the tag actually serves.
+- **Windows**: `tar` needs repo-relative paths, and every CRLF warning on commit is `.gitattributes`
+  noise, not a failure.
 
 ### 9.7 What this revision changes in §3
 

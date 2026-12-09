@@ -17,7 +17,7 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 - **v0.3.3 (2026-12-10)** — flat CDN layer + `@aio-ui/icons` (CSS only, 114 glyphs + 7 flags) in
   one tag. 40 packages, mode B, layer 1.43 MB, 121 sidecars copied beside their sheets and audited
   by `scripts/probe-parts.mjs`, `check:live` 9/9. `main` @ `877447d`, tag @ `b513f44`.
-  → `docs/framework/TASK-cdn-flat.md`
+  → `.guidance/plan-cdn-flat.md` §9.6–9.8
 - **v0.3.2 (2026-12-06)** — `@aio-ui/diagram` debuts; 39 packages bumped whole-family, mode B
   1.51 MB, `imgs/` 121 links (incl. the 7 flag glyphs), `check:live` 7/7, `release.test.ts`
   17 pass / 1 skip. Tag `v0.3.2` @ `5f6a7bc`, `main` @ `74bc253`. Also closed the 13 open tests
@@ -51,8 +51,8 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 - **Flat layer + `@aio-ui/icons`: published.** `v0.3.3` (2026-12-10) carries both — the layer is
   one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
-  glyphs are their own CSS-only package. `check:live` 9/9. The traps and the command order stay in
-  `docs/framework/TASK-cdn-flat.md` for the next tag; nothing there is queued.
+  glyphs are their own CSS-only package. `check:live` 9/9. Why, what shipped and the traps that
+  cost time: `.guidance/plan-cdn-flat.md` §9.6–9.8. This band has nothing queued.
 - **Generator wizard — phase 6.** The published-site edit is proved (g64); the wizard still calls
   `sheet` + `deploy` instead of `site` / `authorizeUrl` / `verify`.
   → `.guidance/project/generator.md`

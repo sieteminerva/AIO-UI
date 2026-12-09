@@ -14,7 +14,10 @@ itself. `BASE_STYLES` gained both sheets and the 13 glyph-emitting packages decl
 **121 `url()` links and 0 glyph files**; `build-parts.mjs` now copies a sheet's sidecars and
 `scripts/probe-parts.mjs` resolves every link before `publish-cdn.mjs` commits. Published as
 `v0.3.3` — `check:live` **9/9**, suite 108 files / 1264 pass / 18 skip.
-→ `docs/framework/TASK-cdn-flat.md`
+Open: the next work is band **orchestrator** — the wizard still calls `sheet` + `deploy`, not
+`site` / `authorizeUrl` / `verify`; any wiring that links `@aio-ui/styles` alone must add
+`@aio-ui/icons/Icons.css` + `Flags.css`.
+→ `.guidance/plan-cdn-flat.md`
 
 ### g67 — Flat CDN layer + `masonry → grid` (2026-12-10, done)
 
@@ -27,7 +30,7 @@ The rename is hard: `@aio-ui/grid`, builder word `grid`, `appearance: "default" 
 181 px) and 856px (2 columns; 2 × 174 px). Suite: 108 files / 1259 pass / 18 skip.
 Open: the generator wizard still calls `sheet` + `deploy` (g64 phase 6); the icon channel now lives
 in `@aio-ui/icons` (g68), so any generator wiring that links `@aio-ui/styles` alone must add it.
-→ `docs/framework/TASK-cdn-flat.md`
+→ `.guidance/plan-cdn-flat.md`
 
 ### g64 — Published-site edit proved (2026-12-09, done)
 
@@ -57,7 +60,7 @@ Open: phase 6 — the wizard still calls `sheet` + `deploy`, not `site`/`authori
   mode B, flat layer 1.43 MB (tree 17.63 MB with 3 archives), `check:live` **9/9**. Debuts
   `@aio-ui/icons` (CSS only) and ships a sheet's linked files — the layer had been serving 121
   `url()` links with 0 glyphs. `v0.3.2` stays as served (jsDelivr immutable).
-  → `docs/framework/TASK-cdn-flat.md`
+  → `.guidance/plan-cdn-flat.md`
 - **`v0.3.2` was published** (2026-12-06): 39 packages, branch `releases` @ `5f6a7bc`, tag
   `v0.3.2`, mode B, 1.51 MB, `check:live` 7/7. Debuts `@aio-ui/diagram`; carries the header
   chrome pass and the form→message toast seam. `v0.3.1` stays as served (jsDelivr immutable).

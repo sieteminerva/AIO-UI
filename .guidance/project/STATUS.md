@@ -5,6 +5,16 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g66 — Flat CDN layer: design written (2026-12-09, awaiting decision)
+
+`.guidance/plan-cdn-flat.md` compares the flat code-split path (`core.js`, `accordion.js` +
+`accordion.css` self-injected, `@aio-ui/icons` as its own component) against bundle-only,
+per-component-inlined core and npm, with measured numbers (tag 55.1 MB / packages 6.0 MB /
+85 import-map entries / 68 requests) and two blocking defects found in the CSS seam. Four
+batches, risks and open questions are inside. Nothing built.
+Open: the owner's answers on tag contents, icons timing, source maps, npm.
+→ `.guidance/plan-cdn-flat.md`
+
 ### g65 — jsDelivr tag size (2026-12-09, queued)
 
 The `v0.3.2` tag tree is **55.1 MB** uncompressed — **46.1 MB** of it is the 12 archived

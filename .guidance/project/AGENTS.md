@@ -8,7 +8,6 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
-| copilot i1 | Framework | Split `@aio-ui/icons` into a CSS-only package, ship flat-layer sidecars, publish `v0.3.3` | `packages/icons/**`, `packages/styles/**`, `scripts/build-parts.mjs`, `scripts/probe-parts.mjs`, `scripts/catalogue.mjs`, `orchestrator/**`, `examples/**`, `docs/framework/**`, `package.json` | 2026-12-10 | `.guidance/project/STATUS.md` | active |
 
 ## Row shape
 

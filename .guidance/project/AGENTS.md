@@ -8,6 +8,7 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
+| `copilot g63` | Generator | g62 proof: one live `site` run with `homepage_*` read-back | `orchestrator/__test__/golden/warna/`, `temp/` | 2026-12-09 | `.guidance/project/STATUS.md` | active |
 
 ## Row shape
 

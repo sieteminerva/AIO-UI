@@ -1,23 +1,14 @@
 # Logbook — the cards
 
 > Orientation only: read the cards, report them, ask which card. Detail docs open only after the
-> user picks (`AGENT_RULES.md` §13). Newest on top; one card = one line + one pointer.
+> user picks (`AGENT_RULES.md` §13). Newest on top; one card = **one `### ` heading** (the runner
+> `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
+> Never bullets, never a heading wrapped onto a second line.
 
-- **Homepage transformer + read-back, g62 (2026-12-09, done)**: `emitRuntime` compiles and hydrates
-  `preset.homepage` from `homepage_*` (Published/Order, seed fallback, `isRoot`); `plan()` registers
-  the variant builders; `site`/`verify` read the tables back; `transfer` is the guarded last step.
-  Open: one live `site` run with `homepage_*` read-back, then the published-site edit proof.
-  → `orchestrator/PLAN.md`
+### g62 — Homepage transformer + read-back (2026-12-09, done)
 
-- **Homepage intent, g61 (2026-12-08, done)**: `parseAiContent()` validates the optional `homepage`
-  slice and `assemblePreset()` carries it into `preset.homepage`; prompt and catalogue stay in lockstep.
-  Open: live read-back; the frontend transformer landed in g62.
-  → `orchestrator/PLAN.md`
-
-- **Homepage content model, g60 (2026-12-08, done)**: `homepage.ts` + `cmsTables()` build
-  `homepage_hero`/`homepage_faq` from a validated blueprint; golden fixture `__test__/golden/warna/`.
-  Open: live read-back; the frontend transformer landed in g62.
-  → `orchestrator/PLAN.md`
+Open: one live `site` run with `homepage_*` read-back, then the published-site edit proof.
+→ `orchestrator/PLAN.md`
 
 ## Map
 

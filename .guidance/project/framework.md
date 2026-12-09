@@ -45,6 +45,18 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
+- **jsDelivr tag is over the 50 MB package limit — fix at the next release.** Measured on the
+  tag tree (`git/trees?recursive=1`): `v0.3.2` = **55.1 MB** uncompressed, of which **46.1 MB**
+  is the 12 archived `v0.2.x/`…`v0.3.2/` folders (each keeps a full `aio-ui.js` + tarballs);
+  `packages/**` is only **6.0 MB** and the root bundles/docs/imgs **2.9 MB**. jsDelivr refuses
+  the whole package above 50 MB, so a file it has not cached yet answers `403 "Package size
+  exceeded the configured limit of 50 MB"` (measured 2026-12-09: `accordion/dist/Accordion.js`
+  403 while `accordion/dist/index.js` served 200; every mirror answered 200 seconds later).
+  Effect: a first visit can fail to boot, and `check:live` can flake. Tags are immutable, so the
+  fix belongs to the next release: tag a tree that carries only the served surface (packages +
+  root bundle + `layout.json`/`registry.json` ≈ 9 MB) and move the per-version archives to a
+  separate branch or GitHub Release assets (`scripts/publish-release-assets.mjs`). Add a retry
+  for that 403 in `check:live` as a stopgap. → `scripts/TASK.md`, `docs/live-cdn-repo.md`
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.

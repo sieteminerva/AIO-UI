@@ -5,6 +5,16 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g65 — jsDelivr tag size (2026-12-09, queued)
+
+The `v0.3.2` tag tree is **55.1 MB** uncompressed — **46.1 MB** of it is the 12 archived
+`v0.2.x/`…`v0.3.2/` folders, while `packages/**` is only 6.0 MB. jsDelivr refuses a package
+above 50 MB, so any file it has not cached answers `403 "Package size exceeded … 50 MB"` and a
+first visit can fail to boot (mirrors answered 200 seconds later). Tags are immutable: the fix
+is the next release's tag tree + a `check:live` retry.
+Open: scheduled with the next release, not blocking orchestrator work.
+→ `.guidance/project/framework.md` (Next)
+
 ### g64 — Published-site edit proved (2026-12-09, done)
 
 The WARNA homepage slice was emitted at CDN `v0.3.2` and deployed through `deploy` to

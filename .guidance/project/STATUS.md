@@ -5,21 +5,16 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
-### g63 — Live homepage read-back + label-row guard (2026-12-09, done)
+### g64 — Published-site edit proved (2026-12-09, done)
 
-Deployment @30; one live `site` job seeded `homepage_hero`/`homepage_faq` and `verify`
-answered `ok` for both (evidence `orchestrator/__test__/golden/warna/cms-readback.json`).
-The run found the singleton echoing its own label row as `data[0]` — a CMS defect, now fixed
-and re-proved live in **AIO-GAS-CMS** (`b5e5eab` + `7763f7f`); `emitRuntime` keeps its guard for
-projects cloned before the fix. Open: the published-site edit proof (PLAN phases 6–7).
+The WARNA homepage slice was emitted at CDN `v0.3.2` and deployed through `deploy` to
+`sieteminerva/test_site_rajutan` (`https://sieteminerva.github.io/test_site_rajutan/`). The
+published app answers its seed copy, then one `homepage_hero` title edit and one new
+`homepage_faq` row after a refresh — clean console, and the revert returns to the seed. No
+redeploy for either edit. Found: live `delete` needs `data.uuid`, and jsDelivr can answer a
+transient 403 on a cold file. Evidence `orchestrator/__test__/golden/warna/cms-live.json`.
+Open: phase 6 — the wizard still calls `sheet` + `deploy`, not `site`/`authorizeUrl`/`verify`.
 → `.guidance/project/generator.md`
-
-### g62 — Homepage transformer + read-back (2026-12-09, done)
-
-`emitRuntime` compiles and hydrates `preset.homepage` from `homepage_*`; `plan()` registers
-the variant builders; `transfer` is the guarded last step.
-Open: none — g63 ran the live read-back this card asked for.
-→ `orchestrator/PLAN.md`
 
 ## Map
 

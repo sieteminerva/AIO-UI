@@ -1,7 +1,8 @@
 # Generator — status (`orchestrator/**`)
 
-Status: g63 complete (live homepage read-back + the singleton label-row guard). Gate: `npm run
-typecheck` clean, `npm test` 109 files / 1271 pass / 1 skip.
+Status: g64 complete (a generated app published on the fixed repo, one CMS title edit and
+one new FAQ row proved after refresh). Gate: `npm run typecheck` clean, `npm test` 109
+files / 1271 pass / 1 skip (last measured at g63; this batch touched no code).
 Band rules: `orchestrator/AGENTS.md`. Why: `.guidance/plan-generator.md`.
 Index: `STATUS.md`.
 
@@ -9,7 +10,7 @@ Index: `STATUS.md`.
 
 | #   | Task                                                                | State       | Gate                                                                                            |
 | --- | ------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g63  | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63, `golden/warna/cms-readback.json`); the published-site edit is still open |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g64  | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63); one published app answered a CMS title edit and a new FAQ row after refresh (g64, `golden/warna/cms-live.json`) |
 | 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                         |
 | 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                  |
 | 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                           |
@@ -25,15 +26,14 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Homepage slice — published-site edit** (PLAN phases 6–7): the live read-back is proven
-  (g63: deployment @30, `homepage_hero`/`homepage_faq` both `ok`, evidence in
-  `orchestrator/__test__/golden/warna/cms-readback.json`). The label-row echo that run found was
-  a CMS defect, fixed there in `b5e5eab` + `7763f7f` and re-proved live; the client guard stays
-  for API projects cloned before that fix. What is left is the client half: publish a generated
-  app on the fixed repo, then prove that one CMS title edit and one new FAQ row appear after
-  refresh with a clean console. Re-runs: `node temp/probe-g63-homepage.mjs` (writes a site),
-  `node temp/probe-g63-render.mjs` (hydrates the live payload), and `{action:"verify"}` for the
-  cheap check. The wizard consent UI + `transfer` live in the gitignored `examples/rajutan` draft.
+- **Homepage slice — phase 6 only** (PLAN): phases 4, 5 and 7 are proven. What is left is
+  the client half of phase 6: the wizard still calls `sheet` + `deploy`; it must call `site`
+  first, open `authorizeUrl` once when consent is pending, then `verify` without creating a
+  second site, and put `data.apiKey` into `preset.data[].params.apiKey`. Re-runs:
+  `node temp/probe-g63-homepage.mjs` (seeds a site), `node temp/probe-g64-publish.mjs`
+  (emits + deploys the app), `node temp/probe-g64-edit.mjs [--revert]` (one CMS edit).
+  Evidence: `golden/warna/cms-readback.json` (read-back) and `cms-live.json` (published edit).
+  The wizard consent UI + `transfer` live in the gitignored `examples/rajutan` draft.
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
   cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`
@@ -59,6 +59,18 @@ Index: `STATUS.md`.
   (STATUS card #3). Do not raise it until the orchestrator work is done or the owner asks.
 
 ## Landed
+
+- **g64 (2026-12-09)** — **published-site edit proved** (PLAN phase 7): the WARNA homepage
+  slice (`galleryPreset` + `preset.homepage` + `data[0]` = one live CMS endpoint) emitted at
+  CDN `v0.3.2` and deployed through `action:"deploy"` to the fixed repo
+  `sieteminerva/test_site_rajutan` → `https://sieteminerva.github.io/test_site_rajutan/`.
+  Browser proof: the seed copy renders first (`h1` + 2 FAQ + theme `default`), then one
+  `homepage_hero` title update **and** one `homepage_faq` create row appear after a refresh
+  (3 FAQ rows), console clean, and the revert returns to the seed. No redeploy was needed
+  for either edit. Evidence: `orchestrator/__test__/golden/warna/cms-live.json`. Found: live
+  `delete` needs `data.uuid` (the CMS doc says `data.UUID` → 400), and jsDelivr can answer a
+  transient 403 on a cold file for the first load (mirrors 200 seconds later). Probes:
+  `temp/probe-g64-publish.mjs`, `temp/probe-g64-edit.mjs`.
 
 - **g59 (2026-12-08)** — **action `site`**: `orchestrator/apps-script/Site.js` (`siteAction` →
   `normaliseTables` → `seedSite` → `writeTable`/`writeKv`/`registerTable` → `readBack`) and

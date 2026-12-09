@@ -6,10 +6,12 @@ The plan is deliberately sequential. Do not start frontend transformation before
 orchestrator-to-CMS content contract is proven.
 
 Progress (2026-12-09): phases 1–3 done and unit-proven (`homepage.test.ts` + the golden
-fixture); phase 4 implemented with the live read-back gate still open; phase 5 implemented
-and unit-proven (`homepage-render.test.ts` runs the transformer the emitted `app.js`
-ships); phases 6–7 partly landed in the wizard (consent re-check + `transfer`) with the
-live run open.
+fixture); phase 4 closed by the live read-back (g63, `cms-readback.json`); phase 5
+implemented and unit-proven (`homepage-render.test.ts` runs the transformer the emitted
+`app.js` ships); phase 7 proven end to end (g64: one published app, one CMS title edit and
+one new FAQ row after a refresh, clean console — `cms-live.json`). Phase 6 is the open
+one: the wizard still calls `sheet` + `deploy` instead of `site`, `authorizeUrl` and
+`verify`.
 
 ## Phase 1 — Freeze catalogue and contracts
 

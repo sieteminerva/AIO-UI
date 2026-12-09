@@ -10,6 +10,7 @@ endpoint, key or token.
 | `ai-output.json`      | input     | The homepage copy slice the AI authored, keyed by section id            |
 | `content-model.json`  | output    | `homepageTables()` result: normalised blueprint, manifest and CMS tables |
 | `cms-readback.json`   | evidence  | One live `siteAction` run + `verify`: `checked[]` and what each table answered |
+| `cms-live.json`       | evidence  | One generated app published on the fixed repo: the seed render, one CMS edit (title + new FAQ row) after refresh, and the revert |
 
 `orchestrator/__test__/homepage.test.ts` regenerates the output and compares it
 byte-for-byte, so a contract drift fails the test instead of the live site.
@@ -21,3 +22,7 @@ reader rule that follows from it: a record whose every cell repeats its column t
 dropped, never bound as content. The render proof lives in `homepage-render.test.ts`,
 which compiles this fixture and asserts that a changed CMS title and a new collection row
 reach the page AST.
+
+`cms-live.json` closes the other half: the same slice published as a real app on
+`sieteminerva/test_site_rajutan` answers its seed copy first, then one CMS title edit and
+one new `homepage_faq` row after a refresh, with a clean console and a clean revert.

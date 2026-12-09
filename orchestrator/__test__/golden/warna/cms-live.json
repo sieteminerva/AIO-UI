@@ -1,0 +1,36 @@
+{
+  "note": "Recorded from one generated app published on the fixed repo and bound to the g63 CMS site (2026-12-09). No endpoint, key, sheet id or token is kept here.",
+  "recordedAt": "2026-12-09",
+  "published": {
+    "preset": "warna-homepage",
+    "repo": "sieteminerva/test_site_rajutan",
+    "live": "https://sieteminerva.github.io/test_site_rajutan/",
+    "files": ["index.html", "app.js"],
+    "cdnTag": "v0.3.2",
+    "data": "preset.data[0] = the seeded site endpoint + its public read key"
+  },
+  "seed": {
+    "hero": { "title": "Liburan laut yang tenang dan privat.", "eyebrow": "Private Trip Keluarga" },
+    "faqRows": 2,
+    "rendered": { "h1": "Liburan laut yang tenang dan privat.", "faqCount": 2 }
+  },
+  "afterOneCmsEdit": {
+    "writes": ["homepage_hero update Title", "homepage_faq create one row"],
+    "rendered": {
+      "h1": "Judul hasil edit CMS",
+      "faqCount": 3,
+      "faqTitles": ["Apakah jadwal bisa diubah?", "Apakah harga sudah termasuk pemandu?", "Berapa kapasitas satu kapal?"]
+    }
+  },
+  "afterRevert": {
+    "writes": ["homepage_hero update Title back", "homepage_faq delete the created row"],
+    "rendered": { "h1": "Liburan laut yang tenang dan privat.", "faqCount": 2 }
+  },
+  "theme": { "data-theme": "default", "h1": "45.72px / 700 / Plus Jakarta Sans", "stylesheets": 5 },
+  "console": "no error and no failed request on the seed, edited and reverted loads",
+  "findings": [
+    "The blueprint edit needs no redeploy: the page hydrates from `homepage_*` and the compiled seed AST is the first paint.",
+    "The live delete matches `data.uuid`; the CMS API doc's `data.UUID` answers 400 \"Missing UUID for deletion.\"",
+    "jsDelivr answered a transient 403 (\"Package size exceeded the configured limit of 50 MB\") for one freshly requested v0.3.2 file; every mirror answered 200 seconds later, so a first load can fail on CDN cold cache, not on this app."
+  ]
+}

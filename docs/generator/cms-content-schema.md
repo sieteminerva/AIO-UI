@@ -181,7 +181,9 @@ GET {exec}?sheetName=site&limit=1&apiKey=…
   Lifecycle (generated at SETUP, bootstrapped by the API project, entitlement stage):
   see [`apps-script-integration.md`](./apps-script-integration.md) §4b.
 - The site never writes back: forms POST to `?sheetName=<table>` with
-  `{ formData }` (create) or `{ action: "update" | "delete", … }`.
+  `{ formData }` (create) or `{ action: "update" | "delete", … }`. Measured live
+  (2026-12-09): create and update work; **delete reads `data.uuid`** — the CMS API doc's
+  `data.UUID` answers `400 "Missing UUID for deletion."`
 
 ---
 
@@ -208,8 +210,10 @@ presetFromCms({ site, content, profile? }): { preset, issues }
   and appended by `cmsTables()`; the deterministic fixture is
   `orchestrator/__test__/golden/warna/` (blueprint + AI intent in, `content-model.json`
   out). The AI slice is part of the contract (`parseAiContent()` validates it,
-  `assemblePreset()` copies it to `preset.homepage`). **Not yet proven:** the live read-back
-  of these tables and the frontend transformer (`orchestrator/PLAN.md` phases 4–7).
+  `assemblePreset()` copies it to `preset.homepage`). **Proven live** (2026-12-09): the
+  seeded tables read back `ok`, and one published app answered its seed copy, then one
+  CMS title edit and one new `homepage_faq` row after a refresh
+  (`orchestrator/__test__/golden/warna/cms-live.json`, `PLAN.md` phases 5–7).
 - Seeding a copy (`site` + `content` + `profile`) is the `site` action in
   `orchestrator/apps-script/` — see the integration doc §4.
 - The deployment ladder is **proven** (2026-12-08): `projects.create({parentId})` works even

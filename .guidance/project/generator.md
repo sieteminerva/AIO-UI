@@ -8,12 +8,12 @@ Index: `STATUS.md`.
 
 ## Active (max 3)
 
-| #   | Task                                                                | State       | Gate                                                                                            |
-| --- | ------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g64  | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63); one published app answered a CMS title edit and a new FAQ row after refresh (g64, `golden/warna/cms-live.json`) |
-| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55  | client `ask` hits `/exec`, result renders `data.preset`                                         |
-| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56  | one job returns a sheet url **and** a live url                                                  |
-| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57  | `live` is a hosted url, not a `blob:`                                                           |
+| #   | Task                                                                | State      | Gate                                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g64 | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63); one published app answered a CMS title edit and a new FAQ row after refresh (g64, `golden/warna/cms-live.json`) |
+| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55 | client `ask` hits `/exec`, result renders `data.preset`                                                                                                                                                                                                     |
+| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56 | one job returns a sheet url **and** a live url                                                                                                                                                                                                              |
+| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57 | `live` is a hosted url, not a `blob:`                                                                                                                                                                                                                       |
 
 > `clasp push` is **not** a deploy: the Test deployment stays on the version it was created
 > with. After every push run `clasp version "…"` then `clasp update-deployment <id>` (find the
@@ -29,14 +29,14 @@ Index: `STATUS.md`.
 - **Homepage slice — phase 6 client half landed; the live ladder is half-run** (PLAN): the
   wizard runs the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`,
   links `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,
-  apiKey, homepageSheets)` (read-back only — no second Sheet, no second deployment), and only
+apiKey, homepageSheets)` (read-back only — no second Sheet, no second deployment), and only
   when every row is green offers `transferOwnership(cms.sheetId, contact-email)` →
   `action:"transfer"`. **First live job (g70):** one Sheet + one API project created
   (`uji-g70-rajutan`, 2 model calls, 4 pages, `status:"partial"`), both `site` and `content`
   answered `403 reason:"consent"` exactly as the new panel expects — then two blockers appeared:
   the owner must click Allow on `authorizeUrl`, and `buildApp` threw
   `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
-  @aio-ui/grid`. **Pin fixed (b71):** both names are `v0.3.3`, and because that tag is the flat
+@aio-ui/grid`. **Pin fixed (b71):** both names are `v0.3.3`, and because that tag is the flat
   layer (`cdn.json`, no `packages/`) while its `layout.json` still points there, `app.ts` now emits
   through `createFlatResolver`; two golden presets named 45 URLs, all `200`
   (`temp/probe-g70-flat.mjs`). Next live gate: rebuild `__g70` in the page → Allow → re-verify.

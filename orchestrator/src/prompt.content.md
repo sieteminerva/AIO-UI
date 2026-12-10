@@ -24,6 +24,7 @@ capabilities. You only arrange content with the vocabulary listed below.
   "model": "gallery | profile | store | blog",
   "theme": "default | cyberpunk | horizontal",
   "locale": "id",
+  "editableHomepage": true,
   "data": [{ "id": "products", "sheet": "products" }],
   "answers": { "brandName": "…", "story": "…", "webType": "…" }
 }
@@ -173,7 +174,7 @@ empty, write static content instead of referencing data.
 
 ### HOMEPAGE SECTION
 
-When INPUT asks for an editable homepage, add one `homepage` object next to `pages`.
+When INPUT has `editableHomepage: true`, add one `homepage` object next to `pages`.
 It has two halves: `blueprint` (layout) and `content` (the copy that layout binds).
 
 ```json

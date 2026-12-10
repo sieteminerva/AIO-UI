@@ -144,7 +144,7 @@ Stop and ask before proceeding if:
    Move to `v0.3.4` once released (releases rule: never force-move a tag).
 2. **Prove the rebuild without a second Sheet.** The g70 preset is still in the page
    (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
-   side effect. Then a *new* job is only needed if the preset itself must be regenerated.
+   side effect. Then a _new_ job is only needed if the preset itself must be regenerated.
 3. **Owner consent, then verify.** Open the `authorizeUrl` from `temp/g70-live.json` once as
    the deployment owner, then `GET ?sheetName=site&limit=1&apiKey=…` must answer 200. Only
    then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
@@ -164,9 +164,8 @@ Stop and ask before proceeding if:
 8. **Phase 6 client half — landed** (`examples/rajutan` `c8db6ef`): `#/result` renders
    `cms.checked[]`, links `cms.authorizeUrl` on `reason:"consent"`, re-checks with
    `verifyCms(endpoint, apiKey, homepageSheets)` and offers `transferOwnership(sheetId,
-   contact-email)` once every row is green (`src/content/result.ts`, `src/lib/ask.ts`).
+contact-email)` once every row is green (`src/content/result.ts`, `src/lib/ask.ts`).
    Proven in a browser with the transport stubbed: `verify` posts
    `sheets:["homepage_hero","homepage_faq"]` derived from `preset.homepage`, rows flip green,
    the transfer button names the wizard email, `transfer` posts `{sheetId, email}`, and the
    page then shows the landing-page step.
-

@@ -138,8 +138,9 @@ function transferAction(payload) {
     );
   }
 
-  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(sheetId)}/permissions`
-    + "?transferOwnership=true&sendNotificationEmail=true&supportsAllDrives=true";
+  const url =
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(sheetId)}/permissions` +
+    "?transferOwnership=true&sendNotificationEmail=true&supportsAllDrives=true";
   const response = UrlFetchApp.fetch(url, {
     method: "post",
     contentType: "application/json",
@@ -238,14 +239,16 @@ function writeTable(spreadsheet, table) {
 
 /**
  * Writes the template's kv table (`profile`): label in A, value in B, address id in C.
- * The header row belongs to the template, so it is never rewritten here.
+ *
+ * The schema template may ship without the tab — the wizard is what fills it — so a
+ * missing sheet is created with the CMS's own kv header. `DataService._readKv` reads
+ * from row 2 onward (A label, B value, C id), so the header is never data.
  *
  * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
  * @param {Object} table - Normalised kv table.
  */
 function writeKv(spreadsheet, table) {
-  const sheet = spreadsheet.getSheetByName(table.sheetName);
-  if (!sheet) throw new Error(`The template has no \`${table.sheetName}\` sheet.`);
+  const sheet = spreadsheet.getSheetByName(table.sheetName) || createKvSheet(spreadsheet, table.sheetName);
 
   clearBody(sheet, 3);
   if (!table.rows.length) return;
@@ -256,6 +259,23 @@ function writeKv(spreadsheet, table) {
     row[2] == null ? "" : row[2],
   ]);
   sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+}
+
+/**
+ * Creates a vertical kv sheet shaped exactly like `TableBuilderService._renderKV`:
+ * `Field | Value | Id` in row 1, bold, frozen.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @param {string} sheetName
+ * @returns {GoogleAppsScript.Spreadsheet.Sheet}
+ */
+function createKvSheet(spreadsheet, sheetName) {
+  const sheet = spreadsheet.insertSheet(sheetName);
+  const header = sheet.getRange(1, 1, 1, 3);
+  header.setValues([["Field", "Value", "Id"]]);
+  header.setFontWeight("bold");
+  sheet.setFrozenRows(1);
+  return sheet;
 }
 
 /** Clears everything under row 1 across the sheet's current width. */

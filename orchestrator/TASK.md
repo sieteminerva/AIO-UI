@@ -139,7 +139,13 @@ Stop and ask before proceeding if:
    accepts `sheets`. Only the live run is missing.
 2. **Phase 7 — publish and prove.** Publish the generated app through the fixed repository
    and prove one CMS title edit plus one new collection row on the live URL.
-3. **Phase 5/6 audit on a real site.** `emitRuntime` compiles `preset.homepage` and
-   hydrates it from the CMS (`orchestrator/src/runtime.ts`, proven by
-   `__test__/homepage-render.test.ts`); the wizard consent step and `transfer` are in
-   `examples/rajutan/src/content/result.ts`. Check both against one real deployment.
+3. **Phase 6 client half — landed** (`examples/rajutan` `c8db6ef`): `#/result` renders
+   `cms.checked[]`, links `cms.authorizeUrl` on `reason:"consent"`, re-checks with
+   `verifyCms(endpoint, apiKey, homepageSheets)` and offers `transferOwnership(sheetId,
+   contact-email)` once every row is green (`src/content/result.ts`, `src/lib/ask.ts`).
+   Proven in a browser with the transport stubbed: `verify` posts
+   `sheets:["homepage_hero","homepage_faq"]` derived from `preset.homepage`, rows flip green,
+   the transfer button names the wizard email, `transfer` posts `{sheetId, email}`, and the
+   page then shows the landing-page step. **Open:** the same loop against a live deployment —
+   it needs the owner to click Allow on `authorizeUrl`, and the first `site` call creates a
+   real Sheet + API project, so ask before starting it.

@@ -26,14 +26,18 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Homepage slice — phase 6 only** (PLAN): phases 4, 5 and 7 are proven. What is left is
-  the client half of phase 6: the wizard still calls `sheet` + `deploy`; it must call `site`
-  first, open `authorizeUrl` once when consent is pending, then `verify` without creating a
-  second site, and put `data.apiKey` into `preset.data[].params.apiKey`. Re-runs:
-  `node temp/probe-g63-homepage.mjs` (seeds a site), `node temp/probe-g64-publish.mjs`
-  (emits + deploys the app), `node temp/probe-g64-edit.mjs [--revert]` (one CMS edit).
-  Evidence: `golden/warna/cms-readback.json` (read-back) and `cms-live.json` (published edit).
-  The wizard consent UI + `transfer` live in the gitignored `examples/rajutan` draft.
+- **Homepage slice — phase 6 client half landed, live gate open** (PLAN): the wizard now runs
+  the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`, links
+  `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,
+  apiKey, homepageSheets)` (read-back only — no second Sheet, no second deployment), and only
+  when every row is green offers `transferOwnership(cms.sheetId, contact-email)` →
+  `action:"transfer"`. `SiteBuildResult.cms` carries `sheetId` + `owner`.
+  **Not proved:** the live gate (one wizard submission → one Sheet, one API project, one
+  deployment, green verify) — it needs the owner's Google session to click Allow on
+  `authorizeUrl`, and starting it creates real Drive/API resources, so it needs the owner's
+  go-ahead first. Re-runs: `node temp/probe-g63-homepage.mjs` (seeds a site),
+  `node temp/probe-g64-publish.mjs`, `node temp/probe-g64-edit.mjs [--revert]`.
+  Evidence: `golden/warna/cms-readback.json` + `cms-live.json`.
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
   cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`

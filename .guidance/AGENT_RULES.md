@@ -5,11 +5,20 @@ Working agreement for every agent in this repository. Optimise for **maximal res
 ## 0. Vision is paused (temporary, 2026-12-10)
 
 **Do not call any vision/screenshot tool** — `screenshotPage`, image `view`, or any model path that
-sends an image — until this section is deleted. A flashed vision request has been observed to
-**re-send in a loop** after one call, burning the whole session. Prove layout with a measured number
-(`getBoundingClientRect`, a DOM query, `builder.inspect()`) or a text snapshot instead; §16 already
-asks for numbers, not pictures. Playwright screenshots may still be taken **as files** if a batch
-truly needs one — just never read them back into the model.
+sends an image — until this section is deleted.
+
+Why: the `Vizards.deepseek-v4-for-copilot` provider runs a **Vision Proxy**. `deepseek-v4-flash` is
+text-only, so whenever the request carries an image part the extension first calls
+`deepseek-v4-flash-vision-exp` with its built-in `visionPrompt` (that is the constant
+`prompt=935 / cache hit=768` line in `DeepSeek.log`), then sends the description on to the text
+model. One image anywhere in the history therefore costs **one extra vision call on every single
+turn**, and the main prompt keeps growing because the image + its description are re-sent each time.
+A screenshot is permanent context until the chat ends.
+
+Prove layout with a measured number instead (`getBoundingClientRect`, a DOM query,
+`builder.inspect()`, `inspectPage(root)`) — §16 already asks for numbers, not pictures. Playwright
+screenshots may still be written **as files** if a batch truly needs one; never read one back into
+the model.
 
 ## 1. Ask before building
 

@@ -5,6 +5,19 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g69 — Tab strip cap + textarea seed + icons declarations (2026-12-10, done)
+
+`@aio-ui/icons` had been publishing **no `*.css.d.ts`** — `files` listed the two sheets only, so the
+`types` condition pointed at a missing file and every consumer kept `// @ts-ignore` on both imports;
+`build-pack.mjs` now adds a stylesheet's declaration to `files` (root glob, exact path when nested).
+`FieldTypes.textarea` gained `value`, so `content.value` reaches the control and the CMS's
+`ClientUtils.seedTextareas` can retire. `@aio-ui/tab` puts every menu position above the body below
+768px (sheet only, no observer) and folds everything past `maxMenuItems` (4) into a `…` popover,
+labels ellipsized, folded tabs still in the menu. Browser, real builder: 8 tabs → 1280px all shown,
+900/700/480/390px → 4 + `…`; `npm run verify` **109 files / 1290 pass / 1 skip**.
+Open: publish `v0.3.4` so the icon declarations and the two component fixes reach consumers.
+→ `5ed9fbc`
+
 ### g68 — `@aio-ui/icons` split + flat sidecars (2026-12-10, done)
 
 `packages/icons` ships `Icons.css` + `Flags.css` (114 + 7 glyphs, no builder, no JavaScript);
@@ -32,17 +45,6 @@ Open: the generator wizard still calls `sheet` + `deploy` (g64 phase 6); the ico
 in `@aio-ui/icons` (g68), so any generator wiring that links `@aio-ui/styles` alone must add it.
 → `.guidance/plan-cdn-flat.md`
 
-### g64 — Published-site edit proved (2026-12-09, done)
-
-The WARNA homepage slice was emitted at CDN `v0.3.2` and deployed through `deploy` to
-`sieteminerva/test_site_rajutan` (`https://sieteminerva.github.io/test_site_rajutan/`). The
-published app answers its seed copy, then one `homepage_hero` title edit and one new
-`homepage_faq` row after a refresh — clean console, and the revert returns to the seed. No
-redeploy for either edit. Found: live `delete` needs `data.uuid`, and jsDelivr can answer a
-transient 403 on a cold file. Evidence `orchestrator/__test__/golden/warna/cms-live.json`.
-Open: phase 6 — the wizard still calls `sheet` + `deploy`, not `site`/`authorizeUrl`/`verify`.
-→ `.guidance/project/generator.md`
-
 ## Map
 
 | Need                      | File                                            |
@@ -56,6 +58,10 @@ Open: phase 6 — the wizard still calls `sheet` + `deploy`, not `site`/`authori
 
 ## Cross-project
 
+- **`v0.3.4` is queued** (2026-12-10, not tagged): g69 — `@aio-ui/icons` publishes its two
+  `*.css.d.ts`, `@aio-ui/input` seeds a textarea from `content.value`, `@aio-ui/tab` gets the phone
+  strip + `…` overflow. Until then a consumer keeps `// @ts-ignore` on the icon sheets.
+  → `5ed9fbc`
 - **`v0.3.3` is published** (2026-12-10): 40 packages, branch `releases` @ `b513f44`, tag `v0.3.3`,
   mode B, flat layer 1.43 MB (tree 17.63 MB with 3 archives), `check:live` **9/9**. Debuts
   `@aio-ui/icons` (CSS only) and ships a sheet's linked files — the layer had been serving 121

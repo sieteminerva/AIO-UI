@@ -14,6 +14,12 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Landed (newest first)
 
+- **g69 (2026-12-10)** — `@aio-ui/icons` shipped no `*.css.d.ts` (`files` listed only the sheets), so
+  every consumer kept `// @ts-ignore` on the two icon imports; `build-pack.mjs` now adds a
+  stylesheet's declaration to `files`. `FieldTypes.textarea` gained `value`, so `content.value`
+  seeds the control. `@aio-ui/tab` puts every menu position above the body below 768px and folds
+  everything past `maxMenuItems` (4) into a `…` popover with ellipsized labels.
+  `npm run verify` → 109 files / 1290 pass / 1 skip. → `5ed9fbc`
 - **v0.3.3 (2026-12-10)** — flat CDN layer + `@aio-ui/icons` (CSS only, 114 glyphs + 7 flags) in
   one tag. 40 packages, mode B, layer 1.43 MB, 121 sidecars copied beside their sheets and audited
   by `scripts/probe-parts.mjs`, `check:live` 9/9. `main` @ `877447d`, tag @ `b513f44`.
@@ -49,6 +55,10 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
+- **`v0.3.4` — the three g69 fixes have to be published.** `@aio-ui/icons` now carries its two
+  `*.css.d.ts` in the tarball; `@aio-ui/input` seeds a textarea from `content.value`; `@aio-ui/tab`
+  has the phone strip + `…` overflow. Until the tag moves, a consumer keeps `// @ts-ignore` on the
+  icon sheets and the CMS keeps `ClientUtils.seedTextareas`. → `5ed9fbc`
 - **Flat layer + `@aio-ui/icons`: published.** `v0.3.3` (2026-12-10) carries both — the layer is
   one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
   glyphs are their own CSS-only package. `check:live` 9/9. Why, what shipped and the traps that

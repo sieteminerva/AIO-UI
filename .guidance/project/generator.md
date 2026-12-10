@@ -36,7 +36,10 @@ Index: `STATUS.md`.
   answered `403 reason:"consent"` exactly as the new panel expects — then two blockers appeared:
   the owner must click Allow on `authorizeUrl`, and `buildApp` threw
   `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
-  @aio-ui/grid` because `job.ts` `ENGINE` and `app.ts` `CDN_BASE` still pin `v0.2.4`.
+  @aio-ui/grid`. **Pin fixed (b71):** both names are `v0.3.3`, and because that tag is the flat
+  layer (`cdn.json`, no `packages/`) while its `layout.json` still points there, `app.ts` now emits
+  through `createFlatResolver`; two golden presets named 45 URLs, all `200`
+  (`temp/probe-g70-flat.mjs`). Next live gate: rebuild `__g70` in the page → Allow → re-verify.
   Addresses + read key stay in gitignored `temp/g70-live.json`. Start cold at
   `orchestrator/TASK.md` §8.
   Evidence: `golden/warna/cms-readback.json` + `cms-live.json`.

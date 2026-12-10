@@ -136,14 +136,12 @@ Stop and ask before proceeding if:
 > Live state of the g70 run lives in the gitignored `temp/g70-live.json` (endpoint, read key,
 > Sheet id, the exact error). Never copy those into the repo.
 
-1. **Bump the CDN pin — blocks everything else.** `examples/rajutan` `src/lib/job.ts` `ENGINE`
-   is still `{ range: "^0.2.4", resolved: "0.2.4" }` and `src/lib/app.ts` `CDN_BASE` still
-   points at `@v0.2.4/`. The emitted app therefore asks the CDN for `@aio-ui/grid`,
-   `@aio-ui/icons/Icons.css` and `@aio-ui/icons/Flags.css`, none of which exist on that tag
-   (g67 rename, g68 split) → `buildApp` threw
-   `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css, @aio-ui/grid`
-   on a real job. Point both at `v0.3.3` now, `v0.3.4` once it is released (releases/AGENTS
-   rule: never force-move a tag).
+1. ~~Bump the CDN pin~~ **done (b71).** Both pins name `v0.3.3` — but a bump was not enough:
+   `v0.3.3` is the **flat** layer (one module per specifier at the tag root, sheets under
+   `css/packages/…`), and its `layout.json` still describes the retired `packages/…` tree. So
+   `app.ts` now fetches the tag's `cdn.json` and emits through `createFlatResolver`. Proof:
+   `temp/probe-g70-flat.mjs` — gallery 14 + store 31 URLs, all `200`, `missing: none`.
+   Move to `v0.3.4` once released (releases rule: never force-move a tag).
 2. **Prove the rebuild without a second Sheet.** The g70 preset is still in the page
    (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
    side effect. Then a *new* job is only needed if the preset itself must be regenerated.

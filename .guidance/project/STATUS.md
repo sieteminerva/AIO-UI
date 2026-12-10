@@ -5,7 +5,7 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
-### g70 — Phase 6 client half + first live job (2026-12-10, half-run)
+### g70 — Phase 6 client half + first live job (2026-12-10, pin fixed)
 
 The wizard called `sheet` + `deploy` and never looked at the CMS again, so a project the owner had
 not authorised stayed `403` with nobody able to act on it. `examples/rajutan` `c8db6ef`: `#/result`
@@ -19,10 +19,13 @@ deployment), and only when every row is green offers `transferOwnership(cms.shee
 step shown. Then the **first live job** (one Sheet `uji-g70-rajutan` + one API project, 2 model
 calls, 4 pages, `partial`): `site`/`content` answered `403 reason:"consent"` as designed, but
 `buildApp` threw `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
-@aio-ui/grid` — `job.ts` `ENGINE` + `app.ts` `CDN_BASE` still pin `v0.2.4`.
-Open: bump that pin to `v0.3.3`, click Allow on `authorizeUrl`, re-verify; the job's preset carried
-no `homepage` slice (`homepageSheets` `[]`), so phase 4's read-back still needs one. Addresses/key
-live in gitignored `temp/g70-live.json`. Suite 14 files / 196 pass / 1 skip.
+@aio-ui/grid` — `job.ts` `ENGINE` + `app.ts` `CDN_BASE` pinned `v0.2.4`. **Fixed (b71):** both name
+`v0.3.3`, and since that tag is the flat layer (`cdn.json`, no `packages/`) while its `layout.json`
+still points there, `app.ts` now emits through `createFlatResolver`; two golden presets named 45
+URLs, all `200`.
+Open: rebuild `globalThis.__g70` in the page, click Allow on `authorizeUrl`, re-verify; the preset
+carried no `homepage` slice (`homepageSheets` `[]`), so phase 4's read-back still needs one.
+Addresses/key live in gitignored `temp/g70-live.json`. Suite 14 files / 196 pass / 1 skip.
 → `orchestrator/TASK.md`
 
 ## Map

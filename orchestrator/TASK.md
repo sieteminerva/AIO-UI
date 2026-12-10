@@ -1,7 +1,10 @@
 # TASK — Editable homepage vertical slice
 
-Status: phases 1–5 implemented and unit-proven 2026-12-09; the live CMS read-back
-(phase 4 gate) and the published-site proof (phase 7) are open.
+Status: phases 1–5, 6 (client) and 7 are landed and unit-proven; the live ladder is
+half-run — a real wizard job created one Sheet + one API project (g70) and stopped on
+two blockers: the owner's consent on `authorizeUrl`, and a **stale CDN pin** that stops
+the emitted app from building at all (`v0.2.4` predates `@aio-ui/grid` and
+`@aio-ui/icons`).
 
 This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
 goal is one real WARNA landing page whose editable homepage content is stored in
@@ -130,22 +133,42 @@ Stop and ask before proceeding if:
 
 ## 8. Next (start cold here)
 
-1. **Phase 4 gate — live read-back.** Submit one wizard job whose preset carries `homepage`
-   (`assemblePreset()` copies it from the AI slice), then read
-   `GET ?sheetName=homepage_hero&limit=1` and
-   `GET ?sheetName=homepage_faq&sortBy=order&order=asc`. Record the rows in
-   `orchestrator/__test__/golden/warna/cms-readback.json`. The code landed 2026-12-09:
-   `Site.js` `siteAction` reads every seeded `homepage_*` table, and `verifyAction`
-   accepts `sheets`. Only the live run is missing.
-2. **Phase 7 — publish and prove.** Publish the generated app through the fixed repository
-   and prove one CMS title edit plus one new collection row on the live URL.
-3. **Phase 6 client half — landed** (`examples/rajutan` `c8db6ef`): `#/result` renders
+> Live state of the g70 run lives in the gitignored `temp/g70-live.json` (endpoint, read key,
+> Sheet id, the exact error). Never copy those into the repo.
+
+1. **Bump the CDN pin — blocks everything else.** `examples/rajutan` `src/lib/job.ts` `ENGINE`
+   is still `{ range: "^0.2.4", resolved: "0.2.4" }` and `src/lib/app.ts` `CDN_BASE` still
+   points at `@v0.2.4/`. The emitted app therefore asks the CDN for `@aio-ui/grid`,
+   `@aio-ui/icons/Icons.css` and `@aio-ui/icons/Flags.css`, none of which exist on that tag
+   (g67 rename, g68 split) → `buildApp` threw
+   `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css, @aio-ui/grid`
+   on a real job. Point both at `v0.3.3` now, `v0.3.4` once it is released (releases/AGENTS
+   rule: never force-move a tag).
+2. **Prove the rebuild without a second Sheet.** The g70 preset is still in the page
+   (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
+   side effect. Then a *new* job is only needed if the preset itself must be regenerated.
+3. **Owner consent, then verify.** Open the `authorizeUrl` from `temp/g70-live.json` once as
+   the deployment owner, then `GET ?sheetName=site&limit=1&apiKey=…` must answer 200. Only
+   then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
+4. **Homepage tables were not seeded in g70** — the AI slice carried no `homepage`, so
+   `preset.homepage.blueprint.sections` was `[]` and `homepageSheets` was empty. Phase 4's
+   gate (read `homepage_hero` / `homepage_faq`) still needs a job whose content includes the
+   slice; check `prompt.content.md` + `assemblePreset()` copy that part through.
+5. **Transfer last, to a real address.** `transfer` moves Drive ownership for good — do not
+   fire it with a placeholder email. Ask the owner for the target address first.
+6. **Phase 7 — publish and prove.** After 1–3 are green: deploy through the fixed repository
+   (`sieteminerva/test_site_rajutan`), then prove one CMS title edit plus one new collection
+   row on the live URL (probes `temp/probe-g64-publish.mjs`, `temp/probe-g64-edit.mjs`).
+7. **Result-page copy bug found during the live run.** An `error` envelope still renders the
+   hero "Situs Anda Berhasil Dirajut 🎉" with the HTTP 503 text as its paragraph
+   (`examples/rajutan/src/content/result.ts` hero node is authored, not state-driven). Fix
+   when the page is next touched.
+8. **Phase 6 client half — landed** (`examples/rajutan` `c8db6ef`): `#/result` renders
    `cms.checked[]`, links `cms.authorizeUrl` on `reason:"consent"`, re-checks with
    `verifyCms(endpoint, apiKey, homepageSheets)` and offers `transferOwnership(sheetId,
    contact-email)` once every row is green (`src/content/result.ts`, `src/lib/ask.ts`).
    Proven in a browser with the transport stubbed: `verify` posts
    `sheets:["homepage_hero","homepage_faq"]` derived from `preset.homepage`, rows flip green,
    the transfer button names the wizard email, `transfer` posts `{sheetId, email}`, and the
-   page then shows the landing-page step. **Open:** the same loop against a live deployment —
-   it needs the owner to click Allow on `authorizeUrl`, and the first `site` call creates a
-   real Sheet + API project, so ask before starting it.
+   page then shows the landing-page step.
+

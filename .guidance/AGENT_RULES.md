@@ -2,6 +2,15 @@
 
 Working agreement for every agent in this repository. Optimise for **maximal result at minimal token cost** — execute in parallel batches and keep context small.
 
+## 0. Vision is paused (temporary, 2026-12-10)
+
+**Do not call any vision/screenshot tool** — `screenshotPage`, image `view`, or any model path that
+sends an image — until this section is deleted. A flashed vision request has been observed to
+**re-send in a loop** after one call, burning the whole session. Prove layout with a measured number
+(`getBoundingClientRect`, a DOM query, `builder.inspect()`) or a text snapshot instead; §16 already
+asks for numbers, not pictures. Playwright screenshots may still be taken **as files** if a batch
+truly needs one — just never read them back into the model.
+
 ## 1. Ask before building
 
 A design question costs ~200 tokens; a wrong implementation costs a rebuild.

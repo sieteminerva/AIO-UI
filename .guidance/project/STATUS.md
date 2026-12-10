@@ -5,19 +5,24 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
-### g70 — Phase 6 client half: CMS consent → verify → transfer (2026-12-10, landed / live gate open)
+### g70 — Phase 6 client half + first live job (2026-12-10, half-run)
 
 The wizard called `sheet` + `deploy` and never looked at the CMS again, so a project the owner had
 not authorised stayed `403` with nobody able to act on it. `examples/rajutan` `c8db6ef`: `#/result`
 renders one row per `cms.checked[]`, links `cms.authorizeUrl` on a `reason:"consent"` row, re-checks
 via `verifyCms(endpoint, apiKey, homepageSheets)` (read-back only — no second Sheet, no second
 deployment), and only when every row is green offers `transferOwnership(cms.sheetId, contact-email)`
-→ the existing `action:"transfer"`. Two app defects found on the way: `InputAttributeBuilder.create()`
-takes `{content}` after the field-schema refactor, and the component sheets are now `Input.css` /
-`IdAddress.css`. Browser proof with the transport stubbed: `verify` posted
+→ the existing `action:"transfer"`. Two app defects fell out: `InputAttributeBuilder.create()` takes
+`{content}` after the field-schema refactor, and the component sheets are now `Input.css` /
+`IdAddress.css`. Browser proof, transport stubbed: `verify` posted
 `sheets:["homepage_hero","homepage_faq"]`, 4 rows green, transfer posted `{sheetId,email}`, landing
-step shown; `npm run build` clean, orchestrator suite 14 files / 196 pass / 1 skip.
-Open: the same loop on a live deployment (needs the owner's Allow on `authorizeUrl`) and `v0.3.4`.
+step shown. Then the **first live job** (one Sheet `uji-g70-rajutan` + one API project, 2 model
+calls, 4 pages, `partial`): `site`/`content` answered `403 reason:"consent"` as designed, but
+`buildApp` threw `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
+@aio-ui/grid` — `job.ts` `ENGINE` + `app.ts` `CDN_BASE` still pin `v0.2.4`.
+Open: bump that pin to `v0.3.3`, click Allow on `authorizeUrl`, re-verify; the job's preset carried
+no `homepage` slice (`homepageSheets` `[]`), so phase 4's read-back still needs one. Addresses/key
+live in gitignored `temp/g70-live.json`. Suite 14 files / 196 pass / 1 skip.
 → `orchestrator/TASK.md`
 
 ## Map

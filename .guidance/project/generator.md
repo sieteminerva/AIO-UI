@@ -26,17 +26,19 @@ Index: `STATUS.md`.
 
 ## Next
 
-- **Homepage slice — phase 6 client half landed, live gate open** (PLAN): the wizard now runs
-  the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`, links
-  `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,
+- **Homepage slice — phase 6 client half landed; the live ladder is half-run** (PLAN): the
+  wizard runs the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`,
+  links `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,
   apiKey, homepageSheets)` (read-back only — no second Sheet, no second deployment), and only
   when every row is green offers `transferOwnership(cms.sheetId, contact-email)` →
-  `action:"transfer"`. `SiteBuildResult.cms` carries `sheetId` + `owner`.
-  **Not proved:** the live gate (one wizard submission → one Sheet, one API project, one
-  deployment, green verify) — it needs the owner's Google session to click Allow on
-  `authorizeUrl`, and starting it creates real Drive/API resources, so it needs the owner's
-  go-ahead first. Re-runs: `node temp/probe-g63-homepage.mjs` (seeds a site),
-  `node temp/probe-g64-publish.mjs`, `node temp/probe-g64-edit.mjs [--revert]`.
+  `action:"transfer"`. **First live job (g70):** one Sheet + one API project created
+  (`uji-g70-rajutan`, 2 model calls, 4 pages, `status:"partial"`), both `site` and `content`
+  answered `403 reason:"consent"` exactly as the new panel expects — then two blockers appeared:
+  the owner must click Allow on `authorizeUrl`, and `buildApp` threw
+  `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
+  @aio-ui/grid` because `job.ts` `ENGINE` and `app.ts` `CDN_BASE` still pin `v0.2.4`.
+  Addresses + read key stay in gitignored `temp/g70-live.json`. Start cold at
+  `orchestrator/TASK.md` §8.
   Evidence: `golden/warna/cms-readback.json` + `cms-live.json`.
 - **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
   letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric

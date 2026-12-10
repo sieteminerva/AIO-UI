@@ -109,7 +109,7 @@ export const INPUT_STRUCTURAL_KEYS: readonly string[] = [
 /** The matrix. Every `InputType` must appear, so a new type cannot be half-added. */
 export const INPUT_TYPE_REGISTRY: Record<InputType, iInputTypeDefinition> = {
   text: { control: "@field>input", attributes: [...TEXTUAL, "maxlength", "minlength", "pattern", "autocomplete", "inputmode", "value"] },
-  textarea: { control: "@field>textarea", attributes: [...TEXTUAL, "rows", "cols", "maxlength", "minlength"] },
+  textarea: { control: "@field>textarea", attributes: [...TEXTUAL, "rows", "cols", "maxlength", "minlength", "value"] },
   number: { control: "@field>input", attributes: [...TEXTUAL, "min", "max", "step", "inputmode", "value"] },
   select: { control: "@field>select", attributes: ["name", "required", "disabled", "multiple", "value"] },
   dropdown: { control: null, attributes: ["name", "required", "disabled", "value"] },

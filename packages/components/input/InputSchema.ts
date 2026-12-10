@@ -99,6 +99,10 @@ export interface iInputContentNode extends iInputIdentity, iInputText, iInputVal
  * `pattern`, `autocomplete`, `inputmode`; `textarea` → `rows`, `cols`; `file` → `accept`;
  * `select`/`dropdown`/`picker`/`file` → `multiple`.
  *
+ * `value` is the one key the matrix carries that is not an attribute: it is written as the
+ * control's live property, which is also how a seeded `textarea` gets its text (a
+ * `<textarea>` has no `value` attribute — its content is the value).
+ *
  * Read by: `InputBuilder.applyAttributes` (`ATTRIBUTE_ORDER`), the `@field>textarea`
  * template (`rows`), and the module readers for `multiple`.
  */

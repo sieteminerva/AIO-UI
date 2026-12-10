@@ -5541,7 +5541,7 @@
           "tables": []
         },
         "Config": {
-          "text": "### Appearance\n\n`appearance` is stamped on the root as `data-appearance` (omitted for `default`) and every value\nfollows `menuPosition`, so the strip reads the same on all four sides:\n\n`animation` is stamped as `data-animation` too: `false` writes `none`, an object writes `custom` and\nsets `--tab-anim-in` / `--tab-anim-out` to the keyframe names it carries.",
+          "text": "### Appearance\n\n`appearance` is stamped on the root as `data-appearance` (omitted for `default`) and every value\nfollows `menuPosition`, so the strip reads the same on all four sides:\n\n`animation` is stamped as `data-animation` too: `false` writes `none`, an object writes `custom` and\nsets `--tab-anim-in` / `--tab-anim-out` to the keyframe names it carries.\n\n`menuPosition` is a desktop layout: below `768px` the sheet moves the strip above the body on every\nposition and keeps the appearance. A side rail costs a third of a phone's width, and a bottom strip\nscrolls the labels away from their panel — so nothing in JS listens for a resize.\n\n### Overflow\n\nA horizontal strip that cannot give every label its width keeps `maxMenuItems` buttons and folds the\nrest into a `…` popover (a `three-dots-horizontal` glyph). Folding hides, it never removes: the menu\nstill holds one button per tab, so indices and `aria-controls` pairs never move, and picking an entry\nactivates that tab and closes the list. A label wider than its share is cut with an ellipsis and keeps\nits full text in the button's `title`. A `left`/`right` rail on a desktop is a fixed column and never\nfolds.",
           "examples": [],
           "tables": [
             {
@@ -5560,6 +5560,11 @@
                   "option": "`appearance`",
                   "default": "`\"default\"`",
                   "meaning": "`default | folder | underline | segmented` — look of the strip"
+                },
+                {
+                  "option": "`maxMenuItems`",
+                  "default": "`4`",
+                  "meaning": "Buttons the strip keeps before the rest fold into a `…` popover"
                 },
                 {
                   "option": "`active`",

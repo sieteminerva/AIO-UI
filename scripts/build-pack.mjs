@@ -161,17 +161,38 @@ export {};
 }
 
 /**
- * Rewrites every stylesheet `exports` entry to name its declaration.
+ * Whether `files` already ships one file.
+ *
+ * Only the shapes the packages actually write are understood: an exact path, a directory
+ * (its contents ride along) or one `*.<ext>` glob.
+ */
+function shipsFile(files, relative) {
+  return files.some((entry) => {
+    const value = String(entry).replace(/^\.?\//, "");
+    if (value === relative) return true;
+    if (value.startsWith("*.")) return !relative.includes("/") && relative.endsWith(value.slice(1));
+    if (value.includes("*")) return false;
+    return relative.startsWith(`${value.replace(/\/$/, "")}/`);
+  });
+}
+
+/**
+ * Rewrites every stylesheet `exports` entry to name its declaration, and keeps that
+ * declaration inside `files`.
  *
  * @param manifest - Package manifest, mutated in place.
  * @param dir - Package root.
  * @returns One entry per subpath that needed a declaration or a conditional form.
  * @summary Runs before the TS pass, because a stylesheet entry is already a finished
  * `{ types, default }` object and must not be mistaken for a half-prepared TypeScript one.
+ * A declaration left out of `files` never reaches the tarball, and the consumer's
+ * TypeScript then answers the subpath with TS2882 — the exact error the `types` condition
+ * exists to prevent (`@aio-ui/icons` shipped that way).
  */
 function prepareCssExports(manifest, dir) {
   const changes = [];
   const next = {};
+  const declarations = [];
 
   for (const [subpath, value] of Object.entries(manifest.exports ?? {})) {
     if (!isStylesheet(value)) {
@@ -181,10 +202,23 @@ function prepareCssExports(manifest, dir) {
     const file = fileOf(value);
     const rewritten = typeof value !== "object";
     if (ensureCssDeclaration(dir, file) || rewritten) changes.push(`${subpath}: css→conditional`);
+    // `./X.css` → `X.css.d.ts`: the path `files` has to cover.
+    declarations.push(`${file.replace(/^\.\//, "")}.d.ts`);
     next[subpath] = { types: `${file}.d.ts`, default: file };
   }
 
   manifest.exports = next;
+
+  // One root glob covers every root-level sheet; a nested declaration is named exactly,
+  // because a glob never reaches into a folder.
+  const files = manifest.files ?? [];
+  const missing = [...new Set(declarations.filter((declaration) => !shipsFile(files, declaration)))];
+  if (missing.length) {
+    const added = [...new Set(missing.map((declaration) => (declaration.includes("/") ? declaration : "*.css.d.ts")))];
+    manifest.files = [...files, ...added.filter((entry) => !files.includes(entry))];
+    changes.push(`files+${added.join(",")}`);
+  }
+
   return changes;
 }
 

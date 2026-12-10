@@ -87,6 +87,23 @@ describe("the icon channel links, and every link resolves", () => {
     expect(manifest.exports["./Flags.css"].default).toBe("./Flags.css");
   });
 
+  it("ships the declaration every stylesheet export points `types` at", () => {
+    // A `types` condition naming a file the tarball does not carry is the same as no
+    // declaration at all — the consumer keeps its `// @ts-ignore`. `v0.3.3` shipped that
+    // way: `files` listed the two sheets and never the `*.css.d.ts` beside them.
+    const manifest = JSON.parse(readFileSync(join(DIR, "package.json"), "utf8"));
+    const entries: string[] = manifest.files;
+
+    for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
+      const declaration = (target as { types: string }).types.replace(/^\.\//, "");
+      const shipped = entries.some(
+        (entry) => entry === declaration || (entry === "*.css.d.ts" && !declaration.includes("/")),
+      );
+
+      expect(shipped, `${subpath} → ${declaration}`).toBe(true);
+    }
+  });
+
   it("left `@aio-ui/styles` completely — one package, one door", () => {
     // The split is only real if the old door is gone: an app that links `styles/index.css`
     // alone must not keep getting half the channel from an `@import`.

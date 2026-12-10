@@ -8,6 +8,9 @@ export type TabElementType =
   | "@tab>menu"
   | "@tab>menu>item"
   | "@tab>menu>item>label"
+  | "@tab>menu>more"
+  | "@tab>menu>more>icon"
+  | "@tab>menu>more-list"
   | "@tab>body"
   | "@tab>panel"
   | "@tab>panel>content"
@@ -30,6 +33,14 @@ export interface iTabConfig extends iBuilderConfig<TabElementType> {
    * rail with a lifted active segment.
    */
   appearance: "folder" | "underline" | "segmented" | "default";
+  /**
+   * Menu buttons the strip keeps before the rest fold into the `…` popover.
+   *
+   * Only a horizontal strip caps: the fold happens when the buttons no longer fit, so a
+   * wide strip still shows every tab. A `left`/`right` rail is a fixed column and never
+   * folds.
+   */
+  maxMenuItems: number;
   lazyload: boolean;
   name: string;
   minHeight: string;
@@ -98,6 +109,19 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
   /** The menu records of the last `prepare`, kept so a panel can name its own button. */
   #menu: iTabMenuProperty[] = [];
 
+  /**
+   * The strip's overflow door: the `…` trigger and the list that receives the buttons which
+   * no longer fit. One button per tab stays in the menu — folding only hides, so indices,
+   * `aria-controls` and `buttons()` never shift.
+   */
+  #more: HTMLElement | null = null;
+  #moreList: HTMLElement | null = null;
+  /** Menu buttons left in the strip; `0` when nothing is folded. */
+  #folded = 0;
+  #observer?: ResizeObserver;
+  #frame = 0;
+  #dismissMore?: (event: Event) => void;
+
   // STATE MANAGEMENT INTERNAL
   private currentTabIndex = 0;
 
@@ -138,6 +162,9 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
       "@tab>menu": { tagName: "div", className: "menu" },
       "@tab>menu>item": { tagName: "button", className: "button" },
       "@tab>menu>item>label": { tagName: "span", className: "btn-label" },
+      "@tab>menu>more": { tagName: "button", className: "button more" },
+      "@tab>menu>more>icon": { tagName: "i", className: "icon three dots horizontal" },
+      "@tab>menu>more-list": { tagName: "div", className: "more-list" },
       "@tab>body": { tagName: "div", className: "body" },
       "@tab>panel": { tagName: "div", className: "panel hidden" },
       "@tab>panel>content": { tagName: "div", className: "content" },
@@ -153,6 +180,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
       container: null,
       menuPosition: "top",
       appearance: "default",
+      maxMenuItems: 4,
       lazyload: true,
       name: "tab-" + Math.random().toString(36).substring(7),
       minHeight: "400px",
@@ -380,6 +408,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     if (menuElement) {
       this._boundKeyDownHandler = (e: KeyboardEvent) => this._handleKeyDown(e);
       menuElement.addEventListener("keydown", this._boundKeyDownHandler);
+      this.#buildOverflow(menuElement);
     }
 
     // Navigasi awal mengikuti `config.active`: indeks, id tombol, label, atau judul.
@@ -387,7 +416,196 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     // panel paints an empty box with no selected button.
     const start = this.resolve(this.config.active);
     this.navigateTo(start === -1 ? 0 : start);
+    // The first pass runs after the strip has a width; the observer keeps it honest on a
+    // resize or a font swap.
+    this.#syncOverflow();
     // console.log("[Tabs v2] Dynamic accessibility tab list initialized successfully.");
+  }
+
+  /**
+   * Builds the overflow door: a `…` button and the list the folded buttons answer through.
+   *
+   * The trigger is not a `role="tab"`, so `buttons()` — and every index it carries — stays
+   * exactly one entry per menu record.
+   */
+  #buildOverflow(menu: HTMLElement): void {
+    const more = this.render("@tab>menu>more", null) as HTMLElement | null;
+    const list = this.render("@tab>menu>more-list", null) as HTMLElement | null;
+    if (!more || !list) return;
+
+    more.setAttribute("type", "button");
+    more.setAttribute("aria-haspopup", "true");
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-label", "More tabs");
+    more.hidden = true;
+
+    const icon = this.render("@tab>menu>more>icon", null);
+    if (icon) more.appendChild(icon);
+
+    more.onclick = (event) => {
+      event.preventDefault();
+      this.#toggleMore();
+    };
+
+    list.hidden = true;
+    list.setAttribute("role", "menu");
+
+    menu.append(more, list);
+    this.#more = more;
+    this.#moreList = list;
+
+    if (typeof ResizeObserver !== "undefined") {
+      this.#observer = new ResizeObserver(() => this.#scheduleOverflow());
+      this.#observer.observe(menu);
+    }
+  }
+
+  /** Coalesce every resize notification into one layout pass. */
+  #scheduleOverflow(): void {
+    if (this.#frame) return;
+    const run = () => {
+      this.#frame = 0;
+      this.#syncOverflow();
+    };
+    if (typeof requestAnimationFrame === "function") this.#frame = requestAnimationFrame(run);
+    else run();
+  }
+
+  /**
+   * Keeps the strip within its own width: `maxMenuItems` buttons stay, the rest fold into the
+   * `…` list.
+   *
+   * "Does not fit" is measured against the buttons' own width — the width a label needs
+   * before it truncates — not against `scrollWidth`, because the buttons shrink and clip by
+   * design, so a strip of ellipses never overflows. Once the strip folds, its four labels are
+   * the ones the sheet cuts with an ellipsis.
+   *
+   * A column rail (`left`/`right` on a desktop) is a fixed column read top to bottom, so it
+   * keeps every item; a phone already collapses those rails into the top strip in the sheet.
+   */
+  #syncOverflow(): void {
+    const menu = this.load("@tab>menu");
+    if (!menu || !this.#more || !this.#moreList) return;
+
+    const buttons = this.buttons();
+    const cap = Math.max(1, Math.floor(this.config.maxMenuItems || 4));
+    const horizontal = typeof getComputedStyle === "function"
+      ? getComputedStyle(menu).flexDirection === "row"
+      : false;
+
+    // Reset to the uncapped strip: the fit is what decides the cap, so it cannot be measured
+    // through the fold it produced last time.
+    this.#closeMore();
+    for (const button of buttons) button.classList.remove("is-folded");
+    this.#more.hidden = true;
+    this.#folded = 0;
+
+    if (!horizontal || buttons.length <= cap || this.#neededWidth(menu, buttons) <= menu.clientWidth) {
+      this.#markMoreState();
+      return;
+    }
+
+    this.#more.hidden = false;
+    const visible = cap;
+    buttons.forEach((button, index) => button.classList.toggle("is-folded", index >= visible));
+
+    this.#folded = visible;
+    this.#renderMoreList(buttons, visible);
+    this.#markMoreState();
+  }
+
+  /** The width these buttons need side by side, before any label is cut short. */
+  #neededWidth(menu: HTMLElement, items: HTMLElement[]): number {
+    const style = getComputedStyle(menu);
+    const gap = parseFloat(style.columnGap || style.gap || "") || 0;
+    const width = items.reduce((sum, item) => sum + this.#buttonNeeded(item), 0);
+    return width + gap * Math.max(0, items.length - 1);
+  }
+
+  /**
+   * One button's natural width: the label's full text plus the button's own box.
+   *
+   * `scrollWidth` on the label is what survives the clipping — the button itself is
+   * `overflow: hidden`, so its own `scrollWidth` only ever reports the width it was given.
+   */
+  #buttonNeeded(button: HTMLElement): number {
+    const label = button.querySelector<HTMLElement>(".btn-label");
+    const style = getComputedStyle(button);
+    const box = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+      .reduce((sum, key) => sum + (parseFloat(style[key as "paddingLeft"]) || 0), 0);
+
+    return label ? label.scrollWidth + box : button.offsetWidth || box;
+  }
+
+  /** One entry in the `…` list per folded menu button, in menu order. */
+  #renderMoreList(buttons: HTMLElement[], visible: number): void {
+    const list = this.#moreList;
+    if (!list) return;
+
+    list.replaceChildren();
+    buttons.forEach((button, index) => {
+      if (index < visible) return;
+
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "more-item";
+      item.dataset.index = String(index);
+      item.textContent = button.querySelector(".btn-label")?.textContent ?? button.textContent ?? "";
+      item.onclick = () => {
+        this.navigateTo(index);
+        this.#closeMore();
+      };
+      list.appendChild(item);
+    });
+  }
+
+  /** The trigger carries the active look when the active tab is one of the folded ones. */
+  #markMoreState(): void {
+    const foldedActive = this.#folded > 0 && this.currentTabIndex >= this.#folded;
+    this.#more?.classList.toggle("active", foldedActive);
+    for (const item of Array.from(this.#moreList?.children ?? [])) {
+      const element = item as HTMLElement;
+      element.classList.toggle("active", Number(element.dataset.index) === this.currentTabIndex);
+    }
+  }
+
+  #toggleMore(): void {
+    if (this.#moreList?.hidden === false) this.#closeMore();
+    else this.#openMore();
+  }
+
+  #openMore(): void {
+    if (!this.#more || !this.#moreList) return;
+
+    this.#moreList.hidden = false;
+    this.#more.setAttribute("aria-expanded", "true");
+
+    // Dismissal lives on the document only while the list is open: a tab that is never
+    // opened never holds a global listener.
+    this.#dismissMore = (event: Event) => {
+      if (event.type === "keydown") {
+        if ((event as KeyboardEvent).key === "Escape") this.#closeMore();
+        return;
+      }
+      const target = event.target as Node | null;
+      if (target && (this.#moreList?.contains(target) || this.#more?.contains(target))) return;
+      this.#closeMore();
+    };
+    document.addEventListener("pointerdown", this.#dismissMore);
+    document.addEventListener("keydown", this.#dismissMore);
+  }
+
+  #closeMore(): void {
+    if (!this.#moreList) return;
+
+    this.#moreList.hidden = true;
+    this.#more?.setAttribute("aria-expanded", "false");
+
+    if (this.#dismissMore) {
+      document.removeEventListener("pointerdown", this.#dismissMore);
+      document.removeEventListener("keydown", this.#dismissMore);
+      this.#dismissMore = undefined;
+    }
   }
 
   /**
@@ -504,6 +722,9 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
       };
       for (const listener of this._listenersTabChanged) listener(detail);
     }
+
+    // A folded tab can be the active one: the `…` trigger is what shows that state.
+    this.#markMoreState();
   }
 
   /** `animation: false` disables panel motion, `true` keeps the default fade, and an object
@@ -661,6 +882,11 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     if (menuElement && this._boundKeyDownHandler) {
       menuElement.removeEventListener("keydown", this._boundKeyDownHandler);
     }
+    this.#observer?.disconnect();
+    this.#observer = undefined;
+    if (this.#frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
+    this.#closeMore();
     // Callbacks belong to the instance; a destroyed tab must not keep them alive.
     this._listenersTabChanged.length = 0;
     this._listenersContentLoaded.length = 0;

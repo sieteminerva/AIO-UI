@@ -42,6 +42,7 @@ Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packa
 | ----------------- | ----------- | -------------------------------------------------------------------------- |
 | `menuPosition`    | `"top"`     | `top \| bottom \| left \| right` — which side the strip sits on            |
 | `appearance`      | `"default"` | `default \| folder \| underline \| segmented` — look of the strip          |
+| `maxMenuItems`    | `4`         | Buttons the strip keeps before the rest fold into a `…` popover            |
 | `active`          | `0`         | Tab active on first paint: index, button id, or label/title                |
 | `animation`       | `true`      | `true \| false \| { in?, out? }` — panel motion; names are `@keyframes`    |
 | `lazyload`        | `true`      | Build a panel only when it is first activated                              |
@@ -65,6 +66,19 @@ follows `menuPosition`, so the strip reads the same on all four sides:
 
 `animation` is stamped as `data-animation` too: `false` writes `none`, an object writes `custom` and
 sets `--tab-anim-in` / `--tab-anim-out` to the keyframe names it carries.
+
+`menuPosition` is a desktop layout: below `768px` the sheet moves the strip above the body on every
+position and keeps the appearance. A side rail costs a third of a phone's width, and a bottom strip
+scrolls the labels away from their panel — so nothing in JS listens for a resize.
+
+### Overflow
+
+A horizontal strip that cannot give every label its width keeps `maxMenuItems` buttons and folds the
+rest into a `…` popover (a `three-dots-horizontal` glyph). Folding hides, it never removes: the menu
+still holds one button per tab, so indices and `aria-controls` pairs never move, and picking an entry
+activates that tab and closes the list. A label wider than its share is cut with an ellipsis and keeps
+its full text in the button's `title`. A `left`/`right` rail on a desktop is a fixed column and never
+folds.
 
 ## Nodes
 

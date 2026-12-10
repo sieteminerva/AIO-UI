@@ -6,7 +6,8 @@
     "Icons.css",
     "Flags.css",
     "imgs",
-    "flags"
+    "flags",
+    "*.css.d.ts"
   ],
   "exports": {
     "./Icons.css": {

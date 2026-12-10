@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -33,7 +33,7 @@ describe("tab", () => {
     expect(root.className).toBe("tab");
     expect(root.dataset.menu).toBe("top");
     expect(root.dataset.tabStyle).toBeUndefined();
-    const items = root.querySelectorAll(".menu button.button");
+    const items = root.querySelectorAll(".menu > [role='tab']");
     expect(items).toHaveLength(1);
     expect(items[0].getAttribute("role")).toBe("tab");
     expect(items[0].querySelector(".btn-label")?.textContent).toBe("Satu");
@@ -66,7 +66,7 @@ describe("tab", () => {
       ],
       body: [{ panel: { title: "A" } }, { panel: { title: "B" } }],
     });
-    const items = root.querySelectorAll(".menu button.button");
+    const items = root.querySelectorAll(".menu > [role='tab']");
 
     expect(items).toHaveLength(2);
     expect(items[0].getAttribute("aria-selected")).toBe("true");
@@ -95,6 +95,22 @@ describe("tab", () => {
     expect(sheet).not.toMatch(/&-[a-z]/);
   });
 
+  it("collapses every menu position to the top strip on a phone", () => {
+    // A side rail costs a third of a phone's width, and a bottom strip scrolls the labels
+    // away from the panel they name, so the sheet — not a listener — puts the menu above the
+    // body below 768px. Measured in a browser at a 390px viewport: every position/appearance
+    // pair gives a 375px menu above the body, while a 1280px viewport keeps the side rails.
+    const start = sheet.indexOf("@media (max-width: 768px)");
+    expect(start).toBeGreaterThan(-1);
+
+    const mobile = sheet.slice(start);
+    for (const position of ["left", "right", "bottom"]) {
+      expect(mobile).toContain(`.tab[data-menu="${position}"] > .menu`);
+      expect(mobile).toContain(`.tab[data-appearance="folder"][data-menu="${position}"] > .menu`);
+    }
+    expect(mobile).toMatch(/flex-direction: row/);
+  });
+
   it("honours `active` given as a label", () => {
     const root = build(
       {
@@ -106,7 +122,7 @@ describe("tab", () => {
       },
       { active: "Dua" },
     );
-    const items = root.querySelectorAll(".menu button.button");
+    const items = root.querySelectorAll(".menu > [role='tab']");
 
     expect(items[0].getAttribute("aria-selected")).toBe("false");
     expect(items[1].getAttribute("aria-selected")).toBe("true");
@@ -171,9 +187,12 @@ describe("tab", () => {
     // Direct children only: a descendant query would mix the child's panels into the list,
     // which is the bug under test.
     const own = Array.from((outer.querySelector(".body") as HTMLElement).children) as HTMLElement[];
-    const ownMenu = Array.from((outer.querySelector(".menu") as HTMLElement).children) as HTMLElement[];
+    // The menu also carries the `…` trigger and its list; a tab is a `[role="tab"]` child.
+    const tabsOf = (root: Element) =>
+      Array.from(root.children).filter((child) => child.getAttribute("role") === "tab") as HTMLElement[];
+    const ownMenu = tabsOf(outer.querySelector(".menu") as HTMLElement);
     const childPanels = Array.from((inner.querySelector(".body") as HTMLElement).children) as HTMLElement[];
-    const childMenu = Array.from((inner.querySelector(".menu") as HTMLElement).children) as HTMLElement[];
+    const childMenu = tabsOf(inner.querySelector(".menu") as HTMLElement);
 
     // Parent tab 2 must open the parent's own second panel, not the child's first.
     ownMenu[1].click();
@@ -204,7 +223,7 @@ describe("tab", () => {
 
   it("pairs every button with its panel through the same ids", () => {
     const root = build(content);
-    const button = root.querySelector<HTMLElement>(".menu > button")!;
+    const button = root.querySelector<HTMLElement>(".menu > [role='tab']")!;
     const panel = root.querySelector<HTMLElement>(".body > .panel")!;
 
     // The pair is the contract: each attribute names an element that exists. The old ids
@@ -220,7 +239,7 @@ describe("tab", () => {
       menu: [{ label: "Satu", title: "Satu", id: "btn-satu" }],
       body: [{ id: "panel-satu", panel: { title: "Isi" } }],
     });
-    const button = root.querySelector<HTMLElement>(".menu > button")!;
+    const button = root.querySelector<HTMLElement>(".menu > [role='tab']")!;
     const panel = root.querySelector<HTMLElement>(".body > .panel")!;
 
     expect(button.id).toBe("btn-satu");
@@ -231,7 +250,7 @@ describe("tab", () => {
 
   it("falls back to the first tab when `active` matches nothing", () => {
     const root = build(content, { active: "tidak-ada" });
-    const button = root.querySelector<HTMLElement>(".menu > button")!;
+    const button = root.querySelector<HTMLElement>(".menu > [role='tab']")!;
 
     // No active panel painted an empty box with no selected button.
     expect(button.getAttribute("aria-selected")).toBe("true");
@@ -253,8 +272,148 @@ describe("tab", () => {
       },
     }) as HTMLElement;
 
-    root.querySelectorAll<HTMLElement>(".menu > button")[1].click();
+    root.querySelectorAll<HTMLElement>(".menu > [role='tab']")[1].click();
 
     expect(seen).toEqual([0, 1]);
+  });
+});
+
+describe("tab menu overflow", () => {
+  const menuItems = Array.from({ length: 8 }, (_, index) => ({ label: `Tab ${index + 1}`, title: `Tab ${index + 1}` }));
+  const many = { menu: menuItems, body: menuItems.map(() => ({ panel: { title: "Isi" } })) };
+
+  let resize: () => void;
+
+  beforeEach(() => {
+    // happy-dom has no layout: these three facts are what the cap reads.
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 0;
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        #callback: ResizeObserverCallback;
+
+        constructor(callback: ResizeObserverCallback) {
+          this.#callback = callback;
+        }
+
+        observe() {
+          resize = () => this.#callback([], this as unknown as ResizeObserver);
+        }
+
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** The two widths the strip is measured against, plus the direction it lays out in. */
+  function stubStrip(root: HTMLElement, options: { childWidth: number; clientWidth: number; direction?: string }) {
+    const menu = root.querySelector<HTMLElement>(".menu")!;
+
+    Object.defineProperty(menu, "clientWidth", { configurable: true, value: options.clientWidth });
+    // Each label reports the width its text needs — what the strip compares against.
+    for (const label of menu.querySelectorAll<HTMLElement>(".btn-label")) {
+      Object.defineProperty(label, "scrollWidth", { configurable: true, value: options.childWidth });
+    }
+    // The trigger has no label: its own width is what it costs the strip.
+    Object.defineProperty(menu.querySelector<HTMLElement>(".more")!, "offsetWidth", {
+      configurable: true,
+      value: options.childWidth,
+    });
+    vi.spyOn(globalThis, "getComputedStyle").mockReturnValue({
+      flexDirection: options.direction ?? "row",
+      columnGap: "0",
+      paddingLeft: "0",
+      paddingRight: "0",
+      borderLeftWidth: "0",
+      borderRightWidth: "0",
+    } as unknown as CSSStyleDeclaration);
+  }
+
+  const tabs = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(".menu > .button[role='tab']")];
+  const moreOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".menu > .button.more")!;
+  const listOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".menu > .more-list")!;
+
+  it("folds everything past `maxMenuItems` into a `…` list", () => {
+    const root = build(many);
+    stubStrip(root, { childWidth: 100, clientWidth: 500 });
+    resize();
+
+    expect(tabs(root).map((button) => button.classList.contains("is-folded"))).toEqual([
+      false, false, false, false, true, true, true, true,
+    ]);
+    // Folding hides, it never removes: one button per tab keeps every index and
+    // `aria-controls` pair where the panel expects it.
+    expect(tabs(root)).toHaveLength(8);
+
+    const more = moreOf(root);
+    expect(more.hidden).toBe(false);
+    expect(more.querySelector("i.icon")?.classList.contains("horizontal")).toBe(true);
+    expect(listOf(root).hidden).toBe(true);
+
+    more.click();
+    expect(listOf(root).hidden).toBe(false);
+    expect([...listOf(root).children].map((item) => item.textContent)).toEqual([
+      "Tab 5", "Tab 6", "Tab 7", "Tab 8",
+    ]);
+  });
+
+  it("opens a folded tab from the list and marks the trigger", () => {
+    const root = build(many);
+    stubStrip(root, { childWidth: 100, clientWidth: 500 });
+    resize();
+
+    moreOf(root).click();
+    (listOf(root).children[1] as HTMLElement).click();
+
+    expect(root.querySelectorAll<HTMLElement>(".body > .panel")[5].style.display).toBe("block");
+    expect(listOf(root).hidden).toBe(true);
+    expect(moreOf(root).classList.contains("active")).toBe(true);
+    expect(moreOf(root).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("leaves a wide strip uncapped", () => {
+    const root = build(many);
+    stubStrip(root, { childWidth: 100, clientWidth: 1000 });
+    resize();
+
+    // Eight tabs in 1000px: the cap is a consequence of not fitting, never a shape of its own.
+    expect(root.querySelectorAll(".menu > .button.is-folded")).toHaveLength(0);
+    expect(moreOf(root).hidden).toBe(true);
+  });
+
+  it("leaves a column rail uncapped", () => {
+    const root = build(many, { menuPosition: "left" });
+    stubStrip(root, { childWidth: 100, clientWidth: 1000, direction: "column" });
+    resize();
+
+    expect(root.querySelectorAll(".menu > .button.is-folded")).toHaveLength(0);
+    expect(moreOf(root).hidden).toBe(true);
+  });
+
+  it("keeps exactly `maxMenuItems` buttons and lets the sheet cut the labels", () => {
+    const root = build(many);
+    stubStrip(root, { childWidth: 100, clientWidth: 450 });
+    resize();
+
+    // 4 × 100px in 450px: the strip keeps its four and the labels ellipsize, instead of
+    // dropping a tab the visitor did not ask to hide.
+    expect(tabs(root).filter((button) => !button.classList.contains("is-folded"))).toHaveLength(4);
+  });
+
+  it("takes the cap from `maxMenuItems`", () => {
+    const root = build(many, { maxMenuItems: 2 });
+    stubStrip(root, { childWidth: 100, clientWidth: 500 });
+    resize();
+
+    expect(tabs(root).filter((button) => !button.classList.contains("is-folded"))).toHaveLength(2);
   });
 });

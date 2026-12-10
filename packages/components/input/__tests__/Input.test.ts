@@ -226,6 +226,17 @@ describe("InputBuilder attributes", () => {
     expect((control as HTMLInputElement).value).toBe("abc");
   });
 
+  it("seeds a textarea from `value`, like every other control", () => {
+    // `rows` used to be the textarea row's only content key, so a seeded form had to copy
+    // the text in by hand after the build (`ClientUtils.seedTextareas` in the AIO-GAS CMS).
+    const { control } = build({ type: "textarea", id: "notes", name: "notes", value: "baris satu\nbaris dua" });
+
+    expect(control.tagName).toBe("TEXTAREA");
+    expect((control as HTMLTextAreaElement).value).toBe("baris satu\nbaris dua");
+    // Still an attribute-free seed: the text is the property, never `value="…"` markup.
+    expect(control.hasAttribute("value")).toBe(false);
+  });
+
   it("marks a file field as tabular only when it asks for it", () => {
     // `data-uploader-csv` is the declaration the table module listens for: the input
     // layer flags it and still never parses anything. Without the flag (or with a plain

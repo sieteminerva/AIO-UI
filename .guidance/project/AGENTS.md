@@ -8,6 +8,7 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
+| copilot b14 | Framework | icons css declarations into `files`, textarea `value`, tab top strip on phones + `…` overflow | `packages/icons/**`, `packages/components/input/{FieldTypes,InputSchema}.ts`, `packages/components/input/__tests__/**`, `packages/components/tab/**`, `scripts/build-pack.mjs` | 2026-12-10 | `.guidance/project/STATUS.md` | handoff — verify green (109 files / 1290 pass), not committed |
 
 ## Row shape
 

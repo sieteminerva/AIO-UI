@@ -110,7 +110,6 @@ Your choices persist in `localStorage`, so they survive a route change and a rel
 `Cyberpunk` in the same panel switch the design system underneath. The widget is the `ThemeConsole`
 builder dogfooding the framework — `fab-menu` mounts it as a plain `HTMLElement`, and the colour
 engine behind it ships in `examples/demo/src/ColorTheme/`.
-→ [`examples/demo/src/ThemeConsole/TASK.md`](examples/demo/src/ThemeConsole/TASK.md)
 
 ---
 

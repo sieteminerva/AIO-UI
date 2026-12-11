@@ -1,7 +1,7 @@
 /**
  * PARTS — the flat CDN layer, built as a mirror of the specifier graph.
  *
- * The rule (`.guidance/plan-cdn-flat.md` §9.2): a specifier's published module is its
+ * The rule (`docs/live-cdn-repo.md` §2.0): a specifier's published module is its
  * own name with the scope stripped.
  *
  *   @aio-ui/accordion                → accordion.js

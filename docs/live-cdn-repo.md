@@ -115,12 +115,19 @@ installs a package and one ref serves it to the browser.
 
 ## 2. Live URLs
 
-### 2.0 Flat layer (from the next release)
+### 2.0 Flat layer (from `v0.3.3`)
 
 The tag carries the **flat layer**, built by `scripts/build-parts.mjs`: the published module
 name **is** the specifier with the scope stripped, so nothing has to be looked up. Files a sheet
 links (`url("imgs/…")`) travel beside it, and `scripts/probe-parts.mjs` resolves every link
 against the staged tree before `publish-cdn.mjs` commits.
+
+The rule, stated once: `<base>/<specifier with "@aio-ui/" removed>.js` and the same path with
+`.css` when the subpath has a sheet. Every specifier in the repo is derivable, which is what
+removes the import map — not flattening the package set. Sub-modules stay separate files
+(`input/dropdown.js`, `form/multistep-adapter.js`) and hubs are single shared chunks
+(`core.js`, `base.js`, `utilities.js`, `module-loader.js`), so there is exactly one
+`ComponentRegistry`. A bare `@aio-ui/` import left in any chunk fails the build.
 
 ```text
 @aio-ui/grid                     …@v0.4.0/grid.js
@@ -560,13 +567,19 @@ Never push `main` to the old `rajutan` remote.
 | `spawnSync … ENOBUFS` inside `release.mjs`                                           | `npm pack --json` prints the whole file list; the 1 MB `execSync` default buffer is too small for mode A      | Fixed 2026-11-21: `maxBuffer: 256 MB` in the pack call                                                                                                                                            |
 | `aio-ui.min.css` larger than `aio-ui.css`                                            | Lightning CSS downlevelled native nesting into expanded rules (saw 677 vs 500 kB)                             | Fixed 2026-11-21: `cssTarget: "chrome130"` + `cssMinify: "esbuild"` → `min.css` 372.5 kB                                                                                                          |
 | A release folder exists but nothing published                                        | `release.mjs --apply` writes into the worktree; publishing is a separate commit                               | `publish-releases.mjs --apply` then `publish-cdn.mjs --apply`                                                                                                                                     |
+| A flat sheet 200s but its glyphs/woff files 404                                         | A sheet's `url()` links are not implied by `cdn.json` (the layer once shipped `icons.css` with 121 links and 0 files) | `build-parts.mjs` copies sidecar assets (svg/png/woff) at the sheet's depth into `packages[n].assets`; `probe-parts.mjs` resolves every link and `publish-cdn.mjs` runs it before pushing                     |
+| A media-query rule silently loses to the base rule                                     | The media selector was not re-named to the same specificity (`section:is(.grid), .grid` is `(0,2,1)`; bare `.grid > .cells` is `(0,2,0)`) | Re-name the full selector inside the media block, per `rules.md`                                                                                                                                    |
+| `api.mjs --check` fails after a build                                                  | `dist/` came from `tsc`, which does not add `.js` to relative imports                                         | Build `dist/` with `build-pack.mjs`, never `tsc`                                                                                                                                                   |
+| Flat chunks still import `@aio-ui/…` after a rename                                    | `node_modules/@aio-ui/*` are workspace junctions that keep pointing at the old directory                      | `npm install` after moving a package folder                                                                                                                                                        |
+| The bare-import guard fires on a doc comment                                           | `--no-minify` leaves comments in the output; the old regex bridged newlines                                   | The guard strips comments first and stops the bridge at `;`/quote/paren — do not "fix" it by minifying                                                                                             |
+| `check:live` probes the wrong URLs                                                      | It reads `cdn.json`; without a flat layer it falls back to the registry paths                                | Publish the flat layer first, then `release-doc` maps subpaths through `releases/cdn.json`                                                                                                          |
 
 ## 9. Pre-flight checklist
 
-Last published: **`v0.2.8`** — 2026-11-27, branch `releases` at `be9be5b`, **38** packages, mode B,
-`v0.2.8/` = 38 tarballs + the bundled pair + `imgs/` + `registry.json` / `layout.json` /
-`checksums.txt` (42 files, 1.44 MB). `v0.2.7` (2026-11-26) published before the icon channel and
-the PascalCase class-file rename landed in the bundled pair.
+Last published: **`v0.3.3`** — 2026-12-10, branch `releases` at `b513f44`, **40** packages, mode B,
+flat layer 1.43 MB (tag tree 17.63 MB with three archives), `check:live` 9/9. It carries the flat
+layer and `@aio-ui/icons` in one tag. `v0.3.2` (2026-12-06) published before it: whole-family bump
+for the `@aio-ui/diagram` debut. `v0.3.4` is queued (the three g69 fixes, not yet tagged).
 
 **One tag per release; package versions may differ from it.** The folder is `v<tag>/`, the
 tarball is `aio-ui-<package>-<package version>.tgz`, and `registry.packages[name].version` records

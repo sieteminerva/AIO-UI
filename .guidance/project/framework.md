@@ -8,7 +8,7 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 | #   | Task                     | State       | Gate                                                                                                                    |
 | --- | ------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1   | Theme console view (fab) | shipped     | view composed, gate green, follow-up list cleared 2026-11-29; history stays in `examples/demo/src/ThemeConsole/TASK.md` |
+| 1   | Theme console view (fab) | shipped     | view composed, gate green, follow-up list cleared 2026-11-29 (`6ace4d2`, batch 39)                                                       |
 | 2   | Inspect surface (b43)    | in progress | `inspect()` + `inspectPage()` green; open: dead relay removal, `#cleanupMap` reset                                      |
 | 3   | Colour tokens (b82–b94)  | shipped     | T1–T5 shipped in v0.2.6 → `packages/styles/TASK.md`; open: owner taste pass                                             |
 
@@ -23,7 +23,7 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 - **v0.3.3 (2026-12-10)** — flat CDN layer + `@aio-ui/icons` (CSS only, 114 glyphs + 7 flags) in
   one tag. 40 packages, mode B, layer 1.43 MB, 121 sidecars copied beside their sheets and audited
   by `scripts/probe-parts.mjs`, `check:live` 9/9. `main` @ `877447d`, tag @ `b513f44`.
-  → `.guidance/plan-cdn-flat.md` §9.6–9.8
+  → `docs/live-cdn-repo.md` §2.0 · `docs/releases/v0.3.3.md`
 - **v0.3.2 (2026-12-06)** — `@aio-ui/diagram` debuts; 39 packages bumped whole-family, mode B
   1.51 MB, `imgs/` 121 links (incl. the 7 flag glyphs), `check:live` 7/7, `release.test.ts`
   17 pass / 1 skip. Tag `v0.3.2` @ `5f6a7bc`, `main` @ `74bc253`. Also closed the 13 open tests
@@ -61,8 +61,8 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
   icon sheets and the CMS keeps `ClientUtils.seedTextareas`. → `5ed9fbc`
 - **Flat layer + `@aio-ui/icons`: published.** `v0.3.3` (2026-12-10) carries both — the layer is
   one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
-  glyphs are their own CSS-only package. `check:live` 9/9. Why, what shipped and the traps that
-  cost time: `.guidance/plan-cdn-flat.md` §9.6–9.8. This band has nothing queued.
+  glyphs are their own CSS-only package. `check:live` 9/9. The rule, the traps that cost time and
+  the flat tree: `docs/live-cdn-repo.md` §2.0 + §8. This band has nothing queued.
 - **Generator wizard — phase 6.** The published-site edit is proved (g64); the wizard still calls
   `sheet` + `deploy` instead of `site` / `authorizeUrl` / `verify`.
   → `.guidance/project/generator.md`

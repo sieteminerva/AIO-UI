@@ -131,8 +131,7 @@ Read the contract documents in this order:
 2. `docs/generator/homepage-layout-contract.md` — variants, slots, and bindings;
 3. `docs/generator/GoogleSheets CMS/INPUT_CONFIGURATION.MD` — header notes and fields;
 4. `docs/generator/GoogleSheets CMS/API.MD` — REST and write surface;
-5. `orchestrator/TASK.md` — required vertical slice;
-6. `orchestrator/PLAN.md` — executable phases and gates.
+5. `orchestrator/TASK.md` — required vertical slice and the open `Next` list.
 
 The following are single-source rules:
 

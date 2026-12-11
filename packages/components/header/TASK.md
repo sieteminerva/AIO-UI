@@ -14,14 +14,13 @@ the loose ends below remain.
    inline ink; `Header` solves it with `currentColor`, so audit the other sheets before the door is
    documented as repo-wide.
 
-## Resolved (for reference)
+## Shipped (record)
 
-- Package, schema and decisions (metadata value, root class `header.header`, `icon` full class,
-  heading level from `size`, opt-in `structuredData`, divider sibling) — b100.
-- `iconPosition` + type-scale spacing — b105.
-- `appearance` shapes, `color.{title,subtitle,icon,metadata,block,border}`, `.meta` column,
-  `config.selectors[key].color` — b106.
-- Family bump to `0.2.7` so `releases/v0.2.7` covers the package — v0.2.7 release.
+Landed in `v0.2.7` by b100–b106: package + schema (metadata value, root class `header.header`,
+`icon` full class, heading level from `size`, opt-in `structuredData`, divider sibling),
+`iconPosition` + type-scale spacing, `appearance` shapes, `color.{title,subtitle,icon,metadata,
+block,border}`, the `.meta` column and `config.selectors[key].color`, plus the family bump.
+Release note: `docs/releases/v0.2.7.md`.
 
 ## Gates
 

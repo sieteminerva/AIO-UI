@@ -23,7 +23,10 @@ started the CMS alignment: properties are the single source (renamed `TEMPLATE_S
 still manual). b83 pushed that code and moved the live deployment to **v33** (`clasp push` must be
 `--force`: a plain push says "Skipping push." and silently keeps the old remote); `GET /exec` now
 answers `providers:["gemini","deepseek","openrouter"]`, so the running version is the new one.
-Open: kv `profile` → CMS (or merge into `site`), then `Key`/`propertyIdentifier`; L2 `GET profile`
+b84 merged `site` into `profile` (one row: read model + wizard answers with `Province Id`/`City Id`/
+… columns), deleted the kv writer entirely and redeployed as **v34** — the REST API reads every
+sheet through GViz as a row table, so a kv tab was never readable from the site.
+Open: `Key`/`propertyIdentifier`; L2 `GET profile`
 on a fresh copy, then one small job on the new template (its sheet is
 `vars` + `_schema` only, on purpose); consent of the g70b API; landing-page structure — no
 header/footer, `main#beranda` double-owns `/`, CSV→`products` — decisions in `mockup.md` §8.2.

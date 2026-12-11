@@ -302,7 +302,7 @@ describe("cmsTables with a homepage slice", () => {
 
     expect(issues).toEqual([]);
     expect(tables.map((table) => table.sheetName)).toEqual([
-      "site",
+      "profile",
       "content",
       "homepage_hero",
       "homepage_faq",
@@ -317,7 +317,7 @@ describe("cmsTables with a homepage slice", () => {
 
     const { tables, issues } = cmsTables(preset);
 
-    expect(tables.map((table) => table.sheetName)).toEqual(["site", "content"]);
+    expect(tables.map((table) => table.sheetName)).toEqual(["profile", "content"]);
     expect(issues.map((issue) => issue.code)).toEqual(["MISSING_FIELD", "MISSING_FIELD"]);
   });
 });

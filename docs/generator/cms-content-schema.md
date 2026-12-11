@@ -33,14 +33,16 @@ Consequence: the **site reads normal tables**, and the CMS UI keeps editing the
 ## 2. Tables written by the orchestrator
 
 Three logical tables. The template ships `vars` + `_schema`; its `_schema` already
-lists `profile` as a `kv` table, but the `profile` tab itself may be absent. `site` and
-`content` are seeded by the orchestrator on the copy (header row + notes + `_schema`
-row), which is the same thing `CORE.createTable` would do; `profile` is created with
-the CMS's own kv header (`Field | Value | Id`) when the seed finds no tab.
+lists `profile` as a `kv` table, but the `profile` tab itself may be absent. **The generator
+no longer writes kv** (b84): the REST API reads every sheet through GViz as a row table, so a
+kv tab is unreadable from the site. `profile` and `content` are both created through
+`CORE.createTable` (header row + notes + `_schema` row) and the old `site` table is gone — its
+row now lives in `profile`.
 
-### 2.1 `site` — one row, the public read model
+### 2.1 `profile` — one row: the public read model plus the wizard answers
 
-Rendered values a static landing page needs, so the site never reads the kv sheet.
+Rendered values a static landing page needs, followed by the answers the wizard collected.
+The site fetches `?sheetName=profile&limit=1`.
 
 | Header          | Note `type` | camelCase key    | Source                                 |
 | --------------- | ----------- | ---------------- | -------------------------------------- |
@@ -62,7 +64,13 @@ Rendered values a static landing page needs, so the site never reads the kv shee
 | Address         | textarea    | `address`        | street + city + province, comma-joined |
 | Logo            | url         | `logo`           | `contact-logo` (Drive URL, optional)   |
 
-One row only. The site fetches `?sheetName=site&limit=1`.
+Appended after those (b84, the old kv labels in order): `Website Category` (`web-type`),
+`Website Hero Copywriting` (`web-reason`), `Website Author` (`web-author`), `Street Name`,
+`Province` + `Province Id`, `City` + `City Id`, `Kecamatan` + `Kecamatan Id`, `Kelurahan` +
+`Kelurahan Id`, `Postal Code`. Each address level keeps its wiring id next to the display
+name, exactly as the kv pair (`B` = name, `C` = id) did.
+
+One row only. The site fetches `?sheetName=profile&limit=1`.
 
 ### 2.2 `content` — one row per page
 
@@ -172,7 +180,7 @@ A table is only "registered" when the hidden `_schema` row exists:
 ```
 GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
     → { success, message, data: [ { order, route, title, description, body } ], fields, meta }
-GET {exec}?sheetName=site&limit=1&apiKey=…
+GET {exec}?sheetName=profile&limit=1&apiKey=…
     → { success, message, data: [ { slug, name, … } ], fields, meta }
 ```
 

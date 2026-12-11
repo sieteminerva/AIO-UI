@@ -6,10 +6,9 @@ import {
   cmsRead,
   cmsTables,
   presetFromCms,
-  profileCells,
   unwrapCms,
 } from "../src/cms.ts";
-import type { CmsCell, CmsContentRecord, CmsSiteRecord } from "../src/cms.ts";
+import type { CmsCell, CmsContentRecord, CmsProfileRecord } from "../src/cms.ts";
 import type { iWebPreset } from "../src/types.ts";
 import { galleryPreset, storePreset } from "./fixtures.ts";
 
@@ -23,25 +22,25 @@ function keyOf(title: string): string {
 }
 
 /** Turns the writer's raw cell rows back into the API's camelCase records. */
-function records(preset: iWebPreset): { site: CmsSiteRecord; content: CmsContentRecord[] } {
+function records(preset: iWebPreset): { profile: CmsProfileRecord; content: CmsContentRecord[] } {
   const { tables } = cmsTables(preset);
   const toRecord = (table: (typeof tables)[number], row: CmsCell[]) =>
     Object.fromEntries(table.headers.map((header, index) => [keyOf(header.title), row[index]]));
 
-  const site = toRecord(tables[0], tables[0].rows[0]) as unknown as CmsSiteRecord;
+  const profile = toRecord(tables[0], tables[0].rows[0]) as unknown as CmsProfileRecord;
   const content = tables[1].rows.map((row) => toRecord(tables[1], row) as unknown as CmsContentRecord);
-  return { site, content };
+  return { profile, content };
 }
 
 describe("cmsTables", () => {
-  it("writes the site row in header order", () => {
+  it("writes the profile row in header order", () => {
     const { tables, issues } = cmsTables(storePreset);
 
     expect(issues).toEqual([]);
-    expect(tables.map((table) => table.sheetName)).toEqual([CMS_SHEETS.site, CMS_SHEETS.content]);
+    expect(tables.map((table) => table.sheetName)).toEqual([CMS_SHEETS.profile, CMS_SHEETS.content]);
 
-    const [site] = tables;
-    expect(site.headers.map((header) => header.title)).toEqual([
+    const [profile] = tables;
+    expect(profile.headers.map((header) => header.title)).toEqual([
       "UUID",
       "Slug",
       "Name",
@@ -60,13 +59,26 @@ describe("cmsTables", () => {
       "Company",
       "Address",
       "Logo",
+      "Website Category",
+      "Website Hero Copywriting",
+      "Website Author",
+      "Street Name",
+      "Province",
+      "Province Id",
+      "City",
+      "City Id",
+      "Kecamatan",
+      "Kecamatan Id",
+      "Kelurahan",
+      "Kelurahan Id",
+      "Postal Code",
     ]);
-    expect(site.rows).toHaveLength(1);
-    expect(site.rows[0][0]).toBe("tenun-lestari");
-    expect(site.rows[0][1]).toBe("tenun-lestari");
-    expect(site.rows[0][6]).toBe("store");
-    expect(site.rows[0][8]).toBe("^0.1.0");
-    expect(site.rows[0][9]).toBe("0.1.3");
+    expect(profile.rows).toHaveLength(1);
+    expect(profile.rows[0][0]).toBe("tenun-lestari");
+    expect(profile.rows[0][1]).toBe("tenun-lestari");
+    expect(profile.rows[0][6]).toBe("store");
+    expect(profile.rows[0][8]).toBe("^0.1.0");
+    expect(profile.rows[0][9]).toBe("0.1.3");
   });
 
   it("writes one ordered content row per page with the AST as JSON", () => {
@@ -95,58 +107,57 @@ describe("cmsTables", () => {
   });
 });
 
-describe("profileCells", () => {
-  it("maps dashed wizard ids onto the template labels and keeps address ids", () => {
-    const cells = profileCells({
-      "web-type": "ecommerce",
-      "web-name": "Tenun Lestari",
-      "web-reason": "Kain yang bercerita.",
-      "web-author": "Sri",
-      "contact-email": "hello@tenun.id",
-      "contact-company": "Tenun Lestari",
-      "address-jalan": "Jl. Veteran 17",
-      "address-propinsi": 11,
-      "address-propinsiName": "DKI Jakarta",
-      "address-kota": 156,
-      "address-kotaName": "Jakarta Pusat",
-      "address-kecamatan": 1913,
-      "address-kecamatanName": "Gambir",
-      "address-kelurahan": 25024,
-      "address-kelurahanName": "Gambir",
-      "address-kodepos": "10110",
-    });
+describe("profile columns", () => {
+  it("maps dashed wizard ids into the appended profile columns and keeps address ids", () => {
+    const preset: iWebPreset = {
+      ...storePreset,
+      wizard: {
+        ...storePreset.wizard,
+        answers: {
+          "web-type": "ecommerce",
+          "web-reason": "Kain yang bercerita.",
+          "web-author": "Sri",
+          "contact-email": "hello@tenun.id",
+          "contact-company": "Tenun Lestari",
+          "address-jalan": "Jl. Veteran 17",
+          "address-propinsi": 11,
+          "address-propinsiName": "DKI Jakarta",
+          "address-kota": 156,
+          "address-kotaName": "Jakarta Pusat",
+          "address-kecamatan": 1913,
+          "address-kecamatanName": "Gambir",
+          "address-kelurahan": 25024,
+          "address-kelurahanName": "Gambir",
+          "address-kodepos": "10110",
+        },
+      },
+    };
 
-    expect(cells.map((cell) => cell.label)).toEqual([
-      "Website Category",
-      "Website Address",
-      "Website Hero Copywriting",
-      "Website Author",
-      "Email Address",
-      "Company Name",
-      "Logo",
-      "Street Name",
-      "Province",
-      "City",
-      "Kecamatan",
-      "Kelurahan",
-      "Postal Code",
-    ]);
-    expect(cells[0].value).toBe("ecommerce");
-    expect(cells[7].value).toBe("Jl. Veteran 17");
-    expect(cells[8]).toEqual({ label: "Province", value: "DKI Jakarta", id: 11 });
-    expect(cells[12].value).toBe("10110");
+    const { profile } = records(preset);
+
+    expect(profile.websiteCategory).toBe("ecommerce");
+    expect(profile.websiteHeroCopywriting).toBe("Kain yang bercerita.");
+    expect(profile.websiteAuthor).toBe("Sri");
+    expect(profile.streetName).toBe("Jl. Veteran 17");
+    expect(profile.province).toBe("DKI Jakarta");
+    expect(profile.provinceId).toBe(11);
+    expect(profile.postalCode).toBe("10110");
+    // The joined `Address` cell still carries the street line (numeric level ids are skipped).
+    expect(profile.address).toBe("Jl. Veteran 17");
   });
 
   it("leaves absent answers empty rather than inventing them", () => {
-    const cells = profileCells({});
+    const { profile } = records({ ...storePreset, wizard: { ...storePreset.wizard, answers: {} } });
 
-    expect(cells.every((cell) => cell.value === "" && (cell.id === undefined || cell.id === ""))).toBe(true);
+    expect(profile.websiteCategory).toBe("");
+    expect(profile.provinceId).toBe("");
+    expect(profile.postalCode).toBe("");
   });
 });
 
 describe("cmsRead", () => {
   it("addresses the table with sheetName, never sheet", () => {
-    expect(cmsRead("site")).toEqual({ sheetName: "site", limit: 1 });
+    expect(cmsRead("profile")).toEqual({ sheetName: "profile", limit: 1 });
     expect(cmsRead("content", "read-key")).toEqual({
       sheetName: "content",
       sortBy: "order",
@@ -190,9 +201,9 @@ describe("unwrapCms", () => {
 
 describe("presetFromCms", () => {
   it("round-trips every page, ordered by Order", () => {
-    const { site, content } = records(storePreset);
+    const { profile, content } = records(storePreset);
 
-    const { preset, issues } = presetFromCms({ site, content: [...content].reverse() });
+    const { preset, issues } = presetFromCms({ profile, content: [...content].reverse() });
 
     expect(issues).toEqual([]);
     expect(preset?.id).toBe(storePreset.id);
@@ -203,10 +214,10 @@ describe("presetFromCms", () => {
   });
 
   it("reports invalid Body JSON instead of throwing", () => {
-    const { site, content } = records(storePreset);
+    const { profile, content } = records(storePreset);
     content[0].body = "{not json";
 
-    const { preset, issues } = presetFromCms({ site, content });
+    const { preset, issues } = presetFromCms({ profile, content });
 
     expect(preset).toBeUndefined();
     expect(issues[0].code).toBe("INVALID_SHAPE");
@@ -214,9 +225,9 @@ describe("presetFromCms", () => {
   });
 
   it("refuses an unknown model", () => {
-    const { site, content } = records(storePreset);
+    const { profile, content } = records(storePreset);
 
-    const { issues } = presetFromCms({ site: { ...site, model: "shop" as never }, content });
+    const { issues } = presetFromCms({ profile: { ...profile, model: "shop" as never }, content });
 
     expect(issues[0].code).toBe("UNKNOWN_MODEL");
   });

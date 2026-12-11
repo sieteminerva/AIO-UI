@@ -146,7 +146,7 @@ Stop and ask before proceeding if:
    (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
    side effect. Then a _new_ job is only needed if the preset itself must be regenerated.
 3. **Owner consent, then verify.** Open the `authorizeUrl` from `temp/g70-live.json` once as
-   the deployment owner, then `GET ?sheetName=site&limit=1&apiKey=…` must answer 200. Only
+   the deployment owner, then `GET ?sheetName=profile&limit=1&apiKey=…` must answer 200. Only
    then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
 4. **Homepage tables were not seeded in g70** — the AI slice carried no `homepage`, so
    `preset.homepage.blueprint.sections` was `[]` and `homepageSheets` was empty. Phase 4's

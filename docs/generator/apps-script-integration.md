@@ -92,15 +92,14 @@ truth (`orchestrator/src/cms.ts`):
 site: {
   name: "tenun-lestari",
   tables: [
-    { sheetName: "site",    headers: [{ title: "Slug", type: "text" }, …], rows: [[…]] },
+    { sheetName: "profile", headers: [{ title: "UUID", type: "text" }, …], rows: [[…]] },
     { sheetName: "content", headers: [{ title: "Order", type: "number" }, …], rows: [[1, "/", …]] },
-    { sheetName: "profile", layout: "kv", rows: [["Website Category", "store"], …] },
   ],
 }
 ```
 
 `checked` is the read-back: one row per table read through the new `/exec`
-(`{ sheetName, ok, status, rows, message, reason }`). `site` reads `site` and `content`
+(`{ sheetName, ok, status, rows, message, reason }`). `site` reads `profile` and `content`
 plus every generated `homepage_*` table it seeded; `verify` re-checks the names the
 wizard sends in `sheets` (sanitised server-side, `homepage_<section>` only). Any
 `ok: false` turns the answer into `status:"partial"` — the copy, the tables and the
@@ -157,15 +156,14 @@ OAuth scopes the orchestrator must request (one re-consent):
 1. `DriveApp.getFileById(TEMPLATE_SPREADSHEET_ID).makeCopy(name, folder?)` (`Sheet.js` → `copyTemplate`).
 2. Open the copy with `SpreadsheetApp.openById(copyId)` (the orchestrator owns it at
    this point, so no sharing dance is needed).
-3. **`layout:"table"`** — create the sheet when absent, write row 1 as plain titles, put
-   one flat JSON note on each header cell (`{ "title": …, "type": … }`), clear the body,
-   write the rows, then append the `_schema` row **once** (a sheet already listed there
-   is left untouched, which is what makes `createTable` idempotent).
-4. **`layout:"kv"`** (`profile`) — the template's `_schema` registers the table but the
-   tab may be absent; `writeKv` creates it with `Field | Value | Id` and then clears and
-   rewrites `A2:C`: label, value, address id.
-5. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
-6. Read back `?sheetName=site&limit=1` and `?sheetName=content&sortBy=order&limit=100`
+3. **Every table, `profile` included**, is created through the CMS itself
+   (`AIO_CMS.CORE.createTable`): the CMS writes row 1, the flat JSON note on each header
+   cell, and the `_schema` row. A re-seed of an existing tab goes through
+   `CORE.submitFormRecord` (upsert by `propertyIdentifier`), which is what makes the seed
+   idempotent. There is no hand-written header path and no kv path left (b84: kv cannot be
+   read through the REST API, so `profile` became a one-row table).
+4. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
+5. Read back `?sheetName=profile&limit=1` and `?sheetName=content&sortBy=order&limit=100`
    with the key the bootstrap wrote, and report the result in `data.checked`.
 
 Products are **not** the orchestrator's job. CSV or manual entry lands in the product
@@ -211,8 +209,8 @@ found in HEADERS`. Fixed in the CMS (`APIService._getHeaders` → `getHeaderAttr
    cache rebuilds instead of trusting itself. Cost: one Sheets metadata read per request,
    next to the header scan it guards.
 
-Live proof after the fix: `verify` → `site` and `content` both `ok:true`;
-`GET /exec?sheetName=site&limit=1` → rows 2, keys
+Live proof after the fix: `verify` → `profile` and `content` both `ok:true`;
+`GET /exec?sheetName=profile&limit=1` → rows 2, keys
 `uuid,slug,name,model,generatedAt`, `fields` 5, stable across three requests.
 
 ---
@@ -253,7 +251,7 @@ Live proof after the fix: `verify` → `site` and `content` both `ok:true`;
 See [`cms-content-schema.md`](./cms-content-schema.md) §4. Short version:
 
 ```
-GET {exec}?sheetName=site&limit=1&apiKey=…
+GET {exec}?sheetName=profile&limit=1&apiKey=…
 GET {exec}?sheetName=content&sortBy=order&order=asc&limit=100&apiKey=…
 ```
 

@@ -7,15 +7,15 @@
  *
  * Input (`payload`):
  *   name     folder/app title, slugged by `safeName()`
- *   tables   [{ sheetName, layout?, headers?, rows }]
- *            layout "table" (default): created through the CMS itself
+ *   tables   [{ sheetName, headers?, rows }]
+ *            every table is created through the CMS itself
  *            (`AIO_CMS.CORE.createTable`), which writes row 1, the header notes and the
  *            `_schema` record; a re-seed upserts rows with `submitFormRecord`.
- *            layout "kv": A = label, B = value, C = id (still written here directly —
- *            the `profile` module is off and `site` absorbs those fields next).
+ *            `profile` is a one-row table holding the read model *and* the wizard
+ *            answers — kv is gone, because the REST API reads every sheet as a row table.
  *
  * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables,
- * checked }` where `checked` is the read-back of `site`, `content` and every seeded
+ * checked }` where `checked` is the read-back of `profile`, `content` and every seeded
  * `homepage_*` table through the new `/exec`, and `authorizeUrl` is that same `/exec` — the
  * one click an owner must make before Google lets the deployment run (see `readBack`'s
  * `reason: "consent"`).
@@ -67,7 +67,7 @@ function siteAction(payload) {
     authorizeUrl: siteReadUrl(api.endpoint, api.apiKey),
     tables: written,
     // The homepage tables are proof of the editable slice, so they are read in the
-    // same run as `site`/`content`; the blueprint decided their names, not this file.
+    // same run as `profile`/`content`; the blueprint decided their names, not this file.
     checked: readBack(api.endpoint, api.apiKey, written.map((table) => table.sheetName).filter(isHomepageSheet)),
   };
 }
@@ -77,9 +77,9 @@ function isHomepageSheet(sheetName) {
   return /^homepage_[A-Za-z0-9_]+$/.test(String(sheetName || ""));
 }
 
-/** The one-row `site` read, as a clickable URL: the cheapest proof that a CMS is alive. */
+/** The one-row `profile` read, as a clickable URL: the cheapest proof that a CMS is alive. */
 function siteReadUrl(endpoint, apiKey) {
-  return `${endpoint}?sheetName=site&limit=1&apiKey=${encodeURIComponent(apiKey)}`;
+  return `${endpoint}?sheetName=profile&limit=1&apiKey=${encodeURIComponent(apiKey)}`;
 }
 
 /**
@@ -162,7 +162,7 @@ function transferAction(payload) {
  * before it has content); a missing header list is not.
  *
  * @param {unknown} input
- * @returns {Array<{ sheetName: string, layout: string, headers: Array<{title: string, type: string}>, rows: CmsRow[] }>}
+ * @returns {Array<{ sheetName: string, headers: Array<{title: string, type: string}>, rows: CmsRow[] }>}
  */
 function normaliseTables(input) {
   if (!Array.isArray(input) || input.length === 0) {
@@ -174,16 +174,8 @@ function normaliseTables(input) {
     const sheetName = String((table && table.sheetName) || "").trim();
     if (!sheetName) throw new Error(`${where}.sheetName is required.`);
 
-    const layout = table.layout === "kv" ? "kv" : "table";
-    const rows = Array.isArray(table.rows) ? table.rows : [];
-    if (layout === "kv") return { sheetName, layout, headers: [], rows };
-
-    const headers = Array.isArray(table.headers) ? table.headers : [];
-    if (headers.length === 0) throw new Error(`${where}.headers must be a non-empty array.`);
-
     return {
-      sheetName,
-      layout,
+      sheetName: sheetName,
       headers: headers.map((header, column) => {
         if (typeof header === "string" && header.trim()) return { title: header.trim(), type: "text" };
         if (header && typeof header.title === "string" && header.title.trim()) {
@@ -201,7 +193,7 @@ function normaliseTables(input) {
  *
  * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
  * @param {Array<Object>} tables - Normalised, from `normaliseTables()`.
- * @returns {Array<{ sheetName: string, layout: string, rows: number }>}
+ * @returns {Array<{ sheetName: string, rows: number }>}
  */
 function seedSite(spreadsheet, tables) {
   // One CMS binding per spreadsheet. `CORE.initialize()` builds a fresh AppLoader, so the
@@ -209,9 +201,8 @@ function seedSite(spreadsheet, tables) {
   AIO_CMS.CORE.initialize(spreadsheet.getId(), ScriptApp.getOAuthToken(), PROPS);
 
   return tables.map((table) => {
-    if (table.layout === "kv") writeKv(spreadsheet, table);
-    else writeTable(table);
-    return { sheetName: table.sheetName, layout: table.layout, rows: table.rows.length };
+    writeTable(table);
+    return { sheetName: table.sheetName, rows: table.rows.length };
   });
 }
 
@@ -250,54 +241,6 @@ function toRecord(headers, row) {
 }
 
 /**
- * Writes the template's kv table (`profile`): label in A, value in B, address id in C.
- *
- * The schema template may ship without the tab — the wizard is what fills it — so a
- * missing sheet is created with the CMS's own kv header. `DataService._readKv` reads
- * from row 2 onward (A label, B value, C id), so the header is never data.
- *
- * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
- * @param {Object} table - Normalised kv table.
- */
-function writeKv(spreadsheet, table) {
-  const sheet = spreadsheet.getSheetByName(table.sheetName) || createKvSheet(spreadsheet, table.sheetName);
-
-  clearBody(sheet, 3);
-  if (!table.rows.length) return;
-
-  const rows = table.rows.map((row) => [
-    row[0] == null ? "" : row[0],
-    row[1] == null ? "" : row[1],
-    row[2] == null ? "" : row[2],
-  ]);
-  sheet.getRange(2, 1, rows.length, 3).setValues(rows);
-}
-
-/**
- * Creates a vertical kv sheet shaped exactly like `TableBuilderService._renderKV`:
- * `Field | Value | Id` in row 1, bold, frozen.
- *
- * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
- * @param {string} sheetName
- * @returns {GoogleAppsScript.Spreadsheet.Sheet}
- */
-function createKvSheet(spreadsheet, sheetName) {
-  const sheet = spreadsheet.insertSheet(sheetName);
-  const header = sheet.getRange(1, 1, 1, 3);
-  header.setValues([["Field", "Value", "Id"]]);
-  header.setFontWeight("bold");
-  sheet.setFrozenRows(1);
-  return sheet;
-}
-
-/** Clears everything under row 1 across the sheet's current width. */
-function clearBody(sheet, width) {
-  const rows = sheet.getMaxRows();
-  if (rows < 2) return;
-  sheet.getRange(2, 1, rows - 1, Math.max(width, sheet.getMaxColumns())).clearContent();
-}
-
-/**
  * Reads both tables through the new deployment so a broken seed is reported in the same
  * job, not discovered by the generated site later.
  *
@@ -316,7 +259,7 @@ function clearBody(sheet, width) {
  */
 function readBack(endpoint, apiKey, extraSheets) {
   const targets = [
-    { sheetName: "site", query: "sheetName=site&limit=1" },
+    { sheetName: "profile", query: "sheetName=profile&limit=1" },
     { sheetName: "content", query: "sheetName=content&sortBy=order&order=asc&limit=100" },
   ];
   (Array.isArray(extraSheets) ? extraSheets : []).forEach((sheetName) => {

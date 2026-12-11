@@ -1,11 +1,14 @@
 /**
  * CMS CONTRACT — the shapes an AIO-GAS-CMS spreadsheet accepts.
  *
- * The generator owns three tables in every site spreadsheet:
+ * The generator owns two tables in every site spreadsheet:
  *
- * - `site`    one row, the public read model (name, tagline, theme, contact…)
+ * - `profile` one row: the public read model (name, tagline, theme, SEO, contact…) *plus*
+ *             the wizard answers (category, author, address levels). The template's kv
+ *             `profile` tab was merged into it — kv cannot be read through the REST API
+ *             (every GET goes through GViz as a row table), so one wide row is the only
+ *             shape both the owner form and the generated site can read.
  * - `content` one row per page (`body` = the page content AST as JSON)
- * - `profile` the template's kv table, written from the wizard answers
  *
  * Every shape here is copied from the CMS source (`AIO-GAS-CMS/src-server/`), not
  * from its handbook: a header cell's note is flat JSON, the `_schema` sheet records
@@ -22,8 +25,8 @@ import type { PresetIssue, PresetModel, PresetPage, iWebPreset } from "./types.t
 /** Google Sheets holds 50 000 characters per cell; leave room for escaping. */
 export const BODY_LIMIT = 45_000;
 
-/** Sheet names the generator writes. `profile` is registered in the template's `_schema` only. */
-export const CMS_SHEETS = { site: "site", content: "content", profile: "profile" } as const;
+/** Sheet names the generator writes. `site` no longer exists: its row lives in `profile`. */
+export const CMS_SHEETS = { profile: "profile", content: "content" } as const;
 
 export type CmsCell = string | number | boolean;
 
@@ -46,8 +49,8 @@ export interface CmsTables {
   issues: PresetIssue[];
 }
 
-/** `site` row as the REST API returns it (camelCase keys, empty cells absent). */
-export interface CmsSiteRecord {
+/** `profile` row as the REST API returns it (camelCase keys, empty cells absent). */
+export interface CmsProfileRecord {
   slug: string;
   name: string;
   tagline?: string;
@@ -65,6 +68,20 @@ export interface CmsSiteRecord {
   company?: string;
   address?: string;
   logo?: string;
+  /** Wizard answers that used to live in the kv `profile` tab. */
+  websiteCategory?: string;
+  websiteHeroCopywriting?: string;
+  websiteAuthor?: string;
+  streetName?: string;
+  province?: string;
+  provinceId?: CmsCell;
+  city?: string;
+  cityId?: CmsCell;
+  kecamatan?: string;
+  kecamatanId?: CmsCell;
+  kelurahan?: string;
+  kelurahanId?: CmsCell;
+  postalCode?: string;
 }
 
 /** `content` row as the REST API returns it. */
@@ -76,17 +93,10 @@ export interface CmsContentRecord {
   body: string;
 }
 
-/** One `profile` kv row: label in column A, value in B, id in C (address levels). */
-export interface CmsProfileCell {
-  label: string;
-  value: CmsCell;
-  id?: CmsCell;
-}
-
 /** Query the generated site hands to `HttpService.get()`; `sheetName` is the CMS key. */
 export type CmsQuery = Record<string, string | number>;
 
-const SITE_HEADERS: CmsHeader[] = [
+const PROFILE_HEADERS: CmsHeader[] = [
   { title: "UUID", type: "text" },
   { title: "Slug", type: "text" },
   { title: "Name", type: "text" },
@@ -105,6 +115,20 @@ const SITE_HEADERS: CmsHeader[] = [
   { title: "Company", type: "text" },
   { title: "Address", type: "textarea" },
   { title: "Logo", type: "url" },
+  /* Below: the wizard answers, in the template's kv label order. */
+  { title: "Website Category", type: "text" },
+  { title: "Website Hero Copywriting", type: "textarea" },
+  { title: "Website Author", type: "text" },
+  { title: "Street Name", type: "text" },
+  { title: "Province", type: "text" },
+  { title: "Province Id", type: "text" },
+  { title: "City", type: "text" },
+  { title: "City Id", type: "text" },
+  { title: "Kecamatan", type: "text" },
+  { title: "Kecamatan Id", type: "text" },
+  { title: "Kelurahan", type: "text" },
+  { title: "Kelurahan Id", type: "text" },
+  { title: "Postal Code", type: "text" },
 ];
 
 const CONTENT_HEADERS: CmsHeader[] = [
@@ -126,13 +150,13 @@ function answer(answers: Record<string, unknown>, dashed: string, camel: string)
 }
 
 /**
- * The `site` row, in header order.
+ * The `profile` row, in header order: the read model first, then the wizard answers.
  *
  * `UUID` is the CMS's row identifier (`manifest.js` `propertyIdentifier: "UUID"`): a
  * table without it cannot be read through the API at all, so the site id doubles as a
  * stable, human-readable one.
  */
-function siteRow(preset: iWebPreset): CmsCell[] {
+function profileRow(preset: iWebPreset): CmsCell[] {
   const answers = preset.wizard.answers ?? {};
   const address = [
     answer(answers, "address-jalan", "addressJalan"),
@@ -141,6 +165,11 @@ function siteRow(preset: iWebPreset): CmsCell[] {
   ]
     .filter(Boolean)
     .join(", ");
+  // Address levels keep their wiring id next to the display name, as the kv pair did.
+  const level = (dashed: string, camel: string): CmsCell => {
+    const raw = answers[dashed] ?? answers[camel] ?? "";
+    return typeof raw === "number" ? raw : String(raw);
+  };
 
   return [
     preset.id,
@@ -161,6 +190,19 @@ function siteRow(preset: iWebPreset): CmsCell[] {
     answer(answers, "contact-company", "contactCompany"),
     address,
     typeof answers["contact-logo"] === "string" ? String(answers["contact-logo"]) : "",
+    answer(answers, "web-type", "webType"),
+    answer(answers, "web-reason", "webReason"),
+    answer(answers, "web-author", "webAuthor"),
+    answer(answers, "address-jalan", "addressJalan"),
+    answer(answers, "address-propinsiName", "addressPropinsiName"),
+    level("address-propinsi", "addressPropinsi"),
+    answer(answers, "address-kotaName", "addressKotaName"),
+    level("address-kota", "addressKota"),
+    answer(answers, "address-kecamatanName", "addressKecamatanName"),
+    level("address-kecamatan", "addressKecamatan"),
+    answer(answers, "address-kelurahanName", "addressKelurahanName"),
+    level("address-kelurahan", "addressKelurahan"),
+    answer(answers, "address-kodepos", "addressKodepos"),
   ];
 }
 
@@ -185,11 +227,11 @@ function contentRows(preset: iWebPreset, issues: PresetIssue[]): CmsCell[][] {
 /**
  * Builds the tables the orchestrator writes into a site spreadsheet.
  *
- * `site` and `content` always exist; a homepage slice (`preset.homepage`) adds one
+ * `profile` and `content` always exist; a homepage slice (`preset.homepage`) adds one
  * table per section, so the owner edits `homepage_hero` / `homepage_faq` instead of
  * one opaque `Body` cell. A blueprint or content-model issue blocks the write.
  *
- * @param preset - Validated preset; `wizard.answers` supplies the contact fields.
+ * @param preset - Validated preset; `wizard.answers` supplies the profile columns.
  * @returns Tables plus any issue that prevents a faithful write.
  */
 export function cmsTables(preset: iWebPreset): CmsTables {
@@ -209,66 +251,12 @@ export function cmsTables(preset: iWebPreset): CmsTables {
 
   return {
     tables: [
-      { sheetName: CMS_SHEETS.site, headers: SITE_HEADERS, rows: [siteRow(preset)] },
+      { sheetName: CMS_SHEETS.profile, headers: PROFILE_HEADERS, rows: [profileRow(preset)] },
       { sheetName: CMS_SHEETS.content, headers: CONTENT_HEADERS, rows },
       ...(homepage?.tables ?? []),
     ],
     issues: [...issues, ...(homepage?.issues ?? [])],
   };
-}
-
-/** Header labels the template's `profile` kv table already declares, in order. */
-const PROFILE_LABELS = [
-  "Website Category",
-  "Website Address",
-  "Website Hero Copywriting",
-  "Website Author",
-  "Email Address",
-  "Company Name",
-  "Logo",
-  "Street Name",
-  "Province",
-  "City",
-  "Kecamatan",
-  "Kelurahan",
-  "Postal Code",
-] as const;
-
-/**
- * Maps wizard answers onto the template's kv `profile` rows.
- *
- * Keys are the template's **header labels** — the wizard ids (`web-type`) do not
- * survive camelCase normalisation, so writing them would create orphan rows. Address
- * levels keep their id in column C, which the CMS reads back as `<key>`/`<key>Name`.
- *
- * @param answers - Raw wizard answers (dashed-case ids are the contract).
- * @returns Rows to write over `profile!A2:C`, in template order.
- */
-export function profileCells(answers: Record<string, unknown>): CmsProfileCell[] {
-  const text = (dashed: string, camel: string): string => answer(answers, dashed, camel);
-  const level = (dashed: string, camel: string): CmsCell => {
-    const raw = answers[dashed] ?? answers[camel] ?? "";
-    return typeof raw === "number" ? raw : String(raw);
-  };
-
-  return [
-    { label: PROFILE_LABELS[0], value: text("web-type", "webType") },
-    { label: PROFILE_LABELS[1], value: text("web-name", "webName") },
-    { label: PROFILE_LABELS[2], value: text("web-reason", "webReason") },
-    { label: PROFILE_LABELS[3], value: text("web-author", "webAuthor") },
-    { label: PROFILE_LABELS[4], value: text("contact-email", "contactEmail") },
-    { label: PROFILE_LABELS[5], value: text("contact-company", "contactCompany") },
-    {
-      label: PROFILE_LABELS[6],
-      value: typeof answers["contact-logo"] === "string" ? String(answers["contact-logo"]) : "",
-    },
-    { label: PROFILE_LABELS[7], value: text("address-jalan", "addressJalan") },
-    { label: PROFILE_LABELS[8], value: text("address-propinsiName", "addressPropinsiName"), id: level("address-propinsi", "addressPropinsi") },
-    { label: PROFILE_LABELS[9], value: text("address-kotaName", "addressKotaName"), id: level("address-kota", "addressKota") },
-    { label: PROFILE_LABELS[10], value: text("address-kecamatanName", "addressKecamatanName"), id: level("address-kecamatan", "addressKecamatan") },
-    { label: PROFILE_LABELS[11], value: text("address-kelurahanName", "addressKelurahanName"), id: level("address-kelurahan", "addressKelurahan") },
-    { label: PROFILE_LABELS[12], value: text("address-kodepos", "addressKodepos") },
-  ];
 }
 
 /**
@@ -277,12 +265,12 @@ export function profileCells(answers: Record<string, unknown>): CmsProfileCell[]
  * `sheetName` is the CMS's own parameter (never `sheet`); the response envelope is
  * unwrapped by `unwrapCms()`.
  *
- * @param target - `site` (one row) or `content` (every page, ordered).
+ * @param target - `profile` (one row) or `content` (every page, ordered).
  * @param apiKey - Public read key; omitted when the deployment has none.
  */
-export function cmsRead(target: "site" | "content", apiKey = ""): CmsQuery {
-  if (target === "site") {
-    return { sheetName: CMS_SHEETS.site, limit: 1, ...(apiKey ? { apiKey } : {}) };
+export function cmsRead(target: "profile" | "content", apiKey = ""): CmsQuery {
+  if (target === "profile") {
+    return { sheetName: CMS_SHEETS.profile, limit: 1, ...(apiKey ? { apiKey } : {}) };
   }
   return {
     sheetName: CMS_SHEETS.content,
@@ -345,17 +333,17 @@ const MODELS = new Set<PresetModel>(["gallery", "profile", "store", "blog"]);
  *
  * Used by regeneration and by an adapter that prefers the CMS over the inlined
  * preset. `wizard.answers` is not stored in the CMS for privacy, so it comes back
- * empty; `generatedAt` survives in the `site` row.
+ * empty; `generatedAt` survives in the `profile` row.
  *
- * @param input - `site` row and every `content` row.
+ * @param input - `profile` row and every `content` row.
  * @returns The preset, or the issues that make it unreadable.
  */
 export function presetFromCms(input: {
-  site: CmsSiteRecord;
+  profile: CmsProfileRecord;
   content: CmsContentRecord[];
 }): { preset?: iWebPreset; issues: PresetIssue[]; } {
   const issues: PresetIssue[] = [];
-  const { site, content } = input;
+  const { profile: site, content } = input;
 
   if (!MODELS.has(site.model)) {
     issues.push({ code: "UNKNOWN_MODEL", detail: `Unknown model ${JSON.stringify(site.model)}.`, where: "site.model" });

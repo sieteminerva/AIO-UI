@@ -155,9 +155,18 @@ Stop and ask before proceeding if:
 2. **Prove the rebuild without a second Sheet.** The g70 preset is still in the page
    (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
    side effect. Then a _new_ job is only needed if the preset itself must be regenerated.
-3. **Owner consent, then verify.** Open the `authorizeUrl` from `temp/g70-live.json` once as
-   the deployment owner, then `GET ?sheetName=profile&limit=1&apiKey=…` must answer 200. Only
-   then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
+3. **Consent: granted. Verify: red on a code defect, not authority.** Measured 2026-12-12 with
+   `temp/probe-g70-verify.mjs`: `GET ?sheetName=profile&limit=1&apiKey=…` answers HTTP 200 with
+   `{"statusCode":500,"success":false,"message":"Failed to retrieve data: Identifier column
+   "UUID" not found in HEADERS for sheet profile."}`, and the same URL **without** the key answers
+   `401 Unauthorized` — so the key is enforced and the owner's grant already exists. Cause: this
+   API project was created by the **pre-b85 bootstrap**, so its `SETTINGS.propertyIdentifier`
+   is still `UUID`, while the `profile` tab was seeded by b82–b84 headers (no `Key` column yet)
+   and its cached `HEADERS` map carries no usable identifier. Fix: a **`repair` action** in
+   `Api.js` that finds the project bound to the spreadsheet and re-pushes the current
+   `BOOTSTRAP_SOURCE` + redeploys it (no new Sheet, no new project), then `clasp push --force` →
+   `clasp version` → `clasp update-deployment -V <n>`; re-probe until the profile row answers.
+   Only then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
 4. **Homepage tables were not seeded in g70** — the AI slice carried no `homepage`, so
    `preset.homepage.blueprint.sections` was `[]` and `homepageSheets` was empty. Phase 4's
    gate (read `homepage_hero` / `homepage_faq`) still needs a job whose content includes the

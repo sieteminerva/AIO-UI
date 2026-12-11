@@ -14,7 +14,9 @@ seeded 5 homepage tables, `buildApp` stayed clean and the site deployed to
 `docs/generator/mockup.md` (input → AI output → handler map). b76 added `temp/audit.mjs`, which
 found the real drift: orchestrator head ≠ v30. b77 makes `writeKv` create a missing kv tab
 (`Field | Value | Id`, matching `_renderKV`) → pushed, **v31**, deployment `AKfycbwP…` redeployed;
-audit now says head == v31 == live.
+audit now says head == v31 == live. b78 audited the template pin (one id in the repo, Drive name
+`TEST_AIO_GAS_CMS`) and corrected the stale "profile already exists in the template" claim in
+`cms.ts` + two docs.
 Open: L2 `GET profile` on a fresh copy, then one small job on the new template (its sheet is
 `vars` + `_schema` only, on purpose); consent of the g70b API; landing-page structure — no
 header/footer, `main#beranda` double-owns `/`, CSV→`products` — decisions in `mockup.md` §8.2.

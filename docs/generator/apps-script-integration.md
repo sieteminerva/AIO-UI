@@ -161,8 +161,9 @@ OAuth scopes the orchestrator must request (one re-consent):
    one flat JSON note on each header cell (`{ "title": …, "type": … }`), clear the body,
    write the rows, then append the `_schema` row **once** (a sheet already listed there
    is left untouched, which is what makes `createTable` idempotent).
-4. **`layout:"kv"`** (`profile`) — the template already owns the header row, so only
-   `A2:C` is cleared and rewritten: label, value, address id.
+4. **`layout:"kv"`** (`profile`) — the template's `_schema` registers the table but the
+   tab may be absent; `writeKv` creates it with `Field | Value | Id` and then clears and
+   rewrites `A2:C`: label, value, address id.
 5. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
 6. Read back `?sheetName=site&limit=1` and `?sheetName=content&sortBy=order&limit=100`
    with the key the bootstrap wrote, and report the result in `data.checked`.

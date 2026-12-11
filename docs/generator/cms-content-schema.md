@@ -32,9 +32,11 @@ Consequence: the **site reads normal tables**, and the CMS UI keeps editing the
 
 ## 2. Tables written by the orchestrator
 
-Three logical tables. `profile` already exists in the template; `site` and `content`
-are seeded by the orchestrator on the copy (header row + notes + `_schema` row), which
-is the same thing `CORE.createTable` would do.
+Three logical tables. The template ships `vars` + `_schema`; its `_schema` already
+lists `profile` as a `kv` table, but the `profile` tab itself may be absent. `site` and
+`content` are seeded by the orchestrator on the copy (header row + notes + `_schema`
+row), which is the same thing `CORE.createTable` would do; `profile` is created with
+the CMS's own kv header (`Field | Value | Id`) when the seed finds no tab.
 
 ### 2.1 `site` — one row, the public read model
 
@@ -80,10 +82,11 @@ The site fetches `?sheetName=content&sortBy=order&order=asc&limit=100` and rebui
 page and its size; the page then has to be split or the model asked for shorter copy.
 Never truncate silently.
 
-### 2.3 `profile` — kv, edited by the CMS UI (already in the template)
+### 2.3 `profile` — kv, edited by the CMS UI (in the template's `_schema`)
 
 Header labels are the manifest's own (`AIO-GAS-CMS/src-server/manifest.js`,
-`SYSTEM_SHEETS[profile]`). The orchestrator writes rows `[label, value, id?]`.
+`SYSTEM_SHEETS[profile]`). The orchestrator writes rows `[label, value, id?]`; the tab
+is created with `Field | Value | Id` when the template copy does not ship it.
 
 | Wizard id           | Profile label            | Column B (value)                       | Column C (id)   |
 | ------------------- | ------------------------ | -------------------------------------- | --------------- |

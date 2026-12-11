@@ -22,7 +22,7 @@ import type { PresetIssue, PresetModel, PresetPage, iWebPreset } from "./types.t
 /** Google Sheets holds 50 000 characters per cell; leave room for escaping. */
 export const BODY_LIMIT = 45_000;
 
-/** Sheet names the generator writes. `profile` already exists in the template. */
+/** Sheet names the generator writes. `profile` is registered in the template's `_schema` only. */
 export const CMS_SHEETS = { site: "site", content: "content", profile: "profile" } as const;
 
 export type CmsCell = string | number | boolean;

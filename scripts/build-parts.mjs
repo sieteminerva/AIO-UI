@@ -106,9 +106,13 @@ const entryMap = {};
 for (const pkg of packages) for (const entry of pkg.entries) entryMap[entry.name] = entry.file;
 
 /** Package directory name → published flat name (`cyberpunk` → `theme-cyberpunk`). */
-const dirName = (dir) => slash(relative(join(ROOT, "packages"), dir)).split("/").pop();
+const dirName = (dir) =>
+  slash(relative(join(ROOT, "packages"), dir))
+    .split("/")
+    .pop();
 const flatByDir = {};
-for (const dir of dirs()) flatByDir[dirName(dir)] = flatName(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name);
+for (const dir of dirs())
+  flatByDir[dirName(dir)] = flatName(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name);
 
 // ---- 1. Entry stubs -----------------------------------------------------
 rmSync(WORK, { recursive: true, force: true });
@@ -170,9 +174,9 @@ console.log(`[parts] wrote ${chunks.length} JS file(s) to ${slash(relative(ROOT,
 // string never crosses a statement boundary (`;`, quote or paren). Without both, `--no-minify`
 // reported every doc comment that merely *mentions* a specifier (`path: "@aio-ui/input/dropdown"`)
 // as a surviving bare import.
-const stripComments = (text) =>
-  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
-const BARE = /(?:^|[;\s])import\s+[^;"'()]*?\bfrom\s*["']@aio-ui\/|(?:^|[;\s])import\s*["']@aio-ui\/|import\s*\(\s*["']@aio-ui\//;
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+const BARE =
+  /(?:^|[;\s])import\s+[^;"'()]*?\bfrom\s*["']@aio-ui\/|(?:^|[;\s])import\s*["']@aio-ui\/|import\s*\(\s*["']@aio-ui\//;
 const bare = chunks.filter((rel) => BARE.test(stripComments(readFileSync(join(OUT, rel), "utf8"))));
 if (bare.length) {
   console.error(`[parts] FAIL — bare imports survived in ${bare.join(", ")}`);
@@ -216,9 +220,7 @@ for (const [index, dir] of dirs().entries()) packages[index].dir = dir;
 const copied = copySheets();
 const sheets = copied.filter((entry) => entry.sheet).map((entry) => entry.rel);
 const assets = copied.filter((entry) => !entry.sheet);
-console.log(
-  `[parts] copied ${sheets.length} stylesheet(s) and ${assets.length} asset(s) under css/packages/`,
-);
+console.log(`[parts] copied ${sheets.length} stylesheet(s) and ${assets.length} asset(s) under css/packages/`);
 
 // ---- 4. cdn.json — metadata, never routing -----------------------------
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -261,4 +263,6 @@ for (const asset of assets) manifest.files[asset.rel] = fileRecord(asset.rel);
 
 writeFileSync(join(OUT, "cdn.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 const bytes = Object.values(manifest.files).reduce((sum, file) => sum + file.bytes, 0);
-console.log(`[parts] cdn.json: ${Object.keys(manifest.packages).length} packages, ${Object.keys(manifest.files).length} files, ${(bytes / 1024 / 1024).toFixed(2)} MB`);
+console.log(
+  `[parts] cdn.json: ${Object.keys(manifest.packages).length} packages, ${Object.keys(manifest.files).length} files, ${(bytes / 1024 / 1024).toFixed(2)} MB`,
+);

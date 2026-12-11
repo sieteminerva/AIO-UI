@@ -16,7 +16,11 @@ found the real drift: orchestrator head ≠ v30. b77 makes `writeKv` create a mi
 (`Field | Value | Id`, matching `_renderKV`) → pushed, **v31**, deployment `AKfycbwP…` redeployed;
 audit now says head == v31 == live. b78 audited the template pin (one id in the repo, Drive name
 `TEST_AIO_GAS_CMS`) and corrected the stale "profile already exists in the template" claim in
-`cms.ts` + two docs.
+`cms.ts` + two docs. b79 ran a real job on that template (4 homepage tables + deploy). b80–b82
+started the CMS alignment: properties are the single source (renamed `TEMPLATE_SPREADSHEET_ID`,
+`checkProperties()`), `openrouter` is a third provider and every raw model answer is logged, and
+`Site.js` now seeds tables through `AIO_CMS.CORE.createTable`/`submitFormRecord` (kv `profile`
+still manual).
 Open: L2 `GET profile` on a fresh copy, then one small job on the new template (its sheet is
 `vars` + `_schema` only, on purpose); consent of the g70b API; landing-page structure — no
 header/footer, `main#beranda` double-owns `/`, CSV→`products` — decisions in `mockup.md` §8.2.

@@ -1,0 +1,189 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+/**
+ * The API project's bootstrap runs inside Google Apps Script, so it cannot be imported.
+ * This harness lifts the literal out of `Api.js` and runs it against a fake spreadsheet:
+ * the migration it performs (add `Key`, point SETTINGS at it, rebuild HEADERS) is the
+ * contract the live site depends on, and a silent typo there is invisible until a real
+ * job fails with `Identifier column "Key" not found`.
+ */
+const SOURCE = readFileSync(fileURLToPath(new URL("../apps-script/Api.js", import.meta.url)), "utf8");
+
+function bootstrapSource(): string {
+  const match = /const BOOTSTRAP_SOURCE = `([\s\S]*?)`;/.exec(SOURCE);
+  if (!match) throw new Error("BOOTSTRAP_SOURCE literal not found in apps-script/Api.js");
+  return match[1];
+}
+
+type Grid = string[][];
+
+class FakeRange {
+  private sheet: FakeSheet;
+  private row: number;
+  private col: number;
+  private rows: number;
+  private cols: number;
+
+  constructor (sheet: FakeSheet, row: number, col: number, rows: number, cols: number) {
+    this.sheet = sheet;
+    this.row = row;
+    this.col = col;
+    this.rows = rows;
+    this.cols = cols;
+  }
+
+  getValues(): string[][] {
+    return Array.from({ length: this.rows }, (_, r) =>
+      Array.from({ length: this.cols }, (_, c) => this.sheet.at(this.row + r, this.col + c)),
+    );
+  }
+
+  getValue(): string {
+    return this.sheet.at(this.row, this.col);
+  }
+
+  setValue(value: string): void {
+    this.sheet.put(this.row, this.col, value);
+  }
+
+  setValues(values: string[][]): void {
+    values.forEach((line, r) => line.forEach((value, c) => this.sheet.put(this.row + r, this.col + c, value)));
+  }
+
+  setNote(note: string): void {
+    this.sheet.notes.set(`${this.row}:${this.col}`, note);
+  }
+}
+
+class FakeSheet {
+  grid: Grid = [];
+  notes = new Map<string, string>();
+  private name: string;
+
+  constructor (name: string) {
+    this.name = name;
+  }
+
+  getName(): string {
+    return this.name;
+  }
+
+  at(row: number, col: number): string {
+    return this.grid[row - 1]?.[col - 1] ?? "";
+  }
+
+  put(row: number, col: number, value: string): void {
+    while (this.grid.length < row) this.grid.push([]);
+    const line = this.grid[row - 1];
+    while (line.length < col) line.push("");
+    line[col - 1] = value;
+  }
+
+  getLastRow(): number {
+    return this.grid.length;
+  }
+
+  getLastColumn(): number {
+    return Math.max(0, ...this.grid.map((line) => line.length));
+  }
+
+  getRange(row: number, col: number, rows = 1, cols = 1): FakeRange {
+    return new FakeRange(this, row, col, rows, cols);
+  }
+}
+
+function sheet(name: string, grid: Grid): FakeSheet {
+  const created = new FakeSheet(name);
+  grid.forEach((line, r) => line.forEach((value, c) => created.put(r + 1, c + 1, value)));
+  return created;
+}
+
+function runBootstrap(sheets: FakeSheet[]) {
+  const store = new Map<string, string>([["IS_CONFIGURED", "true"]]);
+  const headers = new Map<string, unknown>();
+  const props = {
+    getProperty: (key: string) => store.get(key) ?? null,
+    setProperty: (key: string, value: string) => void store.set(key, value),
+  };
+  const book = {
+    getSheets: () => sheets,
+    getSheetByName: (name: string) => sheets.find((item) => item.getName() === name) ?? null,
+  };
+  const lib = {
+    setupService: { execute: () => undefined },
+    app: {
+      getProperties: () => ({
+        headers: () => ({ get: () => headers.get("HEADERS"), set: (_key: string, value: unknown) => void headers.set("HEADERS", value) }),
+        set: (key: string, value: unknown) => void headers.set(key, value),
+      }),
+    },
+    dataService: { getHeaderAttributes: () => ({}) },
+  };
+
+  const logs: string[] = [];
+  const source = bootstrapSource();
+  const run = new Function("CRM", "SpreadsheetApp", "PropertiesService", "console", source);
+  run(
+    { CORE: { initialize: () => lib } },
+    { openById: () => book },
+    { getScriptProperties: () => props },
+    { error: (message: string) => logs.push(message), log: () => undefined },
+  );
+
+  return { store, headers, logs };
+}
+
+describe("API bootstrap — Key migration", () => {
+  it("adds Key to every site table, keeps the CMS store untouched, and points SETTINGS at it", () => {
+    const profile = sheet("profile", [["UUID", "Slug"], ["uji-rajutan", "uji-rajutan"]]);
+    const content = sheet("content", [["UUID", "Order"], ["uji-rajutan:/", "1"]]);
+    const hero = sheet("homepage_hero", [["UUID", "Title"], ["uji-rajutan:hero:1", "Halo"]]);
+    const store = sheet("_schema", [["sheet", "layout"], ["profile", "row"]]);
+
+    const { headers, logs } = runBootstrap([profile, content, hero, store]);
+
+    expect(logs).toEqual([]);
+
+    const width = profile.getLastColumn();
+    expect(profile.at(1, width)).toBe("Key");
+    expect(profile.at(2, width)).toBe("uji-rajutan:profile");
+    expect(profile.notes.get(`1:${width}`)).toBe('{"title":"Key","type":"text"}');
+
+    expect(content.at(1, content.getLastColumn())).toBe("Key");
+    expect(content.at(2, content.getLastColumn())).toBe("uji-rajutan:/");
+
+    expect(hero.at(1, hero.getLastColumn())).toBe("Key");
+    expect(hero.at(2, hero.getLastColumn())).toBe("uji-rajutan:hero:1");
+
+    expect(store.getLastColumn()).toBe(2);
+
+    const settings = headers.get("SETTINGS") as Record<string, unknown>;
+    expect(settings.propertyIdentifier).toBe("Key");
+    expect(settings.apiKey).toBe("__API_KEY__");
+  });
+
+  it("is idempotent: a second run writes no second Key column", () => {
+    const profile = sheet("profile", [["UUID", "Key", "Slug"], ["uji-rajutan", "uji-rajutan:profile", "uji-rajutan"]]);
+    const content = sheet("content", [["UUID", "Key"], ["uji-rajutan:/", "uji-rajutan:/"]]);
+
+    runBootstrap([profile, content]);
+    runBootstrap([profile, content]);
+
+    expect(profile.getLastColumn()).toBe(3);
+    expect(profile.at(1, 2)).toBe("Key");
+    expect(content.getLastColumn()).toBe(2);
+  });
+
+  it("skips a sheet whose profile row has no slug, instead of writing a broken identity", () => {
+    const profile = sheet("profile", [["UUID", "Slug"]]);
+    const content = sheet("content", [["UUID"], ["uji-rajutan:/"]]);
+
+    const { logs } = runBootstrap([profile, content]);
+
+    expect(logs).toEqual([]);
+    expect(profile.getLastColumn()).toBe(2);
+    expect(content.getLastColumn()).toBe(1);
+  });
+});

@@ -224,6 +224,13 @@ const BOOTSTRAP_SOURCE = `/**
     // and the CMS's own fallback rebuilds with uuid/timestamp skipped — GViz then fails
     // with "Identifier column UUID not found in HEADERS". So the marker is necessary,
     // the map is the proof.
+    // A site seeded before \`Key\` existed has no identity column, and the settings block
+    // below then points at a column the sheet does not carry, so every read fails with
+    // \`Identifier column "Key" not found in HEADERS\`. Add the column here, once and
+    // idempotently: the values are exactly the ones \`cmsTables\` writes, so a later
+    // regeneration upserts those rows instead of appending duplicates.
+    var keyed = ensureKey(id);
+
     var signature = sheetSignature(id);
     var cached = props.getProperty("AIOSITE_HEADERS");
     var map = null;
@@ -233,7 +240,7 @@ const BOOTSTRAP_SOURCE = `/**
       map = null;
     }
     var hasMap = !!map && typeof map === "object" && !Array.isArray(map);
-    var stale = (signature === null ? !cached : cached !== signature) || !hasMap;
+    var stale = keyed || (signature === null ? !cached : cached !== signature) || !hasMap;
     if (stale) {
       var headers = lib.dataService.getHeaderAttributes([], []);
       Object.keys(headers).forEach(function (name) {
@@ -264,6 +271,75 @@ const BOOTSTRAP_SOURCE = `/**
   }
 
   /**
+   * Gives every site table the deterministic \`Key\` column.
+   *
+   * \`Key\` is the identity \`<consumer>SETTINGS.propertyIdentifier\` names, so a table
+   * without it cannot be read or upserted. A row's key is its existing \`UUID\` — already
+   * \`<site>:<route>\` for \`content\` and \`<site>:<section>:<n>\` for a homepage tab — except
+   * \`profile\`, whose UUID is the slug alone.
+   *
+   * @param {string} spreadsheetId
+   * @returns {boolean} true when a header or a cell was written, i.e. HEADERS must be rebuilt.
+   */
+  function ensureKey(spreadsheetId) {
+    try {
+      var book = SpreadsheetApp.openById(spreadsheetId);
+      var profile = book.getSheetByName("profile");
+      if (!profile || profile.getLastRow() < 2) return false;
+
+      var titles = profile
+        .getRange(1, 1, 1, profile.getLastColumn())
+        .getValues()[0]
+        .map(function (value) {
+          return String(value).trim();
+        });
+      var slugAt = titles.indexOf("Slug") + 1 || titles.indexOf("UUID") + 1;
+      var slug = slugAt ? String(profile.getRange(2, slugAt).getValue()).trim() : "";
+      if (!slug) return false;
+
+      var changed = false;
+      book.getSheets().forEach(function (sheet) {
+        var name = sheet.getName();
+        if (name.charAt(0) === "_") return; // the CMS's own store, never a site table
+        var width = sheet.getLastColumn();
+        if (!width) return;
+
+        var head = sheet
+          .getRange(1, 1, 1, width)
+          .getValues()[0]
+          .map(function (value) {
+            return String(value).trim();
+          });
+        var keyAt = head.indexOf("Key") + 1;
+        if (!keyAt) {
+          keyAt = width + 1;
+          var header = sheet.getRange(1, keyAt);
+          header.setValue("Key");
+          header.setNote('{"title":"Key","type":"text"}');
+          changed = true;
+        }
+
+        var rows = sheet.getLastRow() - 1;
+        if (rows < 1) return;
+        var uuidAt = head.indexOf("UUID") + 1;
+        var data = sheet.getRange(2, 1, rows, sheet.getLastColumn()).getValues();
+        var keys = data.map(function (values) {
+          var held = values[keyAt - 1];
+          if (held) return [held];
+          var value = name === "profile" ? slug + ":profile" : uuidAt ? String(values[uuidAt - 1] || "") : "";
+          if (value) changed = true;
+          return [value];
+        });
+        sheet.getRange(2, keyAt, rows, 1).setValues(keys);
+      });
+      return changed;
+    } catch (error) {
+      console.error("[aio] bootstrap: key column skipped: " + ((error && error.message) || error));
+      return false;
+    }
+  }
+
+  /**
    * The sheet set as one comparable string. A Sheets metadata read (no cell values), so
    * it stays cheap next to the header scan it guards.
    *
@@ -287,3 +363,119 @@ const BOOTSTRAP_SOURCE = `/**
   }
 })();
 `;
+
+// ---- Repair: re-deploy an existing API project with the CURRENT bootstrap ----------
+
+/**
+ * The orchestrator's own record of a site's API project, keyed by spreadsheet id.
+ *
+ * `site` writes it and `repair` reads it: the Apps Script API cannot look a bound project
+ * up by its container (`projects.get` takes the script id and nothing else), so the id has
+ * to be remembered when the project is created.
+ *
+ * @param {string} spreadsheetId
+ * @returns {string}
+ */
+function apiRecordKey(spreadsheetId) {
+  return `AIOSITE_API_${spreadsheetId}`;
+}
+
+/**
+ * @param {string} spreadsheetId
+ * @param {{ scriptId: string, deploymentId: string, endpoint: string, apiKey: string }} api
+ */
+function rememberApi(spreadsheetId, api) {
+  try {
+    PropertiesService.getScriptProperties().setProperty(
+      apiRecordKey(spreadsheetId),
+      JSON.stringify({ scriptId: api.scriptId, deploymentId: api.deploymentId, endpoint: api.endpoint, apiKey: api.apiKey }),
+    );
+  } catch (error) {
+    console.error(`[aio] rememberApi: ${messageOf(error)}`);
+  }
+}
+
+/**
+ * @param {string} spreadsheetId
+ * @returns {{ scriptId: string, deploymentId: string, endpoint: string, apiKey: string } | null}
+ */
+function readApiRecord(spreadsheetId) {
+  const raw = PropertiesService.getScriptProperties().getProperty(apiRecordKey(spreadsheetId));
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    console.error(`[aio] readApiRecord: ${messageOf(error)}`);
+    return null;
+  }
+}
+
+/**
+ * Replaces a site's bootstrap with the current one and moves its deployment to the new
+ * version. The site's sheets are untouched here — the bootstrap migrates them (adds the
+ * `Key` column) during that first request, which is why a repair never needs a second
+ * Sheet or a second project.
+ *
+ * @param {{ spreadsheetId: string, scriptId?: string, deploymentId?: string, apiKey?: string }} options
+ * @returns {{ scriptId: string, deploymentId: string, versionNumber: number, endpoint: string }}
+ */
+function repairProject(options) {
+  const spreadsheetId = String(options.spreadsheetId || "");
+  if (!spreadsheetId) throw new Error("repair: spreadsheetId is required.");
+
+  const record = readApiRecord(spreadsheetId) || {};
+  const scriptId = String(options.scriptId || record.scriptId || "");
+  const deploymentId = String(options.deploymentId || record.deploymentId || "");
+  const apiKey = String(options.apiKey || record.apiKey || "");
+  if (!scriptId || !deploymentId) {
+    throw new Error("repair: no API project on record for this sheet; pass scriptId and deploymentId.");
+  }
+
+  const live = scriptApi("GET", `/projects/${scriptId}/content`).files || [];
+  const bootstrap =
+    live.find((file) => file.name === "Bootstrap") ||
+    live.find((file) => String(file.source || "").includes("aioBootstrap"));
+  if (!bootstrap) throw new Error("repair: the project carries no Bootstrap file.");
+
+  const source = bootstrapSource(spreadsheetId, apiKey);
+  const files = live.map((file) =>
+    file === bootstrap
+      ? { name: bootstrap.name, type: bootstrap.type || "SERVER_JS", source }
+      : { name: file.name, type: file.type || "SERVER_JS", source: file.source },
+  );
+
+  scriptApi("PUT", `/projects/${scriptId}/content`, { files });
+  const version = scriptApi("POST", `/projects/${scriptId}/versions`, {});
+  const deployment = scriptApi("PUT", `/projects/${scriptId}/deployments/${deploymentId}`, {
+    deploymentConfig: {
+      scriptId,
+      versionNumber: version.versionNumber,
+      manifestFileName: manifestName(files),
+      description: `aio repair v${version.versionNumber}`,
+    },
+  });
+
+  const entry = (deployment.entryPoints || []).find((point) => point.webApp);
+  const url = entry && (entry.webApp.url || entry.webApp.entryPointUrl);
+  const endpoint = url ? String(url).replace(/\/dev$/, "/exec") : record.endpoint || "";
+  const nextDeployment = deployment.deploymentId || deploymentId;
+
+  rememberApi(spreadsheetId, { scriptId, deploymentId: nextDeployment, endpoint, apiKey });
+
+  return { scriptId, deploymentId: nextDeployment, versionNumber: version.versionNumber, endpoint };
+}
+
+/**
+ * `Code.js` route for `repair`.
+ *
+ * @param {{ sheetId?: string, spreadsheetId?: string, scriptId?: string, deploymentId?: string, apiKey?: string }} payload
+ * @returns {{ scriptId: string, deploymentId: string, versionNumber: number, endpoint: string }}
+ */
+function repairAction(payload) {
+  return repairProject({
+    spreadsheetId: String(payload.sheetId || payload.spreadsheetId || ""),
+    scriptId: payload.scriptId,
+    deploymentId: payload.deploymentId,
+    apiKey: payload.apiKey,
+  });
+}

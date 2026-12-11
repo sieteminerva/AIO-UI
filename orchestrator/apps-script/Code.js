@@ -90,6 +90,8 @@ function doPost(e) {
       }
       case "transfer":
         return reply({ status: "success", data: transferAction(payload) });
+      case "repair":
+        return reply({ status: "success", data: repairAction(payload) });
       case "deploy":
         return reply({ status: "success", data: deploySite(payload) });
       default:

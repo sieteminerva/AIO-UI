@@ -53,6 +53,9 @@ function siteAction(payload) {
     spreadsheetId: sheet.id,
     title: name,
   });
+  // Remember the project, so `repair` can find it later: the Apps Script API cannot look
+  // a bound project up by its container, and the wizard only keeps what the browser holds.
+  rememberApi(sheet.id, api);
 
   // The owner's own list of generated sites (`BOUND_SPREADSHEET_ID`, optional). Never
   // fails the job: `logBound` swallows its own errors.

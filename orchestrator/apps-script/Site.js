@@ -22,7 +22,7 @@
  * Drive account once the seed and the read-back are proven (`docs/generator/
  * apps-script-integration.md` §5).
  *
- * Script Properties (read in this file): TEMPLATE_SHEET_ID, SHEET_FOLDER_ID,
+ * Script Properties (read in this file): TEMPLATE_SPREADSHEET_ID, SHEET_FOLDER_ID,
  * TEMPLATE_SCRIPT_ID. See `docs/generator/apps-script-integration.md` §4.
  */
 

@@ -5,8 +5,8 @@
  * new (and its data belongs to that site). The template stays read-only.
  *
  * Script Properties:
- *   TEMPLATE_SHEET_ID  the CMS template to copy
- *   SHEET_FOLDER_ID    optional: folder that receives every copy
+ *   TEMPLATE_SPREADSHEET_ID  the CMS template to copy
+ *   SHEET_FOLDER_ID          optional: folder that receives every copy
  *
  * Caveat: Drive copies the file, not the bound project's Script Properties, so the
  * copy's own SETUP menu may still be required once. Verify on the first real run.
@@ -17,8 +17,8 @@
  * @returns {{ sheet: { id: string, url: string, title: string } }}
  */
 function copyTemplate(payload) {
-  const templateId = String(payload.templateId || PROPS.getProperty("TEMPLATE_SHEET_ID") || "");
-  if (!templateId) throw new Error("Missing Script Property TEMPLATE_SHEET_ID.");
+  const templateId = String(payload.templateId || PROPS.getProperty("TEMPLATE_SPREADSHEET_ID") || "");
+  if (!templateId) throw new Error("Missing Script Property TEMPLATE_SPREADSHEET_ID.");
 
   const name = safeName(payload.name || `rajutan-site-${Date.now()}`);
   const file = DriveApp.getFileById(templateId);

@@ -50,7 +50,7 @@ engine murni (orchestrator/src): answers → prompt → retry → ai(assemble) �
 
 ## 4. `sheet` (Sheet.js)
 
-- Menyalin `TEMPLATE_SHEET_ID` (Drive `makeCopy`), opsional ke `SHEET_FOLDER_ID`.
+- Menyalin `TEMPLATE_SPREADSHEET_ID` (Drive `makeCopy`), opsional ke `SHEET_FOLDER_ID`.
 - Nama disanitasi (`safeName`) → slug repo/app tetap sejalan.
 - Dipanggil **setelah** preset sah, supaya model gagal tidak meninggalkan file yatim.
 
@@ -124,7 +124,7 @@ runJob(answers, provider?)
 ## 9. Konfigurasi
 
 **Script Properties** (server): `AI_PROVIDER`, `AI_MODEL`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`,
-`TEMPLATE_SHEET_ID`, `SHEET_FOLDER_ID`, `CLIENT_TOKEN` (belum dipakai), `GITHUB_TOKEN`,
+`TEMPLATE_SPREADSHEET_ID`, `SHEET_FOLDER_ID`, `CLIENT_TOKEN` (belum dipakai), `GITHUB_TOKEN`,
 `GITHUB_OWNER`, `GITHUB_SITE_REPO`.
 
 **`.env.local` app** (git-ignored): `VITE_ORCHESTRATOR_URL` (`/exec`), `VITE_ORCHESTRATOR_DEV_URL`

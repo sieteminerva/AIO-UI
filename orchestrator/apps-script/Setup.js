@@ -1,36 +1,52 @@
 /**
- * SETUP — the orchestrator's own Script Properties.
+ * SETUP — the orchestrator's Script Properties.
  *
- * Apps Script has no API for writing another project's properties, and `clasp` cannot
- * set them either, so the first configuration is a single editor run:
+ * No id is declared in this file on purpose. Every value lives in Script Properties
+ * (Apps Script has no API for writing another project's properties, and `clasp`
+ * cannot set them either), so the properties are the single source:
  *
- *   Apps Script editor → Run → `configure`
+ *   Project Settings → Script Properties, or
+ *   PropertiesService.getScriptProperties().getProperty("KEY"), or
+ *   the AIO_CMS property accessor once that library is attached.
  *
- * Only missing keys are written; a key set by hand is never overwritten. Idempotent.
+ *   TEMPLATE_SPREADSHEET_ID  required — the CMS template every site is copied from
+ *   TEMPLATE_SCRIPT_ID       required — its bound project, cloned into the site's API project
+ *   AI_PROVIDER              model choice (`gemini` | `deepseek`), else the default
+ *   GEMINI_API_KEY / DEEPSEEK_API_KEY   only for the provider in use
+ *   GITHUB_TOKEN / GITHUB_SITE_REPO / GITHUB_OWNER   Pages deploy
+ *   BOUND_SPREADSHEET_ID     optional — the sheet every created site is logged to
+ *   SHEET_FOLDER_ID          optional — folder that receives every copy
+ *   CLIENT_TOKEN             optional — shared gate; unset = open
+ *
+ * Run `checkProperties()` from the editor after a deploy: it reports, it never writes.
  */
 
-/** The CMS template (TEST_AIO_GAS_CMS) every generated site is copied from. */
-const TEMPLATE = {
-  spreadsheetId: "11S9ofe9OQdvOGvhoIoRb1Xl2toQ33WqfBckTFXkubHE",
-  scriptId: "1txRV52hlPHwki88g-arJqeBz0YQehPo4u1NUb9i-4iwmHOOW7eLHRmpa",
+/** Every key this app reads; `true` means a job cannot run without it. */
+const PROPERTY_KEYS = {
+  TEMPLATE_SPREADSHEET_ID: true,
+  TEMPLATE_SCRIPT_ID: true,
+  AI_PROVIDER: false,
+  GEMINI_API_KEY: false,
+  DEEPSEEK_API_KEY: false,
+  GITHUB_TOKEN: false,
+  GITHUB_SITE_REPO: false,
+  GITHUB_OWNER: false,
+  BOUND_SPREADSHEET_ID: false,
+  SHEET_FOLDER_ID: false,
+  CLIENT_TOKEN: false,
 };
 
 /**
- * Seeds `TEMPLATE_SHEET_ID` / `TEMPLATE_SCRIPT_ID` when absent.
+ * Lists every property this app knows about and whether it is set.
  *
- * @returns {string} One line per key: `set` or `kept`.
+ * @returns {string} One `key: set | MISSING (required)` line per key.
  */
-function configure() {
-  const wanted = {
-    TEMPLATE_SHEET_ID: TEMPLATE.spreadsheetId,
-    TEMPLATE_SCRIPT_ID: TEMPLATE.scriptId,
-  };
-
-  const lines = Object.keys(wanted).map((key) => {
-    if (PROPS.getProperty(key)) return `${key}: kept`;
-    PROPS.setProperty(key, wanted[key]);
-    return `${key}: set`;
-  });
-
-  return lines.join("\n");
+function checkProperties() {
+  return Object.keys(PROPERTY_KEYS)
+    .map((key) => {
+      const set = PROPS.getProperty(key);
+      if (set) return `${key}: set`;
+      return `${key}: ${PROPERTY_KEYS[key] ? "MISSING (required)" : "missing (optional)"}`;
+    })
+    .join("\n");
 }

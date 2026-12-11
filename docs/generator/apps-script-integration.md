@@ -76,14 +76,14 @@ No spreadsheet rebuild fallback is needed: the ladder above is proven.
 Every response is the wizard's envelope: `{ status, meta?, data }` (`Code.js reply()`).
 Bodies are sent as `text/plain` so Apps Script answers without a CORS preflight.
 
-| `action`   | In                      | Out (`data`)                                                                         |
-| ---------- | ----------------------- | ------------------------------------------------------------------------------------ |
-| `ask`      | `{ prompt, provider? }` | `{ text }` — one model call                                                          |
-| `sheet`    | `{ name }`              | `{ sheet: { id, url, title } }`                                                      |
-| `site`     | `{ name, tables }`      | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }` |
-| `verify`   | `{ endpoint, apiKey, sheets? }` | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed |
-| `deploy`   | `{ name, files }`       | `{ repo, live }` — GitHub Pages                                                      |
-| `transfer` | `{ sheetId, email }`    | `{ file, owner, transferred }` — Drive ownership hand-off                            |
+| `action`   | In                              | Out (`data`)                                                                         |
+| ---------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| `ask`      | `{ prompt, provider? }`         | `{ text }` — one model call                                                          |
+| `sheet`    | `{ name }`                      | `{ sheet: { id, url, title } }`                                                      |
+| `site`     | `{ name, tables }`              | `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables, checked }` |
+| `verify`   | `{ endpoint, apiKey, sheets? }` | `{ endpoint, authorizeUrl, checked }` — read-back only, nothing copied or deployed   |
+| `deploy`   | `{ name, files }`               | `{ repo, live }` — GitHub Pages                                                      |
+| `transfer` | `{ sheetId, email }`            | `{ file, owner, transferred }` — Drive ownership hand-off                            |
 
 `tables` is built on the client by the pure engine, so the mapping has one source of
 truth (`orchestrator/src/cms.ts`):
@@ -137,7 +137,7 @@ Script Properties:
 
 | Key                                                 | Meaning                                                           |
 | --------------------------------------------------- | ----------------------------------------------------------------- |
-| `TEMPLATE_SHEET_ID`                                 | `11S9ofe9OQdvOGvhoIoRb1Xl2toQ33WqfBckTFXkubHE` (TEST_AIO_GAS_CMS) |
+| `TEMPLATE_SPREADSHEET_ID`                           | `11S9ofe9OQdvOGvhoIoRb1Xl2toQ33WqfBckTFXkubHE` (TEST_AIO_GAS_CMS) |
 | `TEMPLATE_SCRIPT_ID`                                | `1txRV52hlPHwki88g-arJqeBz0YQehPo4u1NUb9i-4iwmHOOW7eLHRmpa`       |
 | `TEMPLATE_API_KEY`                                  | read key of the template CMS deployment (used for verification)   |
 | `GITHUB_TOKEN`, `GITHUB_SITE_REPO`, `GITHUB_OWNER`  | Pages deploy (`Deploy.js`)                                        |
@@ -154,7 +154,7 @@ OAuth scopes the orchestrator must request (one re-consent):
 
 `orchestrator/apps-script/Site.js` (`siteAction`) runs these steps in this order.
 
-1. `DriveApp.getFileById(TEMPLATE_SHEET_ID).makeCopy(name, folder?)` (`Sheet.js` → `copyTemplate`).
+1. `DriveApp.getFileById(TEMPLATE_SPREADSHEET_ID).makeCopy(name, folder?)` (`Sheet.js` → `copyTemplate`).
 2. Open the copy with `SpreadsheetApp.openById(copyId)` (the orchestrator owns it at
    this point, so no sharing dance is needed).
 3. **`layout:"table"`** — create the sheet when absent, write row 1 as plain titles, put

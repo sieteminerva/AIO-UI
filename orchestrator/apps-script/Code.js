@@ -3,7 +3,7 @@
  *
  * One endpoint, five things a browser cannot do itself:
  *   action: "ask"    → one model call (Gemini or DeepSeek) → the raw JSON text
- *   action: "sheet"  → duplicate TEMPLATE_SHEET_ID for this generated site
+ *   action: "sheet"  → duplicate TEMPLATE_SPREADSHEET_ID for this generated site
  *   action: "site"   → copy + seed `profile`/`site`/`content` + bound API project + read-back
  *   action: "verify" → read-back only, for after the owner opens `authorizeUrl`
  *   action: "transfer" → move the site's spreadsheet to the client's Drive
@@ -30,7 +30,7 @@ const PROPS = PropertiesService.getScriptProperties();
  * Run this from the Apps Script editor (Run → `authorize`) after a manifest change.
  */
 function authorize() {
-  const id = PROPS.getProperty("TEMPLATE_SHEET_ID");
+  const id = PROPS.getProperty("TEMPLATE_SPREADSHEET_ID");
   if (id) {
     DriveApp.getFileById(id).getName();
     SpreadsheetApp.openById(id).getName();

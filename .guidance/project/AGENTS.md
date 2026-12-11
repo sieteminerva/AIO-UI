@@ -8,7 +8,7 @@
 
 | Agent       | Band      | Task                                                                  | Write scope                                                                          | Started    | Checkpoint                    | State  |
 | ----------- | --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------- | ----------------------------- | ------ |
-| copilot b83 | Generator | CMS alignment: push b80–b82 + version/deploy, then kv `profile` → CMS | `orchestrator/apps-script/**`, `.guidance/project/generator.md`, `docs/generator/**` | 2026-12-12 | `/memories/repo/generator.md` | active |
+| copilot b84 | Generator | CMS alignment: `site` merged into `profile`, kv writer gone (next: `Key`/`propertyIdentifier`) | `orchestrator/apps-script/**`, `orchestrator/src/cms.ts`, `docs/generator/**` | 2026-12-12 | `/memories/session/handoff-cms-align.md` | handoff |
 
 ## Row shape
 

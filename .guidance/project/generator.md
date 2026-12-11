@@ -1,7 +1,10 @@
 # Generator — status (`orchestrator/**`)
 
 Status: g64 complete (a generated app published on the fixed repo, one CMS title edit and
-one new FAQ row proved after refresh). Gate: `npm run typecheck` clean, `npm test` 109
+one new FAQ row proved after refresh). CMS alignment b80–b85 landed and deployed at **v36**
+(properties are the source, `openrouter`, CMS-owned seeding, `site` merged into `profile`,
+`Key` identity, `setTier`/`logBound`/`typeHeaders`); the live ladder for g70 is still half-run.
+Gate: `npm run typecheck` clean, `npm test` 109
 files / 1271 pass / 1 skip (last measured at g63; this batch touched no code).
 Band rules: `orchestrator/AGENTS.md`. Why: `.guidance/plan-generator.md`.
 Index: `STATUS.md`.
@@ -30,6 +33,10 @@ Index: `STATUS.md`.
 
 ## Next
 
+- **b85 is deployed, not proved.** Next job proves `setTier()` (entitlement metadata on the
+  copy), `logBound()` (one row in `BOUND_SPREADSHEET_ID`), and `typeHeaders()` (note `type`
+  survives `createTable`). Then logo upload via `submitFormRecord` file array, then drop
+  `content` for section tables. Detail: `orchestrator/TASK.md` §8 item 0.
 - **Homepage slice — phase 6 client half landed; the live ladder is half-run** (PLAN): the
   wizard runs the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`,
   links `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,

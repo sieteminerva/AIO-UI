@@ -1,10 +1,13 @@
 # TASK — Editable homepage vertical slice
 
-Status: phases 1–5, 6 (client) and 7 are landed and unit-proven; the live ladder is
-half-run — a real wizard job created one Sheet + one API project (g70) and stopped on
-two blockers: the owner's consent on `authorizeUrl`, and a **stale CDN pin** that stops
-the emitted app from building at all (`v0.2.4` predates `@aio-ui/grid` and
-`@aio-ui/icons`).
+Status: phases 1–5, 6 (client) and 7 are landed and unit-proven; the CMS alignment
+b80–b85 landed (properties are the single source, `openrouter` is a third provider,
+seeding goes through the CMS itself, `site` merged into `profile`, deterministic `Key`
+columns, `setTier()`/`logBound()`/`typeHeaders()` written and deployed **v36**). The
+live ladder is still half-run — a real wizard job created one Sheet + one API project
+(g70) and stopped on two blockers: the owner's consent on `authorizeUrl`, and a
+**stale CDN pin** that stopped the emitted app from building at all (`v0.2.4` predates
+`@aio-ui/grid` and `@aio-ui/icons`).
 
 This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
 goal is one real WARNA landing page whose editable homepage content is stored in
@@ -136,6 +139,13 @@ Stop and ask before proceeding if:
 > Live state of the g70 run lives in the gitignored `temp/g70-live.json` (endpoint, read key,
 > Sheet id, the exact error). Never copy those into the repo.
 
+0. **Prove the b85 hooks on the next job** (`orchestrator/apps-script/Setup.js:setTier`,
+   `:logBound`, `Site.js:typeHeaders`). They are deployed at **v36** but nothing has run them:
+   `setTier('<sheetId>', 'paid')` from the editor must put `entitlement` developer metadata on
+   the copy, `BOUND_SPREADSHEET_ID` must gain one row per job, and a fresh `homepage_*` tab must
+   carry `{"title":…,"type":…}` notes (checkbox stays a checkbox in the CMS form). Then the
+   two contract steps still open: logo through `CORE.submitFormRecord` file array, and dropping
+   `content` for section tables (`presetFromCms` rebuilds pages from `homepage_*`).
 1. ~~Bump the CDN pin~~ **done (b71).** Both pins name `v0.3.3` — but a bump was not enough:
    `v0.3.3` is the **flat** layer (one module per specifier at the tag root, sheets under
    `css/packages/…`), and its `layout.json` still describes the retired `packages/…` tree. So

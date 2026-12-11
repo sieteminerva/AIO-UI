@@ -6,9 +6,11 @@
 
 ## Live claims
 
-| Agent       | Band      | Task                                                                  | Write scope                                                                          | Started    | Checkpoint                    | State  |
-| ----------- | --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------- | ----------------------------- | ------ |
-| copilot b84 | Generator | CMS alignment: `site` merged into `profile`, kv writer gone (next: `Key`/`propertyIdentifier`) | `orchestrator/apps-script/**`, `orchestrator/src/cms.ts`, `docs/generator/**` | 2026-12-12 | `/memories/session/handoff-cms-align.md` | handoff |
+| Agent       | Band      | Task                                                           | Write scope                                                                   | Started    | Checkpoint        | State |
+| ----------- | --------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------- | ----------------- | ----- |
+| Agent       | Band      | Task                                                           | Write scope                                                                   | Started    | Checkpoint        | State |
+| ----------- | --------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------- | ----------------- | ----- |
+|             |           |                                                                |                                                                               |            |                   |       |
 
 ## Row shape
 

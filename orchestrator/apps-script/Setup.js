@@ -11,8 +11,8 @@
  *
  *   TEMPLATE_SPREADSHEET_ID  required — the CMS template every site is copied from
  *   TEMPLATE_SCRIPT_ID       required — its bound project, cloned into the site's API project
- *   AI_PROVIDER              model choice (`gemini` | `deepseek`), else the default
- *   GEMINI_API_KEY / DEEPSEEK_API_KEY   only for the provider in use
+ *   AI_PROVIDER              model choice (`gemini` | `deepseek` | `openrouter`), else the default
+ *   GEMINI_API_KEY / DEEPSEEK_API_KEY / OPEN_ROUTER_API_KEY   only for the provider in use
  *   GITHUB_TOKEN / GITHUB_SITE_REPO / GITHUB_OWNER   Pages deploy
  *   BOUND_SPREADSHEET_ID     optional — the sheet every created site is logged to
  *   SHEET_FOLDER_ID          optional — folder that receives every copy
@@ -28,6 +28,7 @@ const PROPERTY_KEYS = {
   AI_PROVIDER: false,
   GEMINI_API_KEY: false,
   DEEPSEEK_API_KEY: false,
+  OPEN_ROUTER_API_KEY: false,
   GITHUB_TOKEN: false,
   GITHUB_SITE_REPO: false,
   GITHUB_OWNER: false,

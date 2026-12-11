@@ -141,7 +141,7 @@ Script Properties:
 | `TEMPLATE_SCRIPT_ID`                                | `1txRV52hlPHwki88g-arJqeBz0YQehPo4u1NUb9i-4iwmHOOW7eLHRmpa`       |
 | `TEMPLATE_API_KEY`                                  | read key of the template CMS deployment (used for verification)   |
 | `GITHUB_TOKEN`, `GITHUB_SITE_REPO`, `GITHUB_OWNER`  | Pages deploy (`Deploy.js`)                                        |
-| `AI_PROVIDER`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | model call (`AI.js`)                                              |
+| `AI_PROVIDER`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPEN_ROUTER_API_KEY` | model call (`AI.js`) — one key per provider in use               |
 | `CLIENT_TOKEN`                                      | optional shared gate; unset = open                                |
 
 OAuth scopes the orchestrator must request (one re-consent):

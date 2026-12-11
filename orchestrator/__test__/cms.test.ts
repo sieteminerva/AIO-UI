@@ -42,6 +42,7 @@ describe("cmsTables", () => {
     const [profile] = tables;
     expect(profile.headers.map((header) => header.title)).toEqual([
       "UUID",
+      "Key",
       "Slug",
       "Name",
       "Tagline",
@@ -75,10 +76,11 @@ describe("cmsTables", () => {
     ]);
     expect(profile.rows).toHaveLength(1);
     expect(profile.rows[0][0]).toBe("tenun-lestari");
-    expect(profile.rows[0][1]).toBe("tenun-lestari");
-    expect(profile.rows[0][6]).toBe("store");
-    expect(profile.rows[0][8]).toBe("^0.1.0");
-    expect(profile.rows[0][9]).toBe("0.1.3");
+    expect(profile.rows[0][1]).toBe("tenun-lestari:profile");
+    expect(profile.rows[0][2]).toBe("tenun-lestari");
+    expect(profile.rows[0][7]).toBe("store");
+    expect(profile.rows[0][9]).toBe("^0.1.0");
+    expect(profile.rows[0][10]).toBe("0.1.3");
   });
 
   it("writes one ordered content row per page with the AST as JSON", () => {
@@ -87,10 +89,11 @@ describe("cmsTables", () => {
 
     expect(content.rows).toHaveLength(storePreset.pages.length);
     expect(content.rows.map((row) => row[0])).toEqual(["/", "/produk", "/checkout"].map((route) => `${storePreset.id}:${route}`));
-    expect(content.rows.map((row) => row[1])).toEqual([1, 2, 3]);
-    expect(content.rows.map((row) => row[2])).toEqual(["/", "/produk", "/checkout"]);
-    expect(content.rows.map((row) => row[3])).toEqual(["home", "catalog", "checkout"]);
-    expect(JSON.parse(String(content.rows[2][5]))).toEqual(storePreset.pages[2].content);
+    expect(content.rows.map((row) => row[1])).toEqual(["/", "/produk", "/checkout"].map((route) => `${storePreset.id}:${route}`));
+    expect(content.rows.map((row) => row[2])).toEqual([1, 2, 3]);
+    expect(content.rows.map((row) => row[3])).toEqual(["/", "/produk", "/checkout"]);
+    expect(content.rows.map((row) => row[4])).toEqual(["home", "catalog", "checkout"]);
+    expect(JSON.parse(String(content.rows[2][6]))).toEqual(storePreset.pages[2].content);
   });
 
   it("reports a page body that cannot fit a cell instead of truncating it", () => {

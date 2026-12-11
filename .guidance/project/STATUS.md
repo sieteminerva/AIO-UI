@@ -26,7 +26,13 @@ answers `providers:["gemini","deepseek","openrouter"]`, so the running version i
 b84 merged `site` into `profile` (one row: read model + wizard answers with `Province Id`/`City Id`/
 … columns), deleted the kv writer entirely and redeployed as **v34** — the REST API reads every
 sheet through GViz as a row table, so a kv tab was never readable from the site.
-Open: `Key`/`propertyIdentifier`; L2 `GET profile`
+b85 added the `Key` identity column (`<site>:<route>`, `<site>:<section>:<n>`, `<site>:profile`) and
+the API bootstrap now writes `SETTINGS.propertyIdentifier="Key"`; `setTier()` + `logBound()` live in
+`Setup.js` (tier = developer metadata via `AppLoader.setEntitlement`, BOUND log = optional sheet row),
+and `typeHeaders()` restores the authored note `type` that `CORE.createTable` drops. Deployed **v36**
+(a plain `clasp push` failed on a backtick inside the bootstrap template literal — v35 shipped the old
+content; v36 is the real one).
+Open: live proof of `setTier`/BOUND/typed notes (needs a job), then logo upload and content→sections; `GET profile`
 on a fresh copy, then one small job on the new template (its sheet is
 `vars` + `_schema` only, on purpose); consent of the g70b API; landing-page structure — no
 header/footer, `main#beranda` double-owns `/`, CSV→`products` — decisions in `mockup.md` §8.2.

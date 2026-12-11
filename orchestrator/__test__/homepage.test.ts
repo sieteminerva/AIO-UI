@@ -219,6 +219,7 @@ describe("homepageTables", () => {
     const [hero, faq] = result.tables;
     expect(hero.headers.map((header) => header.title)).toEqual([
       "UUID",
+      "Key",
       "Eyebrow",
       "Title",
       "Description",
@@ -229,10 +230,11 @@ describe("homepageTables", () => {
     expect(hero.rows).toHaveLength(1);
     expect(hero.rows[0][0]).toBe("warna-hero-001");
 
-    expect(faq.headers.map((header) => header.title)).toEqual(["UUID", "Order", "Published", "Title", "Description"]);
-    expect(faq.rows.map((row) => row[1])).toEqual([1, 2]);
-    expect(faq.rows.map((row) => row[2])).toEqual([true, true]);
+    expect(faq.headers.map((header) => header.title)).toEqual(["UUID", "Key", "Order", "Published", "Title", "Description"]);
+    expect(faq.rows.map((row) => row[2])).toEqual([1, 2]);
+    expect(faq.rows.map((row) => row[3])).toEqual([true, true]);
     expect(faq.rows.map((row) => row[0])).toEqual(["warna-faq-001", "warna-faq-002"]);
+    expect(faq.rows.map((row) => row[1])).toEqual(["warna:faq:1", "warna:faq:2"]);
 
     expect(result.manifest).toEqual(homepageManifest(result.blueprint as HomepageBlueprint));
     expect(result.manifest[1]).toEqual({
@@ -240,7 +242,7 @@ describe("homepageTables", () => {
       sheetName: "homepage_faq",
       kind: "collection",
       variant: "collection.accordion",
-      columns: ["UUID", "Order", "Published", "Title", "Description"],
+      columns: ["UUID", "Key", "Order", "Published", "Title", "Description"],
     });
   });
 

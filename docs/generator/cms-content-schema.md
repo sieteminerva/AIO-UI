@@ -46,6 +46,8 @@ The site fetches `?sheetName=profile&limit=1`.
 
 | Header          | Note `type` | camelCase key    | Source                                 |
 | --------------- | ----------- | ---------------- | -------------------------------------- |
+| UUID            | text        | `uuid`           | `preset.id` (the CMS row identifier)   |
+| Key             | text        | `key`            | `<site>:profile` — the upsert key      |
 | Slug            | text        | `slug`           | `preset.id`                            |
 | Name            | text        | `name`           | `preset.site.name`                     |
 | Tagline         | textarea    | `tagline`        | `preset.site.tagline`                  |
@@ -76,6 +78,8 @@ One row only. The site fetches `?sheetName=profile&limit=1`.
 
 | Header      | Note `type` | camelCase key | Source                                   |
 | ----------- | ----------- | ------------- | ---------------------------------------- |
+| UUID        | text        | `uuid`        | `<site>:<route>` (CMS row identifier)    |
+| Key         | text        | `key`         | `<site>:<route>` — the upsert key        |
 | Order       | number      | `order`       | page index (1-based)                     |
 | Route       | text        | `route`       | `preset.pages[i].route`                  |
 | Title       | text        | `title`       | `pages[i].seo.title` (fallback: page id) |

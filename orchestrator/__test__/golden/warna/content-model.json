@@ -47,6 +47,7 @@
       "variant": "hero.split",
       "columns": [
         "UUID",
+        "Key",
         "Eyebrow",
         "Title",
         "Description",
@@ -62,6 +63,7 @@
       "variant": "collection.accordion",
       "columns": [
         "UUID",
+        "Key",
         "Order",
         "Published",
         "Title",
@@ -75,6 +77,10 @@
       "headers": [
         {
           "title": "UUID",
+          "type": "text"
+        },
+        {
+          "title": "Key",
           "type": "text"
         },
         {
@@ -105,6 +111,7 @@
       "rows": [
         [
           "warna-hero-001",
+          "warna:hero:1",
           "Private Trip Keluarga",
           "Liburan laut yang tenang dan privat.",
           "Kami menyusun perjalanan keluarga dengan kapal sendiri, rute yang ringan, dan pemandu lokal yang mengenal setiap pulau.",
@@ -119,6 +126,10 @@
       "headers": [
         {
           "title": "UUID",
+          "type": "text"
+        },
+        {
+          "title": "Key",
           "type": "text"
         },
         {
@@ -141,6 +152,7 @@
       "rows": [
         [
           "warna-faq-001",
+          "warna:faq:1",
           1,
           true,
           "Apakah jadwal bisa diubah?",
@@ -148,6 +160,7 @@
         ],
         [
           "warna-faq-002",
+          "warna:faq:2",
           2,
           true,
           "Berapa kapasitas satu kapal?",

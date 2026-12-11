@@ -7,6 +7,7 @@
  *
  * Input (`payload`):
  *   name     folder/app title, slugged by `safeName()`
+ *   email    optional; written to the BOUND log when `BOUND_SPREADSHEET_ID` is set
  *   tables   [{ sheetName, headers?, rows }]
  *            every table is created through the CMS itself
  *            (`AIO_CMS.CORE.createTable`), which writes row 1, the header notes and the
@@ -35,7 +36,7 @@
  * @param {{ name?: string, tables?: Array<Object> }} payload
  * @returns {{ sheet: Object, endpoint: string, apiKey: string, scriptId: string,
  *             deploymentId: string, authorizeUrl: string, tables: Array<Object>,
- *             checked: Array<Object> }}
+ *             checked: Array<Object>, logged: Array<string>|null }}
  */
 function siteAction(payload) {
   const tables = normaliseTables(payload.tables);
@@ -51,6 +52,15 @@ function siteAction(payload) {
     parentId: sheet.id,
     spreadsheetId: sheet.id,
     title: name,
+  });
+
+  // The owner's own list of generated sites (`BOUND_SPREADSHEET_ID`, optional). Never
+  // fails the job: `logBound` swallows its own errors.
+  const logged = logBound({
+    email: String(payload.email || ""),
+    site: name,
+    sheetId: sheet.id,
+    endpoint: api.endpoint,
   });
 
   return {
@@ -69,6 +79,7 @@ function siteAction(payload) {
     // The homepage tables are proof of the editable slice, so they are read in the
     // same run as `profile`/`content`; the blueprint decided their names, not this file.
     checked: readBack(api.endpoint, api.apiKey, written.map((table) => table.sheetName).filter(isHomepageSheet)),
+    logged: logged,
   };
 }
 
@@ -201,7 +212,7 @@ function seedSite(spreadsheet, tables) {
   AIO_CMS.CORE.initialize(spreadsheet.getId(), ScriptApp.getOAuthToken(), PROPS);
 
   return tables.map((table) => {
-    writeTable(table);
+    writeTable(spreadsheet, table);
     return { sheetName: table.sheetName, rows: table.rows.length };
   });
 }
@@ -216,12 +227,31 @@ function seedSite(spreadsheet, tables) {
  *
  * @param {Object} table - Normalised table.
  */
-function writeTable(table) {
+function writeTable(spreadsheet, table) {
   const headers = table.headers.map((cell) => cell.title);
   const body = table.rows.map((row) => toRecord(table.headers, row));
   const created = AIO_CMS.CORE.createTable({ sheetName: table.sheetName, headers: headers, body: body });
-  if (created.created) return;
+  if (created.created) {
+    typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
+    return;
+  }
   body.forEach((record) => AIO_CMS.CORE.submitFormRecord(table.sheetName, record));
+}
+
+/**
+ * Restores the authored note `type` on a freshly created table.
+ *
+ * `createTable` writes `{ "title": … }` only, so every column would come back as text in
+ * the CMS form (a checkbox stayed a string, a textarea a single line). One `setNotes`
+ * call over row 1 puts the engine's own notes back — the shape `cms.ts` declares.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Sheet} sheet
+ * @param {Array<{ title: string, type?: string }>} headers
+ */
+function typeHeaders(sheet, headers) {
+  if (!sheet || !headers.length) return;
+  const notes = headers.map((cell) => JSON.stringify({ title: cell.title, type: cell.type || "text" }));
+  sheet.getRange(1, 1, 1, notes.length).setNotes([notes]);
 }
 
 /**

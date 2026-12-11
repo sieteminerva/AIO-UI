@@ -98,6 +98,9 @@ export type CmsQuery = Record<string, string | number>;
 
 const PROFILE_HEADERS: CmsHeader[] = [
   { title: "UUID", type: "text" },
+  /* `Key` is the deterministic identity (`<site>:<route>`); SETTINGS.propertyIdentifier
+     points at it, so a second seed upserts instead of appending duplicates. */
+  { title: "Key", type: "text" },
   { title: "Slug", type: "text" },
   { title: "Name", type: "text" },
   { title: "Tagline", type: "textarea" },
@@ -133,6 +136,7 @@ const PROFILE_HEADERS: CmsHeader[] = [
 
 const CONTENT_HEADERS: CmsHeader[] = [
   { title: "UUID", type: "text" },
+  { title: "Key", type: "text" },
   { title: "Order", type: "number" },
   { title: "Route", type: "text" },
   { title: "Title", type: "text" },
@@ -173,6 +177,7 @@ function profileRow(preset: iWebPreset): CmsCell[] {
 
   return [
     preset.id,
+    `${preset.id}:profile`,
     preset.id,
     preset.site.name,
     preset.site.tagline ?? "",
@@ -220,7 +225,7 @@ function contentRows(preset: iWebPreset, issues: PresetIssue[]): CmsCell[][] {
     }
     // Route-keyed, so a regeneration keeps the same CMS row identity.
     const uuid = `${preset.id}:${page.route}`;
-    return [[uuid, index + 1, page.route, page.id, "", body]];
+    return [[uuid, uuid, index + 1, page.route, page.id, "", body]];
   });
 }
 

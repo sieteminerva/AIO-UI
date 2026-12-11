@@ -54,9 +54,13 @@ export interface HomepageSectionSpec {
 
 /** System metadata per section kind. The owner never edits these columns. */
 const SYSTEM_COLUMNS: Record<HomepageSectionKind, HomepageColumn[]> = {
-  singleton: [{ title: "UUID", type: "text" }],
+  singleton: [
+    { title: "UUID", type: "text" },
+    { title: "Key", type: "text" },
+  ],
   collection: [
     { title: "UUID", type: "text" },
+    { title: "Key", type: "text" },
     { title: "Order", type: "number" },
     { title: "Published", type: "checkbox" },
   ],
@@ -677,6 +681,7 @@ function rowOf(
 
   return tableColumns(spec, layout).map((column): CmsCell => {
     if (column.title === "UUID") return uuid;
+    if (column.title === "Key") return `${siteId}:${spec.id}:${order}`;
     if (column.title === "Order") return order;
     if (column.title === "Published") return typeof published === "boolean" ? published : true;
     const value = record[column.title];

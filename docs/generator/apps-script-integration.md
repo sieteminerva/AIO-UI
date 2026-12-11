@@ -143,6 +143,13 @@ Script Properties:
 | `AI_PROVIDER`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPEN_ROUTER_API_KEY` | model call (`AI.js`) — one key per provider in use                |
 | `CLIENT_TOKEN`                                                             | optional shared gate; unset = open                                |
 
+Every seeded table carries `UUID` **and** `Key`; the API project's bootstrap writes
+`SETTINGS.propertyIdentifier = "Key"`, so a re-seed upserts on the deterministic
+`<site>:<route>` / `<site>:<section>:<n>` / `<site>:profile` value instead of the CMS row id.
+`typeHeaders()` (in `Site.js`) then restores the authored note `type` on row 1, because
+`CORE.createTable` writes `{ "title": … }` only and every column would otherwise come back
+as text in the CMS form.
+
 OAuth scopes the orchestrator must request (one re-consent):
 `script.projects`, `script.deployments` for the API above; `spreadsheets` for seeding;
 `drive` is already present for the copy and the ownership transfer.

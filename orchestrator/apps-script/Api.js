@@ -250,7 +250,11 @@ const BOOTSTRAP_SOURCE = `/**
 
     var raw = props.getProperty("SETTINGS") || "{}";
     var settings = JSON.parse(raw);
-    if (settings.apiKey !== "__API_KEY__") {
+    // The site tables carry a deterministic Key column (site:route), so this deployment
+    // upserts on it instead of the CMS-generated UUID. Same value today, different owner
+    // of it: a regeneration can now rewrite a row in place.
+    if (settings.propertyIdentifier !== "Key" || settings.apiKey !== "__API_KEY__") {
+      settings.propertyIdentifier = "Key";
       settings.apiKey = "__API_KEY__";
       settings.spreadsheetId = id;
       lib.app.getProperties().set("SETTINGS", settings);

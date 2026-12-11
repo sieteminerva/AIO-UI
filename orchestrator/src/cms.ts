@@ -353,7 +353,7 @@ const MODELS = new Set<PresetModel>(["gallery", "profile", "store", "blog"]);
 export function presetFromCms(input: {
   site: CmsSiteRecord;
   content: CmsContentRecord[];
-}): { preset?: iWebPreset; issues: PresetIssue[] } {
+}): { preset?: iWebPreset; issues: PresetIssue[]; } {
   const issues: PresetIssue[] = [];
   const { site, content } = input;
 

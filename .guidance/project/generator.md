@@ -19,6 +19,10 @@ Index: `STATUS.md`.
 > with. After every push run `clasp version "…"` then `clasp update-deployment <id>` (find the
 > id with `clasp deployments`), or the live `/exec` keeps running old code — b56 pushed twice
 > with no effect until b57 updated the deployment.
+>
+> Drift check (optional, read-only, **not a gate**): `node temp/audit.mjs` prints every
+> orchestrator connection — orchestrator head hash vs newest version vs deployment, the template
+> project + its sheet, and the CDN tag — and flags any mismatch. Run it when a fix "isn't there".
 > `data[].endpoint` rides with per-site repos: it needs the deployment that hosting creates.
 > The original gate named `gallery` **and `store`**; `store` is still one of the three missing
 > reference apps, so browser gates run on `gallery` until that app exists. `store` was probed in

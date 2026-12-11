@@ -119,14 +119,14 @@ section, so the owner edits `homepage_hero` / `homepage_faq` instead of one opaq
 `Body` cell. The logical key and the physical tab name both travel in the manifest
 (`homepage-content-contract.md` §3, §8):
 
-| Logical key        | `sheetName`         | Kind       |
-| ------------------ | ------------------- | ---------- |
-| `homepage:hero`    | `homepage_hero`     | singleton  |
-| `homepage:about`   | `homepage_about`    | singleton  |
-| `homepage:stats`   | `homepage_stats`    | collection |
-| `homepage:benefits`| `homepage_benefits` | collection |
-| `homepage:faq`     | `homepage_faq`      | collection |
-| `homepage:cta`     | `homepage_cta`      | singleton  |
+| Logical key         | `sheetName`         | Kind       |
+| ------------------- | ------------------- | ---------- |
+| `homepage:hero`     | `homepage_hero`     | singleton  |
+| `homepage:about`    | `homepage_about`    | singleton  |
+| `homepage:stats`    | `homepage_stats`    | collection |
+| `homepage:benefits` | `homepage_benefits` | collection |
+| `homepage:faq`      | `homepage_faq`      | collection |
+| `homepage:cta`      | `homepage_cta`      | singleton  |
 
 `homepageSheetName()` is the only normalisation (`:` and any other non-alphanumeric
 run → `_`); callers read the manifest rather than rebuilding the name.
@@ -134,10 +134,10 @@ run → `_`); callers read the manifest rather than rebuilding the name.
 Headers are the section's system metadata plus the columns the chosen variant binds.
 Only bound columns are generated, so a variant change changes the form:
 
-| Kind       | System headers (note `type`)              | Authored headers (examples)                       |
-| ---------- | ----------------------------------------- | ------------------------------------------------- |
-| singleton  | `UUID` (text)                             | `Eyebrow`, `Title`, `Description`, `Image`, `CTA Label`, `CTA URL` |
-| collection | `UUID` (text), `Order` (number), `Published` (checkbox) | `Title`, `Description`, `Image`, `Value` |
+| Kind       | System headers (note `type`)                            | Authored headers (examples)                                        |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
+| singleton  | `UUID` (text)                                           | `Eyebrow`, `Title`, `Description`, `Image`, `CTA Label`, `CTA URL` |
+| collection | `UUID` (text), `Order` (number), `Published` (checkbox) | `Title`, `Description`, `Image`, `Value`                           |
 
 Rows carry orchestrator-owned metadata: `UUID` = `<siteId>-<section>-<nnn>`,
 `Order` = 1-based row index, `Published` = `true` unless the intent says otherwise.

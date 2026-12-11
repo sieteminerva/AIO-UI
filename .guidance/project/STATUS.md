@@ -20,8 +20,11 @@ audit now says head == v31 == live. b78 audited the template pin (one id in the 
 started the CMS alignment: properties are the single source (renamed `TEMPLATE_SPREADSHEET_ID`,
 `checkProperties()`), `openrouter` is a third provider and every raw model answer is logged, and
 `Site.js` now seeds tables through `AIO_CMS.CORE.createTable`/`submitFormRecord` (kv `profile`
-still manual).
-Open: L2 `GET profile` on a fresh copy, then one small job on the new template (its sheet is
+still manual). b83 pushed that code and moved the live deployment to **v33** (`clasp push` must be
+`--force`: a plain push says "Skipping push." and silently keeps the old remote); `GET /exec` now
+answers `providers:["gemini","deepseek","openrouter"]`, so the running version is the new one.
+Open: kv `profile` → CMS (or merge into `site`), then `Key`/`propertyIdentifier`; L2 `GET profile`
+on a fresh copy, then one small job on the new template (its sheet is
 `vars` + `_schema` only, on purpose); consent of the g70b API; landing-page structure — no
 header/footer, `main#beranda` double-owns `/`, CSV→`products` — decisions in `mockup.md` §8.2.
 AIO-GAS-CMS untouched (its head ≠ v2, their call).

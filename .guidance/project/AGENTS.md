@@ -6,8 +6,9 @@
 
 ## Live claims
 
-| Agent       | Band      | Task                                          | Write scope                                                                                             | Started    | Checkpoint                    | State  |
-| ----------- | --------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------- | ------ |
+| Agent       | Band      | Task                                                                  | Write scope                                                                          | Started    | Checkpoint                    | State  |
+| ----------- | --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------- | ----------------------------- | ------ |
+| copilot b83 | Generator | CMS alignment: push b80–b82 + version/deploy, then kv `profile` → CMS | `orchestrator/apps-script/**`, `.guidance/project/generator.md`, `docs/generator/**` | 2026-12-12 | `/memories/repo/generator.md` | active |
 
 ## Row shape
 

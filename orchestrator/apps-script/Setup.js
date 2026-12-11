@@ -78,7 +78,9 @@ function setTier(sheetId, tier, expiresAt) {
   const id = String(sheetId || "").trim();
   if (!/^[A-Za-z0-9_-]{20,}$/.test(id)) throw new Error("`sheetId` must be a Drive file id.");
 
-  const name = String(tier || "").trim().toLowerCase();
+  const name = String(tier || "")
+    .trim()
+    .toLowerCase();
   const grant = TIERS[name];
   if (!grant) throw new Error(`Unknown tier ${JSON.stringify(tier)}; expected admin, paid or free.`);
 

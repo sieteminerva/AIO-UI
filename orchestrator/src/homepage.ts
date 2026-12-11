@@ -144,7 +144,7 @@ export type HomepageVariantKind = "hero" | "content" | "collection" | "cta";
 export interface HomepageVariant {
   kind: HomepageVariantKind;
   /** Slots the variant can render; `required` slots must carry a value. */
-  slots: Array<{ name: HomepageSlot; required?: boolean }>;
+  slots: Array<{ name: HomepageSlot; required?: boolean; }>;
   /** Builder word the variant renders with, validated against the AIO-UI catalogue. */
   builder?: string;
 }

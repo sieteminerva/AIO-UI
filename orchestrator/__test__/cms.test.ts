@@ -22,7 +22,7 @@ function keyOf(title: string): string {
 }
 
 /** Turns the writer's raw cell rows back into the API's camelCase records. */
-function records(preset: iWebPreset): { profile: CmsProfileRecord; content: CmsContentRecord[] } {
+function records(preset: iWebPreset): { profile: CmsProfileRecord; content: CmsContentRecord[]; } {
   const { tables } = cmsTables(preset);
   const toRecord = (table: (typeof tables)[number], row: CmsCell[]) =>
     Object.fromEntries(table.headers.map((header, index) => [keyOf(header.title), row[index]]));

@@ -20,9 +20,18 @@ Open: **b87 (2026-12-13) fixed the wiring the first live run exposed** — the w
 mapped step ids from `item.id` while a builder node keeps it in `content.id`, `Site.js`
 `normaliseTables` read a bare `headers`, and `createTable` was handed records instead of
 positional rows (that is what `Parameter (…,null) … getRange` really said); the manifest now
-declares the CMS library as `AIO_CMS`. Deployed **@49**. Next: delete the three orphan
-`ronarajutan-com` spreadsheets, then **one clean `site` run** → authorize → verify, then the b85
-hooks, logo upload, `content`→section tables, transfer last, publish + one CMS edit proof.
+declares the CMS library as `AIO_CMS`. Deployed **@49**.
+Open: **b88 (2026-12-13) put `profile` back on kv** — `cmsTables()` emits
+`options: { vertical: true }` with one `[value, id]` row per label, `Site.js` forwards the layout,
+skips the header-note pass, re-seeds a kv tab with one labelled record and refuses a pre-existing
+tab with other labels; `profileFromCms()` folds the `{field,value,id}` REST rows back into the
+record `presetFromCms()` reads, and `cmsRead('profile')` asks for every row. The library got its
+missing `createTimestamp` fallback (`Session.getScriptTimeZone()`, AIO-GAS-CMS `427df25`) and is
+pushed. Committed `aacae11`; `npm run check` + `npm run verify` (1309 tests) green; **not yet
+deployed** — the orchestrator deployment still runs b87 code.
+Next: push + version + move the deployment @49 → @50, delete the three orphan `ronarajutan-com`
+spreadsheets, then **one clean `site` run** → authorize → verify, then the b85 hooks, logo upload,
+`content`→section tables, transfer last, publish + one CMS edit proof.
 → `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
 
 ## Map

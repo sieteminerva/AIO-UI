@@ -6,9 +6,9 @@
 
 ## Live claims
 
-| Agent       | Band      | Task                                        | Write scope                                                                               | Started    | Checkpoint                        | State  |
-| ----------- | --------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- | --------------------------------- | ------ |
-| copilot b88 | Generator | g70 profile kv + library timestamp fallback | `orchestrator/src/cms.ts`, `orchestrator/apps-script/Site.js`, `orchestrator/__test__/**` | 2026-12-13 | `/memories/session/g70-wizard.md` | active |
+| Agent | Band | Task | Write scope | Started | Checkpoint | State |
+| ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
+|       |      |      |             |         |            |       |
 
 ## Row shape
 

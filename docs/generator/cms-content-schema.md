@@ -48,32 +48,36 @@ comes back as `{ field, value, id }` rows. `profileFromCms()` folds them into th
 `presetFromCms()` expects — an address level keeps `value` = display name, `id` = wiring id —
 and the read asks `?sheetName=profile&limit=100` (`limit=1` would answer the `UUID` row alone).
 
-| Label | Column B (value) | Column C (id) |
-| ----- | ---------------- | ------------- |
-| UUID / Key / Slug | `preset.id` / `<site>:profile` / same | — |
-| Name, Tagline, Theme, Locale, Model | read model | — |
-| Preset Schema, Engine Range, Engine Resolved, Generated At | read model | — |
-| SEO Title, SEO Description, SEO Keywords | `preset.site.seo` | — |
-| Email, Company, Address, Logo | wizard contact answers | — |
-| Website Category | `web-type` | — |
-| Website Hero Copywriting | `web-reason` | — |
-| Website Author | `web-author` | — |
-| Street Name | `address-jalan` | — |
-| Province | `address-propinsiName` | `address-propinsi` |
-| City | `address-kotaName` | `address-kota` |
-| Kecamatan | `address-kecamatanName` | `address-kecamatan` |
-| Kelurahan | `address-kelurahanName` | `address-kelurahan` |
-| Postal Code | `address-kodepos` | — |
+| Label                                                      | Column B (value)                      | Column C (id)       |
+| ---------------------------------------------------------- | ------------------------------------- | ------------------- |
+| UUID / Key                                                 | `preset.id` / `<site>:profile`        | —                   |
+| Website Category                                           | `web-type`                            | —                   |
+| Website Address                                            | `preset.id` (the site's own address)  | —                   |
+| Website Hero Copywriting                                   | `web-reason`                          | —                   |
+| Website Author                                             | `web-author`                          | —                   |
+| Email Address / Company Name / Logo                        | wizard contact answers                | —                   |
+| Street Name                                                | `address-jalan`                       | —                   |
+| Province                                                   | `address-propinsiName`                | `address-propinsi`  |
+| City                                                       | `address-kotaName`                    | `address-kota`      |
+| Kecamatan                                                  | `address-kecamatanName`               | `address-kecamatan` |
+| Kelurahan                                                  | `address-kelurahanName`               | `address-kelurahan` |
+| Postal Code                                                | `address-kodepos`                     | —                   |
+| Slug / Name / Tagline / Theme / Locale / Model              | read model                            | —                   |
+| Preset Schema, Engine Range, Engine Resolved, Generated At | read model                            | —                   |
+| SEO Title, SEO Description, SEO Keywords                   | `preset.site.seo`                     | —                   |
 
 Rules:
 
+- The first block is the **CMS manifest's own** label list (`manifest.js`
+  `SYSTEM_SHEETS[profile]`, minus `timestamp`), so the owner-facing form is the one the
+  template ships; the read model follows it. A template-shipped `profile` tab only has the
+  first block, so `Site.js` `ensureKvLabels()` **appends** the read-model rows (empty value
+  and id) before the upsert — the kv twin of `ensureKey()` on the one-row layout.
 - Keys are the **field labels**; `DataService._readKv` exposes a level as `<key>` = id and
   `<key>Name` = display name, which is why `Site.js` re-seeds with `province: 11` +
-  `provinceName: "DKI Jakarta"`.
-- `uuid` / `timestamp` / `Email Address` are the CMS's own mandatory rows; it appends them.
-- A `profile` tab that already exists with **other** labels is refused (`Site.js`
-  `assertKvLabels`): `_upsertKv` only writes the labels it finds, so the seed would
-  otherwise drop every field the tab does not carry. Delete the tab and re-run.
+  `provinceName: "DKI Jakarta"`. `profileFromCms()` keeps the same split (`province` /
+  `provinceId`).
+- `timestamp` is the CMS's own mandatory row; it appends it (and `uuid` when absent).
 
 ### 2.2 `content` — one row per page
 

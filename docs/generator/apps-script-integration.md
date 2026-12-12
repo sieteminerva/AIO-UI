@@ -170,8 +170,10 @@ OAuth scopes the orchestrator must request (one re-consent):
    idempotent. There is no hand-written header path.
    `profile` is **kv** (`options: { vertical: true }`, b88): the CMS renders it with
    `_renderKV` as `Field | Value | Id`, one row per label, and a re-seed sends one labelled
-   record for the whole table. A `profile` tab that already carries other labels is refused
-   (`assertKvLabels`) instead of silently dropping fields.
+   record for the whole table. Its labels start with the CMS manifest's own list, so a
+   template-shipped `profile` tab keeps the owner form it already has; `ensureKvLabels()`
+   appends the generator's read-model rows (`Slug`, `Theme`, …) before the upsert, because
+   `_upsertKv` only writes a label that exists.
 4. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
 5. Read back `?sheetName=profile&limit=100` (kv = one row per field) and
    `?sheetName=content&sortBy=order&limit=100` with the key the bootstrap wrote, and report

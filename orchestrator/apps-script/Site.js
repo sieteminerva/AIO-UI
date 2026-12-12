@@ -252,7 +252,7 @@ function seedSite(spreadsheet, tables) {
 function writeTable(spreadsheet, table) {
   const titles = table.headers.map((cell) => cell.title);
   const vertical = !!(table.options && table.options.vertical === true);
-  if (vertical) assertKvLabels(spreadsheet, table);
+  if (vertical) ensureKvLabels(spreadsheet, table);
 
   const rows = table.rows.map((row) =>
     table.headers.map((_cell, index) => {
@@ -282,33 +282,31 @@ function writeTable(spreadsheet, table) {
 }
 
 /**
- * Refuses to seed a kv tab whose column A carries labels this table does not declare.
+ * Adds the label rows a kv tab does not have yet, so the upsert below can reach them.
  *
- * `createTable` never touches an existing tab and `DataService._upsertKv` only writes the
- * rows whose label it finds, so a `profile` tab built from another label list would silently
- * swallow every field it does not know (`Slug`, `Model`, …). The tab is the owner's data,
- * so this stops with both lists named instead of dropping them.
+ * `createTable` never touches an existing tab and `DataService._upsertKv` only writes the rows
+ * whose label it finds. A template-shipped `profile` tab is seeded from the CMS's own
+ * `SYSTEM_SHEETS[profile]` list, which does not carry the generator's read model (`Slug`,
+ * `Theme`, …) — so those rows are appended here, the kv twin of `ensureKey()` on the one-row
+ * layout. Nothing that already exists is touched: a new row starts with an empty value and id.
  *
  * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
  * @param {{ sheetName: string, headers: Array<{ title: string }> }} table
  */
-function assertKvLabels(spreadsheet, table) {
+function ensureKvLabels(spreadsheet, table) {
   const sheet = spreadsheet.getSheetByName(table.sheetName);
-  // A fresh copy has no such tab (or only the header row): `createTable` will build it.
+  // A fresh copy has no such tab (or only the fixed header row): `createTable` will build it.
   if (!sheet || typeof sheet.getLastRow !== "function" || sheet.getLastRow() < 2) return;
 
+  const lastRow = sheet.getLastRow();
   const labels = sheet
-    .getRange(2, 1, sheet.getLastRow() - 1, 1)
+    .getRange(2, 1, lastRow - 1, 1)
     .getValues()
     .map((row) => String((row && row[0]) || "").trim());
   const missing = table.headers.map((header) => header.title).filter((title) => labels.indexOf(title) === -1);
 
-  if (missing.length) {
-    throw new Error(
-      `Table "${table.sheetName}" already exists with different labels (missing: ${missing.join(", ")}). ` +
-        "Delete that tab and re-run the seed.",
-    );
-  }
+  if (!missing.length) return;
+  sheet.getRange(lastRow + 1, 1, missing.length, 3).setValues(missing.map((label) => [label, "", ""]));
 }
 
 /**

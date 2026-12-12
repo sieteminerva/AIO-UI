@@ -58,9 +58,24 @@ describe("cmsTables", () => {
     expect(profile.options).toEqual({ vertical: true });
 
     const labels = profile.headers.map((header) => header.title);
+    // The CMS manifest's own kv labels first (`manifest.js` `SYSTEM_SHEETS[profile]`), then
+    // the generator's read model: `Site.js` appends those rows to a manifest-shaped tab.
     expect(labels).toEqual([
       "UUID",
       "Key",
+      "Website Category",
+      "Website Address",
+      "Website Hero Copywriting",
+      "Website Author",
+      "Email Address",
+      "Company Name",
+      "Logo",
+      "Street Name",
+      "Province",
+      "City",
+      "Kecamatan",
+      "Kelurahan",
+      "Postal Code",
       "Slug",
       "Name",
       "Tagline",
@@ -74,19 +89,6 @@ describe("cmsTables", () => {
       "SEO Title",
       "SEO Description",
       "SEO Keywords",
-      "Email",
-      "Company",
-      "Address",
-      "Logo",
-      "Website Category",
-      "Website Hero Copywriting",
-      "Website Author",
-      "Street Name",
-      "Province",
-      "City",
-      "Kecamatan",
-      "Kelurahan",
-      "Postal Code",
     ]);
 
     // One body row per label: `[value]`, or `[name, id]` for an address level.
@@ -94,6 +96,7 @@ describe("cmsTables", () => {
     const row = (label: string) => profile.rows[labels.indexOf(label)];
     expect(row("UUID")).toEqual(["tenun-lestari"]);
     expect(row("Key")).toEqual(["tenun-lestari:profile"]);
+    expect(row("Website Address")).toEqual(["tenun-lestari"]);
     expect(row("Model")).toEqual(["store"]);
     expect(row("Preset Schema")).toEqual([1]);
     expect(row("Engine Resolved")).toEqual(["0.1.3"]);
@@ -169,12 +172,13 @@ describe("profile columns", () => {
     expect(profile.websiteCategory).toBe("ecommerce");
     expect(profile.websiteHeroCopywriting).toBe("Kain yang bercerita.");
     expect(profile.websiteAuthor).toBe("Sri");
+    expect(profile.websiteAddress).toBe("tenun-lestari");
+    expect(profile.emailAddress).toBe("hello@tenun.id");
+    expect(profile.companyName).toBe("Tenun Lestari");
     expect(profile.streetName).toBe("Jl. Veteran 17");
     expect(profile.province).toBe("DKI Jakarta");
     expect(profile.provinceId).toBe(11);
     expect(profile.postalCode).toBe("10110");
-    // The joined `Address` cell still carries the street line (numeric level ids are skipped).
-    expect(profile.address).toBe("Jl. Veteran 17");
   });
 
   it("leaves absent answers empty rather than inventing them", () => {

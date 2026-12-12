@@ -122,16 +122,19 @@ function loadSeed(created = true): {
   };
 }
 
-/** The sheet calls `typeHeaders`/`assertKvLabels` make: row 1 notes and column A labels. */
+/** The sheet calls `typeHeaders`/`ensureKvLabels` make: row 1 notes, column A labels, appends. */
 function fakeSheet(lastRow = 1, labels: string[] = []) {
   const notes: string[] = [];
+  const rows: Array<Array<string>> = [];
   return {
     notes,
+    rows,
     sheet: {
       getLastRow: () => lastRow,
       getRange: () => ({
         setNotes: (value: string[][]) => notes.push(...value.flat()),
         getValues: () => labels.map((label) => [label]),
+        setValues: (value: string[][]) => rows.push(...value),
       }),
     },
   };
@@ -263,14 +266,18 @@ describe("Site.js seedSite kv tables", () => {
     ]);
   });
 
-  it("refuses a pre-existing kv tab that carries other labels", () => {
+  it("appends the label rows a manifest-shaped tab is missing, then upserts", () => {
     const { seed, upserts } = loadSeed(false);
-    // A tab seeded from the template's own label list has no `Province` row to write into.
-    const { sheet } = fakeSheet(3, ["Website Category", "Website Address"]);
+    // The template's own tabs only carry the CMS manifest's labels and id-address ids.
+    const { sheet, rows } = fakeSheet(3, ["Website Category", "Website Address"]);
 
-    expect(() => seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table])).toThrow(
-      /different labels \(missing: Province, Postal Code\)/,
-    );
-    expect(upserts).toEqual([]);
+    seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table]);
+
+    // `_upsertKv` only writes a label it finds, so the two unknown rows are added first.
+    expect(rows).toEqual([
+      ["Province", "", ""],
+      ["Postal Code", "", ""],
+    ]);
+    expect(upserts).toHaveLength(1);
   });
 });

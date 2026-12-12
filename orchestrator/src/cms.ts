@@ -71,14 +71,15 @@ export interface CmsProfileRecord {
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;
-  email?: string;
-  company?: string;
-  address?: string;
-  logo?: string;
-  /** Wizard answers that used to live in the kv `profile` tab. */
+  /* Owner-facing fields: the manifest's labels, so the CMS form is the one the template ships. */
   websiteCategory?: string;
+  /** The site's own address (`preset.id`), as the manifest's `namapilihanmu.com` example. */
+  websiteAddress?: string;
   websiteHeroCopywriting?: string;
   websiteAuthor?: string;
+  emailAddress?: string;
+  companyName?: string;
+  logo?: string;
   streetName?: string;
   province?: string;
   provinceId?: CmsCell;
@@ -110,10 +111,26 @@ interface ProfileField extends CmsHeader {
 }
 
 const PROFILE_FIELDS: ProfileField[] = [
+  /* The CMS's own kv labels first, in `manifest.js` `SYSTEM_SHEETS[profile]` order (minus
+     `timestamp`, which the CMS writes itself): a template-shipped `profile` tab is seeded from
+     that list, so the owner's fields are the ones the tab already has. */
   { title: "UUID", type: "text" },
-  /* `Key` is the deterministic identity (`<site>:profile`) and `UUID` is the CMS's own row
-     identifier. Both carry the site id, as they did in the one-row layout. */
   { title: "Key", type: "text" },
+  { title: "Website Category", type: "text" },
+  { title: "Website Address", type: "text" },
+  { title: "Website Hero Copywriting", type: "textarea" },
+  { title: "Website Author", type: "text" },
+  { title: "Email Address", type: "text" },
+  { title: "Company Name", type: "text" },
+  { title: "Logo", type: "url" },
+  { title: "Street Name", type: "text" },
+  { title: "Province", type: "text", level: true },
+  { title: "City", type: "text", level: true },
+  { title: "Kecamatan", type: "text", level: true },
+  { title: "Kelurahan", type: "text", level: true },
+  { title: "Postal Code", type: "text" },
+  /* Below: the generator's read model (`presetFromCms()` needs it). `ensureKvLabels` in
+     `Site.js` appends these rows to a tab that only carries the manifest's labels. */
   { title: "Slug", type: "text" },
   { title: "Name", type: "text" },
   { title: "Tagline", type: "textarea" },
@@ -127,20 +144,6 @@ const PROFILE_FIELDS: ProfileField[] = [
   { title: "SEO Title", type: "text" },
   { title: "SEO Description", type: "textarea" },
   { title: "SEO Keywords", type: "text" },
-  { title: "Email", type: "text" },
-  { title: "Company", type: "text" },
-  { title: "Address", type: "textarea" },
-  { title: "Logo", type: "url" },
-  /* Below: the wizard answers, in the template's kv label order. */
-  { title: "Website Category", type: "text" },
-  { title: "Website Hero Copywriting", type: "textarea" },
-  { title: "Website Author", type: "text" },
-  { title: "Street Name", type: "text" },
-  { title: "Province", type: "text", level: true },
-  { title: "City", type: "text", level: true },
-  { title: "Kecamatan", type: "text", level: true },
-  { title: "Kelurahan", type: "text", level: true },
-  { title: "Postal Code", type: "text" },
 ];
 
 const PROFILE_HEADERS: CmsHeader[] = PROFILE_FIELDS.map(({ title, type }) => ({ title, type }));
@@ -177,13 +180,6 @@ function answer(answers: Record<string, unknown>, dashed: string, camel: string)
  */
 function profileBody(preset: iWebPreset): CmsCell[][] {
   const answers = preset.wizard.answers ?? {};
-  const address = [
-    answer(answers, "address-jalan", "addressJalan"),
-    answer(answers, "address-kota", "addressKota"),
-    answer(answers, "address-propinsi", "addressPropinsi"),
-  ]
-    .filter(Boolean)
-    .join(", ");
   // Address levels keep their wiring id next to the display name, as the kv pair did.
   const level = (dashed: string, camel: string): CmsCell => {
     const raw = answers[dashed] ?? answers[camel] ?? "";
@@ -194,6 +190,26 @@ function profileBody(preset: iWebPreset): CmsCell[][] {
   const values: Record<string, CmsCell[]> = {
     UUID: [preset.id],
     Key: [`${preset.id}:profile`],
+    "Website Category": [answer(answers, "web-type", "webType")],
+    // The manifest example is `namapilihanmu.com`: the site's own address, not its street.
+    "Website Address": [preset.id],
+    "Website Hero Copywriting": [answer(answers, "web-reason", "webReason")],
+    "Website Author": [answer(answers, "web-author", "webAuthor")],
+    "Email Address": [answer(answers, "contact-email", "contactEmail")],
+    "Company Name": [answer(answers, "contact-company", "contactCompany")],
+    Logo: [typeof answers["contact-logo"] === "string" ? String(answers["contact-logo"]) : ""],
+    "Street Name": [answer(answers, "address-jalan", "addressJalan")],
+    Province: [answer(answers, "address-propinsiName", "addressPropinsiName"), level("address-propinsi", "addressPropinsi")],
+    City: [answer(answers, "address-kotaName", "addressKotaName"), level("address-kota", "addressKota")],
+    Kecamatan: [
+      answer(answers, "address-kecamatanName", "addressKecamatanName"),
+      level("address-kecamatan", "addressKecamatan"),
+    ],
+    Kelurahan: [
+      answer(answers, "address-kelurahanName", "addressKelurahanName"),
+      level("address-kelurahan", "addressKelurahan"),
+    ],
+    "Postal Code": [answer(answers, "address-kodepos", "addressKodepos")],
     Slug: [preset.id],
     Name: [preset.site.name],
     Tagline: [preset.site.tagline ?? ""],
@@ -207,25 +223,6 @@ function profileBody(preset: iWebPreset): CmsCell[][] {
     "SEO Title": [preset.site.seo?.title ?? ""],
     "SEO Description": [preset.site.seo?.description ?? ""],
     "SEO Keywords": [(preset.site.seo?.keywords ?? []).join(", ")],
-    Email: [answer(answers, "contact-email", "contactEmail")],
-    Company: [answer(answers, "contact-company", "contactCompany")],
-    Address: [address],
-    Logo: [typeof answers["contact-logo"] === "string" ? String(answers["contact-logo"]) : ""],
-    "Website Category": [answer(answers, "web-type", "webType")],
-    "Website Hero Copywriting": [answer(answers, "web-reason", "webReason")],
-    "Website Author": [answer(answers, "web-author", "webAuthor")],
-    "Street Name": [answer(answers, "address-jalan", "addressJalan")],
-    Province: [answer(answers, "address-propinsiName", "addressPropinsiName"), level("address-propinsi", "addressPropinsi")],
-    City: [answer(answers, "address-kotaName", "addressKotaName"), level("address-kota", "addressKota")],
-    Kecamatan: [
-      answer(answers, "address-kecamatanName", "addressKecamatanName"),
-      level("address-kecamatan", "addressKecamatan"),
-    ],
-    Kelurahan: [
-      answer(answers, "address-kelurahanName", "addressKelurahanName"),
-      level("address-kelurahan", "addressKelurahan"),
-    ],
-    "Postal Code": [answer(answers, "address-kodepos", "addressKodepos")],
   };
 
   return PROFILE_FIELDS.map((field) => {

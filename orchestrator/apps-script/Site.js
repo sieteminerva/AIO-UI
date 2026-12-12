@@ -230,21 +230,32 @@ function seedSite(spreadsheet, tables) {
  * Creates the table through the CMS (`CORE.createTable`) and lets it write the header row,
  * the `_schema` record and (for a fresh tab) the body rows.
  *
+ * `createTable` takes a `TableBuilderService` schema, and that builder renders the body with
+ * one `getRange(row, 1, rows, body[0].length)` call — so the body must be **positional rows**,
+ * not records. Handing it `[{ Title: "…" }]` makes `body[0].length` undefined and the whole
+ * `site` job dies with `Parameter (number,number,number,null) … getRange`.
+ *
  * An existing tab is never touched by `createTable`, so a re-seed upserts each row through
- * `CORE.submitFormRecord` instead — mandatory props (UUID, Timestamp, Email Address) come
- * from `DataService` and are on by default.
+ * `CORE.submitFormRecord` instead — that path *does* take a record, and mandatory props
+ * (UUID, Timestamp, Email Address) come from `DataService` and are on by default.
  *
  * @param {Object} table - Normalised table.
  */
 function writeTable(spreadsheet, table) {
-  const headers = table.headers.map((cell) => cell.title);
-  const body = table.rows.map((row) => toRecord(table.headers, row));
-  const created = AIO_CMS.CORE.createTable({ sheetName: table.sheetName, headers: headers, body: body });
+  const titles = table.headers.map((cell) => cell.title);
+  const rows = table.rows.map((row) =>
+    table.headers.map((_cell, index) => {
+      const value = Array.isArray(row) ? row[index] : "";
+      return value == null ? "" : value;
+    }),
+  );
+  const created = AIO_CMS.CORE.createTable({ sheetName: table.sheetName, headers: titles, body: rows });
   if (created.created) {
+    // `createTable` writes `{ title }` notes only; the authored `type` is restored here.
     typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
     return;
   }
-  body.forEach((record) => AIO_CMS.CORE.submitFormRecord(table.sheetName, record));
+  table.rows.forEach((row) => AIO_CMS.CORE.submitFormRecord(table.sheetName, toRecord(table.headers, row)));
 }
 
 /**

@@ -16,10 +16,14 @@ scan, `repair` re-pushes the bootstrap + version + deployment into an **existing
 second Sheet, no second project), identity stays on `UUID` — same string as `Key` — and
 `bootstrap.test.ts` (5 tests) runs the generated bootstrap against a fake spreadsheet, rejecting a
 raw backtick that would silently ship the old content. Deployed **v42**.
-Open: **one fresh `site` job** (`temp/*.json` are legacy — both old sites answer from a half-stale
-CMS HEADERS cache), then authorize → verify, then the b85 hooks, logo upload, `content`→section
-tables, transfer last, publish + one CMS edit proof.
-→ `orchestrator/TASK.md` §8 · `.guidance/project/generator.md`
+Open: **b87 (2026-12-13) fixed the wiring the first live run exposed** — the wizard's `next` gate
+mapped step ids from `item.id` while a builder node keeps it in `content.id`, `Site.js`
+`normaliseTables` read a bare `headers`, and `createTable` was handed records instead of
+positional rows (that is what `Parameter (…,null) … getRange` really said); the manifest now
+declares the CMS library as `AIO_CMS`. Deployed **@49**. Next: delete the three orphan
+`ronarajutan-com` spreadsheets, then **one clean `site` run** → authorize → verify, then the b85
+hooks, logo upload, `content`→section tables, transfer last, publish + one CMS edit proof.
+→ `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
 
 ## Map
 

@@ -230,6 +230,10 @@ const BOOTSTRAP_SOURCE = `/**
     // idempotently: the values are exactly the ones \`cmsTables\` writes, so a later
     // regeneration upserts those rows instead of appending duplicates.
     var keyed = ensureKey(id);
+    // The CMS snapshots the sheet list at initialize(), so a column written a line above is
+    // invisible to it: getHeaderAttributes() would rebuild the SAME map, without Key, and
+    // every read would keep failing. Re-initialize so it rescans the spreadsheet.
+    if (keyed) lib = CRM.CORE.initialize(id, null, props);
 
     var signature = sheetSignature(id);
     var cached = props.getProperty("AIOSITE_HEADERS");
@@ -240,17 +244,18 @@ const BOOTSTRAP_SOURCE = `/**
       map = null;
     }
     var hasMap = !!map && typeof map === "object" && !Array.isArray(map);
-    var stale = keyed || (signature === null ? !cached : cached !== signature) || !hasMap;
+    // A map that does not carry the identity column is worse than no map: the marker says
+    // "already built", so nothing ever repairs it. Treat a missing entry as stale.
+    var lacksKey = !hasEntry(map, "profile", "Key");
+    var stale = keyed || lacksKey || (signature === null ? !cached : cached !== signature) || !hasMap;
     if (stale) {
-      var headers = lib.dataService.getHeaderAttributes([], []);
-      Object.keys(headers).forEach(function (name) {
-        headers[name] = (headers[name] || []).map(function (entry) {
-          if (!entry.config) entry.config = { cell: entry.cell, sheet: entry.sheet };
-          return entry;
-        });
-      });
-      // Through the CMS accessor: the same execution already cached the pre-warm map,
-      // and a raw PropertiesService write would be invisible to the GET that follows.
+      // Built from the header row itself, not from getHeaderAttributes(): that scan skips the
+      // CMS's system sheets, and profile is one of them, so a rebuilt map would not carry the
+      // table the site reads first. The site's read surface is exactly its own tabs, so the
+      // bootstrap describes them all.
+      var headers = buildHeaders(SpreadsheetApp.openById(id));
+      // Through the CMS accessor: the same execution already cached the pre-warm map, and a raw
+      // PropertiesService write would be invisible to the GET that follows.
       lib.app.getProperties().set("HEADERS", headers);
       if (signature !== null) props.setProperty("AIOSITE_HEADERS", signature);
     }
@@ -337,6 +342,77 @@ const BOOTSTRAP_SOURCE = `/**
       console.error("[aio] bootstrap: key column skipped: " + ((error && error.message) || error));
       return false;
     }
+  }
+
+  /**   * Column number to its sheet letter (1 to A, 27 to AA).
+   *
+   * @param {number} index
+   * @returns {string}
+   */
+  function columnLetter(index) {
+    var letter = "";
+    var n = index;
+    while (n > 0) {
+      var rem = (n - 1) % 26;
+      letter = String.fromCharCode(65 + rem) + letter;
+      n = Math.floor((n - 1) / 26);
+    }
+    return letter;
+  }
+
+  /**
+   * The HEADERS map for every site table, read from the sheets themselves.
+   *
+    * Shape: an object keyed by sheet name, each value a list of { title, type, config }, where
+    * config.cell is what the GViz builder translates back to a column letter. Tabs are the
+    * site's own tables, so every one of them belongs here; only the CMS's underscore-prefixed
+    * stores are left out.
+   *
+   * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} book
+   * @returns {Object<string, Array<Object>>}
+   */
+  function buildHeaders(book) {
+    var map = {};
+    book.getSheets().forEach(function (sheet) {
+      var name = sheet.getName();
+      if (name.charAt(0) === "_") return;
+      var width = sheet.getLastColumn();
+      if (!width) return;
+      var range = sheet.getRange(1, 1, 1, width);
+      var titles = range.getValues()[0];
+      var notes = range.getNotes()[0];
+      map[name] = titles
+        .map(function (value, index) {
+          var title = String(value).trim();
+          var type = "text";
+          try {
+            var note = JSON.parse(String(notes[index] || ""));
+            if (note && note.type) type = String(note.type);
+          } catch (error) {
+            // An un-noted column is a plain text field.
+          }
+          return { title: title, type: type, config: { cell: columnLetter(index + 1) + "1", sheet: name } };
+        })
+        .filter(function (entry) {
+          return entry.title !== "";
+        });
+    });
+    return map;
+  }
+
+  /**    * Does a HEADERS map carry "title" for "sheetName"?
+   *
+   * @param {?Object} map
+   * @param {string} sheetName
+   * @param {string} title
+   * @returns {boolean}
+   */
+  function hasEntry(map, sheetName, title) {
+    var rows = map && map[sheetName];
+    if (!rows || !rows.length) return false;
+    return rows.some(function (entry) {
+      return String((entry && entry.title) || "").toLowerCase() === title.toLowerCase();
+    });
   }
 
   /**

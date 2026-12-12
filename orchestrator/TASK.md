@@ -173,6 +173,18 @@ Stop and ask before proceeding if:
    `temp/g70-live.json` — copy it from the API project's editor URL. Alternative: one fresh job,
    which creates a second Sheet on purpose.
    Only then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
+3a. **b86b–b86d (2026-12-12): repair runs, reads still red — one cause left.** `repair` works
+   live (`versionNumber 4` on the b79 project) and the cloned project carries the new bootstrap
+   (`ensureKey`, `buildHeaders`, `hasEntry`). But `GET` still answers
+   `Identifier column "Key" not found in HEADERS for sheet profile`. The map is written through
+   `lib.app.getProperties().set("HEADERS", …)` (document cache + that lib's memory), and the CMS's
+   own request path reads **its own** cache — and its rebuild scans with `getHeaderAttributes()`,
+   which skips the CMS's *system* sheets, `profile` among them (the template manifest lists it).
+   Next: patch the cloned manifest in `createApiProject`/`repairProject` so `profile` is not a
+   system sheet for a site copy, then repair again — the `lacksKey` branch will force the rebuild.
+   Guard already in place: `bootstrap.test.ts` (5 tests) runs the generated bootstrap against a
+   fake spreadsheet and fails on any raw backtick inside the literal (that trap cost v38 and v40:
+   `clasp version` snapshots the OLD content and only `clasp push --force` reports the error).
 4. **Homepage tables were not seeded in g70** — the AI slice carried no `homepage`, so
    `preset.homepage.blueprint.sections` was `[]` and `homepageSheets` was empty. Phase 4's
    gate (read `homepage_hero` / `homepage_faq`) still needs a job whose content includes the

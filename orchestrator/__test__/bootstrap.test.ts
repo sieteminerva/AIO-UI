@@ -11,10 +11,14 @@ import { describe, expect, it } from "vitest";
  */
 const SOURCE = readFileSync(fileURLToPath(new URL("../apps-script/Api.js", import.meta.url)), "utf8");
 
+const OPEN = "const BOOTSTRAP_SOURCE = `";
+
 function bootstrapSource(): string {
-  const match = /const BOOTSTRAP_SOURCE = `([\s\S]*?)`;/.exec(SOURCE);
-  if (!match) throw new Error("BOOTSTRAP_SOURCE literal not found in apps-script/Api.js");
-  return match[1];
+  const start = SOURCE.indexOf(OPEN);
+  if (start < 0) throw new Error("BOOTSTRAP_SOURCE literal not found in apps-script/Api.js");
+  const end = SOURCE.indexOf("\n`;", start);
+  if (end < start) throw new Error("BOOTSTRAP_SOURCE literal is not closed");
+  return SOURCE.slice(start + OPEN.length, end);
 }
 
 type Grid = string[][];
@@ -54,6 +58,12 @@ class FakeRange {
 
   setNote(note: string): void {
     this.sheet.notes.set(`${this.row}:${this.col}`, note);
+  }
+
+  getNotes(): string[][] {
+    return Array.from({ length: this.rows }, (_, r) =>
+      Array.from({ length: this.cols }, (_, c) => this.sheet.notes.get(`${this.row + r}:${this.col + c}`) ?? ""),
+    );
   }
 }
 
@@ -100,9 +110,9 @@ function sheet(name: string, grid: Grid): FakeSheet {
   return created;
 }
 
-function runBootstrap(sheets: FakeSheet[]) {
+function runBootstrap(sheets: FakeSheet[], options: { headers?: Map<string, unknown> } = {}) {
   const store = new Map<string, string>([["IS_CONFIGURED", "true"]]);
-  const headers = new Map<string, unknown>();
+  const headers = options.headers ?? new Map<string, unknown>();
   const props = {
     getProperty: (key: string) => store.get(key) ?? null,
     setProperty: (key: string, value: string) => void store.set(key, value),
@@ -115,11 +125,25 @@ function runBootstrap(sheets: FakeSheet[]) {
     setupService: { execute: () => undefined },
     app: {
       getProperties: () => ({
-        headers: () => ({ get: () => headers.get("HEADERS"), set: (_key: string, value: unknown) => void headers.set("HEADERS", value) }),
+        headers: () => ({
+          get: () => headers.get("HEADERS"),
+          set: (_key: string, value: unknown) => void headers.set("HEADERS", value),
+          clear: () => void headers.delete("HEADERS"),
+        }),
         set: (key: string, value: unknown) => void headers.set(key, value),
       }),
     },
-    dataService: { getHeaderAttributes: () => ({}) },
+    // The CMS scans the sheet it holds a snapshot of; the fake scans the live grid, which is
+    // what a re-initialized AppLoader does after `ensureKey` wrote the column.
+    dataService: {
+      getHeaderAttributes: () =>
+        Object.fromEntries(
+          sheets.map((item) => [
+            item.getName(),
+            (item.grid[0] ?? []).map((title, index) => ({ title, config: { cell: String(index), sheet: item.getName() } })),
+          ]),
+        ),
+    },
   };
 
   const logs: string[] = [];
@@ -136,6 +160,12 @@ function runBootstrap(sheets: FakeSheet[]) {
 }
 
 describe("API bootstrap — Key migration", () => {
+  it("carries no raw backtick: one there ends the literal and clasp push fails", () => {
+    const stray = bootstrapSource()
+      .split("\n")
+      .filter((line) => line.includes("`") && !line.includes("\\`"));
+    expect(stray).toEqual([]);
+  });
   it("adds Key to every site table, keeps the CMS store untouched, and points SETTINGS at it", () => {
     const profile = sheet("profile", [["UUID", "Slug"], ["uji-rajutan", "uji-rajutan"]]);
     const content = sheet("content", [["UUID", "Order"], ["uji-rajutan:/", "1"]]);
@@ -185,5 +215,20 @@ describe("API bootstrap — Key migration", () => {
     expect(logs).toEqual([]);
     expect(profile.getLastColumn()).toBe(2);
     expect(content.getLastColumn()).toBe(1);
+  });
+
+  it("rebuilds a HEADERS map that lost the identity column, even when no column is written", () => {
+    const profile = sheet("profile", [["UUID", "Key", "Slug"], ["uji-rajutan", "uji-rajutan:profile", "uji-rajutan"]]);
+    const content = sheet("content", [["UUID", "Key"], ["uji-rajutan:/", "uji-rajutan:/"]]);
+
+    const { headers } = runBootstrap([profile, content]);
+    // Simulate the broken cache the live project had: marker matches, map has no Key entry.
+    headers.set("HEADERS", { profile: [{ title: "UUID" }], content: [{ title: "UUID" }] });
+
+    runBootstrap([profile, content], { headers });
+
+    const rebuilt = headers.get("HEADERS") as Record<string, Array<{ title: string }>>;
+    expect(rebuilt.profile.map((entry) => entry.title)).toContain("Key");
+    expect(rebuilt.content.map((entry) => entry.title)).toContain("Key");
   });
 });

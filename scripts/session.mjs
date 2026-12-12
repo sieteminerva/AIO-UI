@@ -296,8 +296,11 @@ async function end(f, rl) {
   const dirty = f.dirty && !flag("--ignore-dirty");
   const step = (n, title, state) => say(`${String(n).padStart(2)}. ${title} — ${state}`);
   // A field whose answer comes from a prompt shows `awaiting answer`; with no prompt (or a flag)
-  // the step line reflects the flag, or `NOT RECORDED` when it will stay empty.
-  const pending = (given) => given ?? (rl ? "awaiting answer" : "NOT RECORDED");
+  // the step line reflects the flag, or says which flag to pass. This shell has no tty, so a
+  // missing flag used to print a bare `NOT RECORDED` that read like a lost step.
+  const pending = (given, flagName) =>
+    given ??
+    (rl ? "awaiting answer" : `not given — pass ${flagName} (no tty, so nothing is prompted)`);
   const gateFlag = valueOf("--gate");
   const docFlag = valueOf("--doc");
   const taskFlag = valueOf("--task");
@@ -306,10 +309,10 @@ async function end(f, rl) {
   // instead of seeing step 1, then a prompt, then steps 3–9.
   step(1, "Stop clean", dirty ? `${f.changed.length} uncommitted change(s)` : "nothing in flight");
   if (dirty) for (const line of f.changed) say(`      ${line}`);
-  step(2, "Gate", pending(gateFlag) || "NOT RECORDED");
+  step(2, "Gate", pending(gateFlag, "--gate"));
   step(3, "Commit", dirty && !flag("--committed") ? "UNCOMMITTED — an uncommitted batch does not survive" : "committed");
-  step(4, "Detail doc", docFlag ? `${docFlag} — needs Status: and ## Next` : pending(docFlag));
-  step(5, "Memory", taskFlag ? `${taskFlag} — task path + 2 lines + last 3 CPs` : pending(taskFlag));
+  step(4, "Detail doc", docFlag ? `${docFlag} — needs Status: and ## Next` : pending(docFlag, "--doc"));
+  step(5, "Memory", taskFlag ? `${taskFlag} — task path + 2 lines + last 3 CPs` : pending(taskFlag, "--task"));
   step(6, "Logbook", `${f.cards.length} card(s) in ${STATUS.replace(/\\/g, "/")} — rewrite, newest on top`);
   step(7, "Band file", "## Active row state; a ## Next line if the next step changed");
   step(8, "Report", "four things, in the chat language");

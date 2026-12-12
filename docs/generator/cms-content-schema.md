@@ -33,46 +33,47 @@ Consequence: the **site reads normal tables**, and the CMS UI keeps editing the
 ## 2. Tables written by the orchestrator
 
 Three logical tables. The template ships `vars` + `_schema`; its `_schema` already
-lists `profile` as a `kv` table, but the `profile` tab itself may be absent. **The generator
-no longer writes kv** (b84): the REST API reads every sheet through GViz as a row table, so a
-kv tab is unreadable from the site. `profile` and `content` are both created through
-`CORE.createTable` (header row + notes + `_schema` row) and the old `site` table is gone — its
-row now lives in `profile`.
+lists `profile` as a `kv` table, but the `profile` tab itself may be absent. Every table
+is created through `CORE.createTable` (header row + notes + `_schema` row), and the old
+`site` table is gone — its values now live in `profile`.
 
-### 2.1 `profile` — one row: the public read model plus the wizard answers
+### 2.1 `profile` — kv, one row per field
 
-Rendered values a static landing page needs, followed by the answers the wizard collected.
-The site fetches `?sheetName=profile&limit=1`.
+The owner edits a labelled form, not a wide row: `options: { vertical: true }` selects
+`TableBuilderService._renderKV`, which writes `Field | Value | Id` plus one row per label in
+`cms.ts` `PROFILE_FIELDS` order.
 
-| Header          | Note `type` | camelCase key    | Source                                 |
-| --------------- | ----------- | ---------------- | -------------------------------------- |
-| UUID            | text        | `uuid`           | `preset.id` (the CMS row identifier)   |
-| Key             | text        | `key`            | `<site>:profile` — the upsert key      |
-| Slug            | text        | `slug`           | `preset.id`                            |
-| Name            | text        | `name`           | `preset.site.name`                     |
-| Tagline         | textarea    | `tagline`        | `preset.site.tagline`                  |
-| Theme           | text        | `theme`          | `preset.theme`                         |
-| Locale          | text        | `locale`         | `preset.site.locale`                   |
-| Model           | text        | `model`          | `preset.model`                         |
-| Preset Schema   | number      | `presetSchema`   | `1`                                    |
-| Engine Range    | text        | `engineRange`    | `preset.engine.range`                  |
-| Engine Resolved | text        | `engineResolved` | `preset.engine.resolved`               |
-| Generated At    | text        | `generatedAt`    | `preset.wizard.generatedAt`            |
-| SEO Title       | text        | `seoTitle`       | `preset.site.seo.title`                |
-| SEO Description | textarea    | `seoDescription` | `preset.site.seo.description`          |
-| SEO Keywords    | text        | `seoKeywords`    | `preset.site.seo.keywords.join(", ")`  |
-| Email           | text        | `email`          | `contact-email`                        |
-| Company         | text        | `company`        | `contact-company`                      |
-| Address         | textarea    | `address`        | street + city + province, comma-joined |
-| Logo            | url         | `logo`           | `contact-logo` (Drive URL, optional)   |
+The REST read still answers a **row table** (every GET goes through GViz), so `profile`
+comes back as `{ field, value, id }` rows. `profileFromCms()` folds them into the record
+`presetFromCms()` expects — an address level keeps `value` = display name, `id` = wiring id —
+and the read asks `?sheetName=profile&limit=100` (`limit=1` would answer the `UUID` row alone).
 
-Appended after those (b84, the old kv labels in order): `Website Category` (`web-type`),
-`Website Hero Copywriting` (`web-reason`), `Website Author` (`web-author`), `Street Name`,
-`Province` + `Province Id`, `City` + `City Id`, `Kecamatan` + `Kecamatan Id`, `Kelurahan` +
-`Kelurahan Id`, `Postal Code`. Each address level keeps its wiring id next to the display
-name, exactly as the kv pair (`B` = name, `C` = id) did.
+| Label | Column B (value) | Column C (id) |
+| ----- | ---------------- | ------------- |
+| UUID / Key / Slug | `preset.id` / `<site>:profile` / same | — |
+| Name, Tagline, Theme, Locale, Model | read model | — |
+| Preset Schema, Engine Range, Engine Resolved, Generated At | read model | — |
+| SEO Title, SEO Description, SEO Keywords | `preset.site.seo` | — |
+| Email, Company, Address, Logo | wizard contact answers | — |
+| Website Category | `web-type` | — |
+| Website Hero Copywriting | `web-reason` | — |
+| Website Author | `web-author` | — |
+| Street Name | `address-jalan` | — |
+| Province | `address-propinsiName` | `address-propinsi` |
+| City | `address-kotaName` | `address-kota` |
+| Kecamatan | `address-kecamatanName` | `address-kecamatan` |
+| Kelurahan | `address-kelurahanName` | `address-kelurahan` |
+| Postal Code | `address-kodepos` | — |
 
-One row only. The site fetches `?sheetName=profile&limit=1`.
+Rules:
+
+- Keys are the **field labels**; `DataService._readKv` exposes a level as `<key>` = id and
+  `<key>Name` = display name, which is why `Site.js` re-seeds with `province: 11` +
+  `provinceName: "DKI Jakarta"`.
+- `uuid` / `timestamp` / `Email Address` are the CMS's own mandatory rows; it appends them.
+- A `profile` tab that already exists with **other** labels is refused (`Site.js`
+  `assertKvLabels`): `_upsertKv` only writes the labels it finds, so the seed would
+  otherwise drop every field the tab does not carry. Delete the tab and re-run.
 
 ### 2.2 `content` — one row per page
 
@@ -93,36 +94,6 @@ The site fetches `?sheetName=content&sortBy=order&order=asc&limit=100` and rebui
 `body` longer than `BODY_LIMIT` (45 000) and reports an `INVALID_SHAPE` issue naming the
 page and its size; the page then has to be split or the model asked for shorter copy.
 Never truncate silently.
-
-### 2.3 `profile` — kv, edited by the CMS UI (in the template's `_schema`)
-
-Header labels are the manifest's own (`AIO-GAS-CMS/src-server/manifest.js`,
-`SYSTEM_SHEETS[profile]`). The orchestrator writes rows `[label, value, id?]`; the tab
-is created with `Field | Value | Id` when the template copy does not ship it.
-
-| Wizard id           | Profile label            | Column B (value)                       | Column C (id)   |
-| ------------------- | ------------------------ | -------------------------------------- | --------------- |
-| `web-type`          | Website Category         | raw answer (`ecommerce`, `gallery`, …) | —               |
-| `web-name`          | Website Address          | raw answer                             | —               |
-| `web-reason`        | Website Hero Copywriting | raw answer                             | —               |
-| `web-author`        | Website Author           | raw answer                             | —               |
-| `contact-email`     | Email Address            | raw answer                             | —               |
-| `contact-company`   | Company Name             | raw answer                             | —               |
-| `contact-logo`      | Logo                     | Drive URL after upload                 | —               |
-| `address-jalan`     | Street Name              | raw answer                             | —               |
-| `address-propinsi`  | Province                 | province **name**                      | province **id** |
-| `address-kota`      | City                     | city name                              | city id         |
-| `address-kecamatan` | Kecamatan                | name                                   | id              |
-| `address-kelurahan` | Kelurahan                | name                                   | id              |
-| `address-kodepos`   | Postal Code              | raw answer                             | —               |
-
-Rules:
-
-- Keys are the **header labels**, never the wizard ids (`web-type` does not match
-  `Website Category` after camelCase normalisation).
-- Address levels keep the id in column C; `_readKv` then exposes `<key>` = id and
-  `<key>Name` = display name.
-- `uuid` / `timestamp` are the CMS's to fill; leave them alone.
 
 ### 2.4 `homepage_*` — one editable table per homepage section
 

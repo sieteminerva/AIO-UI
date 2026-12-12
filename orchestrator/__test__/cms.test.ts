@@ -6,6 +6,7 @@ import {
   cmsRead,
   cmsTables,
   presetFromCms,
+  profileFromCms,
   unwrapCms,
 } from "../src/cms.ts";
 import type { CmsCell, CmsContentRecord, CmsProfileRecord } from "../src/cms.ts";
@@ -21,26 +22,43 @@ function keyOf(title: string): string {
     .join("");
 }
 
-/** Turns the writer's raw cell rows back into the API's camelCase records. */
+/**
+ * Turns the writer's raw cells back into what the REST API answers.
+ *
+ * `profile` is kv, so its REST rows are `{ field, value, id }` — the shape
+ * `profileFromCms()` folds back into one record. `content` is still a row table.
+ */
 function records(preset: iWebPreset): { profile: CmsProfileRecord; content: CmsContentRecord[]; } {
   const { tables } = cmsTables(preset);
+  const [profileTable, contentTable] = tables;
+
+  const kvRows = profileTable.rows.map((row, index) => ({
+    field: profileTable.headers[index].title,
+    value: row[0] ?? "",
+    id: row[1] ?? "",
+  }));
+
   const toRecord = (table: (typeof tables)[number], row: CmsCell[]) =>
     Object.fromEntries(table.headers.map((header, index) => [keyOf(header.title), row[index]]));
 
-  const profile = toRecord(tables[0], tables[0].rows[0]) as unknown as CmsProfileRecord;
-  const content = tables[1].rows.map((row) => toRecord(tables[1], row) as unknown as CmsContentRecord);
+  const profile = profileFromCms(kvRows);
+  const content = contentTable.rows.map((row) => toRecord(contentTable, row) as unknown as CmsContentRecord);
   return { profile, content };
 }
 
 describe("cmsTables", () => {
-  it("writes the profile row in header order", () => {
+  it("writes profile as kv: one labelled row per field", () => {
     const { tables, issues } = cmsTables(storePreset);
 
     expect(issues).toEqual([]);
     expect(tables.map((table) => table.sheetName)).toEqual([CMS_SHEETS.profile, CMS_SHEETS.content]);
 
     const [profile] = tables;
-    expect(profile.headers.map((header) => header.title)).toEqual([
+    // The CMS resolves this to the kv renderer (`TableBuilderService._renderKV`).
+    expect(profile.options).toEqual({ vertical: true });
+
+    const labels = profile.headers.map((header) => header.title);
+    expect(labels).toEqual([
       "UUID",
       "Key",
       "Slug",
@@ -65,22 +83,21 @@ describe("cmsTables", () => {
       "Website Author",
       "Street Name",
       "Province",
-      "Province Id",
       "City",
-      "City Id",
       "Kecamatan",
-      "Kecamatan Id",
       "Kelurahan",
-      "Kelurahan Id",
       "Postal Code",
     ]);
-    expect(profile.rows).toHaveLength(1);
-    expect(profile.rows[0][0]).toBe("tenun-lestari");
-    expect(profile.rows[0][1]).toBe("tenun-lestari:profile");
-    expect(profile.rows[0][2]).toBe("tenun-lestari");
-    expect(profile.rows[0][7]).toBe("store");
-    expect(profile.rows[0][9]).toBe("^0.1.0");
-    expect(profile.rows[0][10]).toBe("0.1.3");
+
+    // One body row per label: `[value]`, or `[name, id]` for an address level.
+    expect(profile.rows).toHaveLength(labels.length);
+    const row = (label: string) => profile.rows[labels.indexOf(label)];
+    expect(row("UUID")).toEqual(["tenun-lestari"]);
+    expect(row("Key")).toEqual(["tenun-lestari:profile"]);
+    expect(row("Model")).toEqual(["store"]);
+    expect(row("Preset Schema")).toEqual([1]);
+    expect(row("Engine Resolved")).toEqual(["0.1.3"]);
+    expect(row("Province")).toEqual(["", ""]);
   });
 
   it("writes one ordered content row per page with the AST as JSON", () => {
@@ -111,7 +128,13 @@ describe("cmsTables", () => {
 });
 
 describe("profile columns", () => {
-  it("maps dashed wizard ids into the appended profile columns and keeps address ids", () => {
+  /** The kv row of one label: `[value]`, or `[name, id]` for an address level. */
+  function profileRow(preset: iWebPreset, label: string): CmsCell[] {
+    const table = cmsTables(preset).tables[0];
+    return table.rows[table.headers.map((header) => header.title).indexOf(label)];
+  }
+
+  it("maps dashed wizard ids into the profile fields and keeps address ids in column C", () => {
     const preset: iWebPreset = {
       ...storePreset,
       wizard: {
@@ -136,6 +159,11 @@ describe("profile columns", () => {
       },
     };
 
+    // The kv row carries the display name in B and the wiring id in C.
+    expect(profileRow(preset, "Province")).toEqual(["DKI Jakarta", 11]);
+    expect(profileRow(preset, "City")).toEqual(["Jakarta Pusat", 156]);
+    expect(profileRow(preset, "Postal Code")).toEqual(["10110"]);
+
     const { profile } = records(preset);
 
     expect(profile.websiteCategory).toBe("ecommerce");
@@ -158,9 +186,31 @@ describe("profile columns", () => {
   });
 });
 
+describe("profileFromCms", () => {
+  it("folds kv rows into one record and turns multi-word labels into camelCase keys", () => {
+    const profile = profileFromCms([
+      { field: "Slug", value: "tenun-lestari", id: null },
+      { field: "SEO Title", value: "Tenun Lestari", id: null },
+      { field: "Preset Schema", value: 1, id: null },
+      { field: "Province", value: "DKI Jakarta", id: 11 },
+    ]);
+
+    expect(profile.slug).toBe("tenun-lestari");
+    expect(profile.seoTitle).toBe("Tenun Lestari");
+    expect(profile.presetSchema).toBe(1);
+    expect(profile.province).toBe("DKI Jakarta");
+    expect(profile.provinceId).toBe(11);
+  });
+
+  it("ignores rows without a label", () => {
+    expect(profileFromCms([{ value: "orphan" }, {}])).toEqual({});
+  });
+});
+
 describe("cmsRead", () => {
   it("addresses the table with sheetName, never sheet", () => {
-    expect(cmsRead("profile")).toEqual({ sheetName: "profile", limit: 1 });
+    // `profile` is kv: one row per field, so the read asks for all of them.
+    expect(cmsRead("profile")).toEqual({ sheetName: "profile", limit: 100 });
     expect(cmsRead("content", "read-key")).toEqual({
       sheetName: "content",
       sortBy: "order",

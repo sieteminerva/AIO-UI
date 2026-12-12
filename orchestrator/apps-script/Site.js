@@ -8,12 +8,12 @@
  * Input (`payload`):
  *   name     folder/app title, slugged by `safeName()`
  *   email    optional; written to the BOUND log when `BOUND_SPREADSHEET_ID` is set
- *   tables   [{ sheetName, headers?, rows }]
+ *   tables   [{ sheetName, headers?, rows, options? }]
  *            every table is created through the CMS itself
  *            (`AIO_CMS.CORE.createTable`), which writes row 1, the header notes and the
  *            `_schema` record; a re-seed upserts rows with `submitFormRecord`.
- *            `profile` is a one-row table holding the read model *and* the wizard
- *            answers — kv is gone, because the REST API reads every sheet as a row table.
+ *            `options: { vertical: true }` is the kv layout: `headers` are field labels and
+ *            each body row is `[value, id?]` (the `profile` table).
  *
  * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables,
  * checked }` where `checked` is the read-back of `profile`, `content` and every seeded
@@ -93,7 +93,8 @@ function isHomepageSheet(sheetName) {
 
 /** The one-row `profile` read, as a clickable URL: the cheapest proof that a CMS is alive. */
 function siteReadUrl(endpoint, apiKey) {
-  return `${endpoint}?sheetName=profile&limit=1&apiKey=${encodeURIComponent(apiKey)}`;
+  // `profile` is kv: one REST row per field, so a `limit=1` proof would show the UUID alone.
+  return `${endpoint}?sheetName=profile&limit=100&apiKey=${encodeURIComponent(apiKey)}`;
 }
 
 /**
@@ -176,7 +177,8 @@ function transferAction(payload) {
  * before it has content); a missing header list is not.
  *
  * @param {unknown} input
- * @returns {Array<{ sheetName: string, headers: Array<{title: string, type: string}>, rows: CmsRow[] }>}
+ * @returns {Array<{ sheetName: string, headers: Array<{title: string, type: string}>,
+ *                   rows: CmsRow[], options?: { vertical?: boolean } }>}
  */
 function normaliseTables(input) {
   if (!Array.isArray(input) || input.length === 0) {
@@ -193,6 +195,9 @@ function normaliseTables(input) {
     // `headers is not defined` after the copy and the seed have already run.
     const cells = Array.isArray(table.headers) ? table.headers : [];
     const rows = Array.isArray(table.rows) ? table.rows : [];
+    // Layout passthrough, allow-listed: the CMS treats a kv table differently end to end
+    // (`_renderKV` for the seed, `_readKv` for the form), and nothing else is forwarded.
+    const vertical = !!(table.options && table.options.vertical === true);
 
     return {
       sheetName: sheetName,
@@ -204,6 +209,7 @@ function normaliseTables(input) {
         throw new Error(`${where}.headers[${column}] must be a title or { title, type }.`);
       }),
       rows: rows,
+      ...(vertical ? { options: { vertical: true } } : {}),
     };
   });
 }
@@ -237,25 +243,115 @@ function seedSite(spreadsheet, tables) {
  *
  * An existing tab is never touched by `createTable`, so a re-seed upserts each row through
  * `CORE.submitFormRecord` instead — that path *does* take a record, and mandatory props
- * (UUID, Timestamp, Email Address) come from `DataService` and are on by default.
+ * (UUID, Timestamp, Email Address) come from `DataService` and are on by default. A kv
+ * table takes that same upsert path with **one** record for the whole table: each kv row is
+ * one label, so the pairs only line up (`Province` + id, `Province Name` + value) together.
  *
  * @param {Object} table - Normalised table.
  */
 function writeTable(spreadsheet, table) {
   const titles = table.headers.map((cell) => cell.title);
+  const vertical = !!(table.options && table.options.vertical === true);
+  if (vertical) assertKvLabels(spreadsheet, table);
+
   const rows = table.rows.map((row) =>
     table.headers.map((_cell, index) => {
       const value = Array.isArray(row) ? row[index] : "";
       return value == null ? "" : value;
     }),
   );
-  const created = AIO_CMS.CORE.createTable({ sheetName: table.sheetName, headers: titles, body: rows });
+  const created = AIO_CMS.CORE.createTable({
+    sheetName: table.sheetName,
+    headers: titles,
+    body: rows,
+    ...(table.options ? { options: table.options } : {}),
+  });
   if (created.created) {
     // `createTable` writes `{ title }` notes only; the authored `type` is restored here.
-    typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
+    // A kv sheet's row 1 is the fixed `Field/Value/Id` header, so there is nothing to restore.
+    if (!vertical) {
+      typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
+    }
+    return;
+  }
+  if (vertical) {
+    AIO_CMS.CORE.submitFormRecord(table.sheetName, kvRecord(table.headers, table.rows));
     return;
   }
   table.rows.forEach((row) => AIO_CMS.CORE.submitFormRecord(table.sheetName, toRecord(table.headers, row)));
+}
+
+/**
+ * Refuses to seed a kv tab whose column A carries labels this table does not declare.
+ *
+ * `createTable` never touches an existing tab and `DataService._upsertKv` only writes the
+ * rows whose label it finds, so a `profile` tab built from another label list would silently
+ * swallow every field it does not know (`Slug`, `Model`, …). The tab is the owner's data,
+ * so this stops with both lists named instead of dropping them.
+ *
+ * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
+ * @param {{ sheetName: string, headers: Array<{ title: string }> }} table
+ */
+function assertKvLabels(spreadsheet, table) {
+  const sheet = spreadsheet.getSheetByName(table.sheetName);
+  // A fresh copy has no such tab (or only the header row): `createTable` will build it.
+  if (!sheet || typeof sheet.getLastRow !== "function" || sheet.getLastRow() < 2) return;
+
+  const labels = sheet
+    .getRange(2, 1, sheet.getLastRow() - 1, 1)
+    .getValues()
+    .map((row) => String((row && row[0]) || "").trim());
+  const missing = table.headers.map((header) => header.title).filter((title) => labels.indexOf(title) === -1);
+
+  if (missing.length) {
+    throw new Error(
+      `Table "${table.sheetName}" already exists with different labels (missing: ${missing.join(", ")}). ` +
+        "Delete that tab and re-run the seed.",
+    );
+  }
+}
+
+/**
+ * Turns the kv body into the one record `submitFormRecord` upserts.
+ *
+ * Each body row is `[value, id?]` for its header's label. A level sends both halves, because
+ * `DataService._upsertKv` recognises a pair by the id already sitting in column C: the id
+ * arrives under the field's own name and the display name under `<key>Name`.
+ *
+ * @param {Array<{ title: string }>} headers
+ * @param {Array<Array<unknown>>} rows
+ * @returns {Object<string, unknown>}
+ */
+function kvRecord(headers, rows) {
+  const record = {};
+  headers.forEach((header, index) => {
+    const row = Array.isArray(rows[index]) ? rows[index] : [];
+    const key = camelKey(header.title);
+    const value = row[0] == null ? "" : row[0];
+    const id = row[1];
+    if (id === undefined || id === null || id === "") {
+      record[key] = value;
+      return;
+    }
+    record[key] = id;
+    record[`${key}Name`] = value;
+  });
+  return record;
+}
+
+/**
+ * The CMS's own camelCase (`textTransform(value).toCamelCase()` in `src-server/Utils.js`).
+ *
+ * @param {string} label
+ * @returns {string}
+ */
+function camelKey(label) {
+  return String(label || "")
+    .trim()
+    .split(/[\s\-_]+/)
+    .filter(Boolean)
+    .map((word, index) => (index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+    .join("");
 }
 
 /**
@@ -309,7 +405,8 @@ function toRecord(headers, row) {
  */
 function readBack(endpoint, apiKey, extraSheets) {
   const targets = [
-    { sheetName: "profile", query: "sheetName=profile&limit=1" },
+    // `profile` is kv: every field is its own REST row, so the read asks for all of them.
+    { sheetName: "profile", query: "sheetName=profile&limit=100" },
     { sheetName: "content", query: "sheetName=content&sortBy=order&order=asc&limit=100" },
   ];
   (Array.isArray(extraSheets) ? extraSheets : []).forEach((sheetName) => {

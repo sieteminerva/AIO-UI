@@ -167,11 +167,15 @@ OAuth scopes the orchestrator must request (one re-consent):
    (`AIO_CMS.CORE.createTable`): the CMS writes row 1, the flat JSON note on each header
    cell, and the `_schema` row. A re-seed of an existing tab goes through
    `CORE.submitFormRecord` (upsert by `propertyIdentifier`), which is what makes the seed
-   idempotent. There is no hand-written header path and no kv path left (b84: kv cannot be
-   read through the REST API, so `profile` became a one-row table).
+   idempotent. There is no hand-written header path.
+   `profile` is **kv** (`options: { vertical: true }`, b88): the CMS renders it with
+   `_renderKV` as `Field | Value | Id`, one row per label, and a re-seed sends one labelled
+   record for the whole table. A `profile` tab that already carries other labels is refused
+   (`assertKvLabels`) instead of silently dropping fields.
 4. Create the API project (`Api.js` → `createApiProject`), which also deploys it.
-5. Read back `?sheetName=profile&limit=1` and `?sheetName=content&sortBy=order&limit=100`
-   with the key the bootstrap wrote, and report the result in `data.checked`.
+5. Read back `?sheetName=profile&limit=100` (kv = one row per field) and
+   `?sheetName=content&sortBy=order&limit=100` with the key the bootstrap wrote, and report
+   the result in `data.checked`.
 
 Products are **not** the orchestrator's job. CSV or manual entry lands in the product
 sheet; the generator only guarantees the table exists and the contract matches.

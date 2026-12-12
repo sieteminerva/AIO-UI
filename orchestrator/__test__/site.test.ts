@@ -86,23 +86,24 @@ interface CreateTableCall {
   sheetName: string;
   headers: string[];
   body: Array<Array<string | number | boolean>>;
+  options?: { vertical?: boolean; };
 }
 
 /** Loads `Site.js` with the CMS stubbed, and exposes `seedSite` plus what it recorded. */
-function loadSeed(): {
-  seed: (spreadsheet: unknown, tables: unknown[]) => Array<{ sheetName: string; rows: number }>;
+function loadSeed(created = true): {
+  seed: (spreadsheet: unknown, tables: unknown[]) => Array<{ sheetName: string; rows: number; }>;
   calls: CreateTableCall[];
-  upserts: Array<{ sheetName: string; record: Record<string, unknown> }>;
+  upserts: Array<{ sheetName: string; record: Record<string, unknown>; }>;
 } {
   const calls: CreateTableCall[] = [];
-  const upserts: Array<{ sheetName: string; record: Record<string, unknown> }> = [];
+  const upserts: Array<{ sheetName: string; record: Record<string, unknown>; }> = [];
   const context: Record<string, unknown> = {
     AIO_CMS: {
       CORE: {
         initialize: () => ({}),
         createTable: (schema: CreateTableCall) => {
           calls.push(schema);
-          return { created: true };
+          return { created };
         },
         submitFormRecord: (sheetName: string, record: Record<string, unknown>) => {
           upserts.push({ sheetName, record });
@@ -115,19 +116,23 @@ function loadSeed(): {
   runInNewContext(SOURCE, context);
 
   return {
-    seed: context.seedSite as (spreadsheet: unknown, tables: unknown[]) => Array<{ sheetName: string; rows: number }>,
+    seed: context.seedSite as (spreadsheet: unknown, tables: unknown[]) => Array<{ sheetName: string; rows: number; }>,
     calls,
     upserts,
   };
 }
 
-/** The two sheet calls `typeHeaders` makes on a freshly created tab. */
-function fakeSheet() {
+/** The sheet calls `typeHeaders`/`assertKvLabels` make: row 1 notes and column A labels. */
+function fakeSheet(lastRow = 1, labels: string[] = []) {
   const notes: string[] = [];
   return {
     notes,
     sheet: {
-      getRange: () => ({ setNotes: (value: string[][]) => notes.push(...value.flat()) }),
+      getLastRow: () => lastRow,
+      getRange: () => ({
+        setNotes: (value: string[][]) => notes.push(...value.flat()),
+        getValues: () => labels.map((label) => [label]),
+      }),
     },
   };
 }
@@ -192,5 +197,80 @@ describe("Site.js seedSite", () => {
     );
 
     expect(notes).toEqual(['{"title":"Stage","type":"select"}']);
+  });
+});
+
+/**
+ * A kv table (`options: { vertical: true }`) is the `profile` layout: `headers` are field
+ * labels and each body row is `[value, id?]`. The CMS renders it with `_renderKV`, whose row 1
+ * is the fixed `Field/Value/Id` header — so there is no authored note to restore — and its
+ * re-seed path takes one record for the whole table, not one record per row.
+ */
+describe("Site.js seedSite kv tables", () => {
+  const table = {
+    sheetName: "profile",
+    headers: [
+      { title: "Website Category", type: "text" },
+      { title: "Province", type: "text" },
+      { title: "Postal Code", type: "text" },
+    ],
+    rows: [["ecommerce"], ["DKI Jakarta", 11], ["10110"]],
+    options: { vertical: true },
+  };
+
+  it("passes the vertical layout through to createTable", () => {
+    const { seed, calls } = loadSeed();
+    const { sheet } = fakeSheet();
+
+    seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table]);
+
+    expect(calls[0].options).toEqual({ vertical: true });
+    // Rows are padded to the header count as for any table; `_renderKV` reads `[0]` and `[1]`.
+    expect(calls[0].body).toEqual([
+      ["ecommerce", "", ""],
+      ["DKI Jakarta", 11, ""],
+      ["10110", "", ""],
+    ]);
+  });
+
+  it("leaves the fixed Field/Value/Id header alone", () => {
+    const { seed } = loadSeed();
+    const { sheet, notes } = fakeSheet();
+
+    seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table]);
+
+    expect(notes).toEqual([]);
+  });
+
+  it("re-seeds an existing kv tab with one labelled record", () => {
+    const { seed, calls, upserts } = loadSeed(false);
+    const { sheet } = fakeSheet();
+
+    seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table]);
+
+    expect(calls).toHaveLength(1);
+    expect(upserts).toEqual([
+      {
+        sheetName: "profile",
+        record: {
+          websiteCategory: "ecommerce",
+          // A level sends the id under the field name and the display name under `<key>Name`.
+          province: 11,
+          provinceName: "DKI Jakarta",
+          postalCode: "10110",
+        },
+      },
+    ]);
+  });
+
+  it("refuses a pre-existing kv tab that carries other labels", () => {
+    const { seed, upserts } = loadSeed(false);
+    // A tab seeded from the template's own label list has no `Province` row to write into.
+    const { sheet } = fakeSheet(3, ["Website Category", "Website Address"]);
+
+    expect(() => seed({ getId: () => "sheet-id", getSheetByName: () => sheet }, [table])).toThrow(
+      /different labels \(missing: Province, Postal Code\)/,
+    );
+    expect(upserts).toEqual([]);
   });
 });

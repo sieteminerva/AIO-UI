@@ -49,13 +49,26 @@ export class FormCascadeHandler {
     });
   }
 
+  /**
+   * The field key of a schema item.
+   *
+   * A builder node keeps its id inside `content` (`{ content: { type, id } }`); a bare
+   * schema node may keep it at the top. Both spellings are used across the product, and a
+   * step map that read only the top one would answer `undefined` for every real field —
+   * which is how a later step's fill-in ended up gating the step before it.
+   */
+  static keyOf(item: any): string {
+    const key = item?.name ?? item?.id ?? item?.content?.name ?? item?.content?.id;
+    return key ? String(key) : "";
+  }
+
   /** Peta nama/id field → index langkah multistep di skema (aturan gerbang masuk) */
   static collectFieldSteps(inputs: any[]): Map<string, number> {
     const map = new Map<string, number>();
     const visit = (item: any, step: number): void => {
       if (!item || typeof item !== "object" || item instanceof Node) return;
-      const key = item.name ?? item.id;
-      if (key) map.set(String(key), step);
+      const key = this.keyOf(item);
+      if (key) map.set(key, step);
       if (Array.isArray(item.group)) item.group.forEach((child: string | HTMLElement | any) => visit(child, step));
       if (Array.isArray(item.row)) item.row.forEach((child: string | HTMLElement | any) => visit(child, step));
     };
@@ -204,7 +217,7 @@ export class FormCascade {
   /** How conditional items are held; see {@link FormCascadeMode}. */
   readonly #mode: FormCascadeMode;
 
-  constructor(host: FormCascadeHost) {
+  constructor (host: FormCascadeHost) {
     this.host = host;
     this.#mode = host.cascadeMode === "hidden" ? "hidden" : "template";
   }
@@ -593,6 +606,14 @@ export class FormCascade {
       (item, path) => {
         if (!FormCascadeHandler.isCascadeItem(item)) return; // bukan kandidat → turuni anaknya
         if (blocked) return false; // sudah terkunci → hentikan telusuran
+
+        // A condition that lives in a LATER step is not an entrance gate — it is that
+        // step's own fill-in. Its source may sit here (step 1's upload opens step 2's
+        // contact field), and locking on it makes "next" impossible to open: the field
+        // it waits for can only be typed after the move it is blocking.
+        const ownKey = FormCascadeHandler.keyOf(item);
+        const ownStep = ownKey ? fieldSteps.get(ownKey) ?? -1 : -1;
+        if (ownStep > currentIndex) return; // later step: neither this gate nor its children's
 
         // "Gerbang masuk": lewati kondisi yang SELURUH field sumbernya masih
         // di langkah berikutnya (N+1) — isian itu dikerjakan di sana.

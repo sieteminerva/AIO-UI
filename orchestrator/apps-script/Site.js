@@ -188,16 +188,22 @@ function normaliseTables(input) {
     const sheetName = String((table && table.sheetName) || "").trim();
     if (!sheetName) throw new Error(`${where}.sheetName is required.`);
 
+    // Every reader below is the table's own field: a bare `headers` here resolves to
+    // nothing (Apps Script has no outer binding) and the whole `site` action dies with
+    // `headers is not defined` after the copy and the seed have already run.
+    const cells = Array.isArray(table.headers) ? table.headers : [];
+    const rows = Array.isArray(table.rows) ? table.rows : [];
+
     return {
       sheetName: sheetName,
-      headers: headers.map((header, column) => {
+      headers: cells.map((header, column) => {
         if (typeof header === "string" && header.trim()) return { title: header.trim(), type: "text" };
         if (header && typeof header.title === "string" && header.title.trim()) {
           return { title: header.title.trim(), type: String(header.type || "text") };
         }
         throw new Error(`${where}.headers[${column}] must be a title or { title, type }.`);
       }),
-      rows,
+      rows: rows,
     };
   });
 }

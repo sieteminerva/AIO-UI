@@ -1,5 +1,15 @@
 {
   "timeZone": "Asia/Bangkok",
+  "dependencies": {
+    "libraries": [
+      {
+        "userSymbol": "AIO_CMS",
+        "libraryId": "1xrm2B2lZ6rl4ip-CzT2cHn8S71EEavDEuUekeLGiPl3s-wM4mNafekFQ",
+        "version": "0",
+        "developmentMode": true
+      }
+    ]
+  },
   "oauthScopes": [
     "https://www.googleapis.com/auth/script.external_request",
     "https://www.googleapis.com/auth/drive",

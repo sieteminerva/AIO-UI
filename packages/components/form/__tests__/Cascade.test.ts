@@ -141,6 +141,39 @@ describe("multistep gate", () => {
 
     expect(active(form)).toBe("s2");
   });
+
+  /**
+   * The gate asks "is an item of THIS step unlocked?" — not "does any later item have a
+   * source here?". The wizard's step 2 opens its contact field from step 1's upload; that
+   * field is typed on step 2, so treating it as step 1's gate left `next` permanently
+   * disabled — the move it blocked was the only way to fill it.
+   */
+  it("does not lock a step on a field that a later step owns", async () => {
+    const content = [
+      { id: "g1", group: [{ content: { type: "text", id: "g-brand", label: "Brand" } }] },
+      {
+        id: "g2",
+        group: [
+          { content: { type: "email", id: "g-email", label: "Email" }, condition: { field: "g-brand", filled: true } },
+          { content: { type: "text", id: "g-company", label: "Badan usaha" }, condition: { field: "g-email", filled: true } },
+        ],
+      },
+    ];
+    const form = builder().create({
+      content,
+      config: { cascading: true, multistep: true, autoDisableNextStep: true },
+    }) as HTMLFormElement;
+
+    await type(form, "g-brand", "Seribu");
+
+    const next = form.querySelector<HTMLButtonElement>(".buttons.set button.next")!;
+    expect(next.disabled).toBe(false);
+
+    next.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(active(form)).toBe("g2");
+  });
 });
 
 /**

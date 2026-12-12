@@ -1,17 +1,16 @@
 # TASK — Editable homepage vertical slice
 
-Status: phases 1–5, 6 (client) and 7 are landed and unit-proven; the CMS alignment
-b80–b85 landed (properties are the single source, `openrouter` is a third provider,
-seeding goes through the CMS itself, `site` merged into `profile`, deterministic `Key`
-columns, `setTier()`/`logBound()`/`typeHeaders()` written and deployed **v36**). The
-live ladder is still half-run — a real wizard job created one Sheet + one API project
-(g70) and stopped on two blockers: the owner's consent on `authorizeUrl`, and a
-**stale CDN pin** that stopped the emitted app from building at all (`v0.2.4` predates
-`@aio-ui/grid` and `@aio-ui/icons`).
+Status: phases 1–5, 6 (client) and 7 are landed and unit-proven; the CMS alignment b80–b86
+landed and is deployed (**v42**): properties are the single source, `openrouter` is a third
+provider, seeding goes through the CMS itself, `site` merged into `profile`, every table carries
+a deterministic `Key` column whose value is the CMS `UUID`, a sealed bootstrap migrates a
+pre-`Key` sheet, `repair` re-deploys the bootstrap into an existing API project, and
+`setTier()`/`logBound()`/`typeHeaders()` are written (still unproved live). Two older live sites
+(g70, b79) have owner consent but a half-stale CMS HEADERS cache, so the next step is **one fresh
+job**, not another repair — §8.
 
-This task continues the landed wizard, AI, CMS seeding, and GitHub Pages work. The
-goal is one real WARNA landing page whose editable homepage content is stored in
-CMS tables, not in one opaque `Body` field.
+The goal remains one real WARNA landing page whose editable homepage content is stored in CMS
+tables, not in one opaque `Body` field.
 
 ## 1. Current foundation
 
@@ -136,73 +135,36 @@ Stop and ask before proceeding if:
 
 ## 8. Next (start cold here)
 
-> Live state of the g70 run lives in the gitignored `temp/g70-live.json` (endpoint, read key,
-> Sheet id, the exact error). Never copy those into the repo.
+> Live state lives in the gitignored `temp/*.json` (`g70-live.json`, `b79-live.json`) and in
+> `temp/check-live.mjs`. Never copy endpoint / key / sheet id into the repo.
 
-0. **Prove the b85 hooks on the next job** (`orchestrator/apps-script/Setup.js:setTier`,
-   `:logBound`, `Site.js:typeHeaders`). They are deployed at **v36** but nothing has run them:
-   `setTier('<sheetId>', 'paid')` from the editor must put `entitlement` developer metadata on
-   the copy, `BOUND_SPREADSHEET_ID` must gain one row per job, and a fresh `homepage_*` tab must
-   carry `{"title":…,"type":…}` notes (checkbox stays a checkbox in the CMS form). Then the
-   two contract steps still open: logo through `CORE.submitFormRecord` file array, and dropping
-   `content` for section tables (`presetFromCms` rebuilds pages from `homepage_*`).
-1. ~~Bump the CDN pin~~ **done (b71).** Both pins name `v0.3.3` — but a bump was not enough:
-   `v0.3.3` is the **flat** layer (one module per specifier at the tag root, sheets under
-   `css/packages/…`), and its `layout.json` still describes the retired `packages/…` tree. So
-   `app.ts` now fetches the tag's `cdn.json` and emits through `createFlatResolver`. Proof:
-   `temp/probe-g70-flat.mjs` — gallery 14 + store 31 URLs, all `200`, `missing: none`.
-   Move to `v0.3.4` once released (releases rule: never force-move a tag).
-2. **Prove the rebuild without a second Sheet.** The g70 preset is still in the page
-   (`globalThis.__g70`); call `buildApp(__g70.data.preset)` and check `files` — no Drive/API
-   side effect. Then a _new_ job is only needed if the preset itself must be regenerated.
-3. **Consent: granted. Verify: red until the API project is repaired.** Measured 2026-12-12 with
-   `temp/probe-g70-verify.mjs`: `GET ?sheetName=profile&limit=1&apiKey=…` answers HTTP 200 with
-   `{"statusCode":500,"success":false,"message":"Failed to retrieve data: Identifier column
-"UUID" not found in HEADERS for sheet profile."}`, and the same URL **without** the key answers
-   `401 Unauthorized` — so the key is enforced and the owner's grant already exists.
-   **Landed (b86, `dd81795`, deployed as v37):** the bootstrap now migrates a sheet seeded before
-   `Key` existed — `ensureKey()` appends the column (with its `{"title":"Key","type":"text"}` note),
-   fills `<slug>:profile` on the profile row and the existing UUID elsewhere, forces a HEADERS
-   rebuild — and `repair` re-deploys that bootstrap into the **existing** project
-   (`versions.create` + `deployments.update`), so no second Sheet and no second project.
-   Proof: `orchestrator/__test__/bootstrap.test.ts` (3 tests) runs the generated bootstrap against
-   a fake spreadsheet; `npx vitest run orchestrator` → 199 pass / 1 skip.
-   **Next:** POST `{action:"repair", sheetId:"<g70 sheet id>", scriptId:"<API project id>",
-   apiKey:"<g70 key>"}` to the orchestrator `/exec` (deployment @37), then re-run
-   `temp/probe-g70-verify.mjs` until the profile row answers. The `scriptId` is the one value not in
-   `temp/g70-live.json` — copy it from the API project's editor URL. Alternative: one fresh job,
-   which creates a second Sheet on purpose.
-   Only then re-run the panel's `Periksa ulang` (it posts `verify`, read-back only).
-3a. **b86b–b86d (2026-12-12): repair runs, reads still red — one cause left.** `repair` works
-   live (`versionNumber 4` on the b79 project) and the cloned project carries the new bootstrap
-   (`ensureKey`, `buildHeaders`, `hasEntry`). But `GET` still answers
-   `Identifier column "Key" not found in HEADERS for sheet profile`. The map is written through
-   `lib.app.getProperties().set("HEADERS", …)` (document cache + that lib's memory), and the CMS's
-   own request path reads **its own** cache — and its rebuild scans with `getHeaderAttributes()`,
-   which skips the CMS's *system* sheets, `profile` among them (the template manifest lists it).
-   Next: patch the cloned manifest in `createApiProject`/`repairProject` so `profile` is not a
-   system sheet for a site copy, then repair again — the `lacksKey` branch will force the rebuild.
-   Guard already in place: `bootstrap.test.ts` (5 tests) runs the generated bootstrap against a
-   fake spreadsheet and fails on any raw backtick inside the literal (that trap cost v38 and v40:
-   `clasp version` snapshots the OLD content and only `clasp push --force` reports the error).
-4. **Homepage tables were not seeded in g70** — the AI slice carried no `homepage`, so
-   `preset.homepage.blueprint.sections` was `[]` and `homepageSheets` was empty. Phase 4's
-   gate (read `homepage_hero` / `homepage_faq`) still needs a job whose content includes the
-   slice; check `prompt.content.md` + `assemblePreset()` copy that part through.
-5. **Transfer last, to a real address.** `transfer` moves Drive ownership for good — do not
-   fire it with a placeholder email. Ask the owner for the target address first.
-6. **Phase 7 — publish and prove.** After 1–3 are green: deploy through the fixed repository
-   (`sieteminerva/test_site_rajutan`), then prove one CMS title edit plus one new collection
-   row on the live URL (probes `temp/probe-g64-publish.mjs`, `temp/probe-g64-edit.mjs`).
-7. **Result-page copy bug found during the live run.** An `error` envelope still renders the
-   hero "Situs Anda Berhasil Dirajut 🎉" with the HTTP 503 text as its paragraph
-   (`examples/rajutan/src/content/result.ts` hero node is authored, not state-driven). Fix
-   when the page is next touched.
-8. **Phase 6 client half — landed** (`examples/rajutan` `c8db6ef`): `#/result` renders
-   `cms.checked[]`, links `cms.authorizeUrl` on `reason:"consent"`, re-checks with
-   `verifyCms(endpoint, apiKey, homepageSheets)` and offers `transferOwnership(sheetId,
-contact-email)` once every row is green (`src/content/result.ts`, `src/lib/ask.ts`).
-   Proven in a browser with the transport stubbed: `verify` posts
-   `sheets:["homepage_hero","homepage_faq"]` derived from `preset.homepage`, rows flip green,
-   the transfer button names the wizard email, `transfer` posts `{sheetId, email}`, and the
-   page then shows the landing-page step.
+**First action next session: one fresh `site` job.** Everything else is proved or is a legacy
+dead end, so a new site is the clean path — not another repair:
+
+- `site` copies the template, seeds `profile` + `content` + `homepage_*` through
+  `AIO_CMS.CORE.createTable` / `submitFormRecord` (`Site.js`), and creates a **fresh** API project
+  from the current bootstrap (`orchestrator/apps-script/Api.js`), remembering
+  `{scriptId,deploymentId,endpoint,apiKey}` per sheet (`rememberApi`). A fresh project carries no
+  stale HEADERS cache — the only thing still red on the two old sites.
+- Then in order: the owner opens `authorizeUrl` once → `{action:"verify"}` → `GET profile` and one
+  `homepage_*` answer 200 with rows (`temp/check-live.mjs` is the probe).
+- Prove the b85 hooks on that same job: `setTier('<sheetId>','paid')` from the editor writes
+  `entitlement` developer metadata, `BOUND_SPREADSHEET_ID` gains one row per job (`logBound`), and
+  a fresh `homepage_*` tab carries `{"title":...,"type":...}` notes (`typeHeaders`).
+- Still open after that: logo through `CORE.submitFormRecord`'s file array; dropping `content`
+  for section tables (`presetFromCms` rebuilding pages from `homepage_*`); transfer last, to a
+  real address; then publish through `sieteminerva/test_site_rajutan` and prove one CMS title
+  edit plus one new collection row (`temp/probe-g64-publish.mjs`, `temp/probe-g64-edit.mjs`).
+
+**Legacy — do not repair again** (`temp/g70-live.json`, `temp/b79-live.json`). Both have owner
+consent. `repair` works (the b79 API project reached version 4) and `ensureKey()` migrates the
+`Key` column, but every read still goes through the CMS document-cache HEADERS map, and on b79
+that cache is half stale: `homepage_hero/about/cta` answer 200, `profile/content/faq` still name
+`Key`. Identity is back on `UUID` (`Api.js`), whose value is the same string as `Key`, so a fresh
+site reads clean. `bootstrap.test.ts` (5 tests) runs the generated bootstrap against a fake
+spreadsheet and rejects a raw backtick inside the literal — that trap cost v38 and v40, where
+`clasp version` snapshotted the OLD content and only `clasp push --force` reported the error.
+
+**Result-page copy bug** (`examples/rajutan`, its own repo): an `error` envelope still renders the
+hero "Situs Anda Berhasil Dirajut" with the HTTP 503 text as its paragraph
+(`src/content/result.ts`, hero node authored). Fix when that page is next touched.

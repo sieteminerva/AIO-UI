@@ -110,7 +110,7 @@ function sheet(name: string, grid: Grid): FakeSheet {
   return created;
 }
 
-function runBootstrap(sheets: FakeSheet[], options: { headers?: Map<string, unknown> } = {}) {
+function runBootstrap(sheets: FakeSheet[], options: { headers?: Map<string, unknown>; } = {}) {
   const store = new Map<string, string>([["IS_CONFIGURED", "true"]]);
   const headers = options.headers ?? new Map<string, unknown>();
   const props = {
@@ -227,7 +227,7 @@ describe("API bootstrap — Key migration", () => {
 
     runBootstrap([profile, content], { headers });
 
-    const rebuilt = headers.get("HEADERS") as Record<string, Array<{ title: string }>>;
+    const rebuilt = headers.get("HEADERS") as Record<string, Array<{ title: string; }>>;
     expect(rebuilt.profile.map((entry) => entry.title)).toContain("UUID");
     expect(rebuilt.content.map((entry) => entry.title)).toContain("UUID");
   });

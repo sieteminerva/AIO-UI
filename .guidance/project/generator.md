@@ -1,22 +1,18 @@
 # Generator — status (`orchestrator/**`)
 
-Status: g64 complete (a generated app published on the fixed repo, one CMS title edit and
-one new FAQ row proved after refresh). CMS alignment b80–b85 landed and deployed at **v36**
-(properties are the source, `openrouter`, CMS-owned seeding, `site` merged into `profile`,
-`Key` identity, `setTier`/`logBound`/`typeHeaders`); the live ladder for g70 is still half-run.
-Gate: `npm run typecheck` clean, `npm test` 109
-files / 1271 pass / 1 skip (last measured at g63; this batch touched no code).
-Band rules: `orchestrator/AGENTS.md`. Why: `.guidance/plan-generator.md`.
-Index: `STATUS.md`.
+Status: phases 1–5, 6 and 7 are landed and unit-proven; the CMS alignment b80–b86 landed and is
+deployed at **v42**. The open work is the live ladder: one fresh `site` job, then the b85 hooks.
+Gate (2026-12-12): `npx vitest run orchestrator` → 201 pass / 1 skip ·
+`npx tsc --noEmit -p orchestrator/tsconfig.json` → exit 0.
+Band rules: `orchestrator/AGENTS.md`. Why: `.guidance/plan-generator.md`. Index: `STATUS.md`.
 
 ## Active (max 3)
 
-| #   | Task                                                                | State      | Gate                                                                                                                                                                                                                                                        |
-| --- | ------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Action `site`: copy → seed → bound API project → deploy → read-back | landed g64 | unit: transformer renders/hydrates the slice (`homepage-render*.test.ts`); live: `site` read `site`/`content`/`homepage_*` back `ok` (g63); one published app answered a CMS title edit and a new FAQ row after refresh (g64, `golden/warna/cms-live.json`) |
-| 2   | App → orchestrator wiring (`answersToBase` → `retry` → envelope)    | landed b55 | client `ask` hits `/exec`, result renders `data.preset`                                                                                                                                                                                                     |
-| 2   | Stage C — sheet copy + generated app (`live` url)                   | landed b56 | one job returns a sheet url **and** a live url                                                                                                                                                                                                              |
-| 3   | Stage C — repo create + deploy (`data.repo`, real hosting)          | landed b57 | `live` is a hosted url, not a `blob:`                                                                                                                                                                                                                       |
+| #   | Task                                                              | State | Gate                                                                                                                                      |
+| --- | ----------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Live ladder — one fresh `site` job, then verify + the b85 hooks     | next  | `GET profile` and one `homepage_*` answer 200 with rows; `setTier` / `logBound` / `typeHeaders` proved on that copy                        |
+| 2   | Logo upload through `CORE.submitFormRecord`'s file array            | open  | one job stores the wizard logo and `GET profile` returns `logo`                                                                           |
+| 3   | Drop `content` for section tables (`presetFromCms` ← `homepage_*`)  | open  | `cmsTables` emits no `content`; `presetFromCms` rebuilds pages from `homepage_*`; unit tests cover both directions                        |
 
 > `clasp push` is **not** a deploy: the Test deployment stays on the version it was created
 > with. After every push run `clasp version "…"` then `clasp update-deployment <id>` (find the
@@ -26,57 +22,28 @@ Index: `STATUS.md`.
 > Drift check (optional, read-only, **not a gate**): `node temp/audit.mjs` prints every
 > orchestrator connection — orchestrator head hash vs newest version vs deployment, the template
 > project + its sheet, and the CDN tag — and flags any mismatch. Run it when a fix "isn't there".
-> `data[].endpoint` rides with per-site repos: it needs the deployment that hosting creates.
-> The original gate named `gallery` **and `store`**; `store` is still one of the three missing
-> reference apps, so browser gates run on `gallery` until that app exists. `store` was probed in
-> b47 for the form preload race and renders 1 form / 2 fieldset / 7 input with a clean console.
+> The original gate named `gallery` **and `store`**; `store` is still one of the missing reference
+> apps, so browser gates run on `gallery` until that app exists.
 
 ## Next
 
-- **b85 is deployed, not proved.** Next job proves `setTier()` (entitlement metadata on the
-  copy), `logBound()` (one row in `BOUND_SPREADSHEET_ID`), and `typeHeaders()` (note `type`
-  survives `createTable`). Then logo upload via `submitFormRecord` file array, then drop
-  `content` for section tables. Detail: `orchestrator/TASK.md` §8 item 0.
-- **Homepage slice — phase 6 client half landed; the live ladder is half-run** (PLAN): the
-  wizard runs the whole loop. `examples/rajutan` `c8db6ef` renders one row per `cms.checked[]`,
-  links `cms.authorizeUrl` on a `reason:"consent"` row, re-checks through `verifyCms(endpoint,
-apiKey, homepageSheets)` (read-back only — no second Sheet, no second deployment), and only
-  when every row is green offers `transferOwnership(cms.sheetId, contact-email)` →
-  `action:"transfer"`. **First live job (g70):** one Sheet + one API project created
-  (`uji-g70-rajutan`, 2 model calls, 4 pages, `status:"partial"`), both `site` and `content`
-  answered `403 reason:"consent"` exactly as the new panel expects — then two blockers appeared:
-  the owner must click Allow on `authorizeUrl`, and `buildApp` threw
-  `Modul belum terbit di CDN: @aio-ui/icons/Icons.css, @aio-ui/icons/Flags.css,
-@aio-ui/grid`. **Pin fixed (b71):** both names are `v0.3.3`, and because that tag is the flat
-  layer (`cdn.json`, no `packages/`) while its `layout.json` still points there, `app.ts` now emits
-  through `createFlatResolver`; two golden presets named 45 URLs, all `200`
-  (`temp/probe-g70-flat.mjs`). Next live gate: rebuild `__g70` in the page → Allow → re-verify.
-  Addresses + read key stay in gitignored `temp/g70-live.json`. Start cold at
-  `orchestrator/TASK.md` §8.
-  Evidence: `golden/warna/cms-readback.json` + `cms-live.json`.
-- **Row keys must be header titles** — patched in **AIO-GAS-CMS** `b11cf7d` (`GvizService.paginate`:
-  letter → header title before camelCase, guarded `formatParagraph`/`parseGvizDate` for numeric
-  cells, `meta.totalItems` falls back to `getLastRow()-1`). Verified live: `?sheetName=content`
-  returns `{uuid,order,route,title,body}` and `totalItems: 1`. Open: an older probe project still
-  answers `a,b,c` for `site` because its `HEADERS` cache was frozen before the map existed — the
-  bootstrap rebuilds once (`AIOSITE_HEADERS`), so a check should also fire when `site` is absent.
-- **`authorizeUrl` in the `site` response** (next): every generated project needs the owner's
-  consent once (`executeAs: USER_DEPLOYING`); the wizard should open it, not the operator.
-  Today the read-back returns `checked[].status 403` until someone clicks Allow.
-- **Wire the client to `site`**: `examples/rajutan` still calls `sheet` + `deploy`; it must call
-  `site` first and put `data.apiKey` into `preset.data[].params.apiKey`.
-- **Per-site repos + `data[].endpoint`** (next): b57 proved the fixed-repo mode; the product mode
-  (one repo per site, named by the preset id) needs a token with **Administration: write**, and
-  `data[].endpoint` needs the per-site CMS deployment that follows hosting.
-- **Auth before any public URL** — `/exec` is still open (`CLIENT_TOKEN` unset, `sw.js` never
-  registered). Decide Stage A (shared token) vs Stage C (Google `id_token`).
-- **Tarball install probe**: verify `npm i <tarball>` from a clean folder (a bundler project) plus a
-  Node ESM import, so the published tree is proven consumable.
-- Regenerate `layout.json` inside the release workflow so the map cannot describe a moved package.
-  Note: the repo's `layout.json` (37 packages) and the published `v0.2.4` tag's (39) are **different
-  trees** — the app therefore reads `layout.json` from the CDN tag it points at (b56).
-- **Not this band:** publishing the `releases` branch is the last item in the whole queue
-  (STATUS card #3). Do not raise it until the orchestrator work is done or the owner asks.
+- **First action: one fresh `site` job.** A fresh API project carries no stale HEADERS cache,
+  which is the only thing still red on the two older sites (g70, b79 — legacy, do not repair
+  again). Exact order, probes and the open contract steps: `orchestrator/TASK.md` §8.
+- **Identity is `UUID`; `Key` is data.** `cmsTables` writes both, the CMS upserts on `UUID`
+  (`SETTINGS.propertyIdentifier`), and the `Key` value is the same string (`<site>:<route>`,
+  `<site>:<section>:<n>`, `<site>:profile`). Pointing the identifier at `Key` made every read
+  depend on a HEADERS rebuild the CMS does with its own skip list — that is the b86c failure.
+- **The bootstrap is frozen into the API project** when it is created
+  (`orchestrator/apps-script/Api.js`). The `repair` action re-pushes it + `versions.create` +
+  `deployments.update`, so an existing project can still be upgraded; `rememberApi()` keeps
+  `{scriptId,deploymentId,endpoint,apiKey}` per sheet.
+- **`bootstrap.test.ts`** evaluates `BOOTSTRAP_SOURCE` against a fake spreadsheet (5 tests) and
+  rejects a raw backtick inside the literal: `clasp version` snapshots the OLD content and only
+  `clasp push --force` reports the error (cost v38 and v40).
+- Unchanged and still open: per-site repos + `data[].endpoint`; `/exec` auth (`CLIENT_TOKEN`);
+  tarball install probe; `layout.json` inside the release workflow. **Not this band:** publishing
+  `releases` is the last item in the whole queue.
 
 ## Landed
 

@@ -246,8 +246,8 @@ const BOOTSTRAP_SOURCE = `/**
     var hasMap = !!map && typeof map === "object" && !Array.isArray(map);
     // A map that does not carry the identity column is worse than no map: the marker says
     // "already built", so nothing ever repairs it. Treat a missing entry as stale.
-    var lacksKey = !hasEntry(map, "profile", "Key");
-    var stale = keyed || lacksKey || (signature === null ? !cached : cached !== signature) || !hasMap;
+    var lacksId = !hasEntry(map, "profile", "UUID");
+    var stale = keyed || lacksId || (signature === null ? !cached : cached !== signature) || !hasMap;
     if (stale) {
       // Built from the header row itself, not from getHeaderAttributes(): that scan skips the
       // CMS's system sheets, and profile is one of them, so a rebuilt map would not carry the
@@ -262,11 +262,14 @@ const BOOTSTRAP_SOURCE = `/**
 
     var raw = props.getProperty("SETTINGS") || "{}";
     var settings = JSON.parse(raw);
-    // The site tables carry a deterministic Key column (site:route), so this deployment
-    // upserts on it instead of the CMS-generated UUID. Same value today, different owner
-    // of it: a regeneration can now rewrite a row in place.
-    if (settings.propertyIdentifier !== "Key" || settings.apiKey !== "__API_KEY__") {
-      settings.propertyIdentifier = "Key";
+    // Identity stays on the CMS's UUID. The site tables also carry a Key column, and its value
+    // IS the UUID ("<site>:<route>", "<site>:<section>:<n>", "<site>:profile"), so an upsert
+    // lands on the same row either way - while every CMS read path is guaranteed to know UUID.
+    // Pointing propertyIdentifier at Key made every read depend on a HEADERS rebuild that the
+    // CMS does with its own skip list, which is exactly where "Identifier column not found"
+    // came from (b86c).
+    if (settings.propertyIdentifier !== "UUID" || settings.apiKey !== "__API_KEY__") {
+      settings.propertyIdentifier = "UUID";
       settings.apiKey = "__API_KEY__";
       settings.spreadsheetId = id;
       lib.app.getProperties().set("SETTINGS", settings);

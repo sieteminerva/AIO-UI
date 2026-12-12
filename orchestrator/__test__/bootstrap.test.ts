@@ -190,7 +190,7 @@ describe("API bootstrap — Key migration", () => {
     expect(store.getLastColumn()).toBe(2);
 
     const settings = headers.get("SETTINGS") as Record<string, unknown>;
-    expect(settings.propertyIdentifier).toBe("Key");
+    expect(settings.propertyIdentifier).toBe("UUID");
     expect(settings.apiKey).toBe("__API_KEY__");
   });
 
@@ -228,7 +228,7 @@ describe("API bootstrap — Key migration", () => {
     runBootstrap([profile, content], { headers });
 
     const rebuilt = headers.get("HEADERS") as Record<string, Array<{ title: string }>>;
-    expect(rebuilt.profile.map((entry) => entry.title)).toContain("Key");
-    expect(rebuilt.content.map((entry) => entry.title)).toContain("Key");
+    expect(rebuilt.profile.map((entry) => entry.title)).toContain("UUID");
+    expect(rebuilt.content.map((entry) => entry.title)).toContain("UUID");
   });
 });

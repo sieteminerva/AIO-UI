@@ -47,7 +47,6 @@ authorize → verify (expect `homepage_*` tabs as real Tables), then the b85 hoo
 tables, transfer last, publish + one CMS edit proof. Open UX item: `#build` waits for the whole
 `runJob` before navigating to `#result` (seconds with no feedback).
 → `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
-
 ## Map
 
 | Need                      | File                                            |

@@ -11,7 +11,7 @@ start` gathers it in one command (`git log --oneline -8`, `git status --short`, 
 > handoff at ~80k), §15 (commit message shape) and §16 (**proof of render** — the inspection
 > ritual every batch that changes output must run).
 
-# AGENTS.md — Rajutan / AIO UI (root router)
+# AGENTS.md — AIO UI (root router)
 
 One monorepo, four working bands. **Start here, then open the band's `AGENTS.md`.**
 
@@ -19,7 +19,6 @@ One monorepo, four working bands. **Start here, then open the band's `AGENTS.md`
 | ---------------- | --------------------------------- | ---------------------------------------------------- |
 | Framework + Demo | `packages/**`, `examples/demo/**` | `packages/AGENTS.md`, then `examples/demo/AGENTS.md` |
 | Gallery          | `examples/gallery/**`             | `examples/gallery/AGENTS.md`                         |
-| Generator        | `orchestrator/**`                 | `orchestrator/AGENTS.md`                             |
 | Tooling          | `scripts/**`                      | `scripts/AGENTS.md`                                  |
 
 ## Start-of-task protocol (cheap context)

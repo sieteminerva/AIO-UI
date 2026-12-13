@@ -26,4 +26,4 @@ half that is still open. The refactor itself and its rules are recorded in
 
 ## Gates
 
-`npx vitest run orchestrator` → `npm run check` → `npm run verify` once at the end of a batch.
+`npm run check` → `npm run verify` once at the end of a batch.

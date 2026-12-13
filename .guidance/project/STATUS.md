@@ -28,11 +28,13 @@ re-seeds a kv tab with one labelled record and `ensureKvLabels()` appends the re
 manifest-shaped tab lacks; `profileFromCms()` folds the `{field,value,id}` REST rows back into the
 record `presetFromCms()` reads, and `cmsRead('profile')` asks for every row. The library got its
 missing `createTimestamp` fallback (`Session.getScriptTimeZone()`, AIO-GAS-CMS `427df25`) and is
-pushed. Committed `aacae11` + the manifest-label alignment; `npm run check` + `npm run verify`
-(1309 tests) green; **not yet deployed** — the orchestrator deployment still runs b87 code.
-Next: push + version + move the deployment @49 → @50, delete the three orphan `ronarajutan-com`
-spreadsheets, then **one clean `site` run** → authorize → verify, then the b85 hooks, logo upload,
-`content`→section tables, transfer last, publish + one CMS edit proof.
+pushed. Committed `aacae11` + the manifest-label alignment (`3c6bb80`); `npm run check` +
+`npm run verify` (1309 tests) green, and the orchestrator is **deployed @49** on a fresh
+deployment id (`AKfycbxna6PM…`, wizard `.env.local` repointed, bare GET answers
+`{status:"success", ok:true}`).
+Next: delete the three orphan `ronarajutan-com` spreadsheets, then **one clean `site` run** →
+authorize → verify, then the b85 hooks, logo upload, `content`→section tables, transfer last,
+publish + one CMS edit proof.
 → `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
 
 ## Map

@@ -79,7 +79,7 @@ export class FileUploader {
   private uploadInfo: HTMLDivElement | null = null;
   private filesToUpload: File[] = [];
   private _selectedFiles: File[] = [];
-  private unAllowedFiles: Array<FileValidationResult & { file: File; name: string }> = [];
+  private unAllowedFiles: Array<FileValidationResult & { file: File; name: string; }> = [];
   private _config: FileUploaderConfig = {};
 
   /**
@@ -142,7 +142,7 @@ export class FileUploader {
    * 7. **Form Reset Listener**: Adds a global reset listener to the parent form if not already bound.
    * 8. **Instance Storage**: Stores the instance on the input element for future reference.
    */
-  constructor(input: HTMLInputElement, config: Partial<FileUploaderConfig> = {}) {
+  constructor (input: HTMLInputElement, config: Partial<FileUploaderConfig> = {}) {
     // The uploader is not a `Builder`, so `Builder.create()` never runs for it: it asks
     // for its own stylesheet here. The seam dedupes, and a host that declares no loader
     // simply gets an unstyled uploader instead of a crash.
@@ -406,16 +406,16 @@ export class FileUploader {
 
     // collect allowed candidates (base.allowed === true)
     // Step 6: Filter for files that passed the initial validation (allowed candidates).
-    const allowedCandidates = entries.filter((e: { file: File; base: FileValidationResult; originalIndex: number }) => e.base.allowed === true);
+    const allowedCandidates = entries.filter((e: { file: File; base: FileValidationResult; originalIndex: number; }) => e.base.allowed === true);
 
     // choose earliest allowed up to max
     // Step 7: Select the first 'max' allowed files to be uploaded.
-    const chosenAllowed = allowedCandidates.slice(0, max).map((e: { file: File; base: FileValidationResult; originalIndex: number }) => e.file);
+    const chosenAllowed = allowedCandidates.slice(0, max).map((e: { file: File; base: FileValidationResult; originalIndex: number; }) => e.file);
     const chosenAllowedSet = new Set(chosenAllowed.map((f: File) => fileKey(f)));
 
     // build final validations in original order
     // Step 8: Create the final validation results for all files, now incorporating the maxUpload limit.
-    const final = entries.map((e: { file: File; base: FileValidationResult; originalIndex: number }) => {
+    const final = entries.map((e: { file: File; base: FileValidationResult; originalIndex: number; }) => {
       const { file, base } = e;
       const key = fileKey(file);
 
@@ -526,7 +526,7 @@ export class FileUploader {
     this.viewContainer.classList.remove("hidden");
 
     if (!validations.length) {
-      this.viewContainer.replaceChildren()
+      this.viewContainer.replaceChildren();
       this.viewContainer.classList.add("hidden");
       // console.log(this.viewContainer)
       return;
@@ -753,7 +753,7 @@ export class FileUploader {
       const close = document.createElement("div");
       // Step 7: Create the close/remove button.
       close.classList.add("close", "button");
-      close.title = `Remove ${file.name}`
+      close.title = `Remove ${file.name}`;
       close.insertAdjacentHTML("afterbegin", `<i class="icon cross"></i>`);
       // Step 8: Attach the event listener for removing the item.
       this._onCloseRemoveItem(file, close, item);
@@ -1295,17 +1295,17 @@ export class FileUploader {
     const selector = this.config.input ?? 'input[type="file"][data-uploader]';
 
     if (input instanceof HTMLInputElement) {
-      const uploaderInstance = (input as HTMLInputElement & { _uploaderInstance?: FileUploader })._uploaderInstance;
+      const uploaderInstance = (input as HTMLInputElement & { _uploaderInstance?: FileUploader; })._uploaderInstance;
       if (uploaderInstance) uploaderInstance.clearView(true);
     } else if (input instanceof HTMLFormElement) {
       const inputs = input.querySelectorAll<HTMLInputElement>(selector);
       inputs.forEach((inp) => {
-        const uploaderInstance = (inp as HTMLInputElement & { _uploaderInstance?: FileUploader })._uploaderInstance;
+        const uploaderInstance = (inp as HTMLInputElement & { _uploaderInstance?: FileUploader; })._uploaderInstance;
         uploaderInstance?.clearView(true);
       });
     } else {
       document.querySelectorAll<HTMLInputElement>(selector).forEach((inp) => {
-        const uploaderInstance = (inp as HTMLInputElement & { _uploaderInstance?: FileUploader })._uploaderInstance;
+        const uploaderInstance = (inp as HTMLInputElement & { _uploaderInstance?: FileUploader; })._uploaderInstance;
         uploaderInstance?.clearView(true);
       });
     }
@@ -1338,7 +1338,7 @@ export class FileUploader {
     const inputs = (form || document).querySelectorAll<HTMLInputElement>(selector);
     const result: Record<string, File[]> = {};
     inputs.forEach((input) => {
-      const uploader = (input as HTMLInputElement & { _uploaderInstance?: FileUploader })._uploaderInstance;
+      const uploader = (input as HTMLInputElement & { _uploaderInstance?: FileUploader; })._uploaderInstance;
       if (uploader && input.name) result[input.name] = Array.from(uploader.filesToUpload);
     });
     return result;
@@ -1356,20 +1356,41 @@ export class FileUploader {
    * @returns {Promise<Object>} An object mapping input names to binary structural files
    */
   static async getFilesForGoogleDrive(formId?: string | null) {
-    const filesMap = FileUploader.getFiles(formId);
-    const result: Record<string, Array<{ name: string; mimeType: string; size: number; bytes: number[] }>> = {};
+    return FileUploader.toDrivePayload(FileUploader.getFiles(formId));
+  }
 
-    if (!filesMap || Object.keys(filesMap).length === 0) return result;
+  /**
+   * @static
+   *
+   * @description
+   * Converts a raw file map — exactly the `Record<string, File[]>` a form's `config.files`
+   * policy receives — into the payload the Apps Script server accepts
+   * (`{ name, mimeType, size, bytes }`, `bytes` as a plain `number[]` for
+   * `Utilities.newBlob(bytes, mimeType, name)`).
+   *
+   * Pure on purpose: no `document`, no form id, no DOM lookup, no side effects. A host on
+   * the CDN global can therefore do
+   * `files: (files) => AioUI.FileUploader.toDrivePayload(files)` without pulling the
+   * uploader's DOM wiring into a GAS build.
+   *
+   * Empty field arrays are skipped, so the server sees only fields that carry a file.
+   *
+   * @param files - Input name → selected `File` objects.
+   * @returns Input name → one payload record per file, in selection order.
+   */
+  static async toDrivePayload(
+    files: Record<string, File[]>,
+  ): Promise<Record<string, Array<{ name: string; mimeType: string; size: number; bytes: number[]; }>>> {
+    const result: Record<string, Array<{ name: string; mimeType: string; size: number; bytes: number[]; }>> = {};
 
-    const entries = Object.entries(filesMap);
+    if (!files || typeof files !== "object") return result;
 
-    for (const [inputName, fileArray] of entries) {
+    for (const [inputName, fileArray] of Object.entries(files)) {
       if (!fileArray || fileArray.length === 0) continue;
 
-      // Map out all allowed files within this specific file field row block asynchronously
       result[inputName] = await Promise.all(
         (fileArray as File[]).map((file: File) => {
-          return new Promise<{ name: string; mimeType: string; size: number; bytes: number[] }>((resolve, reject) => {
+          return new Promise<{ name: string; mimeType: string; size: number; bytes: number[]; }>((resolve, reject) => {
             const reader = new FileReader();
 
             // Read file raw arrays as ArrayBuffer data payloads to maintain speed
@@ -1382,13 +1403,11 @@ export class FileUploader {
                 return;
               }
 
-              const byteArray = Array.from(new Uint8Array(arrayBuffer));
-
               resolve({
                 name: file.name,
                 mimeType: file.type /* || "application/octet-stream" */,
                 size: file.size,
-                bytes: byteArray, // Direct integer array mapping matching your backend uploadFile signature!
+                bytes: Array.from(new Uint8Array(arrayBuffer)),
               });
             };
 
@@ -1629,8 +1648,8 @@ class FileUploaderInputModule implements iInputAdapter {
     // Report first, decorate second: the selection callback is the capability, and it must
     // not be hostage to the uploader's UI (which can fail on its own without taking the
     // data channel with it).
-    if (!(control as HTMLInputElement & { __fileSelectedBound?: boolean }).__fileSelectedBound) {
-      (control as HTMLInputElement & { __fileSelectedBound?: boolean }).__fileSelectedBound = true;
+    if (!(control as HTMLInputElement & { __fileSelectedBound?: boolean; }).__fileSelectedBound) {
+      (control as HTMLInputElement & { __fileSelectedBound?: boolean; }).__fileSelectedBound = true;
 
       control.addEventListener("change", () => {
         const files = Array.from(control.files ?? []);
@@ -1683,6 +1702,18 @@ class FileUploaderInputModule implements iInputAdapter {
    */
   public getFiles(formId: string): Record<string, File[]> {
     return FileUploader.getFiles(formId);
+  }
+
+  /**
+   * The same files, converted to the Drive payload the server accepts.
+   *
+   * A host that only holds the definition from `INPUT_MODULE_DEFINITIONS` can reach the
+   * converter without importing the class from the package root.
+   *
+   * @param formId - Id of the form that owns the file inputs.
+   */
+  public getFilesForGoogleDrive(formId: string) {
+    return FileUploader.getFilesForGoogleDrive(formId);
   }
 }
 

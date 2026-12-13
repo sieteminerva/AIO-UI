@@ -102,11 +102,11 @@ function isFence(line: string): boolean {
  */
 export function parseReadme(text: string): iReadmeDoc {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const collected: { heading: string; lines: string[] }[] = [];
+  const collected: { heading: string; lines: string[]; }[] = [];
   const lead: string[] = [];
 
   let title = "";
-  let current: { heading: string; lines: string[] } | null = null;
+  let current: { heading: string; lines: string[]; } | null = null;
   let inFence = false;
 
   for (const line of lines) {

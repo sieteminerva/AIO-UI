@@ -77,11 +77,11 @@ registries and types itself.
 Detail (exact commands, `npm install` behaviour, rebuild rules) is in
 [`live-cdn-repo.md`](./live-cdn-repo.md) §3.2. Pick one per project:
 
-| Path                      | Use when                                                | Watch out                                                                                                                         |
-| ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **A. `file:` deps**       | App is bundled and lives outside the framework repo     | Declare every package you import, peers included. `file:` copies at install time → re-run `npm install` after each framework pull |
-| **B. Workspace link**     | App and framework share one repo (like `demo/`)          | One `npm run build:pkgs`; a new `exports` entry needs a dev-server restart                                                        |
-| **C. Browser import map** | No bundler; the page loads the CDN directly             | A prefix **cannot** add `.js`, so every package root **and** every exact `exports` subpath must be mapped                         |
+| Path                      | Use when                                            | Watch out                                                                                                                         |
+| ------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **A. `file:` deps**       | App is bundled and lives outside the framework repo | Declare every package you import, peers included. `file:` copies at install time → re-run `npm install` after each framework pull |
+| **B. Workspace link**     | App and framework share one repo (like `demo/`)     | One `npm run build:pkgs`; a new `exports` entry needs a dev-server restart                                                        |
+| **C. Browser import map** | No bundler; the page loads the CDN directly         | A prefix **cannot** add `.js`, so every package root **and** every exact `exports` subpath must be mapped                         |
 
 ### 2.1 The two traps shared by all three paths
 

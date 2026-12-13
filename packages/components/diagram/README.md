@@ -12,12 +12,12 @@ language names a diagram to this builder.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.3` (tag `v0.3.3`)
+Version — `0.3.4` (tag `v0.3.4`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-diagram-0.3.3.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.4/aio-ui-diagram-0.3.4.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/diagram.js`
-Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/components/diagram/Diagram.css`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/diagram.js`
+Stylesheet — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/css/packages/components/diagram/Diagram.css`
 <!-- install:end -->
 
 ## Install

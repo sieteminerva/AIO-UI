@@ -56,10 +56,10 @@ export interface iTabConfig extends iBuilderConfig<TabElementType> {
 }
 
 
-export type iTabMenuProperty = { label: string; title: string; link?: string; id?: string, className?: string } | iBasicNode;
+export type iTabMenuProperty = { label: string; title: string; link?: string; id?: string, className?: string; } | iBasicNode;
 export type iTabItemContent = { title?: string; eyebrow?: string; description?: string; } | iBasicNode;
-export type iTabItemProperty = { id?: string; className?: string; panel: iTabItemContent } | HTMLElement;
-export type iTabFooterProperty = { id?: string; className?: string; text: string };
+export type iTabItemProperty = { id?: string; className?: string; panel: iTabItemContent; } | HTMLElement;
+export type iTabFooterProperty = { id?: string; className?: string; text: string; };
 
 export interface iTabContent {
   menu?: HTMLElement[] | iTabMenuProperty[] | null;
@@ -134,8 +134,8 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
    */
   private readonly uid: string;
 
-  private _listenersTabChanged: ((detail: { index: number; label: string; title: string }) => void)[] = [];
-  private _listenersContentLoaded: ((detail: { index: number; element: HTMLElement }) => void)[] = [];
+  private _listenersTabChanged: ((detail: { index: number; label: string; title: string; }) => void)[] = [];
+  private _listenersContentLoaded: ((detail: { index: number; element: HTMLElement; }) => void)[] = [];
   private _boundKeyDownHandler?: (e: KeyboardEvent) => void;
 
   /**
@@ -153,7 +153,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     });
   }
 
-  constructor(config: Partial<iTabConfig> = {}) {
+  constructor (config: Partial<iTabConfig> = {}) {
     super();
 
     const defaultTabSelectors = {
@@ -205,7 +205,7 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     }
     this.#items = newItems.map(item => {
       if (item instanceof HTMLElement) return item; //<= THE FIX
-      return Object.freeze({ ...item })
+      return Object.freeze({ ...item });
     });
   }
 
@@ -429,6 +429,12 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
    * exactly one entry per menu record.
    */
   #buildOverflow(menu: HTMLElement): void {
+    // A menu that cannot outgrow the cap can never fold, so the `…` door is not built at
+    // all: three tabs under `maxMenuItems: 4` used to render a hidden trigger nobody could
+    // ever see. Only a menu with one tab past the cap gets a trigger and its list.
+    const cap = Math.max(1, Math.floor(this.config.maxMenuItems || 4));
+    if (this.buttons().length <= cap) return;
+
     const more = this.render("@tab>menu>more", null) as HTMLElement | null;
     const list = this.render("@tab>menu>more-list", null) as HTMLElement | null;
     if (!more || !list) return;
@@ -745,13 +751,13 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
   /** The id one menu item carries: its own when the record names one, else the instance
    *  stem plus its index. A panel points its `aria-labelledby` at exactly this. */
   private buttonIdOf(index: number): string {
-    const meta = this.#menu[index] as { id?: string } | undefined;
+    const meta = this.#menu[index] as { id?: string; } | undefined;
     return meta?.id || `tabbtn-${this.uid}-${index}`;
   }
 
   /** The id one panel carries, and the value its button's `aria-controls` names. */
   private panelIdOf(index: number): string {
-    const item = this.#items[index] as { id?: string } | undefined;
+    const item = this.#items[index] as { id?: string; } | undefined;
     return item?.id || `tabpanel-${this.uid}-${index}`;
   }
 
@@ -869,11 +875,11 @@ export class TabBuilder extends Builder<TabElementType, iTabConfig> {
     (buttons[nextIndex] as HTMLElement).focus();
   }
 
-  public onTabChanged(callback: (detail: { index: number; label: string; title: string }) => void): void {
+  public onTabChanged(callback: (detail: { index: number; label: string; title: string; }) => void): void {
     if (typeof callback === "function") this._listenersTabChanged.push(callback);
   }
 
-  public onContentLoaded(callback: (detail: { index: number; element: HTMLElement }) => void): void {
+  public onContentLoaded(callback: (detail: { index: number; element: HTMLElement; }) => void): void {
     if (typeof callback === "function") this._listenersContentLoaded.push(callback);
   }
 

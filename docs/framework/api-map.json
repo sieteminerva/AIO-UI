@@ -335,6 +335,16 @@
         "iFormTableTarget"
       ]
     },
+    "@aio-ui/grid": {
+      "kind": "package",
+      "barrel": "./index.ts",
+      "values": [
+        "GridBuilder"
+      ],
+      "types": [
+        "iGridConfig"
+      ]
+    },
     "@aio-ui/header": {
       "kind": "package",
       "barrel": "./index.ts",
@@ -386,6 +396,7 @@
       "kind": "package",
       "barrel": "./index.ts",
       "values": [
+        "FileUploader",
         "INPUT_MODULE_IDS",
         "INPUT_MODULE_MANIFEST",
         "INPUT_STRUCTURAL_KEYS",
@@ -485,16 +496,6 @@
         "iMarkdownConfig",
         "iMarkdownMarkerConfig",
         "iMarkdownOutline"
-      ]
-    },
-    "@aio-ui/grid": {
-      "kind": "package",
-      "barrel": "./index.ts",
-      "values": [
-        "GridBuilder"
-      ],
-      "types": [
-        "iGridConfig"
       ]
     },
     "@aio-ui/menu": {

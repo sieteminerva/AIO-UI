@@ -295,7 +295,7 @@ describe("tab menu overflow", () => {
       class {
         #callback: ResizeObserverCallback;
 
-        constructor(callback: ResizeObserverCallback) {
+        constructor (callback: ResizeObserverCallback) {
           this.#callback = callback;
         }
 
@@ -303,8 +303,8 @@ describe("tab menu overflow", () => {
           resize = () => this.#callback([], this as unknown as ResizeObserver);
         }
 
-        unobserve() {}
-        disconnect() {}
+        unobserve() { }
+        disconnect() { }
       },
     );
   });
@@ -315,7 +315,7 @@ describe("tab menu overflow", () => {
   });
 
   /** The two widths the strip is measured against, plus the direction it lays out in. */
-  function stubStrip(root: HTMLElement, options: { childWidth: number; clientWidth: number; direction?: string }) {
+  function stubStrip(root: HTMLElement, options: { childWidth: number; clientWidth: number; direction?: string; }) {
     const menu = root.querySelector<HTMLElement>(".menu")!;
 
     Object.defineProperty(menu, "clientWidth", { configurable: true, value: options.clientWidth });
@@ -415,5 +415,23 @@ describe("tab menu overflow", () => {
     resize();
 
     expect(tabs(root).filter((button) => !button.classList.contains("is-folded"))).toHaveLength(2);
+  });
+
+  it("builds no `…` door while the menu cannot outgrow the cap", () => {
+    const slice = (count: number) => ({
+      menu: menuItems.slice(0, count),
+      body: menuItems.slice(0, count).map(() => ({ panel: { title: "Isi" } })),
+    });
+
+    // Below and exactly at the cap there is nothing to fold, so neither the trigger nor
+    // its list exists in the DOM — not merely hidden.
+    expect(build(slice(3)).querySelector(".menu > .button.more")).toBeNull();
+    expect(build(slice(3)).querySelector(".more-list")).toBeNull();
+    expect(build(slice(4)).querySelector(".menu > .button.more")).toBeNull();
+
+    // One record past the cap: the door exists, hidden until the strip is measured.
+    const past = build(slice(5));
+    expect(past.querySelector(".menu > .button.more")).not.toBeNull();
+    expect(moreOf(past).hidden).toBe(true);
   });
 });

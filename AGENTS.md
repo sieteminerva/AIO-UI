@@ -15,10 +15,10 @@ start` gathers it in one command (`git log --oneline -8`, `git status --short`, 
 
 One monorepo, three working bands. **Start here, then open the band's `AGENTS.md`.**
 
-| Band             | Folders                     | Read                                                 |
-| ---------------- | --------------------------- | ---------------------------------------------------- |
-| Framework + Demo | `packages/**`, `demo/**`    | `packages/AGENTS.md`, then `demo/AGENTS.md`           |
-| Tooling          | `scripts/**`                | `scripts/AGENTS.md`                                  |
+| Band             | Folders                  | Read                                        |
+| ---------------- | ------------------------ | ------------------------------------------- |
+| Framework + Demo | `packages/**`, `demo/**` | `packages/AGENTS.md`, then `demo/AGENTS.md` |
+| Tooling          | `scripts/**`             | `scripts/AGENTS.md`                         |
 
 `examples/gallery` is gone: the profile model is its own project (the `ymgh` repository) and
 consumes this framework through published tarballs.

@@ -36,7 +36,7 @@ export interface iInputModuleContext {
  * them normalises the shape, so a module only ever sees the array.
  */
 export interface iInputActionsSpec {
-  actions: Array<Record<string, any> & { type: string }>;
+  actions: Array<Record<string, any> & { type: string; }>;
   position?: "left" | "right";
   /** Field the set belongs to; absent when the scope is a group. */
   input?: iInputField | null;
@@ -94,6 +94,17 @@ export interface iInputAdapter {
    * @param formId - Id of the form that owns the file inputs.
    */
   getFiles?: (formId: string) => Record<string, File[]>;
+
+  /**
+   * The files currently selected inside a form, converted to the Apps Script/Drive payload
+   * (`{ name, mimeType, size, bytes }` per file). The same capability as `getFiles`, one
+   * step further along; only the file module implements it.
+   *
+   * @param formId - Id of the form that owns the file inputs.
+   */
+  getFilesForGoogleDrive?: (
+    formId: string,
+  ) => Promise<Record<string, Array<{ name: string; mimeType: string; size: number; bytes: number[]; }>>>;
 }
 
 /** Erased definition type for the preset arrays, where module results differ per id. */

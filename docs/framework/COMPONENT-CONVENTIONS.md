@@ -511,11 +511,11 @@ export interface iMyWidgetConfig extends iBuilderConfig<MyWidgetElementType> {
 
 A component is not usable until three places know its name:
 
-| Place                                                        | Entry                                             |
-| ------------------------------------------------------------ | ------------------------------------------------- |
-| `packages/core/src/types/registry.ts`                        | `my-widget: any;` inside `iBuilderRegistry`       |
+| Place                                               | Entry                                             |
+| --------------------------------------------------- | ------------------------------------------------- |
+| `packages/core/src/types/registry.ts`               | `my-widget: any;` inside `iBuilderRegistry`       |
 | Host asset map (e.g. `demo/src/registry.assets.ts`) | `modules` + `styles` lazy loaders                 |
-| Route plan (`registerModule(components, […])`)               | `{ route: "<route>", components: ["my-widget"] }` |
+| Route plan (`registerModule(components, […])`)      | `{ route: "<route>", components: ["my-widget"] }` |
 
 The asset map is written with **static specifiers** on purpose: Vite needs literal
 `import()` strings to create chunks, so a computed `import(entry.path)` produces nothing.

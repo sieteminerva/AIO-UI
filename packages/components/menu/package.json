@@ -1,6 +1,6 @@
 {
   "name": "@aio-ui/menu",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "type": "module",
   "files": [
     "dist",
@@ -8,11 +8,11 @@
     "*.css"
   ],
   "dependencies": {
-    "@aio-ui/icons": "^0.3.3"
+    "@aio-ui/icons": "^0.3.4"
   },
   "peerDependencies": {
-    "@aio-ui/base": "^0.3.3",
-    "@aio-ui/core": "^0.3.3"
+    "@aio-ui/base": "^0.3.4",
+    "@aio-ui/core": "^0.3.4"
   },
   "exports": {
     ".": {

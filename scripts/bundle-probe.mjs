@@ -20,8 +20,9 @@
  */
 
 import { build } from "vite";
+import { existsSync } from "node:fs";
 import { join, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 /** Repository root with POSIX separators: module ids from Vite always use `/`. */
@@ -80,6 +81,13 @@ const CASES = [
     name: "input-full",
     entry: "input-full.ts",
     present: ["packages/components/input/Input.ts", ...INPUT_MODULES],
+    absent: [],
+  },
+  {
+    name: "input-converter",
+    entry: "input-converter.ts",
+    // The DOM-free converter a host calls from the root: the module must be in the graph.
+    present: ["packages/components/input/FileUploader/FileUploader.ts"],
     absent: [],
   },
 ];
@@ -168,6 +176,55 @@ for (const testCase of CASES) {
       console.error(`\n${testCase.name} parsed ${files.length} module(s):`);
       for (const file of files.sort()) console.error(`  ${file}`);
     }
+  }
+}
+
+// ---- runtime surface: the converter a host calls from the CDN global -------------
+// The graph check above proves the module is compiled; this proves the symbol a host
+// actually reaches from `@aio-ui/input` (and therefore from `AioUI`) is callable and
+// returns the shape the Apps Script server reads.
+const INPUT_BUILD = join(OUT, "input-converter", "input-converter.js");
+if (!existsSync(INPUT_BUILD)) {
+  failures.push("input-converter: the build output is missing, so the runtime check is vacuous");
+} else {
+  // Node ships `File` but not `FileReader`; one tiny shim is all this probe needs.
+  if (typeof globalThis.FileReader === "undefined") {
+    globalThis.FileReader = class {
+      readAsArrayBuffer(file) {
+        file.arrayBuffer().then(
+          (buffer) => {
+            this.result = buffer;
+            this.onload?.();
+          },
+          (error) => this.onerror?.(error),
+        );
+      }
+    };
+  }
+
+  const inputRoot = await import(pathToFileURL(INPUT_BUILD).href);
+  const uploader = inputRoot.probe;
+
+  if (typeof uploader?.toDrivePayload !== "function") {
+    failures.push("input-converter: FileUploader.toDrivePayload is not a function on the package root");
+  } else {
+    const file = new File(["x"], "a.txt", { type: "text/plain" });
+    const payload = await uploader.toDrivePayload({ a: [file], empty: [] });
+    const record = payload?.a?.[0];
+    const ok =
+      payload &&
+      Object.keys(payload).length === 1 &&
+      record?.name === "a.txt" &&
+      record?.mimeType === "text/plain" &&
+      record?.size === 1 &&
+      Array.isArray(record?.bytes) &&
+      record.bytes.length === 1 &&
+      record.bytes[0] === 120;
+    if (!ok) failures.push(`input-converter: toDrivePayload produced ${JSON.stringify(payload)}`);
+  }
+
+  if (typeof uploader?.getFilesForGoogleDrive !== "function") {
+    failures.push("input-converter: FileUploader.getFilesForGoogleDrive is missing from the root surface");
   }
 }
 

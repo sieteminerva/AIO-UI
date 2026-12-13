@@ -12,11 +12,11 @@ keeps the `<i>` behaviour (`src/components.css`), this package keeps the shapes.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.3` (tag `v0.3.3`)
+Version — `0.3.4` (tag `v0.3.4`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-icons-0.3.3.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.4/aio-ui-icons-0.3.4.tgz
 
-CDN (no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/icons/Icons.css`
+CDN (no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/css/packages/icons/Icons.css`
 <!-- install:end -->
 
 Two sheets ship here: `Icons.css` (the glyph names) and `Flags.css` (`i.icon.us.flag`, seven

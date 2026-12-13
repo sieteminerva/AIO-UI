@@ -16,6 +16,10 @@ import { popoverInputModule } from "./Input";
 import type { InputModuleDefinition } from "./InputModuleTypes";
 
 export { InputBuilder, popoverInputModule } from "./Input";
+// The class, not just its module definition: `FileUploader.toDrivePayload(files)` is the
+// DOM-free converter a host's `config.files` policy uses, and it must be reachable from the
+// package root (and therefore from the `AioUI` global) without the uploader's DOM wiring.
+export { FileUploader } from "./FileUploader/FileUploader";
 export type {
   InputType, iActionType, iBasicSelectOption, iInputActionContext,
   iInputActionDefinition, iInputActionHandler, iInputConfig,

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 
-import { fileUploaderInputModule } from "../FileUploader/FileUploader";
+import { fileUploaderInputModule, FileUploader } from "../FileUploader/FileUploader";
 import { inputFormAdapter } from "@aio-ui/form";
 import { mountInputModules } from "../InputRegistry";
 import type { InputModuleDefinition } from "../InputModuleTypes";
@@ -95,5 +95,27 @@ describe("file input module", () => {
     input.dispatchEvent(new Event("change"));
 
     expect(emit).toHaveBeenCalledWith("elementChanged", expect.objectContaining({ type: "@field>file" }));
+  });
+});
+
+describe("file → Drive payload", () => {
+  it("converts a raw file map and skips empty fields", async () => {
+    const payload = await FileUploader.toDrivePayload({
+      a: [new File(["x"], "a.txt", { type: "text/plain" })],
+      empty: [],
+    });
+
+    // One field in, one field out: `bytes` is the plain number[] the server feeds
+    // `Utilities.newBlob(bytes, mimeType, name)`.
+    expect(Object.keys(payload)).toEqual(["a"]);
+    expect(payload.a).toEqual([{ name: "a.txt", mimeType: "text/plain", size: 1, bytes: [120] }]);
+  });
+
+  it("keeps the DOM-bound helper and the adapter door on the same converter", () => {
+    const adapter = fileUploaderInputModule.load({ builderConfig: {} });
+
+    expect(typeof FileUploader.toDrivePayload).toBe("function");
+    expect(typeof FileUploader.getFilesForGoogleDrive).toBe("function");
+    expect(typeof adapter.getFilesForGoogleDrive).toBe("function");
   });
 });

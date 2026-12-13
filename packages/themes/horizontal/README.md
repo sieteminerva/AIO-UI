@@ -8,11 +8,11 @@ duplicating a line of the scroll logic.
 <!-- install:begin -->
 ## Install
 
-Version — `0.3.3` (tag `v0.3.3`)
+Version — `0.3.4` (tag `v0.3.4`)
 
-    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-theme-horizontal-0.3.3.tgz
+    npm install https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.4/aio-ui-theme-horizontal-0.3.4.tgz
 
-CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/theme-horizontal.js`
+CDN (ES module, no build step) — `https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/theme-horizontal.js`
 <!-- install:end -->
 
 ## Hooks

@@ -198,34 +198,34 @@ Work tracking has two layers, and **one item lives in exactly one file**:
 
 Working areas — `.draft/` and `.archives/` are local-only:
 
-| Folder          | Purpose                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `.draft/`       | throwaway scratch: generated sites (`results/`), release artefacts (`release/`), smoke copies |
-| `.archives/`    | old implementations kept for reference (e.g. `wizard.ts`, the legacy address API)             |
+| Folder       | Purpose                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `.draft/`    | throwaway scratch: generated sites (`results/`), release artefacts (`release/`), smoke copies |
+| `.archives/` | old implementations kept for reference (e.g. `wizard.ts`, the legacy address API)             |
 
 ## Where to look
 
-| I need…                                      | Read                                                                                                      |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Product vision, market framing               | `docs/generator/presentation0.md`                                                                         |
+| I need…                                           | Read                                                                                                      |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Product vision, market framing                    | `docs/generator/presentation0.md`                                                                         |
 | How generated sites are produced (generator repo) | `.guidance/project/docs/` there                                                                           |
-| Why / long-term order                        | `.guidance/plan.md`                                                                                       |
-| What is next + what is running (per band)    | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
-| Rules an agent must follow                   | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
-| **An agent building WITH the framework**     | `docs/agent/handbook.md` — loop, builder table, verification, failure → action                            |
-| Prompt templates — session / batch / handoff | `.guidance/PROMPTS.md`                                                                                    |
-| Renderer internals                           | `packages/core/src/DOMRenderer.md`                                                                        |
-| Component conventions / template / data      | `docs/framework/COMPONENT-CONVENTIONS.md`, `scripts/new-component.md`, `docs/framework/COMPONENT-DATA.md` |
-| Input field types & actions                  | `docs/framework/FIELD-TYPES.md`, `docs/framework/INPUT-ACTIONS.md`                                        |
-| App shell (`AioApp`)                         | `docs/framework/APP.md`, `docs/framework/API.md`                                                          |
-| Dependency rules                             | `docs/framework/BOUNDARIES.md` (+ enforced by `scripts/bounds.mjs`)                                       |
-| Import path policy (root barrel vs subpath)  | `docs/framework/PUBLIC-API.md`                                                                            |
-| Events bus                                   | `docs/framework/eventbus.MD`                                                                              |
-| Address picker                               | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
-| Sheets CMS / REST API / deployment           | `docs/generator/GoogleSheets CMS/`                                                                        |
-| Apps Script orchestrator flow                | `AIO-ORCHESTRATOR-RAJUTAN/.guidance/project/docs/apps-script-integration.md`                               |
-| Generator engine internals                   | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/`                                                                       |
-| The AI prompt that writes content            | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/src/prompt.content.md`                                                 |
+| Why / long-term order                             | `.guidance/plan.md`                                                                                       |
+| What is next + what is running (per band)         | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
+| Rules an agent must follow                        | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
+| **An agent building WITH the framework**          | `docs/agent/handbook.md` — loop, builder table, verification, failure → action                            |
+| Prompt templates — session / batch / handoff      | `.guidance/PROMPTS.md`                                                                                    |
+| Renderer internals                                | `packages/core/src/DOMRenderer.md`                                                                        |
+| Component conventions / template / data           | `docs/framework/COMPONENT-CONVENTIONS.md`, `scripts/new-component.md`, `docs/framework/COMPONENT-DATA.md` |
+| Input field types & actions                       | `docs/framework/FIELD-TYPES.md`, `docs/framework/INPUT-ACTIONS.md`                                        |
+| App shell (`AioApp`)                              | `docs/framework/APP.md`, `docs/framework/API.md`                                                          |
+| Dependency rules                                  | `docs/framework/BOUNDARIES.md` (+ enforced by `scripts/bounds.mjs`)                                       |
+| Import path policy (root barrel vs subpath)       | `docs/framework/PUBLIC-API.md`                                                                            |
+| Events bus                                        | `docs/framework/eventbus.MD`                                                                              |
+| Address picker                                    | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
+| Sheets CMS / REST API / deployment                | `docs/generator/GoogleSheets CMS/`                                                                        |
+| Apps Script orchestrator flow                     | `AIO-ORCHESTRATOR-RAJUTAN/.guidance/project/docs/apps-script-integration.md`                              |
+| Generator engine internals                        | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/`                                                                    |
+| The AI prompt that writes content                 | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/src/prompt.content.md`                                               |
 
 ## Conventions in one screen
 

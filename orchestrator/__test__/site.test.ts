@@ -172,6 +172,7 @@ describe("Site.js seedSite", () => {
             { title: "Stage", type: "text" },
           ],
           rows: [["ronarajutan-com", "live"]],
+          options: { nativeTable: true, tableName: "profile_Table" },
         },
       ],
     );
@@ -182,6 +183,7 @@ describe("Site.js seedSite", () => {
         sheetName: "profile",
         headers: ["Slug", "Stage"],
         body: [["ronarajutan-com", "live"]],
+        options: { nativeTable: true, tableName: "profile_Table" },
       },
     ]);
   });

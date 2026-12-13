@@ -166,20 +166,26 @@ describe("API bootstrap — Key migration", () => {
       .filter((line) => line.includes("`") && !line.includes("\\`"));
     expect(stray).toEqual([]);
   });
-  it("adds Key to every site table, keeps the CMS store untouched, and points SETTINGS at it", () => {
-    const profile = sheet("profile", [["UUID", "Slug"], ["uji-rajutan", "uji-rajutan"]]);
+  it("adds Key to every row table, leaves the kv profile alone, and points SETTINGS at Key", () => {
+    // `profile` is kv: row 1 is the fixed Field/Value/Id header and the identity is a row.
+    const profile = sheet("profile", [
+      ["Field", "Value", "Id"],
+      ["UUID", "", ""],
+      ["Key", "uji-rajutan:profile", ""],
+      ["Slug", "uji-rajutan", ""],
+    ]);
     const content = sheet("content", [["UUID", "Order"], ["uji-rajutan:/", "1"]]);
     const hero = sheet("homepage_hero", [["UUID", "Title"], ["uji-rajutan:hero:1", "Halo"]]);
-    const store = sheet("_schema", [["sheet", "layout"], ["profile", "row"]]);
+    const store = sheet("_schema", [["sheet", "layout"], ["profile", "kv"]]);
 
     const { headers, logs } = runBootstrap([profile, content, hero, store]);
 
     expect(logs).toEqual([]);
 
-    const width = profile.getLastColumn();
-    expect(profile.at(1, width)).toBe("Key");
-    expect(profile.at(2, width)).toBe("uji-rajutan:profile");
-    expect(profile.notes.get(`1:${width}`)).toBe('{"title":"Key","type":"text"}');
+    // A kv tab has no column to add, and its labelled rows are untouched.
+    expect(profile.getLastColumn()).toBe(3);
+    expect(profile.at(1, 1)).toBe("Field");
+    expect(profile.at(4, 2)).toBe("uji-rajutan");
 
     expect(content.at(1, content.getLastColumn())).toBe("Key");
     expect(content.at(2, content.getLastColumn())).toBe("uji-rajutan:/");
@@ -190,45 +196,55 @@ describe("API bootstrap — Key migration", () => {
     expect(store.getLastColumn()).toBe(2);
 
     const settings = headers.get("SETTINGS") as Record<string, unknown>;
-    expect(settings.propertyIdentifier).toBe("UUID");
+    // Identity is Key: the generator leaves UUID to the CMS, and every seeded row has a Key.
+    expect(settings.propertyIdentifier).toBe("Key");
     expect(settings.apiKey).toBe("__API_KEY__");
   });
 
   it("is idempotent: a second run writes no second Key column", () => {
-    const profile = sheet("profile", [["UUID", "Key", "Slug"], ["uji-rajutan", "uji-rajutan:profile", "uji-rajutan"]]);
+    const profile = sheet("profile", [
+      ["Field", "Value", "Id"],
+      ["UUID", "", ""],
+      ["Key", "uji-rajutan:profile", ""],
+      ["Slug", "uji-rajutan", ""],
+    ]);
     const content = sheet("content", [["UUID", "Key"], ["uji-rajutan:/", "uji-rajutan:/"]]);
 
     runBootstrap([profile, content]);
     runBootstrap([profile, content]);
 
     expect(profile.getLastColumn()).toBe(3);
-    expect(profile.at(1, 2)).toBe("Key");
     expect(content.getLastColumn()).toBe(2);
+    expect(content.at(1, 2)).toBe("Key");
   });
 
-  it("skips a sheet whose profile row has no slug, instead of writing a broken identity", () => {
-    const profile = sheet("profile", [["UUID", "Slug"]]);
+  it("skips a sheet whose profile has no Slug row, instead of writing a broken identity", () => {
+    const profile = sheet("profile", [["Field", "Value", "Id"], ["UUID", "", ""]]);
     const content = sheet("content", [["UUID"], ["uji-rajutan:/"]]);
 
     const { logs } = runBootstrap([profile, content]);
 
     expect(logs).toEqual([]);
-    expect(profile.getLastColumn()).toBe(2);
+    expect(profile.getLastColumn()).toBe(3);
     expect(content.getLastColumn()).toBe(1);
   });
 
-  it("rebuilds a HEADERS map that lost the identity column, even when no column is written", () => {
-    const profile = sheet("profile", [["UUID", "Key", "Slug"], ["uji-rajutan", "uji-rajutan:profile", "uji-rajutan"]]);
+  it("rebuilds a HEADERS map whose row tables lost the identity column", () => {
+    const profile = sheet("profile", [
+      ["Field", "Value", "Id"],
+      ["Key", "uji-rajutan:profile", ""],
+      ["Slug", "uji-rajutan", ""],
+    ]);
     const content = sheet("content", [["UUID", "Key"], ["uji-rajutan:/", "uji-rajutan:/"]]);
 
     const { headers } = runBootstrap([profile, content]);
     // Simulate the broken cache the live project had: marker matches, map has no Key entry.
-    headers.set("HEADERS", { profile: [{ title: "UUID" }], content: [{ title: "UUID" }] });
+    headers.set("HEADERS", { profile: [{ title: "Field" }], content: [{ title: "UUID" }] });
 
     runBootstrap([profile, content], { headers });
 
     const rebuilt = headers.get("HEADERS") as Record<string, Array<{ title: string; }>>;
-    expect(rebuilt.profile.map((entry) => entry.title)).toContain("UUID");
-    expect(rebuilt.content.map((entry) => entry.title)).toContain("UUID");
+    expect(rebuilt.profile.map((entry) => entry.title)).toContain("Field");
+    expect(rebuilt.content.map((entry) => entry.title)).toContain("Key");
   });
 });

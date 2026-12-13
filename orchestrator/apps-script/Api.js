@@ -245,8 +245,9 @@ const BOOTSTRAP_SOURCE = `/**
     }
     var hasMap = !!map && typeof map === "object" && !Array.isArray(map);
     // A map that does not carry the identity column is worse than no map: the marker says
-    // "already built", so nothing ever repairs it. Treat a missing entry as stale.
-    var lacksId = !hasEntry(map, "profile", "UUID");
+    // "already built", so nothing ever repairs it. The proof is a **row** table: \`profile\` is
+    // kv, its columns are the fixed \`Field | Value | Id\`, and the identity it carries is a row.
+    var lacksId = !hasEntry(map, "content", "Key");
     var stale = keyed || lacksId || (signature === null ? !cached : cached !== signature) || !hasMap;
     if (stale) {
       // Built from the header row itself, not from getHeaderAttributes(): that scan skips the
@@ -262,14 +263,12 @@ const BOOTSTRAP_SOURCE = `/**
 
     var raw = props.getProperty("SETTINGS") || "{}";
     var settings = JSON.parse(raw);
-    // Identity stays on the CMS's UUID. The site tables also carry a Key column, and its value
-    // IS the UUID ("<site>:<route>", "<site>:<section>:<n>", "<site>:profile"), so an upsert
-    // lands on the same row either way - while every CMS read path is guaranteed to know UUID.
-    // Pointing propertyIdentifier at Key made every read depend on a HEADERS rebuild that the
-    // CMS does with its own skip list, which is exactly where "Identifier column not found"
-    // came from (b86c).
-    if (settings.propertyIdentifier !== "UUID" || settings.apiKey !== "__API_KEY__") {
-      settings.propertyIdentifier = "UUID";
+    // Identity is Key, not UUID (b88): the generator leaves a UUID empty and lets the CMS fill
+    // it, while Key is the deterministic "<site>:<route>" / "<site>:profile" every seeded row
+    // carries. KV tables are read by layout, not by identifier, so \`profile\` is unaffected;
+    // row tables have a real Key column, and \`buildHeaders()\` above never skips it.
+    if (settings.propertyIdentifier !== "Key" || settings.apiKey !== "__API_KEY__") {
+      settings.propertyIdentifier = "Key";
       settings.apiKey = "__API_KEY__";
       settings.spreadsheetId = id;
       lib.app.getProperties().set("SETTINGS", settings);
@@ -279,12 +278,12 @@ const BOOTSTRAP_SOURCE = `/**
   }
 
   /**
-   * Gives every site table the deterministic \`Key\` column.
+   * Gives every row table the deterministic \`Key\` column.
    *
-   * \`Key\` is the identity \`<consumer>SETTINGS.propertyIdentifier\` names, so a table
-   * without it cannot be read or upserted. A row's key is its existing \`UUID\` — already
-   * \`<site>:<route>\` for \`content\` and \`<site>:<section>:<n>\` for a homepage tab — except
-   * \`profile\`, whose UUID is the slug alone.
+   * \`Key\` is the identity \`<consumer>SETTINGS.propertyIdentifier\` names, so a row table
+   * without it cannot be read or upserted. A row's key is its existing \`UUID\`. A **kv** table
+   * (\`profile\`) is skipped: its row 1 is the fixed \`Field | Value | Id\` header, so it has no
+   * column to add and its \`Key\` is a labelled row, not a column.
    *
    * @param {string} spreadsheetId
    * @returns {boolean} true when a header or a cell was written, i.e. HEADERS must be rebuilt.
@@ -295,14 +294,14 @@ const BOOTSTRAP_SOURCE = `/**
       var profile = book.getSheetByName("profile");
       if (!profile || profile.getLastRow() < 2) return false;
 
-      var titles = profile
-        .getRange(1, 1, 1, profile.getLastColumn())
-        .getValues()[0]
-        .map(function (value) {
-          return String(value).trim();
-        });
-      var slugAt = titles.indexOf("Slug") + 1 || titles.indexOf("UUID") + 1;
-      var slug = slugAt ? String(profile.getRange(2, slugAt).getValue()).trim() : "";
+      // \`profile\` is kv (b88): the label sits in column A and the value in column B.
+      var slugRow = profile
+        .getRange(2, 1, profile.getLastRow() - 1, 2)
+        .getValues()
+        .filter(function (row) {
+          return String(row[0]).trim() === "Slug";
+        })[0];
+      var slug = slugRow ? String(slugRow[1] || "").trim() : "";
       if (!slug) return false;
 
       var changed = false;
@@ -318,6 +317,8 @@ const BOOTSTRAP_SOURCE = `/**
           .map(function (value) {
             return String(value).trim();
           });
+        // A kv table keeps \`Field | Value | Id\`: no Key column, and its rows are fields.
+        if (width === 3 && head[0] === "Field" && head[1] === "Value" && head[2] === "Id") return;
         var keyAt = head.indexOf("Key") + 1;
         if (!keyAt) {
           keyAt = width + 1;

@@ -188,7 +188,9 @@ function profileBody(preset: iWebPreset): CmsCell[][] {
 
   // Keyed by label: the label is the sheet's column A, so a missing entry stays an empty row.
   const values: Record<string, CmsCell[]> = {
-    UUID: [preset.id],
+    // `UUID` stays empty: the CMS owns that row and fills it from `createMandatoryProps()`.
+    // Identity is `Key` (`<site>:profile`), the column `SETTINGS.propertyIdentifier` names.
+    UUID: [""],
     Key: [`${preset.id}:profile`],
     "Website Category": [answer(answers, "web-type", "webType")],
     // The manifest example is `namapilihanmu.com`: the site's own address, not its street.

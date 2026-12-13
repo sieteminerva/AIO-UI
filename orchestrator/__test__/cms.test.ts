@@ -94,7 +94,8 @@ describe("cmsTables", () => {
     // One body row per label: `[value]`, or `[name, id]` for an address level.
     expect(profile.rows).toHaveLength(labels.length);
     const row = (label: string) => profile.rows[labels.indexOf(label)];
-    expect(row("UUID")).toEqual(["tenun-lestari"]);
+    // `UUID` is the CMS's own row: it stays empty and `createMandatoryProps()` fills it.
+    expect(row("UUID")).toEqual([""]);
     expect(row("Key")).toEqual(["tenun-lestari:profile"]);
     expect(row("Website Address")).toEqual(["tenun-lestari"]);
     expect(row("Model")).toEqual(["store"]);

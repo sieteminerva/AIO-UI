@@ -36,7 +36,7 @@
  * Runs every step in contract order. A failure after the copy keeps the copy and the
  * tables: `Code.js` answers `status:"partial"` with whatever this returned so far.
  *
- * @param {{ name?: string, tables?: Array<Object> }} payload
+ * @param {{ name?: string, tables?: Array<Object>, logo?: Array<Object> }} payload
  * @returns {{ sheet: Object, endpoint: string, apiKey: string, scriptId: string,
  *             deploymentId: string, authorizeUrl: string, tables: Array<Object>,
  *             checked: Array<Object>, logged: Array<string>|null }}
@@ -49,7 +49,7 @@ function siteAction(payload) {
   const sheet = copied.sheet;
 
   const spreadsheet = SpreadsheetApp.openById(sheet.id);
-  const written = seedSite(spreadsheet, tables);
+  const written = seedSite(spreadsheet, tables, payload.logo);
 
   const api = createApiProject({
     parentId: sheet.id,
@@ -222,15 +222,16 @@ function normaliseTables(input) {
  *
  * @param {GoogleAppsScript.Spreadsheet.Spreadsheet} spreadsheet
  * @param {Array<Object>} tables - Normalised, from `normaliseTables()`.
+ * @param {Array<Object>} [logo] - Uploader files (`{ name, mimeType, bytes }`) for the `logo` row.
  * @returns {Array<{ sheetName: string, rows: number }>}
  */
-function seedSite(spreadsheet, tables) {
+function seedSite(spreadsheet, tables, logo) {
   // One CMS binding per spreadsheet. `CORE.initialize()` builds a fresh AppLoader, so the
   // same execution can re-initialize for another copy (the library keeps no global id).
   AIO_CMS.CORE.initialize(spreadsheet.getId(), ScriptApp.getOAuthToken(), PROPS);
 
   return tables.map((table) => {
-    writeTable(spreadsheet, table);
+    writeTable(spreadsheet, table, logo);
     return { sheetName: table.sheetName, rows: table.rows.length };
   });
 }
@@ -251,15 +252,19 @@ function seedSite(spreadsheet, tables) {
  * one label, so the pairs only line up (`Province` + id, `Province Name` + value) together.
  *
  * @param {Object} table - Normalised table.
+ * @param {Array<Object>} [logo] - Uploader files for the `profile` logo row (`{ name, mimeType, bytes }`).
  */
-function writeTable(spreadsheet, table) {
+function writeTable(spreadsheet, table, logo) {
   const titles = table.headers.map((cell) => cell.title);
   const vertical = !!(table.options && table.options.vertical === true);
   if (vertical) ensureKvLabels(spreadsheet, table);
 
+  // A cell write takes values only: an uploader file (`{ name, mimeType, bytes }`) is not a
+  // cell, so it is left for the record upsert, which the CMS turns into a Drive URL.
   const rows = table.rows.map((row) =>
     table.headers.map((_cell, index) => {
       const value = Array.isArray(row) ? row[index] : "";
+      if (Array.isArray(value)) return "";
       return value == null ? "" : value;
     }),
   );
@@ -267,18 +272,20 @@ function writeTable(spreadsheet, table) {
     sheetName: table.sheetName,
     headers: titles,
     body: rows,
-    ...(table.options ? { options: table.options } : {}),
+    ...(table.options ? { options: table.options } : { nativeTable: true, tableName: table.sheetName + "_Table" }),
   });
-  if (created.created) {
+  if (created.created && !vertical) {
     // `createTable` writes `{ title }` notes only; the authored `type` is restored here.
     // A kv sheet's row 1 is the fixed `Field/Value/Id` header, so there is nothing to restore.
-    if (!vertical) {
-      typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
-    }
+    typeHeaders(spreadsheet.getSheetByName(table.sheetName), table.headers);
     return;
   }
   if (vertical) {
-    AIO_CMS.CORE.submitFormRecord(table.sheetName, kvRecord(table.headers, table.rows));
+    // Always (re)write the pairs: this is the only path that lets the CMS upload a file value,
+    // and it is what fills the `UUID` row the CMS owns.
+    const record = kvRecord(table.headers, table.rows);
+    if (table.sheetName === "profile" && Array.isArray(logo) && logo.length) record.logo = logo;
+    AIO_CMS.CORE.submitFormRecord(table.sheetName, record);
     return;
   }
   table.rows.forEach((row) => AIO_CMS.CORE.submitFormRecord(table.sheetName, toRecord(table.headers, row)));

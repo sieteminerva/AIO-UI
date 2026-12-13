@@ -1,6 +1,13 @@
 {
   "timeZone": "Asia/Bangkok",
   "dependencies": {
+    "enabledAdvancedServices": [
+      {
+        "userSymbol": "Sheets",
+        "version": "v4",
+        "serviceId": "sheets"
+      }
+    ],
     "libraries": [
       {
         "userSymbol": "AIO_CMS",

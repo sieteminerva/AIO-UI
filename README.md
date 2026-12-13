@@ -1,8 +1,8 @@
 # AIO UI
 
-Monorepo for **AIO UI** (the `@aio-ui/*` frontend framework) and **Rajutan** (the
-orchestrator that turns a business profile into a generated website). One repository,
-two roles, one source of truth.
+Monorepo for **AIO UI** (the `@aio-ui/*` frontend framework). The generator that used to
+live here (Rajutan / orchestrator) is now its own repository and consumes the framework
+only through published release artefacts.
 
 - **Version:** `0.2.1` — fixed versioning across all packages.
 - **Gates by tier:** `npm run check` (~12 s: typecheck → boundaries → api → catalogue → version),
@@ -142,7 +142,7 @@ npm run verify         # the full gate — run before claiming anything works
 ├── package.json            workspaces + the scripts above (private root)
 ├── tsconfig.base.json      compiler rules every package extends
 ├── tsconfig.json           workspace typecheck entry
-├── vitest.config.ts        tests in packages/** and orchestrator/**
+├── vitest.config.ts        tests in packages/** and examples/**
 │
 ├── packages/               the framework — one publishable package per folder
 │   ├── base/               Builder core: create/prepare/initialize, adapters

@@ -56,7 +56,7 @@ One monorepo, four working bands. **Start here, then open the band's `AGENTS.md`
 
 ## Where the "why" lives
 
-- Decisions / history / rationale: `.guidance/` (`plan*.md`, `DECISIONS.md`, `RAJUTAN.md`).
+- Decisions / history / rationale: `.guidance/` (`plan*.md`, `DECISIONS.md`).
   Open only when a band file links to it.
 - Working rules & token discipline: `.guidance/AGENT_RULES.md`.
 - Current status: `.guidance/project/STATUS.md` (read at session start, ≤ 80 lines).

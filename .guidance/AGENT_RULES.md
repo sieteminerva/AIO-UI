@@ -110,7 +110,7 @@ One item lives in **exactly one** file. Never duplicate, never append history.
 
 | File                             | Holds                                                   | Shape                                                                                        |
 | -------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `.guidance/plan*.md`             | **why** — objective, decisions, stages, long-term order | `plan.md` index (§0/§4) + `plan-{framework,gallery,generator}.md`                            |
+| `.guidance/plan*.md`             | **why** — objective, decisions, stages, long-term order | `plan.md` index (§0/§4) + `plan-{framework,gallery}.md`                                      |
 | `.guidance/project/<project>.md` | **what now + what next**, one file per project          | `## Active` (max 3) / `## Next` / `## Landed` — `framework.md`, `gallery.md`, `generator.md` |
 | `.guidance/project/STATUS.md`    | **logbook** — top 3 cards + where the rest lives        | ≤ 50 lines, rewritten every session                                                          |
 

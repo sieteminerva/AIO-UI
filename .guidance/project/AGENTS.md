@@ -6,9 +6,9 @@
 
 ## Live claims
 
-| Agent         | Band      | Task                                                                            | Write scope                       | Started    | Checkpoint                   | State  |
-| ------------- | --------- | ------------------------------------------------------------------------------- | --------------------------------- | ---------- | ---------------------------- | ------ |
-| copilot split | Generator | split: stage orchestrator+rajutan into `temp/split-probe` for a standalone repo | `temp/split-probe/**`, this board | 2026-12-13 | `/memories/session/split.md` | active |
+| Agent | Band | Task | Write scope | Started | Checkpoint | State |
+| ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
+|       |      |      |             |         |            |       |
 
 ## Row shape
 

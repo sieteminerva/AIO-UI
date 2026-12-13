@@ -250,7 +250,7 @@ async function checkpoint(f, rl) {
   say(bold(`\nCP-3 — ${f.stamp}`));
   say(dim("  Three pointer lines. No prose — prose belongs in a file.\n"));
 
-  const band = await ask(rl, "Band (Framework|Gallery|Generator|Tooling):", "--band", "Framework");
+  const band = await ask(rl, "Band (Framework|Gallery|Tooling):", "--band", "Framework");
   const changedIn = await ask(rl, "CHANGED → <path>:<symbol> (<test|command>):", "--changed", f.changed[0] ?? "");
   const proved = await ask(rl, "PROVED  → <command> → <measured>:", "--proved", "");
   const next = await ask(rl, "NEXT    → <one action>:", "--next", "");
@@ -299,8 +299,7 @@ async function end(f, rl) {
   // the step line reflects the flag, or says which flag to pass. This shell has no tty, so a
   // missing flag used to print a bare `NOT RECORDED` that read like a lost step.
   const pending = (given, flagName) =>
-    given ??
-    (rl ? "awaiting answer" : `not given — pass ${flagName} (no tty, so nothing is prompted)`);
+    given ?? (rl ? "awaiting answer" : `not given — pass ${flagName} (no tty, so nothing is prompted)`);
   const gateFlag = valueOf("--gate");
   const docFlag = valueOf("--doc");
   const taskFlag = valueOf("--task");

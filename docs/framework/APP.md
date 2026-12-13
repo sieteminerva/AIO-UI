@@ -25,7 +25,8 @@ port per adapter (`ports.ts`).
 
 ## Why the entry exists
 
-Before it, every mandatory step was hard-coded in `examples/gallery/src/main.ts`:
+Before it, every mandatory step was hard-coded in the gallery app's `src/main.ts` (now the
+separate `ymgh` repository):
 
 | Responsibility                    | Before (entry file)         | Now                                       |
 | --------------------------------- | --------------------------- | ----------------------------------------- |

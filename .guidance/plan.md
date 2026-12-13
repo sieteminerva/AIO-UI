@@ -238,10 +238,10 @@ together produce a preset. Ship few and finish them.
 | `store`   | home, catalog, product, cart, checkout | product, pricingcard, form, table, message |
 | `blog`    | home, post list, post, about           | article, menu, pagination                  |
 
-The wizard in `.archives/wizard.ts` is the `store` flow; `examples/gallery` is the `gallery`
-model, not the generator itself.
+The wizard in `.archives/wizard.ts` is the `store` flow; the gallery app (now the `ymgh`
+repository) is the `gallery` model, not the generator itself.
 
-**Reference status (2026-11-11):** `examples/gallery` exists for the `gallery` model; `profile`,
+**Reference status (2026-12-13):** the `gallery` model lives in the `ymgh` repository; `profile`,
 `store` and `blog` have **no manual reference yet**. The official release gate (§3.10) waits for
 all three, because each model is where the catalogue's real boundaries become visible.
 

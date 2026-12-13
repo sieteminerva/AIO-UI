@@ -245,7 +245,7 @@ Then `npm install`. `file:` copies at install time, so re-run it after every fra
 > publication packages, so npm would go to the registry. Import the individual packages instead, or use option B.
 
 **B. Workspace link (framework and app in one repo).** Add the app as another workspace member —
-this is what `examples/demo` and `examples/gallery` do:
+this is what `examples/demo` does:
 
 ```bash
 mkdir -p examples/my-app && cd examples/my-app && npm init -y

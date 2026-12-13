@@ -5,6 +5,16 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g90 — gallery band extracted to the `ymgh` repository (2026-12-13)
+
+`examples/gallery` moved to `@frontend-portfolio/ymgh` and installs `@aio-ui/*` from vendored
+v0.3.3 tarballs (`file:` deps + matching `overrides`); root scripts now target the demo, docs and
+routes follow. Dev renders 144 elements / 7 injected sheets on `#home` and 21 fields on `#form`;
+`npm run verify` 1095 tests green. Open: `@aio-ui/animations` shipped without its `Animations.css`
+(`files` now carries `*.css`; ymgh vendors a repacked tarball until v0.3.4).
+
+→ `ymgh` repo `README.md` + `docs/status.md` · AIO-UI `4f6d76a`
+
 ### g70 — homepage slice: CMS alignment b80–b86 (2026-12-12)
 
 b80–b85 landed and deployed at v36 (properties are the single source, `openrouter` is a third

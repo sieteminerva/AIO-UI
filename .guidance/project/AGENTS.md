@@ -8,7 +8,7 @@
 
 | Agent | Band | Task | Write scope | Started | Checkpoint | State |
 | ----- | ---- | ---- | ----------- | ------- | ---------- | ----- |
-| copilot b89 | Gallery | gallery band leaves the monorepo (ymgh repo) | `examples/gallery/**`, `package.json`, `scripts/bounds.mjs`, `AGENTS.md`, `README.md`, `.guidance/**`, ymgh repo | 2026-12-13 | `.guidance/project/STATUS.md` | active |
+|       |      |      |             |         |            |       |
 
 ## Row shape
 

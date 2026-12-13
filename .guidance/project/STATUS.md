@@ -32,9 +32,20 @@ pushed. Committed `aacae11` + the manifest-label alignment (`3c6bb80`); `npm run
 `npm run verify` (1309 tests) green, and the orchestrator is **deployed @49** on a fresh
 deployment id (`AKfycbxna6PM…`, wizard `.env.local` repointed, bare GET answers
 `{status:"success", ok:true}`).
-Next: delete the three orphan `ronarajutan-com` spreadsheets, then **one clean `site` run** →
-authorize → verify, then the b85 hooks, logo upload, `content`→section tables, transfer last,
-publish + one CMS edit proof.
+Next: **b88e fixed the first live sheet** — the kv `profile` read over REST (library `ee0ec2c`:
+`APIService.GET` answers a kv sheet as `{field,value,id}` rows instead of throwing
+`Identifier column "UUID" not found`), the identity moved to `Key` (`SETTINGS.propertyIdentifier`,
+`ensureKey` reads the kv slug row and skips kv tabs, UUID left for `createMandatoryProps`), the
+logo now reaches the CMS upload service (`Site.js` takes `payload.logo`, wizard reads `input.files`
+because `collectFormValues()` skips file inputs), and native tables fall back to
+`spreadsheets:batchUpdate` over `UrlFetchApp` when the Sheets service is off (library `7d3feb4`)
+— proving the copied template's `vars` table came from `makeCopy`, not from the manifest path.
+`profile` is kv only; every other table is a native `<sheet>_Table`. Pushed (`clasp push` run by
+the user); **deployment still @49, not re-versioned**.
+Next: push + new version/deployment for the orchestrator, then **one clean `site` run** →
+authorize → verify (expect `homepage_*` tabs as real Tables), then the b85 hooks, `content`→section
+tables, transfer last, publish + one CMS edit proof. Open UX item: `#build` waits for the whole
+`runJob` before navigating to `#result` (seconds with no feedback).
 → `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
 
 ## Map

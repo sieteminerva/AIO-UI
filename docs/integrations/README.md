@@ -29,14 +29,14 @@ point; editable content is the product value.
 
 ## 2. Repository map
 
-| Repository / area         | Responsibility                                                                                | Must not own                                        |
-| ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `AIO-WARNA` (.guidance/)  | agent workflow, scope, claims, handoffs, navigation                                           | product content contracts                           |
-| `AIO-ORCHESTRATOR-RAJUTAN` | wizard-to-AI assembly, content model, layout blueprint, CMS seeding, deployment orchestration | CMS field compiler or arbitrary visual editor logic |
-| `AIO-GAS-CMS`             | Sheets schema, derived input fields, forms/dialogs, REST API, row CRUD                        | AI layout decisions                                 |
-| `AIO-ORCHESTRATOR-RAJUTAN/app` | wizard, `/admin` editor, preview, client-side CMS integration                            | server secrets and CMS schema derivation            |
-| `AIO-UI/packages`         | renderer, builders, forms, themes, runtime contracts                                          | site-specific content and generated tables          |
-| `AIO-KIT`                 | scaffolding, samples, reusable generation utilities                                           | live site ownership and CMS runtime state           |
+| Repository / area              | Responsibility                                                                                | Must not own                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `AIO-WARNA` (.guidance/)       | agent workflow, scope, claims, handoffs, navigation                                           | product content contracts                           |
+| `AIO-ORCHESTRATOR-RAJUTAN`     | wizard-to-AI assembly, content model, layout blueprint, CMS seeding, deployment orchestration | CMS field compiler or arbitrary visual editor logic |
+| `AIO-GAS-CMS`                  | Sheets schema, derived input fields, forms/dialogs, REST API, row CRUD                        | AI layout decisions                                 |
+| `AIO-ORCHESTRATOR-RAJUTAN/app` | wizard, `/admin` editor, preview, client-side CMS integration                                 | server secrets and CMS schema derivation            |
+| `AIO-UI/packages`              | renderer, builders, forms, themes, runtime contracts                                          | site-specific content and generated tables          |
+| `AIO-KIT`                      | scaffolding, samples, reusable generation utilities                                           | live site ownership and CMS runtime state           |
 
 The generator is its own repository now. It consumes AIO-UI only through published release
 artefacts (`layout.json`, `registry.json`, `cdn.json`) and must keep its engine pure.

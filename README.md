@@ -12,10 +12,10 @@ the source; `dist/` is gitignored there, which is why this orphan `releases` bra
 
 | | |
 | --- | --- |
-| Version | `0.3.3` |
-| Tag | `v0.3.3` |
+| Version | `0.3.4` |
+| Tag | `v0.3.4` |
 | Packages | 40 |
-| Published | 2026-12-09 |
+| Published | 2026-12-13 |
 | Repository | `sieteminerva/AIO-UI` |
 
 ## 1. What is here
@@ -29,7 +29,7 @@ the source; `dist/` is gitignored there, which is why this orphan `releases` bra
 | `registry.json` | version, `base` URL, and per-package `dir` / `subpaths` / `tarball` / `integrity` / `size` |
 | `layout.json` | legacy name → directory map, still used by the release tooling |
 | `checksums.txt` | `sha256` of every artefact, verifiable with `sha256sum -c checksums.txt` |
-| `v0.3.3/*.tgz` | the installable tarball per package — one file, one URL |
+| `v0.3.4/*.tgz` | the installable tarball per package — one file, one URL |
 | `aio-ui{,.min}.{js,css}` | the bundled pair — two links, no import map, no build step |
 
 This branch keeps only the newest three `v*` archives; every older release stays reachable through
@@ -48,9 +48,9 @@ not name.
 <script type="importmap">
   {
     "imports": {
-      "@aio-ui/core": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/core.js",
-      "@aio-ui/code-block": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/code-block.js",
-      "@aio-ui/code-block/CodeBlock.css": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/css/packages/components/code-block/CodeBlock.css"
+      "@aio-ui/core": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/core.js",
+      "@aio-ui/code-block": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/code-block.js",
+      "@aio-ui/code-block/CodeBlock.css": "https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/css/packages/components/code-block/CodeBlock.css"
     }
   }
 </script>
@@ -60,7 +60,7 @@ Three ways to name the same tree:
 
 | Ref | URL shape | When to use |
 | --- | --- | --- |
-| Tag | `…@v0.3.3/…` | default. Tag content never changes, so the browser/CDN cache is safe forever |
+| Tag | `…@v0.3.4/…` | default. Tag content never changes, so the browser/CDN cache is safe forever |
 | Branch | `…@releases/…` | follow the newest publish without editing the import map |
 | Commit | `…@<full-sha>/…` | pin a specific build for a test or a rollback |
 
@@ -73,8 +73,8 @@ caching only.
 The branch root also carries the bundled pair. A page with no build step needs only these:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/aio-ui.min.css">
-<script src="https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.3/aio-ui.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/aio-ui.min.css">
+<script src="https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v0.3.4/aio-ui.min.js"></script>
 <script>
   const { DOMRenderer, AccordionBuilder, version } = globalThis.AioUI;
 </script>
@@ -87,13 +87,13 @@ committed beside this README:
 
 ```bash
 # 1. fetch the tarballs (one per package you use)
-#    https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.3/aio-ui-<name>-0.3.3.tgz
+#    https://github.com/sieteminerva/AIO-UI/raw/releases/v0.3.4/aio-ui-<name>-0.3.4.tgz
 
 # 2. install them into a normal project
 mkdir my-app && cd my-app && npm init -y
-npm i ./aio-ui-core-0.3.3.tgz \
-      ./aio-ui-base-0.3.3.tgz \
-      ./aio-ui-code-block-0.3.3.tgz
+npm i ./aio-ui-core-0.3.4.tgz \
+      ./aio-ui-base-0.3.4.tgz \
+      ./aio-ui-code-block-0.3.4.tgz
 ```
 
 > **Declare the whole peer closure.** Components depend on each other through `peerDependencies`
@@ -132,7 +132,7 @@ Tag refs are frozen. To move forward:
 # a) follow the branch - nothing to edit, the next request revalidates
 https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@releases/packages/core/dist/index.js
 
-# b) pin a new tag - replace v0.3.3 in the import map with the newest release tag
+# b) pin a new tag - replace v0.3.4 in the import map with the newest release tag
 https://github.com/sieteminerva/AIO-UI/tree/releases   # this branch: newest tarballs in v<version>/
 npm i ./aio-ui-core-<new-version>.tgz             # offline installs: re-download, re-install
 ```
@@ -153,46 +153,46 @@ Generated from `registry.json` at publish time, so it always matches the tree ab
 
 | Package | Directory | Entry (`exports["."]`) | Tarball |
 | --- | --- | --- | --- |
-| `@aio-ui/base` | `packages/base` | `dist/index.js` | `aio-ui-base-0.3.3.tgz` |
-| `@aio-ui/core` | `packages/core` | `dist/index.js` | `aio-ui-core-0.3.3.tgz` |
-| `@aio-ui/icons` | `packages/icons` | — (CSS only) | `aio-ui-icons-0.3.3.tgz` |
-| `@aio-ui/styles` | `packages/styles` | — (CSS only) | `aio-ui-styles-0.3.3.tgz` |
-| `@aio-ui/utilities` | `packages/utilities` | `dist/index.js` | `aio-ui-utilities-0.3.3.tgz` |
-| `@aio-ui/accordion` | `packages/components/accordion` | `dist/index.js` | `aio-ui-accordion-0.3.3.tgz` |
-| `@aio-ui/article` | `packages/components/article` | `dist/index.js` | `aio-ui-article-0.3.3.tgz` |
-| `@aio-ui/badge` | `packages/components/badge` | `dist/index.js` | `aio-ui-badge-0.3.3.tgz` |
-| `@aio-ui/carousel` | `packages/components/carousel` | `dist/index.js` | `aio-ui-carousel-0.3.3.tgz` |
-| `@aio-ui/code-block` | `packages/components/code-block` | `dist/index.js` | `aio-ui-code-block-0.3.3.tgz` |
-| `@aio-ui/diagram` | `packages/components/diagram` | `dist/index.js` | `aio-ui-diagram-0.3.3.tgz` |
-| `@aio-ui/fab-menu` | `packages/components/fab-menu` | `dist/index.js` | `aio-ui-fab-menu-0.3.3.tgz` |
-| `@aio-ui/footer` | `packages/components/footer` | `dist/index.js` | `aio-ui-footer-0.3.3.tgz` |
-| `@aio-ui/form` | `packages/components/form` | `dist/index.js` | `aio-ui-form-0.3.3.tgz` |
-| `@aio-ui/grid` | `packages/components/grid` | `dist/index.js` | `aio-ui-grid-0.3.3.tgz` |
-| `@aio-ui/header` | `packages/components/header` | `dist/index.js` | `aio-ui-header-0.3.3.tgz` |
-| `@aio-ui/id-address` | `packages/components/id-address` | `dist/index.js` | `aio-ui-id-address-0.3.3.tgz` |
-| `@aio-ui/input` | `packages/components/input` | `dist/index.js` | `aio-ui-input-0.3.3.tgz` |
-| `@aio-ui/markdown` | `packages/components/markdown` | `dist/index.js` | `aio-ui-markdown-0.3.3.tgz` |
-| `@aio-ui/menu` | `packages/components/menu` | `dist/index.js` | `aio-ui-menu-0.3.3.tgz` |
-| `@aio-ui/message` | `packages/components/message` | `dist/index.js` | `aio-ui-message-0.3.3.tgz` |
-| `@aio-ui/modal` | `packages/components/modal` | `dist/index.js` | `aio-ui-modal-0.3.3.tgz` |
-| `@aio-ui/mode-switcher` | `packages/components/mode-switcher` | `dist/index.js` | `aio-ui-mode-switcher-0.3.3.tgz` |
-| `@aio-ui/pricing-card` | `packages/components/pricing-card` | `dist/index.js` | `aio-ui-pricing-card-0.3.3.tgz` |
-| `@aio-ui/product` | `packages/components/product` | `dist/index.js` | `aio-ui-product-0.3.3.tgz` |
-| `@aio-ui/section` | `packages/components/section` | `dist/index.js` | `aio-ui-section-0.3.3.tgz` |
-| `@aio-ui/skeleton` | `packages/components/skeleton` | `dist/index.js` | `aio-ui-skeleton-0.3.3.tgz` |
-| `@aio-ui/tab` | `packages/components/tab` | `dist/index.js` | `aio-ui-tab-0.3.3.tgz` |
-| `@aio-ui/table` | `packages/components/table` | `dist/index.js` | `aio-ui-table-0.3.3.tgz` |
-| `@aio-ui/animations` | `packages/modules/animations` | `dist/index.js` | `aio-ui-animations-0.3.3.tgz` |
-| `@aio-ui/dom-renderer` | `packages/modules/dom-renderer` | `dist/index.js` | `aio-ui-dom-renderer-0.3.3.tgz` |
-| `@aio-ui/event-emitter` | `packages/modules/event-emitter` | `dist/index.js` | `aio-ui-event-emitter-0.3.3.tgz` |
-| `@aio-ui/http-service` | `packages/modules/http-service` | `dist/index.js` | `aio-ui-http-service-0.3.3.tgz` |
-| `@aio-ui/module-loader` | `packages/modules/module-loader` | `dist/index.js` | `aio-ui-module-loader-0.3.3.tgz` |
-| `@aio-ui/router` | `packages/modules/router` | `dist/index.js` | `aio-ui-router-0.3.3.tgz` |
-| `@aio-ui/theme` | `packages/modules/theme` | `dist/index.js` | `aio-ui-theme-0.3.3.tgz` |
-| `@aio-ui/theme-cyberpunk` | `packages/themes/cyberpunk` | `dist/index.js` | `aio-ui-theme-cyberpunk-0.3.3.tgz` |
-| `@aio-ui/theme-default` | `packages/themes/default` | `dist/index.js` | `aio-ui-theme-default-0.3.3.tgz` |
-| `@aio-ui/theme-horizontal` | `packages/themes/horizontal` | `dist/index.js` | `aio-ui-theme-horizontal-0.3.3.tgz` |
-| `@aio-ui/themes` | `packages/kits/themes` | `dist/index.js` | `aio-ui-themes-0.3.3.tgz` |
+| `@aio-ui/base` | `packages/base` | `dist/index.js` | `aio-ui-base-0.3.4.tgz` |
+| `@aio-ui/core` | `packages/core` | `dist/index.js` | `aio-ui-core-0.3.4.tgz` |
+| `@aio-ui/icons` | `packages/icons` | — (CSS only) | `aio-ui-icons-0.3.4.tgz` |
+| `@aio-ui/styles` | `packages/styles` | — (CSS only) | `aio-ui-styles-0.3.4.tgz` |
+| `@aio-ui/utilities` | `packages/utilities` | `dist/index.js` | `aio-ui-utilities-0.3.4.tgz` |
+| `@aio-ui/accordion` | `packages/components/accordion` | `dist/index.js` | `aio-ui-accordion-0.3.4.tgz` |
+| `@aio-ui/article` | `packages/components/article` | `dist/index.js` | `aio-ui-article-0.3.4.tgz` |
+| `@aio-ui/badge` | `packages/components/badge` | `dist/index.js` | `aio-ui-badge-0.3.4.tgz` |
+| `@aio-ui/carousel` | `packages/components/carousel` | `dist/index.js` | `aio-ui-carousel-0.3.4.tgz` |
+| `@aio-ui/code-block` | `packages/components/code-block` | `dist/index.js` | `aio-ui-code-block-0.3.4.tgz` |
+| `@aio-ui/diagram` | `packages/components/diagram` | `dist/index.js` | `aio-ui-diagram-0.3.4.tgz` |
+| `@aio-ui/fab-menu` | `packages/components/fab-menu` | `dist/index.js` | `aio-ui-fab-menu-0.3.4.tgz` |
+| `@aio-ui/footer` | `packages/components/footer` | `dist/index.js` | `aio-ui-footer-0.3.4.tgz` |
+| `@aio-ui/form` | `packages/components/form` | `dist/index.js` | `aio-ui-form-0.3.4.tgz` |
+| `@aio-ui/grid` | `packages/components/grid` | `dist/index.js` | `aio-ui-grid-0.3.4.tgz` |
+| `@aio-ui/header` | `packages/components/header` | `dist/index.js` | `aio-ui-header-0.3.4.tgz` |
+| `@aio-ui/id-address` | `packages/components/id-address` | `dist/index.js` | `aio-ui-id-address-0.3.4.tgz` |
+| `@aio-ui/input` | `packages/components/input` | `dist/index.js` | `aio-ui-input-0.3.4.tgz` |
+| `@aio-ui/markdown` | `packages/components/markdown` | `dist/index.js` | `aio-ui-markdown-0.3.4.tgz` |
+| `@aio-ui/menu` | `packages/components/menu` | `dist/index.js` | `aio-ui-menu-0.3.4.tgz` |
+| `@aio-ui/message` | `packages/components/message` | `dist/index.js` | `aio-ui-message-0.3.4.tgz` |
+| `@aio-ui/modal` | `packages/components/modal` | `dist/index.js` | `aio-ui-modal-0.3.4.tgz` |
+| `@aio-ui/mode-switcher` | `packages/components/mode-switcher` | `dist/index.js` | `aio-ui-mode-switcher-0.3.4.tgz` |
+| `@aio-ui/pricing-card` | `packages/components/pricing-card` | `dist/index.js` | `aio-ui-pricing-card-0.3.4.tgz` |
+| `@aio-ui/product` | `packages/components/product` | `dist/index.js` | `aio-ui-product-0.3.4.tgz` |
+| `@aio-ui/section` | `packages/components/section` | `dist/index.js` | `aio-ui-section-0.3.4.tgz` |
+| `@aio-ui/skeleton` | `packages/components/skeleton` | `dist/index.js` | `aio-ui-skeleton-0.3.4.tgz` |
+| `@aio-ui/tab` | `packages/components/tab` | `dist/index.js` | `aio-ui-tab-0.3.4.tgz` |
+| `@aio-ui/table` | `packages/components/table` | `dist/index.js` | `aio-ui-table-0.3.4.tgz` |
+| `@aio-ui/animations` | `packages/modules/animations` | `dist/index.js` | `aio-ui-animations-0.3.4.tgz` |
+| `@aio-ui/dom-renderer` | `packages/modules/dom-renderer` | `dist/index.js` | `aio-ui-dom-renderer-0.3.4.tgz` |
+| `@aio-ui/event-emitter` | `packages/modules/event-emitter` | `dist/index.js` | `aio-ui-event-emitter-0.3.4.tgz` |
+| `@aio-ui/http-service` | `packages/modules/http-service` | `dist/index.js` | `aio-ui-http-service-0.3.4.tgz` |
+| `@aio-ui/module-loader` | `packages/modules/module-loader` | `dist/index.js` | `aio-ui-module-loader-0.3.4.tgz` |
+| `@aio-ui/router` | `packages/modules/router` | `dist/index.js` | `aio-ui-router-0.3.4.tgz` |
+| `@aio-ui/theme` | `packages/modules/theme` | `dist/index.js` | `aio-ui-theme-0.3.4.tgz` |
+| `@aio-ui/theme-cyberpunk` | `packages/themes/cyberpunk` | `dist/index.js` | `aio-ui-theme-cyberpunk-0.3.4.tgz` |
+| `@aio-ui/theme-default` | `packages/themes/default` | `dist/index.js` | `aio-ui-theme-default-0.3.4.tgz` |
+| `@aio-ui/theme-horizontal` | `packages/themes/horizontal` | `dist/index.js` | `aio-ui-theme-horizontal-0.3.4.tgz` |
+| `@aio-ui/themes` | `packages/kits/themes` | `dist/index.js` | `aio-ui-themes-0.3.4.tgz` |
 
 ## 6. Tag immutability
 

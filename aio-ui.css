@@ -9584,6 +9584,9 @@ aside:has(> .nav[data-position*="sticky"]) {
       align-items: center;
       padding: 0.5rem 0.5rem;
       line-height: 1.4rem;
+      /* A label longer than its share truncates instead of widening the strip. */
+      min-width: 0;
+      overflow: hidden;
 
       font-weight: bolder;
       background: transparent;
@@ -9602,6 +9605,12 @@ aside:has(> .nav[data-position*="sticky"]) {
         text-transform: uppercase;
         color: var(--tab-label-color);
         transition: color 0.3s ease;
+        /* One line, cut with an ellipsis: the full text stays in the button's `title`. */
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       &:hover {
@@ -9619,6 +9628,70 @@ aside:has(> .nav[data-position*="sticky"]) {
           color: var(--tab-active-foreground);
         }
       }
+    }
+  }
+
+  /* ====================================================
+     🔻 MENU OVERFLOW — the strip keeps `maxMenuItems` buttons
+     A horizontal strip that no longer fits folds the rest behind a `…` trigger. The list hangs
+     off the strip itself, so it opens under a top bar, over a bottom one, and beside a rail
+     without measuring anything in JS beyond the fit.
+     ==================================================== */
+  & > .menu {
+    position: relative;
+  }
+
+  & > .menu > .button.is-folded {
+    display: none;
+  }
+
+  & > .menu > .button.more {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0.5rem 0.7rem;
+  }
+
+  & > .menu > .more-list:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    min-width: 9rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    padding: 0.35rem;
+    z-index: 20;
+    border: 1px solid var(--tab-border-color);
+    border-radius: 0.6rem;
+    background: var(--tab-folder-surface);
+    box-shadow: var(--tab-active-shadow);
+  }
+
+  & > .menu > .more-list > .more-item {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--tab-text-color);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tab-hover-wash);
+    }
+
+    &.active {
+      color: var(--tab-accent-strong);
     }
   }
 
@@ -10036,6 +10109,111 @@ aside:has(> .nav[data-position*="sticky"]) {
   to {
     opacity: 0;
     transform: translateY(-6px);
+  }
+}
+
+/* ====================================================
+   📱 PHONE LAYOUT — the strip always sits on top
+   A side rail costs a third of a phone's width, and a bottom strip scrolls the labels away
+   from the panel they name. Below 768px every menu position renders as the top strip. The
+   sheet decides this alone: no ResizeObserver, no JS branch, and a window resize follows for
+   free. Each appearance keeps its own look, so a folder tab still lifts onto the panel.
+   ==================================================== */
+@media (max-width: 768px) {
+  .tab[data-menu="left"],
+  .tab[data-menu="right"],
+  .tab[data-menu="bottom"] {
+    flex-direction: column;
+  }
+
+  .tab[data-menu="left"] > .menu,
+  .tab[data-menu="right"] > .menu,
+  .tab[data-menu="bottom"] > .menu {
+    flex-direction: row;
+    order: 0;
+    width: auto;
+    max-width: none;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: var(--tab-border-width) solid var(--tab-accent-strong);
+  }
+
+  .tab[data-menu="left"] > .body,
+  .tab[data-menu="right"] > .body,
+  .tab[data-menu="bottom"] > .body {
+    order: 1;
+  }
+
+  /* FOLDER — the same lift, now cut along the top edge. */
+  .tab[data-appearance="folder"][data-menu="left"] > .menu,
+  .tab[data-appearance="folder"][data-menu="right"] > .menu,
+  .tab[data-appearance="folder"][data-menu="bottom"] > .menu {
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 0 0.75rem;
+    max-width: none;
+    border: 0;
+    border-bottom: var(--tab-border-width) solid var(--tab-border-color);
+  }
+
+  .tab[data-appearance="folder"][data-menu="left"] > .menu > .button,
+  .tab[data-appearance="folder"][data-menu="right"] > .menu > .button,
+  .tab[data-appearance="folder"][data-menu="bottom"] > .menu > .button {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .tab[data-appearance="folder"][data-menu="left"] > .menu > .button.active,
+  .tab[data-appearance="folder"][data-menu="right"] > .menu > .button.active,
+  .tab[data-appearance="folder"][data-menu="bottom"] > .menu > .button.active {
+    border: var(--tab-border-width) solid var(--tab-border-color);
+    border-bottom-color: var(--tab-folder-surface);
+    margin: 0 0 calc(var(--tab-border-width) * -1);
+    padding: 0.55rem 1.1rem;
+    padding-bottom: calc(0.55rem + var(--tab-border-width));
+  }
+
+  .tab[data-appearance="folder"][data-menu="left"] > .body,
+  .tab[data-appearance="folder"][data-menu="right"] > .body,
+  .tab[data-appearance="folder"][data-menu="bottom"] > .body {
+    border-top-color: transparent;
+    border-right-color: var(--tab-border-color);
+    border-left-color: var(--tab-border-color);
+    border-bottom-color: var(--tab-border-color);
+  }
+
+  /* UNDERLINE — a rule under the strip, and the active label grows it. */
+  .tab[data-appearance="underline"][data-menu="left"] > .menu,
+  .tab[data-appearance="underline"][data-menu="right"] > .menu,
+  .tab[data-appearance="underline"][data-menu="bottom"] > .menu {
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--tab-border-color);
+  }
+
+  .tab[data-appearance="underline"][data-menu="left"] > .menu > .button,
+  .tab[data-appearance="underline"][data-menu="right"] > .menu > .button {
+    width: auto;
+  }
+
+  .tab[data-appearance="underline"][data-menu="left"] > .menu > .button::after,
+  .tab[data-appearance="underline"][data-menu="right"] > .menu > .button::after,
+  .tab[data-appearance="underline"][data-menu="bottom"] > .menu > .button::after {
+    inset: auto 0 -1px 0;
+    width: auto;
+    height: var(--tab-border-width);
+  }
+
+  /* SEGMENTED — the pill rail, squared against the top edge instead of a side. */
+  .tab[data-appearance="segmented"][data-menu="left"] > .menu,
+  .tab[data-appearance="segmented"][data-menu="right"] > .menu,
+  .tab[data-appearance="segmented"][data-menu="bottom"] > .menu {
+    padding: 0.25rem;
+    border: 1px solid var(--tab-border-color);
+    border-radius: 1rem;
   }
 }
 /* ==========================================================================

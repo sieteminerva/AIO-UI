@@ -1,6 +1,6 @@
 import { t as e } from "./chunks/dist-DXB8X9zX.js";
 import { t } from "./chunks/defineProperty-s2S8BXUc.js";
-import { i as n, n as r, r as i, t as a } from "./chunks/dist-DzUjrA9Z.js";
+import { i as n, n as r, r as i, t as a } from "./chunks/dist-CNiyzMKL.js";
 import { n as o, t as s } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
 import { t as c } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
 // packages/components/message/Message.ts

@@ -1,33 +1,33 @@
 import { n as e } from "./chunks/Dropdown-hVSGJUPi.js";
-import { r as t } from "./chunks/FileUploader-DaAZG0MR.js";
-import { i as n, n as r } from "./chunks/InputControls-D1SG1XXU.js";
-import { a as i } from "./chunks/InputPicker-BIVLR-H-.js";
-import { t as a } from "./chunks/dist-DXB8X9zX.js";
-import { t as o } from "./chunks/dist-TpyrOWIZ.js";
-import { t as s } from "./chunks/dist-C1fSMld-.js";
-import { t as c } from "./chunks/InputModuleTypes-AYnCpt_6.js";
-import { t as l } from "./chunks/classPrivateMethodInitSpec-DqepMMd7.js";
-import { t as u } from "./chunks/defineProperty-s2S8BXUc.js";
-import { n as d, t as f } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
-import { t as p } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
-import { t as m } from "./chunks/assertClassBrand-ScHe7f4E.js";
+import { n as t, r as n } from "./chunks/FileUploader-Bch3pG7R.js";
+import { i as r, n as i } from "./chunks/InputControls-D1SG1XXU.js";
+import { a } from "./chunks/InputPicker-BIVLR-H-.js";
+import { t as o } from "./chunks/dist-DXB8X9zX.js";
+import { t as s } from "./chunks/dist-TpyrOWIZ.js";
+import { t as c } from "./chunks/dist-C1fSMld-.js";
+import { t as l } from "./chunks/InputModuleTypes-AYnCpt_6.js";
+import { t as u } from "./chunks/classPrivateMethodInitSpec-DqepMMd7.js";
+import { t as d } from "./chunks/defineProperty-s2S8BXUc.js";
+import { n as f, t as p } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
+import { t as m } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
+import { t as h } from "./chunks/assertClassBrand-ScHe7f4E.js";
 // packages/components/input/FieldTypes.ts
-var h = [
+var g = [
 	"placeholder",
 	"name",
 	"required",
 	"disabled",
 	"readonly"
-], g = [
+], _ = [
 	"name",
 	"value",
 	"required",
 	"disabled"
-], _ = /* @__PURE__ */ "type.id.name.label.value.config.info.input.group.row.column.wide.span.condition.then.table.legend.description.infos.position.useLabel.display.editable.actions.popover.view.shape.error.loading.calculator.onFileSelected.attributes.thumbnail.maxUpload.maxFileSize.groupUnallowed.expanded.searchable.apiUrl.debounceDelay.onSelect.onMultiChange.dropdown.csv.options.multiple.steps.step.isLast.formId.modules".split("."), v = {
+], v = /* @__PURE__ */ "type.id.name.label.value.config.info.input.group.row.column.wide.span.condition.then.table.legend.description.infos.position.useLabel.display.editable.actions.popover.view.shape.error.loading.calculator.onFileSelected.attributes.thumbnail.maxUpload.maxFileSize.groupUnallowed.expanded.searchable.apiUrl.debounceDelay.onSelect.onMultiChange.dropdown.csv.options.multiple.steps.step.isLast.formId.modules".split("."), y = {
 	text: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"maxlength",
 			"minlength",
 			"pattern",
@@ -39,17 +39,18 @@ var h = [
 	textarea: {
 		control: "@field>textarea",
 		attributes: [
-			...h,
+			...g,
 			"rows",
 			"cols",
 			"maxlength",
-			"minlength"
+			"minlength",
+			"value"
 		]
 	},
 	number: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"min",
 			"max",
 			"step",
@@ -87,20 +88,20 @@ var h = [
 	},
 	actions: {
 		control: "@field>input",
-		attributes: [...g]
+		attributes: [..._]
 	},
 	checkbox: {
 		control: "@field>checkbox",
-		attributes: [...g, "checked"]
+		attributes: [..._, "checked"]
 	},
 	radio: {
 		control: "@field>radio",
-		attributes: [...g, "checked"]
+		attributes: [..._, "checked"]
 	},
 	range: {
 		control: "@field>input",
 		attributes: [
-			...g,
+			..._,
 			"min",
 			"max",
 			"step"
@@ -109,7 +110,7 @@ var h = [
 	date: {
 		control: "@field>input",
 		attributes: [
-			...g,
+			..._,
 			"min",
 			"max"
 		]
@@ -117,7 +118,7 @@ var h = [
 	time: {
 		control: "@field>input",
 		attributes: [
-			...g,
+			..._,
 			"min",
 			"max"
 		]
@@ -125,7 +126,7 @@ var h = [
 	"datetime-local": {
 		control: "@field>input",
 		attributes: [
-			...g,
+			..._,
 			"min",
 			"max"
 		]
@@ -142,12 +143,12 @@ var h = [
 	},
 	color: {
 		control: "@field>input",
-		attributes: [...g]
+		attributes: [..._]
 	},
 	email: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"maxlength",
 			"minlength",
 			"pattern",
@@ -158,7 +159,7 @@ var h = [
 	password: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"maxlength",
 			"minlength",
 			"pattern",
@@ -168,7 +169,7 @@ var h = [
 	url: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"maxlength",
 			"pattern",
 			"inputmode",
@@ -178,7 +179,7 @@ var h = [
 	tel: {
 		control: "@field>input",
 		attributes: [
-			...h,
+			...g,
 			"maxlength",
 			"pattern",
 			"inputmode",
@@ -195,15 +196,15 @@ var h = [
 		]
 	}
 };
-function y(e) {
-	return v[e ?? "text"] ?? v.text;
-}
-function b(e, t) {
-	return y(e).attributes.includes(t);
+function b(e) {
+	return y[e ?? "text"] ?? y.text;
 }
 function x(e, t) {
-	let n = y(e), r = [], i = [], a = [];
-	for (let e of Object.keys(t)) _.includes(e) ? a.push(e) : n.attributes.includes(e) ? r.push(e) : i.push(e);
+	return b(e).attributes.includes(t);
+}
+function S(e, t) {
+	let n = b(e), r = [], i = [], a = [];
+	for (let e of Object.keys(t)) v.includes(e) ? a.push(e) : n.attributes.includes(e) ? r.push(e) : i.push(e);
 	return {
 		accepted: r,
 		rejected: i,
@@ -211,22 +212,22 @@ function x(e, t) {
 	};
 }
 // packages/components/input/InputRegistry.ts
-function S(e) {
+function C(e) {
 	return typeof e.load == "function";
 }
-function C(e, t) {
-	let n = e.filter(S), r = e.filter((e) => !S(e));
+function w(e, t) {
+	let n = e.filter(C), r = e.filter((e) => !C(e));
 	if (!n.length) return {
 		adapters: r,
 		dispose: () => {}
 	};
-	let i = new s("input", n);
+	let i = new c("input", n);
 	return {
 		adapters: [...i.resolveAll(t), ...r],
 		dispose: () => i.unloadAll()
 	};
 }
-var w = [
+var T = [
 	{
 		id: "dropdown",
 		path: "@aio-ui/input/dropdown",
@@ -253,27 +254,27 @@ var w = [
 		export: "popoverInputModule"
 	}
 ];
-function T(e, t) {
+function E(e, t) {
 	if (!t?.length) return;
-	let { adapters: n, dispose: r } = C(t, { builderConfig: { themeId: "default" } });
+	let { adapters: n, dispose: r } = w(t, { builderConfig: { themeId: "default" } });
 	for (let t of n) t.mount?.(e);
 	r();
 }
-function E(e, t, n = "right", r) {
+function D(e, t, n = "right", r) {
 	if (!r?.length) return null;
-	let { adapters: i, dispose: a } = C(r, { builderConfig: { themeId: "default" } }), o = i.find((e) => typeof e.renderActions == "function")?.renderActions?.(e, {
+	let { adapters: i, dispose: a } = w(r, { builderConfig: { themeId: "default" } }), o = i.find((e) => typeof e.renderActions == "function")?.renderActions?.(e, {
 		actions: t,
 		position: n
 	}) ?? null;
 	return a(), o;
 }
-function D(e, t) {
+function O(e, t) {
 	if (!t?.length) return {};
-	let { adapters: n, dispose: r } = C(t, { builderConfig: { themeId: "default" } }), i = n.find((e) => typeof e.getFiles == "function"), a = i?.getFiles ? i.getFiles(e) : {};
+	let { adapters: n, dispose: r } = w(t, { builderConfig: { themeId: "default" } }), i = n.find((e) => typeof e.getFiles == "function"), a = i?.getFiles ? i.getFiles(e) : {};
 	return r(), a;
 }
 // packages/components/input/Missing.ts
-function O(e, t = {}) {
+function k(e, t = {}) {
 	let { owner: n = "InputBuilder", seen: r, emit: i = null } = t, a = {
 		builder: n,
 		capability: e.capability,
@@ -286,7 +287,7 @@ function O(e, t = {}) {
 	r?.has(e.capability) || (r?.add(e.capability), console.warn(`[${n}] ${e.capability}: the "${e.module}" module is not in this builder's set, so ${e.consequence} Add it with ${e.fix}.`), i?.("moduleMissing", a));
 }
 // packages/components/input/Input.ts
-var k = [
+var A = [
 	"value",
 	"checked",
 	"placeholder",
@@ -305,14 +306,14 @@ var k = [
 	"cols",
 	"autocomplete",
 	"inputmode"
-], A = /* @__PURE__ */ new Set([
+], j = /* @__PURE__ */ new Set([
 	"required",
 	"disabled",
 	"readonly",
 	"multiple"
-]), j = /* @__PURE__ */ new WeakMap(), M = /* @__PURE__ */ new WeakMap(), N = /* @__PURE__ */ new WeakMap(), P = /* @__PURE__ */ new WeakMap(), F = /* @__PURE__ */ new WeakMap(), I = /* @__PURE__ */ new WeakMap(), L = /* @__PURE__ */ new WeakSet(), R = class extends a {
+]), M = /* @__PURE__ */ new WeakMap(), N = /* @__PURE__ */ new WeakMap(), P = /* @__PURE__ */ new WeakMap(), F = /* @__PURE__ */ new WeakMap(), I = /* @__PURE__ */ new WeakMap(), L = /* @__PURE__ */ new WeakMap(), R = /* @__PURE__ */ new WeakSet(), z = class extends o {
 	loading() {
-		return o.create({
+		return s.create({
 			shape: "stack",
 			children: [{
 				shape: "line",
@@ -324,7 +325,7 @@ var k = [
 		});
 	}
 	constructor(e = {}) {
-		super(), l(this, L), u(this, "builderId", "input"), u(this, "name", "input"), u(this, "stylesheet", "./Input.css"), d(this, j, { type: "text" }), d(this, M, void 0), d(this, N, void 0), d(this, P, void 0), d(this, F, /* @__PURE__ */ new Set()), d(this, I, []);
+		super(), u(this, R), d(this, "builderId", "input"), d(this, "name", "input"), d(this, "stylesheet", "./Input.css"), f(this, M, { type: "text" }), f(this, N, void 0), f(this, P, void 0), f(this, F, void 0), f(this, I, /* @__PURE__ */ new Set()), f(this, L, []);
 		let t = {
 			themeId: "default",
 			selectors: {
@@ -369,9 +370,9 @@ var k = [
 		};
 		if (this.config = this.resolveConfig(t, e), Array.isArray(this.config.modules)) {
 			let e = this.config.modules, t = e.filter((e) => typeof e.load == "function");
-			p(N, this, e.filter((e) => typeof e.load != "function")), p(M, this, t.length ? new s("input", t) : null);
-		} else p(N, this, []), p(M, this, this.config.modules ?? new s("input", []));
-		p(P, this, new Set(f(M, this)?.ids() ?? []));
+			m(P, this, e.filter((e) => typeof e.load != "function")), m(N, this, t.length ? new c("input", t) : null);
+		} else m(P, this, []), m(N, this, this.config.modules ?? new c("input", []));
+		m(F, this, new Set(p(N, this)?.ids() ?? []));
 	}
 	resolvePayload(e) {
 		let t = e ?? {}, n = this._sanitizeId(t.id || `input-${Math.random().toString(36).slice(2, 10)}`), r = {
@@ -399,36 +400,36 @@ var k = [
 		} });
 	}
 	prepare(e, t) {
-		p(j, this, this.resolvePayload(e));
-		let n = f(j, this).config ?? {}, r = y(f(j, this).type);
-		p(I, this, [...f(M, this)?.resolveAll(z.call(m(L, this))) ?? [], ...f(N, this)]), n.actions && !m(L, this, B).call(this, "renderActions") && m(L, this, H).call(this, "actions", c.controls, "@aio-ui/input/controls (inputControlsInputModule)", "the declared action buttons would never render.", "error");
-		let i = this.render("@field", f(j, this)), a = Array.isArray(f(j, this).options) ? f(j, this).options : [], o = (f(j, this).type === "radio" || f(j, this).type === "checkbox") && a.length > 0, s = f(j, this).label, l = f(j, this).type === "checkbox" || f(j, this).type === "radio", u = n.position ?? (l ? "right" : void 0), d = s && n.useLabel !== !1 ? this.render("@field>label", {
+		m(M, this, this.resolvePayload(e));
+		let n = p(M, this).config ?? {}, r = b(p(M, this).type);
+		m(L, this, [...p(N, this)?.resolveAll(B.call(h(R, this))) ?? [], ...p(P, this)]), n.actions && !h(R, this, V).call(this, "renderActions") && h(R, this, U).call(this, "actions", l.controls, "@aio-ui/input/controls (inputControlsInputModule)", "the declared action buttons would never render.", "error");
+		let i = this.render("@field", p(M, this)), a = Array.isArray(p(M, this).options) ? p(M, this).options : [], o = (p(M, this).type === "radio" || p(M, this).type === "checkbox") && a.length > 0, s = p(M, this).label, c = p(M, this).type === "checkbox" || p(M, this).type === "radio", u = n.position ?? (c ? "right" : void 0), d = s && n.useLabel !== !1 ? this.render("@field>label", {
 			text: s,
 			position: o ? "top" : u,
-			id: o ? void 0 : f(j, this).id,
-			required: !!(f(j, this).required ?? f(j, this).config?.required)
+			id: o ? void 0 : p(M, this).id,
+			required: !!(p(M, this).required ?? p(M, this).config?.required)
 		}) : null;
 		d && i.appendChild(d);
-		let h = null;
+		let f = null;
 		if (o) this.renderChoices(i);
-		else for (let e of f(I, this)) {
-			let t = e.renderControl?.(f(j, this), z.call(m(L, this)));
+		else for (let e of p(L, this)) {
+			let t = e.renderControl?.(p(M, this), B.call(h(R, this)));
 			if (t) {
-				h = t;
+				f = t;
 				break;
 			}
 		}
-		let g = !o && f(j, this).type === "radio" && m(L, this, U).call(this) ? "@field>toggle" : r.control;
-		if (!o && !h && g && (h = this.render(g, f(j, this))), !o && !h && (h = g ? this.render("@field>input", f(j, this)) : this.render("@field>select", f(j, this)), !g)) {
-			let e = String(f(j, this).type ?? ""), t = c[e] ?? e;
-			m(L, this, H).call(this, e, t, `@aio-ui/input/${t} (${t}InputModule)`, "the field falls back to a native select over the same options.");
+		let g = !o && p(M, this).type === "radio" && h(R, this, W).call(this) ? "@field>toggle" : r.control;
+		if (!o && !f && g && (f = this.render(g, p(M, this))), !o && !f && (f = g ? this.render("@field>input", p(M, this)) : this.render("@field>select", p(M, this)), !g)) {
+			let e = String(p(M, this).type ?? ""), t = l[e] ?? e;
+			h(R, this, U).call(this, e, t, `@aio-ui/input/${t} (${t}InputModule)`, "the field falls back to a native select over the same options.");
 		}
-		if (f(j, this).type === "file" && !m(L, this, B).call(this, "getFiles") && m(L, this, H).call(this, "file", c.file, "@aio-ui/input/file-uploader (fileUploaderInputModule)", "the field is a plain file input: no preview, and onFileSelected never fires."), h && this.applyAttributes(h, f(j, this)), h && n.loading === !0 && h.classList.add("loading"), n.editable === !0 && i.setAttribute("data-editable", "true"), h && (h.__outer ? i.appendChild(h.__outer) : i.appendChild(h)), h) {
-			for (let e of f(I, this)) e.decorate?.(i, h, f(j, this), z.call(m(L, this)));
-			n.popover && V.call(m(L, this)) && m(L, this, H).call(this, "popover", c.popover, "@aio-ui/input (popoverInputModule)", "config.popover is ignored and no anchor attaches to the control.");
+		if (p(M, this).type === "file" && !h(R, this, V).call(this, "getFiles") && h(R, this, U).call(this, "file", l.file, "@aio-ui/input/file-uploader (fileUploaderInputModule)", "the field is a plain file input: no preview, and onFileSelected never fires."), f && this.applyAttributes(f, p(M, this)), f && n.loading === !0 && f.classList.add("loading"), n.editable === !0 && i.setAttribute("data-editable", "true"), f && (f.__outer ? i.appendChild(f.__outer) : i.appendChild(f)), f) {
+			for (let e of p(L, this)) e.decorate?.(i, f, p(M, this), B.call(h(R, this)));
+			n.popover && H.call(h(R, this)) && h(R, this, U).call(this, "popover", l.popover, "@aio-ui/input (popoverInputModule)", "config.popover is ignored and no anchor attaches to the control.");
 		}
-		if (n.error && (i.setAttribute("data-error", typeof n.error == "string" ? n.error : "true"), typeof n.error == "string" && i.appendChild(this.render("@field>error", n.error))), f(j, this).info) {
-			let e = this.render("@field>info", f(j, this).info);
+		if (n.error && (i.setAttribute("data-error", typeof n.error == "string" ? n.error : "true"), typeof n.error == "string" && i.appendChild(this.render("@field>error", n.error))), p(M, this).info) {
+			let e = this.render("@field>info", p(M, this).info);
 			i.appendChild(e);
 		}
 		return i;
@@ -493,11 +494,11 @@ var k = [
 		}
 	}
 	initialize(e, t, n) {
-		let r = f(j, this).config?.popover;
+		let r = p(M, this).config?.popover;
 		r && e && (e.querySelector("[popover]") || (r instanceof HTMLElement ? e.appendChild(r) : typeof r == "string" && e.insertAdjacentHTML("beforeend", r)));
 	}
 	renderChoices(e) {
-		let t = f(j, this), n = t.config ?? {}, r = String(t.name || t.id), i = this.choiceValues();
+		let t = p(M, this), n = t.config ?? {}, r = String(t.name || t.id), i = this.choiceValues();
 		e.classList.add("choice"), e.setAttribute("role", t.type === "radio" ? "radiogroup" : "group"), (t.options ?? []).forEach((a, o) => {
 			let s = typeof a == "string" ? a : String(a.value ?? ""), c = typeof a == "string" ? a : a.label ?? s, l = `${t.id}-${o}`, u = this.render("@field>radio", {
 				type: t.type,
@@ -511,19 +512,19 @@ var k = [
 		});
 	}
 	choiceValues() {
-		let e = f(j, this).value;
+		let e = p(M, this).value;
 		return Array.isArray(e) ? e.map(String) : typeof e == "string" ? e ? e.split(",").map((e) => e.trim()).filter(Boolean) : [] : e == null ? [] : [String(e)];
 	}
 	applyAttributes(e, t) {
-		let n = t.config ?? {}, r = y(t.type).attributes;
+		let n = t.config ?? {}, r = b(t.type).attributes;
 		e.id = t.id, e.name = t.name ? String(t.name) : t.id;
 		let i = (e) => t[e] === void 0 ? n[e] : t[e];
-		for (let t of k) {
+		for (let t of A) {
 			if (!r.includes(t)) continue;
 			let n = i(t);
 			if (t === "value") n != null && "value" in e && (e.value = String(n));
 			else if (t === "checked") e instanceof HTMLInputElement && (e.checked = !!n);
-			else if (A.has(t)) {
+			else if (j.has(t)) {
 				if (!n) continue;
 				e.setAttribute(t, ""), t in e && (e[t] = !0);
 			} else n != null && n !== "" && e.setAttribute(t, String(n));
@@ -536,17 +537,17 @@ var k = [
 		return e.toLowerCase().trim().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
 	}
 };
-function z() {
+function B() {
 	return { builderConfig: this.config };
 }
-function B(e) {
-	return f(I, this).some((t) => typeof t[e] == "function");
+function V(e) {
+	return p(L, this).some((t) => typeof t[e] == "function");
 }
-function V() {
-	return f(P, this).size > 0 ? !f(P, this).has(c.popover) : f(I, this).length === 0;
+function H() {
+	return p(F, this).size > 0 ? !p(F, this).has(l.popover) : p(L, this).length === 0;
 }
-function H(e, t, n, r, i = "warn") {
-	O({
+function U(e, t, n, r, i = "warn") {
+	k({
 		capability: e,
 		module: t,
 		fix: n,
@@ -554,15 +555,15 @@ function H(e, t, n, r, i = "warn") {
 		severity: i
 	}, {
 		owner: "InputBuilder",
-		seen: f(F, this),
+		seen: p(I, this),
 		emit: this.config.emit
 	});
 }
-function U() {
-	let e = f(j, this).config ?? {};
+function W() {
+	let e = p(M, this).config ?? {};
 	return String(e.view ?? "").toLowerCase() === "toggle";
 }
-u(R, "contract", {
+d(z, "contract", {
 	schema: {
 		t: "record",
 		open: !0,
@@ -582,14 +583,14 @@ u(R, "contract", {
 		placeholder: "you@example.com"
 	}
 });
-var W = /* @__PURE__ */ new WeakSet(), G = class {
+var G = /* @__PURE__ */ new WeakSet(), K = class {
 	constructor() {
-		l(this, W);
+		u(this, G);
 	}
 	decorate(e, t, n) {
 		let r = n.config?.popover;
 		if (!r) return;
-		let i = typeof r == "string" ? m(W, this, K).call(this, r) : r;
+		let i = typeof r == "string" ? h(G, this, q).call(this, r) : r;
 		if (!i) return;
 		i.hasAttribute("popover") || i.setAttribute("popover", "manual");
 		let a = "--field-dropdown-anchor";
@@ -609,20 +610,20 @@ var W = /* @__PURE__ */ new WeakSet(), G = class {
 		});
 	}
 };
-function K(e) {
+function q(e) {
 	let t = document.createElement("div");
 	return t.innerHTML = e.trim(), t.firstElementChild;
 }
-var q = {
-	id: c.popover,
-	load: () => new G()
-}, J = {
+var J = {
+	id: l.popover,
+	load: () => new K()
+}, Y = {
 	label: "",
 	name: "",
 	value: "",
 	required: !1,
 	disabled: !1
-}, Y = class {
+}, X = class {
 	static resolveMinMaxType(e, t) {
 		if (!["min", "max"].includes(t)) return null;
 		switch (e) {
@@ -635,8 +636,8 @@ var q = {
 	static buildSchemaForType(e = { content: {} }, t = {}) {
 		let n = { ...e.content || {} }, r = { ...e.config || {} }, i = n.type || "text";
 		n.type = i;
-		let a = () => new R({ modules: t.modules }), o = {
-			...J,
+		let a = () => new z({ modules: t.modules }), o = {
+			...Y,
 			...this.inputs[i],
 			...n,
 			...r,
@@ -690,7 +691,7 @@ var q = {
 		};
 	}
 	static scan(e, t, n = []) {
-		let r = x(e, t), i = r.rejected.filter((e) => n.includes(e)), a = r.rejected.filter((e) => !n.includes(e));
+		let r = S(e, t), i = r.rejected.filter((e) => n.includes(e)), a = r.rejected.filter((e) => !n.includes(e));
 		return {
 			type: e,
 			accepted: [...r.accepted, ...i],
@@ -706,7 +707,7 @@ var q = {
 		return e.map((e) => this.buildSchemaForType(e, t));
 	}
 };
-u(Y, "inputs", {
+d(X, "inputs", {
 	text: {
 		placeholder: "Enter text",
 		maxlength: 255
@@ -789,7 +790,7 @@ u(Y, "inputs", {
 		pattern: ""
 	},
 	hidden: { value: "hidden_value" }
-}), u(Y, "attributes", {
+}), d(X, "attributes", {
 	value: {
 		name: "value",
 		type: "text",
@@ -926,11 +927,11 @@ u(Y, "inputs", {
 	}
 });
 // packages/components/input/index.ts
-var X = [
+var Z = [
 	e,
+	a,
+	n,
 	i,
-	t,
-	r,
-	q
-], Z = X.map((e) => String(e.id));
-export { X as INPUT_MODULE_DEFINITIONS, Z as INPUT_MODULE_DEFINITION_IDS, c as INPUT_MODULE_IDS, w as INPUT_MODULE_MANIFEST, _ as INPUT_STRUCTURAL_KEYS, v as INPUT_TYPE_REGISTRY, Y as InputAttributeBuilder, R as InputBuilder, n as collectFormValues, D as inputFilesOf, y as inputTypeOf, b as isInputAttributeAllowed, E as mountControls, T as mountInputModules, q as popoverInputModule, O as reportMissing, x as scanInputAttributes };
+	J
+], Q = Z.map((e) => String(e.id));
+export { t as FileUploader, Z as INPUT_MODULE_DEFINITIONS, Q as INPUT_MODULE_DEFINITION_IDS, l as INPUT_MODULE_IDS, T as INPUT_MODULE_MANIFEST, v as INPUT_STRUCTURAL_KEYS, y as INPUT_TYPE_REGISTRY, X as InputAttributeBuilder, z as InputBuilder, r as collectFormValues, O as inputFilesOf, b as inputTypeOf, x as isInputAttributeAllowed, D as mountControls, E as mountInputModules, J as popoverInputModule, k as reportMissing, S as scanInputAttributes };

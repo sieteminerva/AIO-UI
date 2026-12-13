@@ -8953,7 +8953,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	var _AioApp_brand = /* @__PURE__ */ new WeakSet();
 	var _container = /* @__PURE__ */ new WeakMap();
 	var _root$2 = /* @__PURE__ */ new WeakMap();
-	var _frame = /* @__PURE__ */ new WeakMap();
+	var _frame$1 = /* @__PURE__ */ new WeakMap();
 	var _route = /* @__PURE__ */ new WeakMap();
 	var _theme = /* @__PURE__ */ new WeakMap();
 	var _fragment = /* @__PURE__ */ new WeakMap();
@@ -8978,7 +8978,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			_classPrivateFieldInitSpec(this, _ports, /* @__PURE__ */ new Map());
 			_classPrivateFieldInitSpec(this, _container, null);
 			_classPrivateFieldInitSpec(this, _root$2, null);
-			_classPrivateFieldInitSpec(this, _frame, []);
+			_classPrivateFieldInitSpec(this, _frame$1, []);
 			_classPrivateFieldInitSpec(this, _route, "");
 			_classPrivateFieldInitSpec(this, _theme, void 0);
 			_classPrivateFieldInitSpec(this, _fragment, "");
@@ -9132,7 +9132,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			_assertClassBrand(_AioApp_brand, this, _releasePorts).call(this, [..._classPrivateFieldGet2(_ports, this).keys()].reverse());
 			_classPrivateFieldGet2(_container, this)?.replaceChildren();
 			_classPrivateFieldGet2(_container, this)?.classList.remove(SHELL_CLASS);
-			_classPrivateFieldSet2(_frame, this, []);
+			_classPrivateFieldSet2(_frame$1, this, []);
 			_classPrivateFieldSet2(_root$2, this, null);
 			_classPrivateFieldSet2(_container, this, null);
 			_classPrivateFieldGet2(_controllers, this).clear();
@@ -9540,7 +9540,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	function _paint$2(page, menu, footer, content) {
 		const container = _classPrivateFieldGet2(_container, this);
 		if (!container) return;
-		for (const root of _classPrivateFieldGet2(_frame, this)) _get_registry.call(_assertClassBrand(_AioApp_brand, this))?.releaseBuilders?.(root);
+		for (const root of _classPrivateFieldGet2(_frame$1, this)) _get_registry.call(_assertClassBrand(_AioApp_brand, this))?.releaseBuilders?.(root);
 		const painted = [
 			...menu ? [menu] : [],
 			...page,
@@ -9548,7 +9548,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		];
 		container.classList.toggle(SHELL_CLASS, !!menu || !!footer);
 		container.replaceChildren(...painted);
-		_classPrivateFieldSet2(_frame, this, painted);
+		_classPrivateFieldSet2(_frame$1, this, painted);
 		_classPrivateFieldSet2(_root$2, this, page[0] ?? null);
 		document.body.style.overflow = "";
 		const title = isPageDocument(content) ? content.title : void 0;
@@ -13542,11 +13542,31 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* @returns {Promise<Object>} An object mapping input names to binary structural files
 		*/
 		static async getFilesForGoogleDrive(formId) {
-			const filesMap = FileUploader$1.getFiles(formId);
+			return FileUploader$1.toDrivePayload(FileUploader$1.getFiles(formId));
+		}
+		/**
+		* @static
+		*
+		* @description
+		* Converts a raw file map — exactly the `Record<string, File[]>` a form's `config.files`
+		* policy receives — into the payload the Apps Script server accepts
+		* (`{ name, mimeType, size, bytes }`, `bytes` as a plain `number[]` for
+		* `Utilities.newBlob(bytes, mimeType, name)`).
+		*
+		* Pure on purpose: no `document`, no form id, no DOM lookup, no side effects. A host on
+		* the CDN global can therefore do
+		* `files: (files) => AioUI.FileUploader.toDrivePayload(files)` without pulling the
+		* uploader's DOM wiring into a GAS build.
+		*
+		* Empty field arrays are skipped, so the server sees only fields that carry a file.
+		*
+		* @param files - Input name → selected `File` objects.
+		* @returns Input name → one payload record per file, in selection order.
+		*/
+		static async toDrivePayload(files) {
 			const result = {};
-			if (!filesMap || Object.keys(filesMap).length === 0) return result;
-			const entries = Object.entries(filesMap);
-			for (const [inputName, fileArray] of entries) {
+			if (!files || typeof files !== "object") return result;
+			for (const [inputName, fileArray] of Object.entries(files)) {
 				if (!fileArray || fileArray.length === 0) continue;
 				result[inputName] = await Promise.all(fileArray.map((file) => {
 					return new Promise((resolve, reject) => {
@@ -13558,12 +13578,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 								reject(/* @__PURE__ */ new Error(`Unable to read file data for '${file.name}'.`));
 								return;
 							}
-							const byteArray = Array.from(new Uint8Array(arrayBuffer));
 							resolve({
 								name: file.name,
 								mimeType: file.type,
 								size: file.size,
-								bytes: byteArray
+								bytes: Array.from(new Uint8Array(arrayBuffer))
 							});
 						};
 						reader.onerror = (error) => {
@@ -13836,6 +13855,17 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		*/
 		getFiles(formId) {
 			return FileUploader$1.getFiles(formId);
+		}
+		/**
+		* The same files, converted to the Drive payload the server accepts.
+		*
+		* A host that only holds the definition from `INPUT_MODULE_DEFINITIONS` can reach the
+		* converter without importing the class from the package root.
+		*
+		* @param formId - Id of the form that owns the file inputs.
+		*/
+		getFilesForGoogleDrive(formId) {
+			return FileUploader$1.getFilesForGoogleDrive(formId);
 		}
 	};
 	/**
@@ -15677,7 +15707,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				"rows",
 				"cols",
 				"maxlength",
-				"minlength"
+				"minlength",
+				"value"
 			]
 		},
 		number: {
@@ -18679,13 +18710,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				if (Array.isArray(item.row)) this.walkInputs(item.row, `${path}.row.`, visit);
 			});
 		}
+		/**
+		* The field key of a schema item.
+		*
+		* A builder node keeps its id inside `content` (`{ content: { type, id } }`); a bare
+		* schema node may keep it at the top. Both spellings are used across the product, and a
+		* step map that read only the top one would answer `undefined` for every real field —
+		* which is how a later step's fill-in ended up gating the step before it.
+		*/
+		static keyOf(item) {
+			const key = item?.name ?? item?.id ?? item?.content?.name ?? item?.content?.id;
+			return key ? String(key) : "";
+		}
 		/** Peta nama/id field → index langkah multistep di skema (aturan gerbang masuk) */
 		static collectFieldSteps(inputs) {
 			const map = /* @__PURE__ */ new Map();
 			const visit = (item, step) => {
 				if (!item || typeof item !== "object" || item instanceof Node) return;
-				const key = item.name ?? item.id;
-				if (key) map.set(String(key), step);
+				const key = this.keyOf(item);
+				if (key) map.set(key, step);
 				if (Array.isArray(item.group)) item.group.forEach((child) => visit(child, step));
 				if (Array.isArray(item.row)) item.row.forEach((child) => visit(child, step));
 			};
@@ -19012,6 +19055,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			FormCascadeHandler$1.walkInputs(this.host.inputs.slice(0, currentIndex + 2), "", (item, path) => {
 				if (!FormCascadeHandler$1.isCascadeItem(item)) return;
 				if (blocked) return false;
+				const ownKey = FormCascadeHandler$1.keyOf(item);
+				if ((ownKey ? fieldSteps.get(ownKey) ?? -1 : -1) > currentIndex) return;
 				const sourceSteps = [].concat(item.condition?.field ?? []).map((f) => fieldSteps.get(String(f)) ?? -1);
 				if (sourceSteps.length > 0 && sourceSteps.every((s) => s > currentIndex)) return;
 				if (FormCascadeHandler$1.conditionMet(FormCascadeHandler$1.normalizeCondition(item.condition), resolve, values)) return;
@@ -24774,13 +24819,25 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				if (Array.isArray(item.row)) this.walkInputs(item.row, `${path}.row.`, visit);
 			});
 		}
+		/**
+		* The field key of a schema item.
+		*
+		* A builder node keeps its id inside `content` (`{ content: { type, id } }`); a bare
+		* schema node may keep it at the top. Both spellings are used across the product, and a
+		* step map that read only the top one would answer `undefined` for every real field —
+		* which is how a later step's fill-in ended up gating the step before it.
+		*/
+		static keyOf(item) {
+			const key = item?.name ?? item?.id ?? item?.content?.name ?? item?.content?.id;
+			return key ? String(key) : "";
+		}
 		/** Peta nama/id field → index langkah multistep di skema (aturan gerbang masuk) */
 		static collectFieldSteps(inputs) {
 			const map = /* @__PURE__ */ new Map();
 			const visit = (item, step) => {
 				if (!item || typeof item !== "object" || item instanceof Node) return;
-				const key = item.name ?? item.id;
-				if (key) map.set(String(key), step);
+				const key = this.keyOf(item);
+				if (key) map.set(key, step);
 				if (Array.isArray(item.group)) item.group.forEach((child) => visit(child, step));
 				if (Array.isArray(item.row)) item.row.forEach((child) => visit(child, step));
 			};
@@ -25107,6 +25164,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			FormCascadeHandler.walkInputs(this.host.inputs.slice(0, currentIndex + 2), "", (item, path) => {
 				if (!FormCascadeHandler.isCascadeItem(item)) return;
 				if (blocked) return false;
+				const ownKey = FormCascadeHandler.keyOf(item);
+				if ((ownKey ? fieldSteps.get(ownKey) ?? -1 : -1) > currentIndex) return;
 				const sourceSteps = [].concat(item.condition?.field ?? []).map((f) => fieldSteps.get(String(f)) ?? -1);
 				if (sourceSteps.length > 0 && sourceSteps.every((s) => s > currentIndex)) return;
 				if (FormCascadeHandler.conditionMet(FormCascadeHandler.normalizeCondition(item.condition), resolve, values)) return;
@@ -27650,11 +27709,31 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		* @returns {Promise<Object>} An object mapping input names to binary structural files
 		*/
 		static async getFilesForGoogleDrive(formId) {
-			const filesMap = FileUploader.getFiles(formId);
+			return FileUploader.toDrivePayload(FileUploader.getFiles(formId));
+		}
+		/**
+		* @static
+		*
+		* @description
+		* Converts a raw file map — exactly the `Record<string, File[]>` a form's `config.files`
+		* policy receives — into the payload the Apps Script server accepts
+		* (`{ name, mimeType, size, bytes }`, `bytes` as a plain `number[]` for
+		* `Utilities.newBlob(bytes, mimeType, name)`).
+		*
+		* Pure on purpose: no `document`, no form id, no DOM lookup, no side effects. A host on
+		* the CDN global can therefore do
+		* `files: (files) => AioUI.FileUploader.toDrivePayload(files)` without pulling the
+		* uploader's DOM wiring into a GAS build.
+		*
+		* Empty field arrays are skipped, so the server sees only fields that carry a file.
+		*
+		* @param files - Input name → selected `File` objects.
+		* @returns Input name → one payload record per file, in selection order.
+		*/
+		static async toDrivePayload(files) {
 			const result = {};
-			if (!filesMap || Object.keys(filesMap).length === 0) return result;
-			const entries = Object.entries(filesMap);
-			for (const [inputName, fileArray] of entries) {
+			if (!files || typeof files !== "object") return result;
+			for (const [inputName, fileArray] of Object.entries(files)) {
 				if (!fileArray || fileArray.length === 0) continue;
 				result[inputName] = await Promise.all(fileArray.map((file) => {
 					return new Promise((resolve, reject) => {
@@ -27666,12 +27745,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 								reject(/* @__PURE__ */ new Error(`Unable to read file data for '${file.name}'.`));
 								return;
 							}
-							const byteArray = Array.from(new Uint8Array(arrayBuffer));
 							resolve({
 								name: file.name,
 								mimeType: file.type,
 								size: file.size,
-								bytes: byteArray
+								bytes: Array.from(new Uint8Array(arrayBuffer))
 							});
 						};
 						reader.onerror = (error) => {
@@ -27944,6 +28022,17 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		*/
 		getFiles(formId) {
 			return FileUploader.getFiles(formId);
+		}
+		/**
+		* The same files, converted to the Drive payload the server accepts.
+		*
+		* A host that only holds the definition from `INPUT_MODULE_DEFINITIONS` can reach the
+		* converter without importing the class from the package root.
+		*
+		* @param formId - Id of the form that owns the file inputs.
+		*/
+		getFilesForGoogleDrive(formId) {
+			return FileUploader.getFilesForGoogleDrive(formId);
 		}
 	};
 	/**
@@ -29471,7 +29560,8 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				"rows",
 				"cols",
 				"maxlength",
-				"minlength"
+				"minlength",
+				"value"
 			]
 		},
 		number: {
@@ -30751,6 +30841,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	* needs a second specifier to register one.
 	*/
 	var input_exports = /* @__PURE__ */ __exportAll({
+		FileUploader: () => FileUploader,
 		INPUT_MODULE_DEFINITIONS: () => INPUT_MODULE_DEFINITIONS,
 		INPUT_MODULE_DEFINITION_IDS: () => INPUT_MODULE_DEFINITION_IDS,
 		INPUT_MODULE_IDS: () => INPUT_MODULE_IDS,
@@ -35673,6 +35764,13 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	// packages/components/tab/Tab.ts
 	var _items = /* @__PURE__ */ new WeakMap();
 	var _menu = /* @__PURE__ */ new WeakMap();
+	var _more = /* @__PURE__ */ new WeakMap();
+	var _moreList = /* @__PURE__ */ new WeakMap();
+	var _folded = /* @__PURE__ */ new WeakMap();
+	var _observer = /* @__PURE__ */ new WeakMap();
+	var _frame = /* @__PURE__ */ new WeakMap();
+	var _dismissMore = /* @__PURE__ */ new WeakMap();
+	var _TabBuilder_brand = /* @__PURE__ */ new WeakSet();
 	var TabBuilder = class extends Builder$1 {
 		/**
 		* 🪶 LOADING MOCKUP — the tab bar over an empty panel, drawn with the mandatory
@@ -35699,11 +35797,18 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		}
 		constructor(config = {}) {
 			super();
+			_classPrivateMethodInitSpec(this, _TabBuilder_brand);
 			_defineProperty(this, "builderId", "tab");
 			_defineProperty(this, "name", "tab");
 			_defineProperty(this, "stylesheet", "./Tab.css");
 			_classPrivateFieldInitSpec(this, _items, []);
 			_classPrivateFieldInitSpec(this, _menu, []);
+			_classPrivateFieldInitSpec(this, _more, null);
+			_classPrivateFieldInitSpec(this, _moreList, null);
+			_classPrivateFieldInitSpec(this, _folded, 0);
+			_classPrivateFieldInitSpec(this, _observer, void 0);
+			_classPrivateFieldInitSpec(this, _frame, 0);
+			_classPrivateFieldInitSpec(this, _dismissMore, void 0);
 			_defineProperty(this, "currentTabIndex", 0);
 			_defineProperty(
 				this,
@@ -35725,6 +35830,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				container: null,
 				menuPosition: "top",
 				appearance: "default",
+				maxMenuItems: 4,
 				lazyload: true,
 				name: "tab-" + Math.random().toString(36).substring(7),
 				minHeight: "400px",
@@ -35751,6 +35857,18 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 					"@tab>menu>item>label": {
 						tagName: "span",
 						className: "btn-label"
+					},
+					"@tab>menu>more": {
+						tagName: "button",
+						className: "button more"
+					},
+					"@tab>menu>more>icon": {
+						tagName: "i",
+						className: "icon three dots horizontal"
+					},
+					"@tab>menu>more-list": {
+						tagName: "div",
+						className: "more-list"
 					},
 					"@tab>body": {
 						tagName: "div",
@@ -35940,9 +36058,11 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 			if (menuElement) {
 				this._boundKeyDownHandler = (e) => this._handleKeyDown(e);
 				menuElement.addEventListener("keydown", this._boundKeyDownHandler);
+				_assertClassBrand(_TabBuilder_brand, this, _buildOverflow).call(this, menuElement);
 			}
 			const start = this.resolve(this.config.active);
 			this.navigateTo(start === -1 ? 0 : start);
+			_assertClassBrand(_TabBuilder_brand, this, _syncOverflow).call(this);
 		}
 		/**
 		* Mengisi dan merender konten item ke dalam tab panel fisik
@@ -36017,6 +36137,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 				};
 				for (const listener of this._listenersTabChanged) listener(detail);
 			}
+			_assertClassBrand(_TabBuilder_brand, this, _markMoreState).call(this);
 		}
 		/** `animation: false` disables panel motion, `true` keeps the default fade, and an object
 		*  carries `@keyframes` names the sheet reads through two custom properties. */
@@ -36137,11 +36258,173 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 		unmount() {
 			const menuElement = this.load("@tab>menu");
 			if (menuElement && this._boundKeyDownHandler) menuElement.removeEventListener("keydown", this._boundKeyDownHandler);
+			_classPrivateFieldGet2(_observer, this)?.disconnect();
+			_classPrivateFieldSet2(_observer, this, void 0);
+			if (_classPrivateFieldGet2(_frame, this) && typeof cancelAnimationFrame === "function") cancelAnimationFrame(_classPrivateFieldGet2(_frame, this));
+			_classPrivateFieldSet2(_frame, this, 0);
+			_assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
 			this._listenersTabChanged.length = 0;
 			this._listenersContentLoaded.length = 0;
 			this.destroy();
 		}
 	};
+	/**
+	* Builds the overflow door: a `…` button and the list the folded buttons answer through.
+	*
+	* The trigger is not a `role="tab"`, so `buttons()` — and every index it carries — stays
+	* exactly one entry per menu record.
+	*/
+	function _buildOverflow(menu) {
+		const cap = Math.max(1, Math.floor(this.config.maxMenuItems || 4));
+		if (this.buttons().length <= cap) return;
+		const more = this.render("@tab>menu>more", null);
+		const list = this.render("@tab>menu>more-list", null);
+		if (!more || !list) return;
+		more.setAttribute("type", "button");
+		more.setAttribute("aria-haspopup", "true");
+		more.setAttribute("aria-expanded", "false");
+		more.setAttribute("aria-label", "More tabs");
+		more.hidden = true;
+		const icon = this.render("@tab>menu>more>icon", null);
+		if (icon) more.appendChild(icon);
+		more.onclick = (event) => {
+			event.preventDefault();
+			_assertClassBrand(_TabBuilder_brand, this, _toggleMore).call(this);
+		};
+		list.hidden = true;
+		list.setAttribute("role", "menu");
+		menu.append(more, list);
+		_classPrivateFieldSet2(_more, this, more);
+		_classPrivateFieldSet2(_moreList, this, list);
+		if (typeof ResizeObserver !== "undefined") {
+			_classPrivateFieldSet2(_observer, this, new ResizeObserver(() => _assertClassBrand(_TabBuilder_brand, this, _scheduleOverflow).call(this)));
+			_classPrivateFieldGet2(_observer, this).observe(menu);
+		}
+	}
+	/** Coalesce every resize notification into one layout pass. */
+	function _scheduleOverflow() {
+		if (_classPrivateFieldGet2(_frame, this)) return;
+		const run = () => {
+			_classPrivateFieldSet2(_frame, this, 0);
+			_assertClassBrand(_TabBuilder_brand, this, _syncOverflow).call(this);
+		};
+		if (typeof requestAnimationFrame === "function") _classPrivateFieldSet2(_frame, this, requestAnimationFrame(run));
+		else run();
+	}
+	/**
+	* Keeps the strip within its own width: `maxMenuItems` buttons stay, the rest fold into the
+	* `…` list.
+	*
+	* "Does not fit" is measured against the buttons' own width — the width a label needs
+	* before it truncates — not against `scrollWidth`, because the buttons shrink and clip by
+	* design, so a strip of ellipses never overflows. Once the strip folds, its four labels are
+	* the ones the sheet cuts with an ellipsis.
+	*
+	* A column rail (`left`/`right` on a desktop) is a fixed column read top to bottom, so it
+	* keeps every item; a phone already collapses those rails into the top strip in the sheet.
+	*/
+	function _syncOverflow() {
+		const menu = this.load("@tab>menu");
+		if (!menu || !_classPrivateFieldGet2(_more, this) || !_classPrivateFieldGet2(_moreList, this)) return;
+		const buttons = this.buttons();
+		const cap = Math.max(1, Math.floor(this.config.maxMenuItems || 4));
+		const horizontal = typeof getComputedStyle === "function" ? getComputedStyle(menu).flexDirection === "row" : false;
+		_assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
+		for (const button of buttons) button.classList.remove("is-folded");
+		_classPrivateFieldGet2(_more, this).hidden = true;
+		_classPrivateFieldSet2(_folded, this, 0);
+		if (!horizontal || buttons.length <= cap || _assertClassBrand(_TabBuilder_brand, this, _neededWidth).call(this, menu, buttons) <= menu.clientWidth) {
+			_assertClassBrand(_TabBuilder_brand, this, _markMoreState).call(this);
+			return;
+		}
+		_classPrivateFieldGet2(_more, this).hidden = false;
+		const visible = cap;
+		buttons.forEach((button, index) => button.classList.toggle("is-folded", index >= visible));
+		_classPrivateFieldSet2(_folded, this, visible);
+		_assertClassBrand(_TabBuilder_brand, this, _renderMoreList).call(this, buttons, visible);
+		_assertClassBrand(_TabBuilder_brand, this, _markMoreState).call(this);
+	}
+	/** The width these buttons need side by side, before any label is cut short. */
+	function _neededWidth(menu, items) {
+		const style = getComputedStyle(menu);
+		const gap = parseFloat(style.columnGap || style.gap || "") || 0;
+		return items.reduce((sum, item) => sum + _assertClassBrand(_TabBuilder_brand, this, _buttonNeeded).call(this, item), 0) + gap * Math.max(0, items.length - 1);
+	}
+	/**
+	* One button's natural width: the label's full text plus the button's own box.
+	*
+	* `scrollWidth` on the label is what survives the clipping — the button itself is
+	* `overflow: hidden`, so its own `scrollWidth` only ever reports the width it was given.
+	*/
+	function _buttonNeeded(button) {
+		const label = button.querySelector(".btn-label");
+		const style = getComputedStyle(button);
+		const box = [
+			"paddingLeft",
+			"paddingRight",
+			"borderLeftWidth",
+			"borderRightWidth"
+		].reduce((sum, key) => sum + (parseFloat(style[key]) || 0), 0);
+		return label ? label.scrollWidth + box : button.offsetWidth || box;
+	}
+	/** One entry in the `…` list per folded menu button, in menu order. */
+	function _renderMoreList(buttons, visible) {
+		const list = _classPrivateFieldGet2(_moreList, this);
+		if (!list) return;
+		list.replaceChildren();
+		buttons.forEach((button, index) => {
+			if (index < visible) return;
+			const item = document.createElement("button");
+			item.type = "button";
+			item.className = "more-item";
+			item.dataset.index = String(index);
+			item.textContent = button.querySelector(".btn-label")?.textContent ?? button.textContent ?? "";
+			item.onclick = () => {
+				this.navigateTo(index);
+				_assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
+			};
+			list.appendChild(item);
+		});
+	}
+	/** The trigger carries the active look when the active tab is one of the folded ones. */
+	function _markMoreState() {
+		const foldedActive = _classPrivateFieldGet2(_folded, this) > 0 && this.currentTabIndex >= _classPrivateFieldGet2(_folded, this);
+		_classPrivateFieldGet2(_more, this)?.classList.toggle("active", foldedActive);
+		for (const item of Array.from(_classPrivateFieldGet2(_moreList, this)?.children ?? [])) {
+			const element = item;
+			element.classList.toggle("active", Number(element.dataset.index) === this.currentTabIndex);
+		}
+	}
+	function _toggleMore() {
+		if (_classPrivateFieldGet2(_moreList, this)?.hidden === false) _assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
+		else _assertClassBrand(_TabBuilder_brand, this, _openMore).call(this);
+	}
+	function _openMore() {
+		if (!_classPrivateFieldGet2(_more, this) || !_classPrivateFieldGet2(_moreList, this)) return;
+		_classPrivateFieldGet2(_moreList, this).hidden = false;
+		_classPrivateFieldGet2(_more, this).setAttribute("aria-expanded", "true");
+		_classPrivateFieldSet2(_dismissMore, this, (event) => {
+			if (event.type === "keydown") {
+				if (event.key === "Escape") _assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
+				return;
+			}
+			const target = event.target;
+			if (target && (_classPrivateFieldGet2(_moreList, this)?.contains(target) || _classPrivateFieldGet2(_more, this)?.contains(target))) return;
+			_assertClassBrand(_TabBuilder_brand, this, _closeMore).call(this);
+		});
+		document.addEventListener("pointerdown", _classPrivateFieldGet2(_dismissMore, this));
+		document.addEventListener("keydown", _classPrivateFieldGet2(_dismissMore, this));
+	}
+	function _closeMore() {
+		if (!_classPrivateFieldGet2(_moreList, this)) return;
+		_classPrivateFieldGet2(_moreList, this).hidden = true;
+		_classPrivateFieldGet2(_more, this)?.setAttribute("aria-expanded", "false");
+		if (_classPrivateFieldGet2(_dismissMore, this)) {
+			document.removeEventListener("pointerdown", _classPrivateFieldGet2(_dismissMore, this));
+			document.removeEventListener("keydown", _classPrivateFieldGet2(_dismissMore, this));
+			_classPrivateFieldSet2(_dismissMore, this, void 0);
+		}
+	}
 	_defineProperty(TabBuilder, "contract", {
 		schema: {
 			t: "record",
@@ -39319,7 +39602,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	}
 	// temp/bundle/entry.js
 	var AioUI = {
-		version: "0.3.3",
+		version: "0.3.4",
 		packages: {
 			accordion: accordion_exports,
 			animations: animations_exports,
@@ -39458,6 +39741,7 @@ Falling back to standalone local memory buffer for builder: "${id}".`);
 	AioUI.INPUT_MODULE_DEFINITION_IDS = INPUT_MODULE_DEFINITION_IDS;
 	AioUI.InputBuilder = InputBuilder;
 	AioUI.popoverInputModule = popoverInputModule;
+	AioUI.FileUploader = FileUploader;
 	AioUI.INPUT_MODULE_IDS = INPUT_MODULE_IDS;
 	AioUI.INPUT_MODULE_MANIFEST = INPUT_MODULE_MANIFEST;
 	AioUI.inputFilesOf = inputFilesOf;

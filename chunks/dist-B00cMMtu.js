@@ -780,29 +780,26 @@ var d = {
 		}), i;
 	}
 	static async getFilesForGoogleDrive(t) {
-		let n = e.getFiles(t), r = {};
-		if (!n || Object.keys(n).length === 0) return r;
-		let i = Object.entries(n);
-		for (let [e, t] of i) t && t.length !== 0 && (r[e] = await Promise.all(t.map((e) => new Promise((t, n) => {
+		return e.toDrivePayload(e.getFiles(t));
+	}
+	static async toDrivePayload(e) {
+		let t = {};
+		if (!e || typeof e != "object") return t;
+		for (let [n, r] of Object.entries(e)) r && r.length !== 0 && (t[n] = await Promise.all(r.map((e) => new Promise((t, n) => {
 			let r = new FileReader();
 			r.readAsArrayBuffer(e), r.onload = () => {
 				let i = r.result;
-				if (!(i instanceof ArrayBuffer)) {
-					n(/* @__PURE__ */ Error(`Unable to read file data for '${e.name}'.`));
-					return;
-				}
-				let a = Array.from(new Uint8Array(i));
-				t({
+				i instanceof ArrayBuffer ? t({
 					name: e.name,
 					mimeType: e.type,
 					size: e.size,
-					bytes: a
-				});
+					bytes: Array.from(new Uint8Array(i))
+				}) : n(/* @__PURE__ */ Error(`Unable to read file data for '${e.name}'.`));
 			}, r.onerror = (t) => {
 				console.error(`[FileUploader] Failed to process payload data for '${e.name}':`, t), n(t);
 			};
 		}))));
-		return r;
+		return t;
 	}
 	static initAll(t = document, n = {}) {
 		let r = {
@@ -883,6 +880,9 @@ var v = class {
 	}
 	getFiles(e) {
 		return _.getFiles(e);
+	}
+	getFilesForGoogleDrive(e) {
+		return _.getFilesForGoogleDrive(e);
 	}
 }, y = {
 	id: d.file,
@@ -1678,7 +1678,8 @@ var Ge = {
 			"rows",
 			"cols",
 			"maxlength",
-			"minlength"
+			"minlength",
+			"value"
 		]
 	},
 	number: {

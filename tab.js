@@ -1,10 +1,12 @@
 import { t as e } from "./chunks/dist-DXB8X9zX.js";
 import { t } from "./chunks/dist-TpyrOWIZ.js";
-import { t as n } from "./chunks/defineProperty-s2S8BXUc.js";
-import { n as r, t as i } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
-import { t as a } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
+import { t as n } from "./chunks/classPrivateMethodInitSpec-DqepMMd7.js";
+import { t as r } from "./chunks/defineProperty-s2S8BXUc.js";
+import { n as i, t as a } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
+import { t as o } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
+import { t as s } from "./chunks/assertClassBrand-ScHe7f4E.js";
 // packages/components/tab/Tab.ts
-var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = class extends e {
+var c = /* @__PURE__ */ new WeakMap(), l = /* @__PURE__ */ new WeakMap(), u = /* @__PURE__ */ new WeakMap(), d = /* @__PURE__ */ new WeakMap(), f = /* @__PURE__ */ new WeakMap(), p = /* @__PURE__ */ new WeakMap(), m = /* @__PURE__ */ new WeakMap(), h = /* @__PURE__ */ new WeakMap(), g = /* @__PURE__ */ new WeakSet(), _ = class extends e {
 	loading() {
 		return t.create({
 			shape: "stack",
@@ -24,12 +26,13 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 		});
 	}
 	constructor(e = {}) {
-		super(), n(this, "builderId", "tab"), n(this, "name", "tab"), n(this, "stylesheet", "./Tab.css"), r(this, o, []), r(this, s, []), n(this, "currentTabIndex", 0), n(this, "uid", void 0), n(this, "_listenersTabChanged", []), n(this, "_listenersContentLoaded", []), n(this, "_boundKeyDownHandler", void 0);
+		super(), n(this, g), r(this, "builderId", "tab"), r(this, "name", "tab"), r(this, "stylesheet", "./Tab.css"), i(this, c, []), i(this, l, []), i(this, u, null), i(this, d, null), i(this, f, 0), i(this, p, void 0), i(this, m, 0), i(this, h, void 0), r(this, "currentTabIndex", 0), r(this, "uid", void 0), r(this, "_listenersTabChanged", []), r(this, "_listenersContentLoaded", []), r(this, "_boundKeyDownHandler", void 0);
 		let t = {
 			themeId: "default",
 			container: null,
 			menuPosition: "top",
 			appearance: "default",
+			maxMenuItems: 4,
 			lazyload: !0,
 			name: "tab-" + Math.random().toString(36).substring(7),
 			minHeight: "400px",
@@ -56,6 +59,18 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 				"@tab>menu>item>label": {
 					tagName: "span",
 					className: "btn-label"
+				},
+				"@tab>menu>more": {
+					tagName: "button",
+					className: "button more"
+				},
+				"@tab>menu>more>icon": {
+					tagName: "i",
+					className: "icon three dots horizontal"
+				},
+				"@tab>menu>more-list": {
+					tagName: "div",
+					className: "more-list"
 				},
 				"@tab>body": {
 					tagName: "div",
@@ -97,12 +112,12 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 		this.config = this.resolveConfig(t, e), this.uid = this.config.name;
 	}
 	set items(e) {
-		Array.isArray(e) ? a(o, this, e.map((e) => e instanceof HTMLElement ? e : Object.freeze({ ...e }))) : console.error("TabBuilder validation failed: Items must be an array.");
+		Array.isArray(e) ? o(c, this, e.map((e) => e instanceof HTMLElement ? e : Object.freeze({ ...e }))) : console.error("TabBuilder validation failed: Items must be an array.");
 	}
 	prepare(e, t) {
 		t && (this.config = this.resolveConfig(this.config, t));
 		let n = e ?? { body: [] };
-		return this.items = n.body || [], a(s, this, n.menu || []), this.currentTabIndex = 0, this.render("@tab", n);
+		return this.items = n.body || [], o(l, this, n.menu || []), this.currentTabIndex = 0, this.render("@tab", n);
 	}
 	template(e, t, n) {
 		switch (e) {
@@ -110,10 +125,10 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 				t.classList.add("tab"), t.dataset.menu = this.config.menuPosition, this.config.appearance !== "default" && (t.dataset.appearance = this.config.appearance), this.applyAnimation(t), t.style.minHeight = this.config.minHeight, this.config.container instanceof HTMLElement && (t.id = this.config.container.id || t.id);
 				let e = document.createDocumentFragment(), r = null;
 				n.menu && Array.isArray(n.menu) && (r = this.render("@tab>menu", n.menu));
-				let a = this.render("@tab>body", i(o, this)), s = this.render("@tab>spinner", null);
-				s && a.appendChild(s);
-				let c = null;
-				n.footer && this.config.useFooter && (c = n.footer instanceof HTMLElement ? n.footer : this.render("@tab>footer", n.footer), a.appendChild(c)), this.config.menuPosition === "bottom" ? (e.appendChild(a), r && e.appendChild(r)) : (r && e.appendChild(r), e.appendChild(a)), t.appendChild(e);
+				let i = this.render("@tab>body", a(c, this)), o = this.render("@tab>spinner", null);
+				o && i.appendChild(o);
+				let s = null;
+				n.footer && this.config.useFooter && (s = n.footer instanceof HTMLElement ? n.footer : this.render("@tab>footer", n.footer), i.appendChild(s)), this.config.menuPosition === "bottom" ? (e.appendChild(i), r && e.appendChild(r)) : (r && e.appendChild(r), e.appendChild(i)), t.appendChild(e);
 				break;
 			}
 			case "@tab>menu":
@@ -191,9 +206,9 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 	}
 	initialize() {
 		let e = this.load("@tab>menu");
-		e && (this._boundKeyDownHandler = (e) => this._handleKeyDown(e), e.addEventListener("keydown", this._boundKeyDownHandler));
+		e && (this._boundKeyDownHandler = (e) => this._handleKeyDown(e), e.addEventListener("keydown", this._boundKeyDownHandler), s(g, this, v).call(this, e));
 		let t = this.resolve(this.config.active);
-		this.navigateTo(t === -1 ? 0 : t);
+		this.navigateTo(t === -1 ? 0 : t), s(g, this, b).call(this);
 	}
 	_renderPanelContent(e, t, n) {
 		if (e.dataset.loaded === "true") return;
@@ -214,7 +229,7 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 	}
 	navigateTo(e) {
 		let t = this.resolve(e);
-		if (t < 0 || t >= i(o, this).length) return;
+		if (t < 0 || t >= a(c, this).length) return;
 		let n = this.load("@tab>spinner");
 		n && n.classList.remove("hidden"), this._handleChange(t), setTimeout(() => {
 			n && n.classList.add("hidden");
@@ -232,7 +247,7 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 		}
 		if (n[e]) {
 			let t = n[e];
-			this.config.lazyload && this._renderPanelContent(t, i(o, this)[e], e), t.classList.remove("hidden"), t.style.display = "block";
+			this.config.lazyload && this._renderPanelContent(t, a(c, this)[e], e), t.classList.remove("hidden"), t.style.display = "block";
 		}
 		if (this.config.emit && typeof this.config.emit == "function" && this.config.emit?.("elementChanged", {
 			builder: this.builderId,
@@ -250,16 +265,17 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 			};
 			for (let e of this._listenersTabChanged) e(r);
 		}
+		s(g, this, w).call(this);
 	}
 	applyAnimation(e) {
 		let t = this.config.animation;
 		t === !1 ? e.dataset.animation = "none" : t && typeof t == "object" && (e.dataset.animation = "custom", t.in && e.style.setProperty("--tab-anim-in", t.in), t.out && e.style.setProperty("--tab-anim-out", t.out));
 	}
 	buttonIdOf(e) {
-		return i(s, this)[e]?.id || `tabbtn-${this.uid}-${e}`;
+		return a(l, this)[e]?.id || `tabbtn-${this.uid}-${e}`;
 	}
 	panelIdOf(e) {
-		return i(o, this)[e]?.id || `tabpanel-${this.uid}-${e}`;
+		return a(c, this)[e]?.id || `tabpanel-${this.uid}-${e}`;
 	}
 	buttons() {
 		let e = this.load("@tab>menu");
@@ -322,10 +338,89 @@ var o = /* @__PURE__ */ new WeakMap(), s = /* @__PURE__ */ new WeakMap(), c = cl
 	}
 	unmount() {
 		let e = this.load("@tab>menu");
-		e && this._boundKeyDownHandler && e.removeEventListener("keydown", this._boundKeyDownHandler), this._listenersTabChanged.length = 0, this._listenersContentLoaded.length = 0, this.destroy();
+		e && this._boundKeyDownHandler && e.removeEventListener("keydown", this._boundKeyDownHandler), a(p, this)?.disconnect(), o(p, this, void 0), a(m, this) && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(a(m, this)), o(m, this, 0), s(g, this, D).call(this), this._listenersTabChanged.length = 0, this._listenersContentLoaded.length = 0, this.destroy();
 	}
 };
-n(c, "contract", {
+function v(e) {
+	let t = Math.max(1, Math.floor(this.config.maxMenuItems || 4));
+	if (this.buttons().length <= t) return;
+	let n = this.render("@tab>menu>more", null), r = this.render("@tab>menu>more-list", null);
+	if (!n || !r) return;
+	n.setAttribute("type", "button"), n.setAttribute("aria-haspopup", "true"), n.setAttribute("aria-expanded", "false"), n.setAttribute("aria-label", "More tabs"), n.hidden = !0;
+	let i = this.render("@tab>menu>more>icon", null);
+	i && n.appendChild(i), n.onclick = (e) => {
+		e.preventDefault(), s(g, this, T).call(this);
+	}, r.hidden = !0, r.setAttribute("role", "menu"), e.append(n, r), o(u, this, n), o(d, this, r), typeof ResizeObserver < "u" && (o(p, this, new ResizeObserver(() => s(g, this, y).call(this))), a(p, this).observe(e));
+}
+function y() {
+	if (a(m, this)) return;
+	let e = () => {
+		o(m, this, 0), s(g, this, b).call(this);
+	};
+	typeof requestAnimationFrame == "function" ? o(m, this, requestAnimationFrame(e)) : e();
+}
+function b() {
+	let e = this.load("@tab>menu");
+	if (!e || !a(u, this) || !a(d, this)) return;
+	let t = this.buttons(), n = Math.max(1, Math.floor(this.config.maxMenuItems || 4)), r = typeof getComputedStyle == "function" && getComputedStyle(e).flexDirection === "row";
+	s(g, this, D).call(this);
+	for (let e of t) e.classList.remove("is-folded");
+	if (a(u, this).hidden = !0, o(f, this, 0), !r || t.length <= n || s(g, this, x).call(this, e, t) <= e.clientWidth) {
+		s(g, this, w).call(this);
+		return;
+	}
+	a(u, this).hidden = !1;
+	let i = n;
+	t.forEach((e, t) => e.classList.toggle("is-folded", t >= i)), o(f, this, i), s(g, this, C).call(this, t, i), s(g, this, w).call(this);
+}
+function x(e, t) {
+	let n = getComputedStyle(e), r = parseFloat(n.columnGap || n.gap || "") || 0;
+	return t.reduce((e, t) => e + s(g, this, S).call(this, t), 0) + r * Math.max(0, t.length - 1);
+}
+function S(e) {
+	let t = e.querySelector(".btn-label"), n = getComputedStyle(e), r = [
+		"paddingLeft",
+		"paddingRight",
+		"borderLeftWidth",
+		"borderRightWidth"
+	].reduce((e, t) => e + (parseFloat(n[t]) || 0), 0);
+	return t ? t.scrollWidth + r : e.offsetWidth || r;
+}
+function C(e, t) {
+	let n = a(d, this);
+	n && (n.replaceChildren(), e.forEach((e, r) => {
+		if (r < t) return;
+		let i = document.createElement("button");
+		i.type = "button", i.className = "more-item", i.dataset.index = String(r), i.textContent = e.querySelector(".btn-label")?.textContent ?? e.textContent ?? "", i.onclick = () => {
+			this.navigateTo(r), s(g, this, D).call(this);
+		}, n.appendChild(i);
+	}));
+}
+function w() {
+	let e = a(f, this) > 0 && this.currentTabIndex >= a(f, this);
+	a(u, this)?.classList.toggle("active", e);
+	for (let e of Array.from(a(d, this)?.children ?? [])) {
+		let t = e;
+		t.classList.toggle("active", Number(t.dataset.index) === this.currentTabIndex);
+	}
+}
+function T() {
+	a(d, this)?.hidden === !1 ? s(g, this, D).call(this) : s(g, this, E).call(this);
+}
+function E() {
+	a(u, this) && a(d, this) && (a(d, this).hidden = !1, a(u, this).setAttribute("aria-expanded", "true"), o(h, this, (e) => {
+		if (e.type === "keydown") {
+			e.key === "Escape" && s(g, this, D).call(this);
+			return;
+		}
+		let t = e.target;
+		t && (a(d, this)?.contains(t) || a(u, this)?.contains(t)) || s(g, this, D).call(this);
+	}), document.addEventListener("pointerdown", a(h, this)), document.addEventListener("keydown", a(h, this)));
+}
+function D() {
+	a(d, this) && (a(d, this).hidden = !0, a(u, this)?.setAttribute("aria-expanded", "false"), a(h, this) && (document.removeEventListener("pointerdown", a(h, this)), document.removeEventListener("keydown", a(h, this)), o(h, this, void 0)));
+}
+r(_, "contract", {
 	schema: {
 		t: "record",
 		open: !0,
@@ -370,4 +465,4 @@ n(c, "contract", {
 		} }]
 	}
 });
-export { c as TabBuilder };
+export { _ as TabBuilder };

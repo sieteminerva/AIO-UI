@@ -61,11 +61,15 @@ var m = class {
 			n(e, i) !== !1 && (Array.isArray(e.group) && this.walkInputs(e.group, `${i}.group.`, n), Array.isArray(e.row) && this.walkInputs(e.row, `${i}.row.`, n));
 		});
 	}
+	static keyOf(e) {
+		let t = e?.name ?? e?.id ?? e?.content?.name ?? e?.content?.id;
+		return t ? String(t) : "";
+	}
 	static collectFieldSteps(e) {
 		let t = /* @__PURE__ */ new Map(), n = (e, r) => {
 			if (!e || typeof e != "object" || e instanceof Node) return;
-			let i = e.name ?? e.id;
-			i && t.set(String(i), r), Array.isArray(e.group) && e.group.forEach((e) => n(e, r)), Array.isArray(e.row) && e.row.forEach((e) => n(e, r));
+			let i = this.keyOf(e);
+			i && t.set(i, r), Array.isArray(e.group) && e.group.forEach((e) => n(e, r)), Array.isArray(e.row) && e.row.forEach((e) => n(e, r));
 		};
 		return e.forEach((e, t) => n(e, t)), t;
 	}
@@ -242,8 +246,10 @@ var m = class {
 		m.walkInputs(this.host.inputs.slice(0, a + 2), "", (e, t) => {
 			if (!m.isCascadeItem(e)) return;
 			if (u) return !1;
-			let n = [].concat(e.condition?.field ?? []).map((e) => c.get(String(e)) ?? -1);
-			if (!(n.length > 0 && n.every((e) => e > a)) && !m.conditionMet(m.normalizeCondition(e.condition), s, o) && !(Array.isArray(e.group) && l)) return u = !0, f = m.normalizeCondition(e.condition), p = t, d = typeof e.condition?.message == "string" ? e.condition.message : "Lengkapi isian sebelumnya untuk membuka langkah berikutnya.", !1;
+			let n = m.keyOf(e);
+			if ((n ? c.get(n) ?? -1 : -1) > a) return;
+			let r = [].concat(e.condition?.field ?? []).map((e) => c.get(String(e)) ?? -1);
+			if (!(r.length > 0 && r.every((e) => e > a)) && !m.conditionMet(m.normalizeCondition(e.condition), s, o) && !(Array.isArray(e.group) && l)) return u = !0, f = m.normalizeCondition(e.condition), p = t, d = typeof e.condition?.message == "string" ? e.condition.message : "Lengkapi isian sebelumnya untuk membuka langkah berikutnya.", !1;
 		}), r(u, d), this.lastBlockedInfo = u ? {
 			form: t,
 			guidance: d,

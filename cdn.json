@@ -1,6 +1,6 @@
 {
-  "version": "0.3.3",
-  "generatedAt": "2026-12-09T21:47:02.280Z",
+  "version": "0.3.4",
+  "generatedAt": "2026-12-13T09:15:05.727Z",
   "rule": "<specifier minus \"@aio-ui/\">.js, sheets under css/packages/<group>/<package>/<File>.css",
   "packages": {
     "@aio-ui/base": {
@@ -678,9 +678,9 @@
       "bytes": 5830,
       "sha256": "ed6f6510bc805d8b9703d3b8c1ccec37c9f7f51365ff7fb547ae2d2790baf029"
     },
-    "chunks/Cascade-C62ysgJ-.js": {
-      "bytes": 13507,
-      "sha256": "b3d483b1cb56284cf6f8e7c313a63a71fbb13f65292c824354635f575c3430ac"
+    "chunks/Cascade-CDqB6qS9.js": {
+      "bytes": 13684,
+      "sha256": "151fc5edc4370411b3a48f93551866b4c01b573e926e3c1c70710b5f336f4662"
     },
     "chunks/DomUtils-BmLy3_4j.js": {
       "bytes": 559,
@@ -690,9 +690,9 @@
       "bytes": 18091,
       "sha256": "5adc9519be3b25568ea2bb64dc917b987f0df544b596fc1bcddaa7044a5c55be"
     },
-    "chunks/FileUploader-DaAZG0MR.js": {
-      "bytes": 20406,
-      "sha256": "5f90b65b60c2d24a6487df13034d5c7de546e69e149dea0d015ea6933184f079"
+    "chunks/FileUploader-Bch3pG7R.js": {
+      "bytes": 20466,
+      "sha256": "cece0e03ddc5cc7c6ba603cdeb365ece9e67fce9dd7ab1d4d25ba81100495631"
     },
     "chunks/FormMessages-B4DTWswZ.js": {
       "bytes": 2643,
@@ -750,13 +750,17 @@
       "bytes": 1117,
       "sha256": "98e4d139be2160c76d4ea9e3f15eb62256228dda128eafbd71f3deddb330ead0"
     },
-    "chunks/dist-B7PSMC_p.js": {
-      "bytes": 88607,
-      "sha256": "a6a4573ba7429bff323489522a2daae234932e4090b0a0c70148bb1b45512f1e"
+    "chunks/dist-B00cMMtu.js": {
+      "bytes": 88679,
+      "sha256": "366ea45498f5c25cf64afa6897c08da4a3d3b538d8d7d3374c4d53b4a59ab859"
     },
     "chunks/dist-C1fSMld-.js": {
       "bytes": 3377,
       "sha256": "a42a4f3a6c35dd17c79b1000809d748c161270daba75e16a49ba9e83c72d5ee4"
+    },
+    "chunks/dist-CNiyzMKL.js": {
+      "bytes": 53226,
+      "sha256": "3aeee2c91e0f4cd094cc95e7c6198f97e58c966bbbea0b6d3100f4c051a88dd0"
     },
     "chunks/dist-DXB8X9zX.js": {
       "bytes": 26198,
@@ -765,10 +769,6 @@
     "chunks/dist-DqmRCKoW.js": {
       "bytes": 22904,
       "sha256": "74981a335522565d4b6a519d2e660409f966cfe46bf7f426ee59f65be486be4f"
-    },
-    "chunks/dist-DzUjrA9Z.js": {
-      "bytes": 53049,
-      "sha256": "07e14d158b3d99e7a4be305be7acd7f79644a028c95465d7127373c7634abbb2"
     },
     "chunks/dist-TpyrOWIZ.js": {
       "bytes": 1689,
@@ -808,7 +808,7 @@
     },
     "form.js": {
       "bytes": 23642,
-      "sha256": "31ec10f1d86b67e9b2d62e1d8365b8e551e93f34698e33683869c66c85b5b910"
+      "sha256": "c5765dc2b0e9fd0a5967365c4683a5954b034ce6ae0459640a8853a3a2a02c56"
     },
     "form/FormMessages.js": {
       "bytes": 160,
@@ -820,7 +820,7 @@
     },
     "form/cascade-adapter.js": {
       "bytes": 116,
-      "sha256": "bedc1171e9161ddd7f11799ba1f39153187b1a1f588a4fb1915d732d8f13565f"
+      "sha256": "8e1e247011a021836c92ab8ec51948b83cc8082467825c2609a38c4121955be8"
     },
     "form/multistep-adapter.js": {
       "bytes": 104,
@@ -844,11 +844,11 @@
     },
     "id-address.js": {
       "bytes": 33885,
-      "sha256": "7103eab1597e712bf11f4d6c0f58053720c70fec384cb84a1d7760bd9f886cae"
+      "sha256": "328f6888f1e3c9d65812581de7d7d6392084590a5dd4f75fea69cface9efe86f"
     },
     "input.js": {
-      "bytes": 24738,
-      "sha256": "103d0c66dc81c5e4716da9756cef1bc862fb540a21f806ae0126fc7d3dfdf7ba"
+      "bytes": 24772,
+      "sha256": "b75c0e0e35260f7b06d321a60901f81582dc47f1c69ce7aa34492d61fb095905"
     },
     "input/controls.js": {
       "bytes": 135,
@@ -860,7 +860,7 @@
     },
     "input/file-uploader.js": {
       "bytes": 133,
-      "sha256": "fd8a9c977a4cbc230ed43dd25fcf1e2fbf9bd54506221180cc48a70ce8db3ff8"
+      "sha256": "cfde5ef2588bb1dd0c1755939ffc0a2b6a146bd051f10d2efbeea140ddc8832c"
     },
     "input/picker.js": {
       "bytes": 163,
@@ -876,7 +876,7 @@
     },
     "message.js": {
       "bytes": 4970,
-      "sha256": "a4072c84758603e2902ab6403b788df7123977adb195846b498cc4c609949b84"
+      "sha256": "295742c24f0d2ebecbe651fec48365d71f2f5437b5a8ba8bc78e49103e4cfe93"
     },
     "modal.js": {
       "bytes": 4812,
@@ -911,12 +911,12 @@
       "sha256": "683c7cc3ee0422001c69c7ae0fffe6af581e34398d34fdc2b1d9605c539bdff3"
     },
     "tab.js": {
-      "bytes": 12131,
-      "sha256": "0a8d9642ee45c590a635662b9952f3ca6c3b5708d6a499a787a5e7d0401310a7"
+      "bytes": 16811,
+      "sha256": "08cb7f5b9bc0f3b1c20a7291cd7ebc0336d5edab27df211672746bdc329d4b37"
     },
     "table.js": {
       "bytes": 38851,
-      "sha256": "2dcdadf2c3c9e07c9a1034cbf18a63118a27f3903d87b4fe0b9d5497ada7f0f9"
+      "sha256": "6c770a3070ae7d39f61dbddf7300e958d217be5ee5e337d7197d32bfc4166bc0"
     },
     "theme-cyberpunk.js": {
       "bytes": 641,
@@ -1059,8 +1059,8 @@
       "sha256": "d13498167fc2c02542a44b447b2242e7a9bd63348e44a417e94c839dcd0dbfa6"
     },
     "css/packages/components/tab/Tab.css": {
-      "bytes": 16841,
-      "sha256": "08beed7f0aa2d339507770aedb5f1b714737930874bb613ad34f6de0d7903934"
+      "bytes": 22962,
+      "sha256": "21a596ff0f6fd038d3e7a9e74c268202fc94fa03f67437c12789389d6248831f"
     },
     "css/packages/components/table/Table.css": {
       "bytes": 21651,

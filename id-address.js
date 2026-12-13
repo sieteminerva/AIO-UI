@@ -4,7 +4,7 @@ import { t as n } from "./chunks/classPrivateMethodInitSpec-DqepMMd7.js";
 import { n as r, t as i } from "./chunks/classPrivateFieldGet2-D2O1S0RH.js";
 import { t as a } from "./chunks/classPrivateFieldSet2-D5E7N2qC.js";
 import { t as o } from "./chunks/assertClassBrand-ScHe7f4E.js";
-import { i as s } from "./chunks/dist-DzUjrA9Z.js";
+import { i as s } from "./chunks/dist-CNiyzMKL.js";
 // packages/modules/http-service/dist/HttpService.js
 var c = class {
 	constructor(t = {}) {

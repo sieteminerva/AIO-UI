@@ -1,6 +1,6 @@
-# Framework — status (`packages/**`, `examples/demo/**`)
+# Framework — status (`packages/**`, `demo/**`)
 
-Band rules: `packages/AGENTS.md` → `examples/demo/AGENTS.md`.
+Band rules: `packages/AGENTS.md` → `demo/AGENTS.md`.
 Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 `docs/framework/COMPONENT-CONVENTIONS.md`. Index: `STATUS.md`.
 
@@ -73,7 +73,8 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 - **Colour tokens after v0.2.6** — T1–T5 shipped (b95). Only the **T3 taste pass** is open
   (owner reviews colours; taste, not algorithm), plus a picker-upward re-check when a tab is
   visible. Restore tag `color-pre-full-2026-11-25` (547973e). → `packages/styles/TASK.md`
-- **`examples/rajutan` own commit** — its two class-sheet files are edited but not committed there.
+- **`rajutan` own commit** — its two class-sheet files are edited but not committed there
+  (the app lives in its own repository now).
 - **v0.2.7 migration note — shipped.** The note lists the PascalCase sheet swap (`Input.css`,
   `Dropdown.css`, `FileUploader.css`, `InputControls.css`, `InputPicker.css`, `IdAddress.css`);
   `v0.2.6` keeps serving the lowercase names. → `docs/releases/v0.2.7.md`

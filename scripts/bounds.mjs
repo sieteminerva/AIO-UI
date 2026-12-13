@@ -36,7 +36,7 @@ const ALLOWED = {
   // A kit is a pure aggregator: it re-exports other packages and holds no logic, so it
   // is allowed to point at any category. Nothing may depend on a kit.
   kits: "*",
-  examples: "*",
+  demo: "*",
 };
 
 /** Aggregator package names — the only packages that live under `packages/kits`. */
@@ -51,7 +51,7 @@ function describe(path) {
   const parts = relative(ROOT, path).split(/[\\/]/);
   const [root, group, leaf] = parts;
 
-  if (root === "examples") return { category: "examples", dir: join(ROOT, "examples", group) };
+  if (root === "demo") return { category: "demo", dir: join(ROOT, "demo") };
   if (root !== "packages" || !group) return null;
 
   if (group === "modules") return { category: "modules", dir: join(ROOT, "packages", "modules", leaf ?? "") };
@@ -122,7 +122,7 @@ function scan(file) {
   const text = stripComments(readFileSync(file, "utf8"));
   const label = relative(ROOT, file).replace(/\\/g, "/");
 
-  if (category !== "examples" && /import\.meta\.glob/.test(text)) {
+  if (category !== "demo" && /import\.meta\.glob/.test(text)) {
     violations.push(`${label}: import.meta.glob outside the host application`);
   }
 
@@ -137,7 +137,7 @@ function scan(file) {
     }
 
     // A kit is an entry point for consumers only; workspace code uses the real packages.
-    if (target.category === "kits" && category !== "kits" && category !== "examples") {
+    if (target.category === "kits" && category !== "kits" && category !== "demo") {
       violations.push(`${label}: ${category} must not depend on the kit @aio-ui/${target.package}`);
     }
 
@@ -152,7 +152,7 @@ function scan(file) {
 }
 
 // ---- 1–4: package edges, type-only app, exports, globs -------------------
-for (const group of ["packages", "examples"]) {
+for (const group of ["packages", "demo"]) {
   for (const file of walk(join(ROOT, group))) scan(file);
 }
 
@@ -162,7 +162,7 @@ if (existsSync(tsconfigPath) && /"paths"\s*:/.test(readFileSync(tsconfigPath, "u
   violations.push("tsconfig.base.json: `paths` aliases are not allowed (workspace links only)");
 }
 
-for (const config of [join("examples", "demo", "vite.config.ts")]) {
+for (const config of [join("demo", "vite.config.ts")]) {
   const full = join(ROOT, config);
   if (existsSync(full) && /\balias\s*:/.test(readFileSync(full, "utf8"))) {
     violations.push(`${config}: Vite \`alias\` is not allowed (workspace links only)`);

@@ -51,7 +51,7 @@ replaces the page, not only when the route name changes — see §2 and L6.
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `#release()` runs on **every** replacing pass (route, fragment or theme) | `packages/app/src/AioApp.ts` — `#renderRoute()` calls it before `#createPage()`                  |
 | Every builder is destroyed when its page is discarded                    | `ComponentRegistry.build()` pins the instance; `#paint()` calls `registry.releaseBuilders(root)` |
-| `KitchenPage` keeps its shell and destroys its builders in `onDestroy`   | `examples/demo/src/pages/kitchen.ts`                                                             |
+| `KitchenPage` keeps its shell and destroys its builders in `onDestroy`   | `demo/src/pages/kitchen.ts`                                                                     |
 | DOM is replaced, never accumulated                                       | 20 navigations: `document.querySelectorAll("*")` 144–213, no trend                               |
 | Lazy CSS is injected once per component                                  | `<style>` 22 → 24 → 29 → 30 across first visits, then flat; `cssRules` 341 constant              |
 
@@ -118,7 +118,7 @@ After: 10 visits move the heap by **−0.19 MB** (was +2.65) and exactly **1** i
 
 ### L3 — Global listener owned by nobody · **the class of L2**
 
-`examples/demo/src/main.ts` adds `beforeunload` and a 30 s demo clock once — bounded, by
+`demo/src/main.ts` adds `beforeunload` and a 30 s demo clock once — bounded, by
 design. A builder doing the same leaks one listener per mount, and that listener is the anchor
 that makes the whole tree immortal. `{ signal }` makes removal _possible_, not _happen_ (§2).
 

@@ -9,7 +9,7 @@
 > handoff at ~80k), §15 (commit message shape) and §16 (**proof of render** — the inspection
 > ritual every batch that changes output must run).
 
-# AGENTS.md — Framework band (`packages/**` + `examples/demo/**`)
+# AGENTS.md — Framework band (`packages/**` + `demo/**`)
 
 AIO UI framework source plus its showcase demo. This is the trunk.
 
@@ -27,7 +27,7 @@ npm run typecheck        # tsc --noEmit whole repo
 npm run build:pkgs       # build all 37 packages (scripts/build-pack.mjs)
 npm run test             # vitest run
 npm run new:component <name>   # scaffold from templates/component/
-npm run dev:demo         # run the showcase demo
+npm run dev              # run the showcase demo (demo/)
 npm run check            # ~12 s: typecheck + bounds + edges + api + catalogue + version
 npm run verify           # ~54 s: check + the test suite — once per batch
 npm run verify:pkgs      # ~2 m 23 s: + build 40 packages + example builds — before a release

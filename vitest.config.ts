@@ -8,8 +8,8 @@ import { defineConfig } from "vitest/config";
  */
 export default defineConfig({
   test: {
-    // `examples/` is included because the demo owns the README parser and the README contract test.
-    include: ["packages/**/*.test.ts", "examples/**/*.test.ts"],
+    // `demo/` is included because the demo owns the README parser and the README contract test.
+    include: ["packages/**/*.test.ts", "demo/**/*.test.ts"],
     // Generated copies (extracted tarballs, smoke sites, release artefacts) may
     // contain the packages' own test files; they are not part of this suite.
     exclude: [

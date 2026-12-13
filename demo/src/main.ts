@@ -59,11 +59,11 @@ import { componentAssets } from './registry.assets';
 /**
  * Dev-only: an edited component stylesheet arrives as text, not as a reload.
  *
- * `examples/vite.lazy-css.mjs` keeps Vite from invalidating the `?inline` module and
+ * `vite.lazy-css.mjs` (repo root) keeps Vite from invalidating the `?inline` module and
  * sends this event instead. A sheet that is not in the document yet is skipped on
  * purpose — injecting it here would add a second <style> next to the lazy path.
  */
-import.meta.hot?.on('lazy-css', (payload: { specifier: string; css: string }) => {
+import.meta.hot?.on('lazy-css', (payload: { specifier: string; css: string; }) => {
   if (isStyleInjected(payload.specifier)) replaceLazyCss(payload.css, payload.specifier);
 });
 

@@ -12,6 +12,9 @@ v0.3.3 tarballs (`file:` deps + matching `overrides`); root scripts now target t
 routes follow. Dev renders 144 elements / 7 injected sheets on `#home` and 21 fields on `#form`;
 `npm run verify` 1095 tests green. Open: `@aio-ui/animations` shipped without its `Animations.css`
 (`files` now carries `*.css`; ymgh vendors a repacked tarball until v0.3.4).
+Then **`examples/` was unwrapped**: the demo is `demo/` (workspaces `"demo"`, `typecheck:demo`,
+bounds category `demo`, `?raw` and `../package.json` paths shortened one level); `vite.lazy-css.mjs`
+sits at the root. Build green; dev renders 378 elements / 31 sheets on `#kitchen`.
 
 → `ymgh` repo `README.md` + `docs/status.md` · AIO-UI `4f6d76a`
 

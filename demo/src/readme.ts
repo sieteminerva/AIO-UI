@@ -10,30 +10,30 @@
  * doc). They keep the component section names and add `## Methods`, so both kinds parse the same way.
  */
 
-import accordionReadme from "../../../packages/components/accordion/README.md?raw";
-import articleReadme from "../../../packages/components/article/README.md?raw";
-import badgeReadme from "../../../packages/components/badge/README.md?raw";
-import carouselReadme from "../../../packages/components/carousel/README.md?raw";
-import codeBlockReadme from "../../../packages/components/code-block/README.md?raw";
-import diagramReadme from "../../../packages/components/diagram/README.md?raw";
-import fabmenuReadme from "../../../packages/components/fab-menu/README.md?raw";
-import footerReadme from "../../../packages/components/footer/README.md?raw";
-import formReadme from "../../../packages/components/form/README.md?raw";
-import idAddressReadme from "../../../packages/components/id-address/README.md?raw";
-import inputReadme from "../../../packages/components/input/README.md?raw";
-import markdownReadme from "../../../packages/components/markdown/README.md?raw";
-import gridReadme from "../../../packages/components/grid/README.md?raw";
-import menuReadme from "../../../packages/components/menu/README.md?raw";
-import messageReadme from "../../../packages/components/message/README.md?raw";
-import modalReadme from "../../../packages/components/modal/README.md?raw";
-import modeswitcherReadme from "../../../packages/components/mode-switcher/README.md?raw";
-import pricingcardReadme from "../../../packages/components/pricing-card/README.md?raw";
-import productReadme from "../../../packages/components/product/README.md?raw";
-import sectionReadme from "../../../packages/components/section/README.md?raw";
-import skeletonReadme from "../../../packages/components/skeleton/README.md?raw";
-import tabReadme from "../../../packages/components/tab/README.md?raw";
-import tableReadme from "../../../packages/components/table/README.md?raw";
-import iconsReadme from "../../../packages/icons/README.md?raw";
+import accordionReadme from "../../packages/components/accordion/README.md?raw";
+import articleReadme from "../../packages/components/article/README.md?raw";
+import badgeReadme from "../../packages/components/badge/README.md?raw";
+import carouselReadme from "../../packages/components/carousel/README.md?raw";
+import codeBlockReadme from "../../packages/components/code-block/README.md?raw";
+import diagramReadme from "../../packages/components/diagram/README.md?raw";
+import fabmenuReadme from "../../packages/components/fab-menu/README.md?raw";
+import footerReadme from "../../packages/components/footer/README.md?raw";
+import formReadme from "../../packages/components/form/README.md?raw";
+import idAddressReadme from "../../packages/components/id-address/README.md?raw";
+import inputReadme from "../../packages/components/input/README.md?raw";
+import markdownReadme from "../../packages/components/markdown/README.md?raw";
+import gridReadme from "../../packages/components/grid/README.md?raw";
+import menuReadme from "../../packages/components/menu/README.md?raw";
+import messageReadme from "../../packages/components/message/README.md?raw";
+import modalReadme from "../../packages/components/modal/README.md?raw";
+import modeswitcherReadme from "../../packages/components/mode-switcher/README.md?raw";
+import pricingcardReadme from "../../packages/components/pricing-card/README.md?raw";
+import productReadme from "../../packages/components/product/README.md?raw";
+import sectionReadme from "../../packages/components/section/README.md?raw";
+import skeletonReadme from "../../packages/components/skeleton/README.md?raw";
+import tabReadme from "../../packages/components/tab/README.md?raw";
+import tableReadme from "../../packages/components/table/README.md?raw";
+import iconsReadme from "../../packages/icons/README.md?raw";
 
 /** The five headings every package README must carry, in this order. */
 export const README_REQUIRED = ["Payload", "Config", "Nodes", "Tokens", "Wiring checklist"] as const;

@@ -15,7 +15,7 @@ import { rowsTable, section, type BuildFn } from "../Base/View";
 // The contract is not restated here: it is `docs/framework/APP.md`, imported as text at
 // build time. Only the demo-specific parts (install, import map, which module fills which
 // slot here, the gate commands) are written in this file.
-import appContract from "../../../../../docs/framework/APP.md?raw";
+import appContract from "../../../../docs/framework/APP.md?raw";
 
 /** The contract without its own `# AioApp — Framework Entry` title: the page head is the title. */
 const CONTRACT = appContract.replace(/^\s*#\s+.*\n/, "");

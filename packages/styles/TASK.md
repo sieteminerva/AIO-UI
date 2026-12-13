@@ -47,7 +47,7 @@ dark)` pairs + `color-scheme: light dark`, plus a small dark branch for the thre
 ## Gate policy for this task
 
 CSS-only edits: **no `npm run verify`** — the dev server (HMR) + a quoted measured number is the
-proof. TypeScript under `examples/`: `npx tsc --noEmit -p examples/demo/tsconfig.json`. A batch
+proof. TypeScript under `demo/`: `npx tsc --noEmit -p demo/tsconfig.json`. A batch
 that touches a package TypeScript file, an `exports` map, or a README still runs `npm run check`.
 
 ## Landed

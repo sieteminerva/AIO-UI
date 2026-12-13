@@ -8,12 +8,12 @@
  * has no accepting importer, which is what turns a colour tweak into a full reload.
  *
  * This plugin takes those files away from Vite and pushes the text over the websocket
- * instead. The client handler in each example (`import.meta.hot.on("lazy-css", …)`) swaps
+ * instead. The client handler in the host app (`import.meta.hot.on("lazy-css", …)`) swaps
  * the element's `textContent`, so state, scroll position and the component tree survive.
  *
  * Scope is deliberately narrow:
  * - only `.css` files under `packages/` (`@aio-ui/styles/index.css`, theme sheets and
- *   `examples/**` keep Vite's own handling);
+ *   `demo/**` keep Vite's own handling);
  * - only when the file is really consumed as `?inline` — a statically imported sheet is
  *   left to Vite, because there is no injected element to swap;
  * - the specifier is read from the nearest `package.json` **exports map**, so a published

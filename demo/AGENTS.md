@@ -43,9 +43,9 @@ Source rules live in `packages/AGENTS.md`; **read that first.** This file only a
   Neither page writes documentation: `src/modules.ts` imports each package README with `?raw`,
   `getting-started.ts` imports `docs/framework/APP.md`, and the `markdown` builder renders both.
   Edit the `.md` file, not the page.
-- Any Markdown file read this way must live under the repo root; `?raw` outside `examples/demo`
+- Any Markdown file read this way must live under the repo root; `?raw` outside `demo/`
   works because Vite allows the workspace root, and it is resolved at build time (no fetch).
 - Pages are registered in `src/main.ts` via `pageComponent(path, css)` = `{ path, stylesheet,
 config, schema }`. Element rows use `schema: data`.
 - A component is demonstrated in **exactly one** place — never duplicate a route in the kitchen.
-- Run: `npm run dev:demo` (from repo root). Build: `npm run build:demo`.
+- Run: `npm run dev` (from repo root). Build: `npm run build`.

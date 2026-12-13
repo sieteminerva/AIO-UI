@@ -157,7 +157,7 @@ Next steps — three places must know the component by name:
 1. packages/core/src/types/registry.ts
      ${kebab}: any;
 
-2. host asset map (e.g. examples/demo/src/registry.assets.ts)
+2. host asset map (e.g. demo/src/registry.assets.ts)
      modules: { "@aio-ui/${kebab}/${pascal}": () => import("@aio-ui/${kebab}/${pascal}"), … }
      styles:  { "@aio-ui/${kebab}/${pascal}.css": () => import("@aio-ui/${kebab}/${pascal}.css?inline"), … }
 

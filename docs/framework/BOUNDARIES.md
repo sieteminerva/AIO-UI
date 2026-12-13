@@ -20,7 +20,7 @@ base       →  core, utilities  (+ installs skeleton, imports nothing from it)
 modules/*  →  core, utilities
 themes/*   →  core, utilities
 components/* → base, core, utilities, module-loader, themes
-examples/* →  anything
+demo/**    →  anything
 ```
 
 `module-loader` is split out of `modules/` on purpose: it is the plug-in kernel used by

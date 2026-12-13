@@ -207,7 +207,7 @@ project consumes the framework from this repository. Two facts follow from that:
   `npm run build:pkgs` has run once.
 - The workspace is **38 packages** in six globs: `packages/*` (4: `base`, `core`,
   `styles`, `utilities`), `packages/components/*` (22), `packages/modules/*` (7),
-  `packages/themes/*` (3), `packages/kits/*` (1: `themes`), plus `examples/*` (2 apps).
+  `packages/themes/*` (3), `packages/kits/*` (1: `themes`), plus `demo/` (1 app).
 
 ### 3.1 Clone and build once
 
@@ -245,12 +245,14 @@ Then `npm install`. `file:` copies at install time, so re-run it after every fra
 > publication packages, so npm would go to the registry. Import the individual packages instead, or use option B.
 
 **B. Workspace link (framework and app in one repo).** Add the app as another workspace member —
-this is what `examples/demo` does:
+this is what `demo/` does:
 
 ```bash
-mkdir -p examples/my-app && cd examples/my-app && npm init -y
+mkdir -p my-app && cd my-app && npm init -y
 cd ../.. && npm install     # links every @aio-ui/* into node_modules
 ```
+
+…and add the folder to `workspaces` in the root `package.json`.
 
 Imports then resolve through the workspace symlinks; `npm run build:pkgs` is the only rebuild
 step (a new `exports` entry additionally needs a dev-server restart — Vite caches the map).

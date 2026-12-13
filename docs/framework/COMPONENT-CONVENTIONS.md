@@ -76,7 +76,7 @@ Rules that keep this honest:
 ## 1c. The README skeleton
 
 Every package README is documentation a consumer can rely on **and** a document the demo parses:
-`examples/demo/src/readme.ts` splits it on `##` headings and renders the named sections. That only
+`demo/src/readme.ts` splits it on `##` headings and renders the named sections. That only
 works while the headings are predictable, so the H2 set is closed and its order is fixed.
 
 ### Component skeleton (required, in this order)
@@ -99,7 +99,7 @@ works while the headings are predictable, so the H2 set is closed and its order 
 | `## Methods`          | after `## Tokens`, before `## Wiring checklist` | every `packages/modules/*` |
 | `## Appendix`         | last                                            | `masonry`, `id-address`    |
 
-Any other H2 breaks the contract: `examples/demo/src/__tests__/readme.skeleton.test.ts` fails on it.
+Any other H2 breaks the contract: `demo/src/__tests__/readme.skeleton.test.ts` fails on it.
 H3s are free inside a section (`### Actions`, `### detail`, `### Built-in adapters`).
 
 **A README is compiled, so write it for a parser too.** `scripts/catalogue.mjs` turns every
@@ -144,7 +144,7 @@ keep the component section names — so the same parser reads both kinds — and
 | `## Wiring checklist` | How a host mounts it (endpoint, adapter, page slot).                      |
 | `## Appendix`         | Integrations and reference material (framework examples, REST).           |
 
-The plugin list lives in `examples/demo/src/readme.ts` as `PLUGIN_PACKAGES`, so the skeleton test
+The plugin list lives in `demo/src/readme.ts` as `PLUGIN_PACKAGES`, so the skeleton test
 applies the right contract instead of guessing from a folder name.
 
 ---
@@ -514,7 +514,7 @@ A component is not usable until three places know its name:
 | Place                                                        | Entry                                             |
 | ------------------------------------------------------------ | ------------------------------------------------- |
 | `packages/core/src/types/registry.ts`                        | `my-widget: any;` inside `iBuilderRegistry`       |
-| Host asset map (e.g. `examples/demo/src/registry.assets.ts`) | `modules` + `styles` lazy loaders                 |
+| Host asset map (e.g. `demo/src/registry.assets.ts`) | `modules` + `styles` lazy loaders                 |
 | Route plan (`registerModule(components, […])`)               | `{ route: "<route>", components: ["my-widget"] }` |
 
 The asset map is written with **static specifiers** on purpose: Vite needs literal
@@ -621,14 +621,14 @@ by measuring, and each has cost at least one session.
 ### Dev server
 
 - **Dev resolves the `development` export condition**, so `packages/*/index.ts` is served as source:
-  a TS edit is live with no `build:pkgs`. CSS is injected as text by `examples/vite.lazy-css.mjs`.
+  a TS edit is live with no `build:pkgs`. CSS is injected as text by `vite.lazy-css.mjs`.
   When a change "does nothing", suspect the cascade, not the build.
-- **Component sheets are injected lazily, i.e. after `examples/demo/src/style.css`.** An
+- **Component sheets are injected lazily, i.e. after `demo/src/style.css`.** An
   equal-specificity override in the demo loses; add a class to the selector instead of `!important`.
 - **Two nested rules of equal specificity are decided by bundle emit order**, not by file order.
   Add one class (`.nav.nav`) so specificity decides.
 - A new workspace package or a new `exports` entry needs `npm install` **and** a dev restart
-  (`touch examples/demo/vite.config.ts`); the symptom otherwise is
+  (`touch demo/vite.config.ts`); the symptom otherwise is
   `500 Failed to resolve import`.
 - **A route's `components` list is a PRELOAD PLAN, not a mount.** Listing `form` loads `Form.css`
   and the adapter stack but styles nothing. A surface that hand-builds another primitive's classes

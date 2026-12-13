@@ -49,7 +49,7 @@ nobody reads is the most expensive habit in this repo.
 
 | Tier           | Command                             | Cost          | Run it when                                                                                       |
 | -------------- | ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| **Inner loop** | `npm run dev:demo`, `npm run build` | —             | while editing. Nothing else. A dev server is already the feedback loop.                           |
+| **Inner loop** | `npm run dev`, `npm run build` | —             | while editing. Nothing else. A dev server is already the feedback loop.                           |
 | **Contract**   | `npm run check`                     | **~14 s**     | after touching a type, an `exports` map, an API surface, or a README table — i.e. before a commit |
 | **Batch**      | `npm run verify`                    | **~54 s**     | **once**, at the end of a batch (`check` + the full test suite)                                   |
 | **Release**    | `npm run verify:pkgs`               | **~2 m 23 s** | before a release, or when the work depends on emitted `dist/`                                     |
@@ -369,7 +369,7 @@ tree_. **This section is the ritual built on top of them** — the part an agent
 Any batch that changes **what gets rendered**:
 
 - a builder (`packages/components/**`),
-- page content or a route (`examples/**`),
+- page content or a route (`demo/**`),
 - a preset fixture (`orchestrator/__test__/fixtures.ts`, `orchestrator/__test__/scenarios.ts`),
 - a selector map or a `template()` body.
 

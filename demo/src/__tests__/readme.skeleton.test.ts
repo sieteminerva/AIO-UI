@@ -1,7 +1,7 @@
 /**
  * The README contract itself.
  *
- * `examples/demo/src/readme.ts` parses package READMEs by heading name, so the headings are an
+ * `demo/src/readme.ts` parses package READMEs by heading name, so the headings are an
  * interface: this test fails when a package README stops following `COMPONENT-CONVENTIONS.md` §1c —
  * which is what keeps a newly scaffolded component from shipping unparseable docs.
  */

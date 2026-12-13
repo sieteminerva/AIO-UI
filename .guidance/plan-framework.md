@@ -2,7 +2,7 @@
 
 > Index & shared context: [plan.md](plan.md) §0, §4.
 
-## 1. Project: framework — `@aio-ui/*` (`packages/*`, `examples/demo`)
+## 1. Project: framework — `@aio-ui/*` (`packages/*`, `demo`)
 
 The framework ships independently installable packages. Its open work is cleanliness, the
 publishing/install path, and the limits accepted on purpose.

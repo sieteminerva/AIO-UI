@@ -31,7 +31,7 @@ Two corollaries:
 
 ## 2. Current audit
 
-Counts are real import occurrences in `packages/**` + `examples/**` today.
+Counts are real import occurrences in `packages/**` + `demo/**` today.
 
 | Package                                   | Root `.`          | Entries                                                                                                                                                                                                                               | Verdict                                                               |
 | ----------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -170,7 +170,7 @@ failed under Node and every CDN URL pointed at a barrel that could not load.
    retire the other seven.
 3. **`styles` root**: keep `.` → `index.css` (convenient `<link>`-able specifier) and
    document the exception? Recommendation: yes.
-4. **`animations/canvas/*`**: delete from the package (move to `examples/`), or keep as a
+4. **`animations/canvas/*`**: delete from the package (move to the host app), or keep as a
    documented toy surface? Recommendation: move out; the framework should not ship demos.
 5. **Do this now, or after the store-form fix?** The map touches `catalogue.ts`, so doing
    it before finishing the generator avoids two passes over the same table.

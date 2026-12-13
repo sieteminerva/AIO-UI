@@ -5,7 +5,7 @@ import { lazyCss } from '../vite.lazy-css.mjs';
 
 // The one variable: the root `package.json`. `scripts/version.mjs` bumps it during a release,
 // and both the install URLs and the demo stamp read it from here — never a hand-kept copy.
-const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
   version: string;
 };
 

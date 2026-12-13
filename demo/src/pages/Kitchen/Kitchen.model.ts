@@ -49,7 +49,7 @@ function preview(value: unknown, maxLines: number = MAX_PREVIEW_LINES): string {
     JSON.stringify(String(value));
   const lines = text.split("\n");
   if (lines.length <= maxLines) return text;
-  return `${lines.slice(0, maxLines).join("\n")}\n// … dipotong — payload lengkap: examples/demo/src/manifest.ts`;
+  return `${lines.slice(0, maxLines).join("\n")}\n// … dipotong — payload lengkap: demo/src/manifest.ts`;
 }
 
 /** Top-level shape of the payload, e.g. `{ content }` or `Array(2)`. */
@@ -172,7 +172,7 @@ export function apiOf(entry: iDemoEntry): iApiView {
 }
 
 /** Sidebar groups, in tier order — the ramp the page is meant to teach. */
-export function tierGroups(): { tier: DemoTier; label: string; rows: iDemoEntry[] }[] {
+export function tierGroups(): { tier: DemoTier; label: string; rows: iDemoEntry[]; }[] {
   return DEMO_TIERS.map((tier) => ({
     tier,
     label: TIER_LABELS[tier],

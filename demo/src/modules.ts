@@ -6,12 +6,12 @@
  * so there is exactly one place to edit and no way for the page to drift from the package.
  */
 
-import animationsReadme from "../../../packages/modules/animations/README.md?raw";
-import eventEmitterReadme from "../../../packages/modules/event-emitter/README.md?raw";
-import httpServiceReadme from "../../../packages/modules/http-service/README.md?raw";
-import moduleLoaderReadme from "../../../packages/modules/module-loader/README.md?raw";
-import routerReadme from "../../../packages/modules/router/README.md?raw";
-import themeReadme from "../../../packages/modules/theme/README.md?raw";
+import animationsReadme from "../../packages/modules/animations/README.md?raw";
+import eventEmitterReadme from "../../packages/modules/event-emitter/README.md?raw";
+import httpServiceReadme from "../../packages/modules/http-service/README.md?raw";
+import moduleLoaderReadme from "../../packages/modules/module-loader/README.md?raw";
+import routerReadme from "../../packages/modules/router/README.md?raw";
+import themeReadme from "../../packages/modules/theme/README.md?raw";
 
 export interface iDemoModule {
   /** Sidebar label, fragment and heading. */

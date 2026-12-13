@@ -18,7 +18,7 @@ import { InputControlsBuilder } from "../InputControls/InputControls";
  * together.
  */
 
-/** The host's key layout, as `examples/demo/src/registry.assets.ts` declares it. */
+/** The host's key layout, as `demo/src/registry.assets.ts` declares it. */
 const HOST_KEYS = [
   "@aio-ui/input/Input.css",
   "@aio-ui/input/Dropdown.css",

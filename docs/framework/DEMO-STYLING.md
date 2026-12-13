@@ -3,8 +3,8 @@
 Owner: the demo's visual pass is done by hand at the end, so this file records **what is
 already wired, what is deliberately rough, and what is safe for you to rewrite**.
 
-Scope: `examples/demo/src/style.css` (plus the `pageHead`/`shellPage` node tags in
-`examples/demo/src/shell.ts`). Nothing here is package code — `packages/**` is untouched.
+Scope: `demo/src/style.css` (plus the `pageHead`/`shellPage` node tags in
+`demo/src/shell.ts`). Nothing here is package code — `packages/**` is untouched.
 
 ## What is already decided (structure, not taste)
 

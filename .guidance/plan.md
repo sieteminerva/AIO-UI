@@ -37,7 +37,7 @@ The preset is the contract between AI output, the Sheets CMS, and this framework
 - **TypeScript ~6.0** with `verbatimModuleSyntax`, `erasableSyntaxOnly`, `noUnusedLocals/Parameters`.
 - **Vite 8 / rolldown** for the examples; `lightningcss` for sheets.
 - **npm workspaces**: `packages/*`, `packages/components/*`, `packages/modules/*`,
-  `packages/themes/*`, `examples/*`.
+  `packages/themes/*`, `packages/kits/*`, `demo`.
 - **Boundaries are mechanical** (`scripts/bounds.mjs`): package edges follow the dependency
   graph, every deep import resolves through the target's `exports` map.
 - **A capability lives in a module; a component only renders.** No builder imports its own CSS.
@@ -58,7 +58,7 @@ The preset is the contract between AI output, the Sheets CMS, and this framework
 | Data contract  | Server responses are always `{ statusCode, success, message, data, meta? }` (`docs/GoogleSheets CMS/REST_API.MD`). The wizard's build result is `{ status, meta, data: { sheet, repo, live, guide, message } }`.                                                                        |
 | Publish        | `tsc` per package to `dist`, `exports` conditional: `development` → source, `types`/`default` → `dist`. Built in dependency order by `scripts/build-pack.mjs`.                                                                                                                          |
 
-## 1. Project: framework — `@aio-ui/*` (`packages/*`, `examples/demo`)
+## 1. Project: framework — `@aio-ui/*` (`packages/*`, `demo`)
 
 The framework ships independently installable packages. Its open work is cleanliness, the
 publishing/install path, and the limits accepted on purpose.
@@ -257,7 +257,7 @@ its shape settles, then moves into the separate Apps Script orchestrator as a bu
 - 3.6.2 **`plan(preset)` derivation**: implements §3.4 as a data table (signal → adds), with
   one test per row. No `if` chains.
 - 3.6.3 **`assetsOf(preset)`** — emits the asset map the host currently writes by hand in
-  `examples/*/src/registry.assets.ts`; also emits the `<link>` list and the import map.
+  `demo/src/registry.assets.ts`; also emits the `<link>` list and the import map.
 - 3.6.4 **Assembly via GitHub API** (server side): create the site repo from a template
   (`POST /repos/{template}/generate`), commit `preset.json` + `index.html` + `app.js` +
   `styles.css` through the Contents API, then enable Pages. Apps Script cannot run
@@ -326,7 +326,7 @@ framework side is ready; the generator side is still a mock (`mockBuildResult()`
   faster and works offline; a separate file is easier to regenerate. Proposal: inline by
   default, keep `preset.json` beside it as the source of truth.
 - **Wizard placement.** `.archives/wizard.ts` (store flow) is the reference; the generator's
-  own wizard UI still needs a home (separate repo or `examples/generator`).
+  own wizard UI still needs a home (separate repository).
 
 ### 3.9 Order here
 

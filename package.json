@@ -9,14 +9,14 @@
     "packages/modules/*",
     "packages/themes/*",
     "packages/kits/*",
-    "examples/*"
+    "demo"
   ],
   "scripts": {
     "dev": "npm --workspace @aio-ui/example-demo run dev",
     "build": "npm --workspace @aio-ui/example-demo run build",
     "preview": "npm --workspace @aio-ui/example-demo run preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "typecheck:examples": "tsc --noEmit -p examples/demo/tsconfig.json",
+    "typecheck:demo": "tsc --noEmit -p demo/tsconfig.json",
     "check:bounds": "node scripts/bounds.mjs",
     "check:edges": "node scripts/edges.mjs --check",
     "check:kit": "node scripts/build-renderer-kit.mjs --check",
@@ -28,7 +28,7 @@
     "publish:cdn": "node scripts/publish-cdn.mjs",
     "publish:assets": "node scripts/publish-release-assets.mjs",
     "new:component": "node scripts/new-component.mjs",
-    "check": "npm run typecheck && npm run typecheck:examples && npm run check:bounds && npm run check:edges && npm run check:kit && npm run check:bundle && npm run check:api && npm run check:catalogue && npm run version:check",
+    "check": "npm run typecheck && npm run typecheck:demo && npm run check:bounds && npm run check:edges && npm run check:kit && npm run check:bundle && npm run check:api && npm run check:catalogue && npm run version:check",
     "verify": "npm run check && npm run test",
     "verify:pkgs": "npm run build:pkgs && npm run verify && npm run build",
     "test": "vitest run",

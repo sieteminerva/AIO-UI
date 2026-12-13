@@ -109,7 +109,7 @@ engine, not a mockup. Everything you touch repaints the page you are standing on
 Your choices persist in `localStorage`, so they survive a route change and a reload; `Default` /
 `Cyberpunk` in the same panel switch the design system underneath. The widget is the `ThemeConsole`
 builder dogfooding the framework — `fab-menu` mounts it as a plain `HTMLElement`, and the colour
-engine behind it ships in `examples/demo/src/ColorTheme/`.
+engine behind it ships in `demo/src/ColorTheme/`.
 
 ---
 
@@ -117,7 +117,7 @@ engine behind it ships in `examples/demo/src/ColorTheme/`.
 
 ```bash
 npm install
-npm run dev            # examples/demo  (the only app here)
+npm run dev            # demo/  (the only app here)
 npm run verify         # the full gate — run before claiming anything works
 ```
 
@@ -141,7 +141,7 @@ npm run verify         # the full gate — run before claiming anything works
 ├── package.json            workspaces + the scripts above (private root)
 ├── tsconfig.base.json      compiler rules every package extends
 ├── tsconfig.json           workspace typecheck entry
-├── vitest.config.ts        tests in packages/** and examples/**
+├── vitest.config.ts        tests in packages/** and demo/**
 │
 ├── packages/               the framework — one publishable package per folder
 │   ├── base/               Builder core: create/prepare/initialize, adapters
@@ -158,8 +158,8 @@ npm run verify         # the full gate — run before claiming anything works
 │                           form id-address input markdown masonry menu message modal
 │                           mode-switcher pricing-card product section skeleton tab table
 │
-├── examples/               host application that proves the framework
-│   └── demo/               component kitchen, form, product, article
+├── demo/                   host application that proves the framework
+│                           (component kitchen, form, product, article)
 │
 │   (the gallery/profile model lives in its own `ymgh` repository)
 │
@@ -183,7 +183,7 @@ npm run verify         # the full gate — run before claiming anything works
     ├── mandatory/          architecture, coding principles, design, docs, style
     └── project/            per-project decisions + one status file per project
         ├── STATUS.md       logbook: top 3 cards, each with the link to its detail
-        ├── framework.md    active / next / landed — packages + examples/demo
+        ├── framework.md    active / next / landed — packages + demo
         └── (the gallery and the generator keep their own logbooks in their own repositories)
 ```
 

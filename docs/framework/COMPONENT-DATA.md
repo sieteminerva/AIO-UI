@@ -2,7 +2,7 @@
 
 Measured, not guessed: every shape below was taken from the production content file
 (`.archives/travel-trip/content.ts`) and then **verified by rendering it** in
-`examples/demo` (`#kitchen`). Each row of `examples/demo/src/manifest.ts` carries the
+`demo/` (`#kitchen`). Each row of `demo/src/manifest.ts` carries the
 same note, so the demo doubles as the evidence.
 
 Status is what the demo reports, not what the docs wish. **Batch D (input normalisation) landed:**

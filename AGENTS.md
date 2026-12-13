@@ -13,13 +13,15 @@ start` gathers it in one command (`git log --oneline -8`, `git status --short`, 
 
 # AGENTS.md — AIO UI (root router)
 
-One monorepo, four working bands. **Start here, then open the band's `AGENTS.md`.**
+One monorepo, three working bands. **Start here, then open the band's `AGENTS.md`.**
 
 | Band             | Folders                           | Read                                                 |
 | ---------------- | --------------------------------- | ---------------------------------------------------- |
 | Framework + Demo | `packages/**`, `examples/demo/**` | `packages/AGENTS.md`, then `examples/demo/AGENTS.md` |
-| Gallery          | `examples/gallery/**`             | `examples/gallery/AGENTS.md`                         |
 | Tooling          | `scripts/**`                      | `scripts/AGENTS.md`                                  |
+
+`examples/gallery` is gone: the profile model is its own project (the `ymgh` repository) and
+consumes this framework through published tarballs.
 
 ## Start-of-task protocol (cheap context)
 

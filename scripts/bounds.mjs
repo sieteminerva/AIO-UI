@@ -162,7 +162,7 @@ if (existsSync(tsconfigPath) && /"paths"\s*:/.test(readFileSync(tsconfigPath, "u
   violations.push("tsconfig.base.json: `paths` aliases are not allowed (workspace links only)");
 }
 
-for (const config of ["vite.config.ts", join("examples", "gallery", "vite.config.ts")]) {
+for (const config of [join("examples", "demo", "vite.config.ts")]) {
   const full = join(ROOT, config);
   if (existsSync(full) && /\balias\s*:/.test(readFileSync(full, "utf8"))) {
     violations.push(`${config}: Vite \`alias\` is not allowed (workspace links only)`);

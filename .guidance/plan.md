@@ -1,15 +1,17 @@
 # AIO UI Framework — plan
 
-Long-term **why** for three projects in one repo: `@aio-ui/*` (framework, §1), `examples/gallery`
-(profile model, §2). The generator plan moved to its own repository. Shared parts come first (§0). Only open work
+Long-term **why** for one project in this repo: `@aio-ui/*` (framework, §1). The gallery (profile
+model) and the generator each moved to their own repository; §2 keeps only the pointer. Shared
+parts come first (§0). Only open work
 lives here; what landed is `git log` (one commit per decision, each naming its evidence) and the
 architecture docs under `docs/`. The system guide is `.guidance/RAJUTAN.md`.
 
 Last updated: 2026-11-11
 
 Tracking pipeline: this file = **why / long-term**. Next actions and what is running live in the
-project's own file — `.guidance/project/{framework,gallery,generator}.md` — indexed by
-`.guidance/project/STATUS.md`. One item lives in exactly one file (`AGENT_RULES.md` §9).
+project's own file — `.guidance/project/framework.md` here, the gallery and generator queues in
+their own repositories — indexed by `.guidance/project/STATUS.md`. One item lives in exactly one
+file (`AGENT_RULES.md` §9).
 
 ---
 
@@ -124,19 +126,14 @@ Decided direction: **GitHub as the only origin**, two doors from one build.
 2. **Model references** — `store`, `profile`, `blog` (§3.5); the official-release gate.
 3. **Docs batch** (1.1.1) — field types, dead code, `Form.css`, empty `ARCHITECTURE.MD`.
 
-## 2. Project: gallery — `examples/gallery` (profile model)
+## 2. Project: gallery — moved to the `ymgh` repository (profile model)
 
-Long-term: gallery is the reference `gallery` model (§3.5) and the first site the generator must
-be able to reproduce — a personal archive (software, visual/motion, fabrication, music), not a
-generic portfolio template. The content principle lives in `.guidance/project/README.md`.
+The app left this monorepo on 2026-12-13. It is the reference `gallery` model (§3.5) and the first
+site the generator must be able to reproduce — a personal archive (software, visual/motion,
+fabrication, music), not a generic portfolio template. It consumes `@aio-ui/*` only through
+published tarballs (`vendor/`), so this repository never sees its source again.
 
-Open design decisions:
-
-- **Portfolio data schema** — the record shape (category, problem/process/result, media) must be
-  decided before record pages are built.
-- **Content model** — blog plus EN/ID pairs must exist before a language switcher means anything.
-
-Queue: `.guidance/project/gallery.md` → `## Next`. No other project is blocked on gallery.
+Its own rules, queue and plan live there: `AGENTS.md`, `docs/status.md`, `docs/plan.md`.
 
 ## 3. Project: generator — moved to the generator repository (`.guidance/project/docs/plan-generator.md` there)
 

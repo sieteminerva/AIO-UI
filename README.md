@@ -117,8 +117,7 @@ engine behind it ships in `examples/demo/src/ColorTheme/`.
 
 ```bash
 npm install
-npm run dev            # examples/gallery  (http://localhost:5175)
-npm run dev:demo       # examples/demo
+npm run dev            # examples/demo  (the only app here)
 npm run verify         # the full gate — run before claiming anything works
 ```
 
@@ -159,9 +158,10 @@ npm run verify         # the full gate — run before claiming anything works
 │                           form id-address input markdown masonry menu message modal
 │                           mode-switcher pricing-card product section skeleton tab table
 │
-├── examples/               host applications that prove the framework
-│   ├── gallery/            gallery/profile model (routes, content, assets)
+├── examples/               host application that proves the framework
 │   └── demo/               component kitchen, form, product, article
+│
+│   (the gallery/profile model lives in its own `ymgh` repository)
 │
 ├── scripts/                build & release tooling (node, dry-run by default)
 │   ├── build-pack.mjs      per-package dist build in dependency order
@@ -179,14 +179,12 @@ npm run verify         # the full gate — run before claiming anything works
     ├── AGENT_RULES.md      hard rules: session start/finish, language, tracking (§9)
     ├── plan.md             index: shared objective + final gate
     ├── plan-framework.md   §1 framework long-term plan
-    ├── plan-gallery.md     §2 gallery long-term plan
     ├── rules.md            house conventions (markup, CSS, tokens)
     ├── mandatory/          architecture, coding principles, design, docs, style
     └── project/            per-project decisions + one status file per project
         ├── STATUS.md       logbook: top 3 cards, each with the link to its detail
         ├── framework.md    active / next / landed — packages + examples/demo
-        ├── gallery.md      active / next / landed — examples/gallery
-        └── (the generator keeps its own logbook in its own repository)
+        └── (the gallery and the generator keep their own logbooks in their own repositories)
 ```
 
 Work tracking has two layers, and **one item lives in exactly one file**:
@@ -212,7 +210,7 @@ Working areas — `.draft/` and `.archives/` are local-only:
 | Product vision, market framing               | `docs/generator/presentation0.md`                                                                         |
 | How generated sites are produced (generator repo) | `.guidance/project/docs/` there                                                                           |
 | Why / long-term order                        | `.guidance/plan.md`                                                                                       |
-| What is next + what is running (per band)    | `.guidance/project/STATUS.md` (logbook) → `framework.md`, `gallery.md`, `generator.md`                    |
+| What is next + what is running (per band)    | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
 | Rules an agent must follow                   | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
 | **An agent building WITH the framework**     | `docs/agent/handbook.md` — loop, builder table, verification, failure → action                            |
 | Prompt templates — session / batch / handoff | `.guidance/PROMPTS.md`                                                                                    |
@@ -255,5 +253,5 @@ surface is **76 rows over 37 packages** — one door per package, so input sub-m
 Open: `v0.2.4` is published (39 packages, mode B, jsDelivr `200`), but the **post-refactor**
 artefacts (37 packages / 76 rows) are regenerated locally in the `releases` worktree and not yet
 republished. The **official** release also waits until all four webapp models exist as manual
-references — `gallery` does, `store` / `profile` / `blog` do not. Details live in
-`.guidance/project/STATUS.md` and `docs/live-cdn-repo.md` §9.
+references — `gallery` lives in the separate `ymgh` repository, `store` / `profile` / `blog` do not
+exist yet. Details live in `.guidance/project/STATUS.md` and `docs/live-cdn-repo.md` §9.

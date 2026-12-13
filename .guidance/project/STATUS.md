@@ -53,7 +53,6 @@ tables, transfer last, publish + one CMS edit proof. Open UX item: `#build` wait
 | Need                     | File                                      |
 | ------------------------ | ----------------------------------------- |
 | Framework queue + landed | `.guidance/project/framework.md`          |
-| Gallery queue            | `.guidance/project/gallery.md`            |
 | Process rules            | `.guidance/AGENT_RULES.md`                |
 | Component + env rules    | `docs/framework/COMPONENT-CONVENTIONS.md` |
 | Release + publish ritual | `docs/live-cdn-repo.md`                   |

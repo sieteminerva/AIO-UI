@@ -200,21 +200,21 @@ Working areas — `.draft/` and `.archives/` are local-only:
 
 ## Where to look
 
-| I need…                                           | Read                                                                                                      |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Why / long-term order                             | `.guidance/plan.md`                                                                                       |
-| What is next + what is running (per band)         | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
-| Rules an agent must follow                        | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
-| **An agent building WITH the framework**          | `docs/agent/handbook.md` — loop, builder table, verification, failure → action                            |
-| Prompt templates — session / batch / handoff      | `.guidance/PROMPTS.md`                                                                                    |
-| Renderer internals                                | `packages/core/src/DOMRenderer.md`                                                                        |
-| Component conventions / template / data           | `docs/framework/COMPONENT-CONVENTIONS.md`, `scripts/new-component.md`, `docs/framework/COMPONENT-DATA.md` |
-| Input field types & actions                       | `docs/framework/FIELD-TYPES.md`, `docs/framework/INPUT-ACTIONS.md`                                        |
-| App shell (`AioApp`)                              | `docs/framework/APP.md`, `docs/framework/API.md`                                                          |
-| Dependency rules                                  | `docs/framework/BOUNDARIES.md` (+ enforced by `scripts/bounds.mjs`)                                       |
-| Import path policy (root barrel vs subpath)       | `docs/framework/PUBLIC-API.md`                                                                            |
-| Events bus                                        | `docs/framework/eventbus.MD`                                                                              |
-| Address picker                                    | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
+| I need…                                      | Read                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Why / long-term order                        | `.guidance/plan.md`                                                                                       |
+| What is next + what is running (per band)    | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
+| Rules an agent must follow                   | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
+| **An agent building WITH the framework**     | `docs/agent/handbook.md` — loop, builder table, verification, failure → action                            |
+| Prompt templates — session / batch / handoff | `.guidance/PROMPTS.md`                                                                                    |
+| Renderer internals                           | `packages/core/src/DOMRenderer.md`                                                                        |
+| Component conventions / template / data      | `docs/framework/COMPONENT-CONVENTIONS.md`, `scripts/new-component.md`, `docs/framework/COMPONENT-DATA.md` |
+| Input field types & actions                  | `docs/framework/FIELD-TYPES.md`, `docs/framework/INPUT-ACTIONS.md`                                        |
+| App shell (`AioApp`)                         | `docs/framework/APP.md`, `docs/framework/API.md`                                                          |
+| Dependency rules                             | `docs/framework/BOUNDARIES.md` (+ enforced by `scripts/bounds.mjs`)                                       |
+| Import path policy (root barrel vs subpath)  | `docs/framework/PUBLIC-API.md`                                                                            |
+| Events bus                                   | `docs/framework/eventbus.MD`                                                                              |
+| Address picker                               | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
 
 ## Conventions in one screen
 

@@ -13,8 +13,11 @@
 and the adapter carries the same door; `@aio-ui/animations` `files` ships `*.css`, so
 `Animations.css` finally reaches the tarball. Publishes the queued g69 fixes too. 40 packages at
 `0.3.4`, tarballs + flat CDN pushed, tag `v0.3.4`, `check:live` 9/9, `verify` 1098 tests.
+The same session left the repo self-contained: README lost its status snapshot and every reference
+to the moved generator/CMS/orchestrator, `.guidance/plan.md` is now §0–§2 (framework only,
+`plan-framework.md` deleted), and the Pages workflow points at `demo/` — run `49093170305` green.
 
-→ `docs/releases/v0.3.4.md` · `1433f4c` · releases `7f5b4b7`
+→ `docs/releases/v0.3.4.md` · `1433f4c` · releases `7f5b4b7` · `94b81b0`
 
 ## Map
 

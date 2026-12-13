@@ -108,11 +108,11 @@ measured against the **model window** (200k here), not a fixed number:
 
 One item lives in **exactly one** file. Never duplicate, never append history.
 
-| File                             | Holds                                                   | Shape                                                                                        |
-| -------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `.guidance/plan.md`              | **why** — objective, decisions, stages, long-term order | `plan.md` §0–§2: objective, framework plan, verification gate                                |
-| `.guidance/project/<project>.md` | **what now + what next**, one file per project          | `## Active` (max 3) / `## Next` / `## Landed` — `framework.md`                               |
-| `.guidance/project/STATUS.md`    | **logbook** — top 3 cards + where the rest lives        | ≤ 50 lines, rewritten every session                                                          |
+| File                             | Holds                                                   | Shape                                                          |
+| -------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| `.guidance/plan.md`              | **why** — objective, decisions, stages, long-term order | `plan.md` §0–§2: objective, framework plan, verification gate  |
+| `.guidance/project/<project>.md` | **what now + what next**, one file per project          | `## Active` (max 3) / `## Next` / `## Landed` — `framework.md` |
+| `.guidance/project/STATUS.md`    | **logbook** — top 3 cards + where the rest lives        | ≤ 50 lines, rewritten every session                            |
 
 - **One project, one file.** A session reads its own project file plus its band's `AGENTS.md`;
   nothing else. Shared files are `AGENTS.md` (claim board) and `STATUS.md` (index).
@@ -380,10 +380,10 @@ A refactor that provably does not touch output is exempt — and says so in the 
 
 One line of proof, in the batch's own commit:
 
-| Level     | Proof                                                                  | Command                                     |
-| --------- | ---------------------------------------------------------------------- | ------------------------------------------- |
-| Component | an `inspect()` assertion in the package's `__tests__`                  | `npx vitest run packages/components/<name>` |
-| Page      | an `inspectPage()` assertion on the rendered root                      | `npx vitest run <file>`                     |
+| Level     | Proof                                                 | Command                                     |
+| --------- | ----------------------------------------------------- | ------------------------------------------- |
+| Component | an `inspect()` assertion in the package's `__tests__` | `npx vitest run packages/components/<name>` |
+| Page      | an `inspectPage()` assertion on the rendered root     | `npx vitest run <file>`                     |
 
 The proof is one test, not a suite. The ritual is cheap on purpose: a ritual that costs an hour is
 a ritual that gets skipped.

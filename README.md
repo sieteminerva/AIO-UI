@@ -210,7 +210,7 @@ Working areas — `.draft/` and `.archives/` are local-only:
 | I need…                                      | Read                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Product vision, market framing               | `docs/generator/presentation0.md`                                                                         |
-| How generated sites are produced (Rajutan)   | `.guidance/RAJUTAN.md`                                                                                    |
+| How generated sites are produced (generator repo) | `.guidance/project/docs/` there                                                                           |
 | Why / long-term order                        | `.guidance/plan.md`                                                                                       |
 | What is next + what is running (per band)    | `.guidance/project/STATUS.md` (logbook) → `framework.md`, `gallery.md`, `generator.md`                    |
 | Rules an agent must follow                   | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
@@ -225,9 +225,9 @@ Working areas — `.draft/` and `.archives/` are local-only:
 | Events bus                                   | `docs/framework/eventbus.MD`                                                                              |
 | Address picker                               | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
 | Sheets CMS / REST API / deployment           | `docs/generator/GoogleSheets CMS/`                                                                        |
-| Apps Script orchestrator flow                | `docs/generator/apps-script-integration.md`                                                               |
-| Generator engine internals                   | `orchestrator/README.md`                                                                                  |
-| The AI prompt that writes content            | `orchestrator/src/prompt.content.md`                                                                      |
+| Apps Script orchestrator flow                | `AIO-ORCHESTRATOR-RAJUTAN/.guidance/project/docs/apps-script-integration.md`                               |
+| Generator engine internals                   | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/`                                                                       |
+| The AI prompt that writes content            | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/src/prompt.content.md`                                                 |
 
 ## Conventions in one screen
 

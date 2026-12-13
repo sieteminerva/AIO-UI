@@ -286,7 +286,7 @@ npm run verify          # optional
 If a package was **added or renamed**, refresh the map the generator and installer read:
 
 ```bash
-node orchestrator/layout.mjs --out orchestrator/layout.json
+node scripts/release.mjs --version <v> --apply   # writes releases/v<v>/layout.json
 ```
 
 In the consuming project, run `npm install` again for `file:` deps and add a `file:` entry for
@@ -294,7 +294,7 @@ any package that did not exist before.
 
 ### 3.4 Package list — name → directory → entry
 
-Generated from `orchestrator/layout.json`, so it matches what the resolver and the CDN serve.
+Generated from `releases/v<version>/layout.json`, so it matches what the resolver and the CDN serve.
 The CDN URL of any row is the tag base + `Directory` + the file, e.g.
 `…@v0.2.7/packages/components/code-block/dist/index.js`.
 
@@ -393,7 +393,7 @@ side-effect imports. `dist/` stays untracked.
 ### Step 3 — regenerate the layout map
 
 ```bash
-node orchestrator/layout.mjs --out orchestrator/layout.json
+node scripts/release.mjs --version <v> --apply   # writes releases/v<v>/layout.json
 ```
 
 ### Step 4 — build release artefacts
@@ -414,7 +414,7 @@ cd "releases/v$V" && sha256sum -c checksums.txt | grep -v ': OK$' ; cd -
 ```
 
 > A release directory that does not exist yet is normal before Step 4, but it makes
-> `orchestrator/__test__/release.test.ts` **skip its 15 contract tests** rather than fail — re-run that
+> the generator repository's compat test **skips its 15 contract tests** rather than fail — re-run that
 > file after Step 4 to prove the artefacts.
 
 ### Step 5 — publish the tarballs and the CDN tree
@@ -505,7 +505,7 @@ Generate copies whose import map points at the published tag, then serve the fil
 
 ```bash
 SMOKE_BASE=https://cdn.jsdelivr.net/gh/sieteminerva/AIO-UI@v$V/ \
-  npx vitest run orchestrator/__test__/release.test.ts
+  (the compat test runs in the generator repository against this tag)
 
 node temp/smoke/serve.mjs 5300
 # open http://localhost:5300/temp/cdn-smoke/store/#checkout

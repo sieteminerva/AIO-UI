@@ -1,7 +1,7 @@
 # AIO UI Framework — plan
 
 Long-term **why** for three projects in one repo: `@aio-ui/*` (framework, §1), `examples/gallery`
-(profile model, §2) and Rajutan (generator, §3). Shared parts come first (§0). Only open work
+(profile model, §2). The generator plan moved to its own repository. Shared parts come first (§0). Only open work
 lives here; what landed is `git log` (one commit per decision, each naming its evidence) and the
 architecture docs under `docs/`. The system guide is `.guidance/RAJUTAN.md`.
 
@@ -138,7 +138,7 @@ Open design decisions:
 
 Queue: `.guidance/project/gallery.md` → `## Next`. No other project is blocked on gallery.
 
-## 3. Project: generator — Rajutan (`.draft/preset/`, orchestrator)
+## 3. Project: generator — moved to the generator repository (`.guidance/project/docs/plan-generator.md` there)
 
 Build-time logic that turns a business profile into a preset and a site repository. Server-side,
 never a package (§3.10). Stage B already landed in draft (§3.7).

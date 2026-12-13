@@ -8,7 +8,7 @@
 
 | Agent       | Band      | Task                                                          | Write scope                                                                                                                                            | Started    | Checkpoint                    | State  |
 | ----------- | --------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ----------------------------- | ------ |
-| copilot b90 | Framework | tab overflow trigger + `FileUploader.toDrivePayload` + v0.3.4 | `packages/components/tab/**`, `packages/components/input/**`, `scripts/bundle-probe.mjs`, `docs/releases/**`, `package.json` (version), `.guidance/**` | 2026-12-13 | `.guidance/project/STATUS.md` | active |
+|             |           |                                                               |                                                                                                                                                        |            |                               |        |
 
 ## Row shape
 

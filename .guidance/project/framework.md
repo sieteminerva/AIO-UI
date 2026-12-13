@@ -55,10 +55,9 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 
 ## Next
 
-- **`v0.3.4` — the three g69 fixes have to be published.** `@aio-ui/icons` now carries its two
-  `*.css.d.ts` in the tarball; `@aio-ui/input` seeds a textarea from `content.value`; `@aio-ui/tab`
-  has the phone strip + `…` overflow. Until the tag moves, a consumer keeps `// @ts-ignore` on the
-  icon sheets and the CMS keeps `ClientUtils.seedTextareas`. → `5ed9fbc`
+- **`v0.3.5` — nothing queued.** `v0.3.4` published the g69 fixes, the tab `…` door, the
+  animations `*.css` fix and `FileUploader.toDrivePayload`. A consumer keeps its `// @ts-ignore`
+  only until it moves to `0.3.4`. → `docs/releases/v0.3.4.md`
 - **Flat layer + `@aio-ui/icons`: published.** `v0.3.3` (2026-12-10) carries both — the layer is
   one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
   glyphs are their own CSS-only package. `check:live` 9/9. The rule, the traps that cost time and

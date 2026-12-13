@@ -5,6 +5,17 @@
 > `scripts/session.mjs` parses exactly those) + an optional `Open:` line + one pointer line.
 > Never bullets, never a heading wrapped onto a second line.
 
+### g91 — v0.3.4 published: tab door, Drive converter, animations sheet (2026-12-13)
+
+`@aio-ui/tab` builds the `…` trigger and its list only when the menu can outgrow `maxMenuItems`
+(3 tabs under a cap of 4 used to hold a hidden button); `@aio-ui/input` exports
+`FileUploader.toDrivePayload(files)` on the root and `AioUI`, `getFilesForGoogleDrive` delegates,
+and the adapter carries the same door; `@aio-ui/animations` `files` ships `*.css`, so
+`Animations.css` finally reaches the tarball. Publishes the queued g69 fixes too. 40 packages at
+`0.3.4`, tarballs + flat CDN pushed, tag `v0.3.4`, `check:live` 9/9, `verify` 1098 tests.
+
+→ `docs/releases/v0.3.4.md` · `1433f4c` · releases `7f5b4b7`
+
 ### g90 — gallery band extracted to the `ymgh` repository (2026-12-13)
 
 `examples/gallery` moved to `@frontend-portfolio/ymgh` and installs `@aio-ui/*` from vendored

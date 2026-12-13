@@ -1,7 +1,7 @@
 # AIO UI
 
 Monorepo for **AIO UI** (the `@aio-ui/*` frontend framework). The generator that used to
-live here (Rajutan / orchestrator) is now its own repository and consumes the framework
+live here (the generator) is now its own repository and consumes the framework
 only through published release artefacts.
 
 - **Version:** `0.2.1` — fixed versioning across all packages.
@@ -173,25 +173,20 @@ npm run verify         # the full gate — run before claiming anything works
 │
 ├── templates/              scaffolds used by new-component
 │
-├── orchestrator/           generator engine (preset → site): plan, emit, runtime, generate
-│
-├── docs/                   documentation: framework/ + generator/ (see the index below)
+├── docs/                   documentation: framework/ (see the index below)
 │
 └── .guidance/              how to work here — rules, plan, architecture guide
     ├── AGENT_RULES.md      hard rules: session start/finish, language, tracking (§9)
     ├── plan.md             index: shared objective + final gate
     ├── plan-framework.md   §1 framework long-term plan
     ├── plan-gallery.md     §2 gallery long-term plan
-    ├── plan-generator.md   §3 generator long-term plan (incl. `isRoot` §3.11)
-    ├── RAJUTAN.md          system guide: concept, infrastructure, contracts,
-    │                       mechanism, outputs, status, roadmap, agent playbook
     ├── rules.md            house conventions (markup, CSS, tokens)
     ├── mandatory/          architecture, coding principles, design, docs, style
     └── project/            per-project decisions + one status file per project
         ├── STATUS.md       logbook: top 3 cards, each with the link to its detail
         ├── framework.md    active / next / landed — packages + examples/demo
         ├── gallery.md      active / next / landed — examples/gallery
-        └── generator.md    active / next / landed — orchestrator
+        └── (the generator keeps its own logbook in its own repository)
 ```
 
 Work tracking has two layers, and **one item lives in exactly one file**:
@@ -203,11 +198,10 @@ Work tracking has two layers, and **one item lives in exactly one file**:
   (`TASK-<name>.md` for a second live task there); `docs/<band>/TASK-<name>.md` only when no folder
   owns it. Done = delete the doc, the commit is the record.
 
-Working areas — `orchestrator/` is tracked; `.draft/` and `.archives/` are local-only:
+Working areas — `.draft/` and `.archives/` are local-only:
 
 | Folder          | Purpose                                                                                       |
 | --------------- | --------------------------------------------------------------------------------------------- |
-| `orchestrator/` | the generator engine (tracked): `plan` → `emit` → `runtime` → `generate`, tests, AI prompt    |
 | `.draft/`       | throwaway scratch: generated sites (`results/`), release artefacts (`release/`), smoke copies |
 | `.archives/`    | old implementations kept for reference (e.g. `wizard.ts`, the legacy address API)             |
 

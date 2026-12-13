@@ -100,7 +100,7 @@ force a preset regeneration for every site. So: **0.1.x = add barrels + keep ali
 
 | Consumer                                             | What it reads                            | Action when target map lands                              |
 | ---------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
-| `plan()` catalogue (`orchestrator/src/catalogue.ts`) | specifiers like `@aio-ui/form/Form`      | switch to root specifiers; keeps generated output shorter |
+| `plan()` catalogue (generator repo)              | specifiers like `@aio-ui/form/Form`      | switch to root specifiers; keeps generated output shorter |
 | `registry.assets.ts` (demo + gallery)                | specifier → loader                       | regenerate entries; Vite needs static strings either way  |
 | `temp/results/**`                                    | generated `app.js` / `dev/src/main.ts`   | regenerate (tests do it)                                  |
 | `prompt.content.md`                                  | never names packages                     | no change                                                 |
@@ -204,7 +204,7 @@ all enforced rather than agreed:
   re-exports, so generated sites keep importing `@aio-ui/router` etc. one by one. Only
   `@aio-ui/themes` survives.
 - `packages/kits` is registered in `npm workspaces`, `build-pack` (`GROUPS`), `bounds`
-  (`describe`/`categoryOf`/`allowed`), `version`, `release` and `orchestrator/layout.mjs`.
+  (`describe`/`categoryOf`/`allowed`), `version`, `release` and `layout.json`.
 
 ### Root barrels
 
@@ -220,12 +220,12 @@ they were.
 
 ### Consumers switched
 
-`orchestrator/src/catalogue.ts` now emits barrels for components
+the generator repo's catalogue emits barrels for components
 (`@aio-ui/grid`, not `@aio-ui/grid/Grid`) and imports `core` + `base` directly for the
 base layer instead of an aggregator kit. CSS and adapter subpaths are untouched: those are
 capabilities, not entries.
 
-Regenerate `orchestrator/layout.json` after adding a barrel — a package without `.`
+Regenerate `releases/v<version>/layout.json` after adding a barrel — a package without `.`
 is marked `bare: false` and the CDN resolver refuses its root.
 
 ### Internal files are named after their duty

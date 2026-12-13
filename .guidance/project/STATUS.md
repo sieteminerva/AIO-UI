@@ -46,7 +46,7 @@ Next: push + new version/deployment for the orchestrator, then **one clean `site
 authorize → verify (expect `homepage_*` tabs as real Tables), then the b85 hooks, `content`→section
 tables, transfer last, publish + one CMS edit proof. Open UX item: `#build` waits for the whole
 `runJob` before navigating to `#result` (seconds with no feedback).
-→ `orchestrator/TASK.md` §8 · `.guidance/project/generator.md` · `/memories/session/g70-wizard.md`
+→ generator repo (`.guidance/project/docs/generator.md` there) · `/memories/session/g70-wizard.md`
 
 ## Map
 

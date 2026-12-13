@@ -12,7 +12,7 @@
 # AGENTS.md — Gallery band (`examples/gallery/**`)
 
 The **profile model** example: a portfolio/work-archive webapp and the first generated-profile
-target for the Rajutan generator.
+target for the generator's own repository.
 
 ## What it is
 
@@ -49,5 +49,5 @@ is that folder's `TASK.md`. Official release waits for all four models (`gallery
 
 ## Do NOT read by default
 
-`docs/generator/apps-script-integration.md`, `orchestrator/**`, `packages/**` internals — unless a task genuinely
+the generator repository, `packages/**` internals — unless a task genuinely
 crosses into the framework or generator.

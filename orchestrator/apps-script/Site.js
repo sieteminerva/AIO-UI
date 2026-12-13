@@ -14,6 +14,9 @@
  *            `_schema` record; a re-seed upserts rows with `submitFormRecord`.
  *            `options: { vertical: true }` is the kv layout: `headers` are field labels and
  *            each body row is `[value, id?]` (the `profile` table).
+ *            A normal table defaults to `options: { nativeTable: true, tableName: "<sheet>_Table" }`
+ *            (applied in `normaliseTables`), so the owner gets a real Sheets table — filters,
+ *            row expansion — instead of a bare grid. kv stays vertical-only.
  *
  * Output (`data`): `{ sheet, endpoint, apiKey, scriptId, deploymentId, authorizeUrl, tables,
  * checked }` where `checked` is the read-back of `profile`, `content` and every seeded
@@ -209,7 +212,7 @@ function normaliseTables(input) {
         throw new Error(`${where}.headers[${column}] must be a title or { title, type }.`);
       }),
       rows: rows,
-      ...(vertical ? { options: { vertical: true } } : {}),
+      ...(vertical ? { options: { vertical: true } } : { options: { nativeTable: true, tableName: sheetName + "_Table" } }),
     };
   });
 }

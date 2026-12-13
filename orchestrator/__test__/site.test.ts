@@ -19,6 +19,7 @@ type NormaliseTables = (input: unknown) => Array<{
   sheetName: string;
   headers: Array<{ title: string; type: string; }>;
   rows: unknown[];
+  options?: { vertical?: boolean; nativeTable?: boolean; tableName?: string; };
 }>;
 
 function load(): NormaliseTables {
@@ -48,13 +49,29 @@ describe("Site.js normaliseTables", () => {
           { title: "Stage", type: "select" },
         ],
         rows: [["ronarajutan-com", "live"]],
+        // A normal table defaults to a native Sheets table named `<sheet>_Table`.
+        options: { nativeTable: true, tableName: "profile_Table" },
       },
       {
         sheetName: "homepage_hero",
         headers: [{ title: "Title", type: "text" }],
         rows: [["Anyaman tangan"]],
+        options: { nativeTable: true, tableName: "homepage_hero_Table" },
       },
     ]);
+  });
+
+  it("keeps a kv table vertical-only, with no native Sheets table", () => {
+    const [table] = load()([
+      {
+        sheetName: "profile",
+        headers: ["Slug"],
+        rows: [["ronarajutan-com"]],
+        options: { vertical: true },
+      },
+    ]);
+
+    expect(table.options).toEqual({ vertical: true });
   });
 
   it("accepts a table with no rows, which is legal before content exists", () => {

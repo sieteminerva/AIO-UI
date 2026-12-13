@@ -35,7 +35,10 @@ Consequence: the **site reads normal tables**, and the CMS UI keeps editing the
 Three logical tables. The template ships `vars` + `_schema`; its `_schema` already
 lists `profile` as a `kv` table, but the `profile` tab itself may be absent. Every table
 is created through `CORE.createTable` (header row + notes + `_schema` row), and the old
-`site` table is gone — its values now live in `profile`.
+`site` table is gone — its values now live in `profile`. A normal table is created as a
+**native Sheets table** (`options: { nativeTable: true, tableName: "<sheet>_Table" }`, added
+by `Site.js` `normaliseTables`) so the owner gets filters and row expansion; `profile` stays
+vertical-only.
 
 ### 2.1 `profile` — kv, one row per field
 
@@ -48,23 +51,23 @@ comes back as `{ field, value, id }` rows. `profileFromCms()` folds them into th
 `presetFromCms()` expects — an address level keeps `value` = display name, `id` = wiring id —
 and the read asks `?sheetName=profile&limit=100` (`limit=1` would answer the `UUID` row alone).
 
-| Label                                                      | Column B (value)                      | Column C (id)       |
-| ---------------------------------------------------------- | ------------------------------------- | ------------------- |
-| UUID / Key                                                 | `preset.id` / `<site>:profile`        | —                   |
-| Website Category                                           | `web-type`                            | —                   |
-| Website Address                                            | `preset.id` (the site's own address)  | —                   |
-| Website Hero Copywriting                                   | `web-reason`                          | —                   |
-| Website Author                                             | `web-author`                          | —                   |
-| Email Address / Company Name / Logo                        | wizard contact answers                | —                   |
-| Street Name                                                | `address-jalan`                       | —                   |
-| Province                                                   | `address-propinsiName`                | `address-propinsi`  |
-| City                                                       | `address-kotaName`                    | `address-kota`      |
-| Kecamatan                                                  | `address-kecamatanName`               | `address-kecamatan` |
-| Kelurahan                                                  | `address-kelurahanName`               | `address-kelurahan` |
-| Postal Code                                                | `address-kodepos`                     | —                   |
-| Slug / Name / Tagline / Theme / Locale / Model              | read model                            | —                   |
-| Preset Schema, Engine Range, Engine Resolved, Generated At | read model                            | —                   |
-| SEO Title, SEO Description, SEO Keywords                   | `preset.site.seo`                     | —                   |
+| Label                                                      | Column B (value)                     | Column C (id)       |
+| ---------------------------------------------------------- | ------------------------------------ | ------------------- |
+| UUID / Key                                                 | `preset.id` / `<site>:profile`       | —                   |
+| Website Category                                           | `web-type`                           | —                   |
+| Website Address                                            | `preset.id` (the site's own address) | —                   |
+| Website Hero Copywriting                                   | `web-reason`                         | —                   |
+| Website Author                                             | `web-author`                         | —                   |
+| Email Address / Company Name / Logo                        | wizard contact answers               | —                   |
+| Street Name                                                | `address-jalan`                      | —                   |
+| Province                                                   | `address-propinsiName`               | `address-propinsi`  |
+| City                                                       | `address-kotaName`                   | `address-kota`      |
+| Kecamatan                                                  | `address-kecamatanName`              | `address-kecamatan` |
+| Kelurahan                                                  | `address-kelurahanName`              | `address-kelurahan` |
+| Postal Code                                                | `address-kodepos`                    | —                   |
+| Slug / Name / Tagline / Theme / Locale / Model             | read model                           | —                   |
+| Preset Schema, Engine Range, Engine Resolved, Generated At | read model                           | —                   |
+| SEO Title, SEO Description, SEO Keywords                   | `preset.site.seo`                    | —                   |
 
 Rules:
 

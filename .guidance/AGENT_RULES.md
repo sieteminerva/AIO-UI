@@ -110,8 +110,8 @@ One item lives in **exactly one** file. Never duplicate, never append history.
 
 | File                             | Holds                                                   | Shape                                                                                        |
 | -------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `.guidance/plan*.md`             | **why** — objective, decisions, stages, long-term order | `plan.md` index (§0/§4) + `plan-{framework,gallery}.md`                                      |
-| `.guidance/project/<project>.md` | **what now + what next**, one file per project          | `## Active` (max 3) / `## Next` / `## Landed` — `framework.md`, `gallery.md`, `generator.md` |
+| `.guidance/plan.md`              | **why** — objective, decisions, stages, long-term order | `plan.md` §0–§2: objective, framework plan, verification gate                                |
+| `.guidance/project/<project>.md` | **what now + what next**, one file per project          | `## Active` (max 3) / `## Next` / `## Landed` — `framework.md`                               |
 | `.guidance/project/STATUS.md`    | **logbook** — top 3 cards + where the rest lives        | ≤ 50 lines, rewritten every session                                                          |
 
 - **One project, one file.** A session reads its own project file plus its band's `AGENTS.md`;
@@ -331,7 +331,7 @@ by an agent with no context.
 
 - **Types:** `feat` new capability · `fix` defect · `style` CSS/formatting only · `refactor` shape
   without behaviour change · `docs` · `test` · `perf` · `chore` deps, config, generated maps.
-- **Scopes:** a package (`menu`, `core`, `fab-menu`), a band (`demo`, `generator`, `guidance`), or
+- **Scopes:** a package (`menu`, `core`, `fab-menu`), a band (`demo`, `guidance`), or
   `repo` when it crosses bands. Comma list only when the commit really is one change.
 - **Evidence in every bullet:** the command and its number (`npm run verify → 690 pass / 1 skip`),
   or `path:symbol` plus the measured value (`Menu.css → panel 205×86 at 1280px`).
@@ -370,7 +370,6 @@ Any batch that changes **what gets rendered**:
 
 - a builder (`packages/components/**`),
 - page content or a route (`demo/**`),
-- a preset fixture (`orchestrator/__test__/fixtures.ts`, `orchestrator/__test__/scenarios.ts`),
 - a selector map or a `template()` body.
 
 A refactor that provably does not touch output is exempt — and says so in the commit.
@@ -385,7 +384,6 @@ One line of proof, in the batch's own commit:
 | --------- | ---------------------------------------------------------------------- | ------------------------------------------- |
 | Component | an `inspect()` assertion in the package's `__tests__`                  | `npx vitest run packages/components/<name>` |
 | Page      | an `inspectPage()` assertion on the rendered root                      | `npx vitest run <file>`                     |
-| Preset    | `parsePreset()` + `plan()` with **zero** issues on the changed fixture | `npx vitest run orchestrator`               |
 
 The proof is one test, not a suite. The ritual is cheap on purpose: a ritual that costs an hour is
 a ritual that gets skipped.

@@ -1,7 +1,7 @@
 # Framework — status (`packages/**`, `demo/**`)
 
 Band rules: `packages/AGENTS.md` → `demo/AGENTS.md`.
-Why / stages: `.guidance/plan-framework.md`. Engineering rules:
+Why / stages: `.guidance/plan.md` §0–§2. Engineering rules:
 `docs/framework/COMPONENT-CONVENTIONS.md`. Index: `STATUS.md`.
 
 ## Active (max 3)
@@ -62,9 +62,6 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
   one module per specifier plus `css/packages/**` with a sheet's linked files beside it, and the
   glyphs are their own CSS-only package. `check:live` 9/9. The rule, the traps that cost time and
   the flat tree: `docs/live-cdn-repo.md` §2.0 + §8. This band has nothing queued.
-- **Generator wizard — phase 6.** The published-site edit is proved (g64); the wizard still calls
-  `sheet` + `deploy` instead of `site` / `authorizeUrl` / `verify`.
-  → `.guidance/project/generator.md`
 - **`@aio-ui/header` — follow-ups.** Package, `appearance` shapes, the two ink doors and the
   family bump to `0.2.7` are all shipped. Open: a demo control for `appearance`, a browser number
   for the three new shapes, and a `selectors[key].color` rollout check on the other sheets.
@@ -72,11 +69,6 @@ Why / stages: `.guidance/plan-framework.md`. Engineering rules:
 - **Colour tokens after v0.2.6** — T1–T5 shipped (b95). Only the **T3 taste pass** is open
   (owner reviews colours; taste, not algorithm), plus a picker-upward re-check when a tab is
   visible. Restore tag `color-pre-full-2026-11-25` (547973e). → `packages/styles/TASK.md`
-- **`rajutan` own commit** — its two class-sheet files are edited but not committed there
-  (the app lives in its own repository now).
-- **v0.2.7 migration note — shipped.** The note lists the PascalCase sheet swap (`Input.css`,
-  `Dropdown.css`, `FileUploader.css`, `InputControls.css`, `InputPicker.css`, `IdAddress.css`);
-  `v0.2.6` keeps serving the lowercase names. → `docs/releases/v0.2.7.md`
 
 - **Input breaking changes — shipped in v0.2.6 (b95).** The note lists all three: b76 removed
   `iBasicInputNode`, `iFormGroupNode` and `InputBuilderConfigOptions` from `@aio-ui/core`, b79

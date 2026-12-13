@@ -42,7 +42,7 @@ jobs:
         run: npm run build:pkgs
 
       - name: Build the demo for a project page
-        working-directory: examples/demo
+        working-directory: demo
         env:
           DEMO_BASE: /AIO-UI/
         run: npm run build
@@ -50,7 +50,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "examples/demo/dist"
+          path: "demo/dist"
 
   deploy:
     environment:

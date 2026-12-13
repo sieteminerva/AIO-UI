@@ -102,5 +102,5 @@ is `parsePreset()` + `plan()` reporting **zero** issues on the changed fixture.
 - "It works" needs a number beside it — `inspect()` output, a test name, or a measured pixel (§16).
 - Every `session.mjs` door takes `--json` (`start` · `cp` · `end`): the prose is for reading, the
   document is for wiring — a wrapper such as `aio-kit` parses it instead of scraping the report.
-- Remotes: **`origin`** is `sieteminerva/AIO-UI` — push here. `legacy` is the old repository and
-  `rajutan` is a different project; push to neither.
+- Remotes: **`origin`** is `sieteminerva/AIO-UI` — push here. `legacy` is the old repository; push
+  to neither of it.

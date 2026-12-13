@@ -1,13 +1,12 @@
 # AIO UI
 
-Monorepo for **AIO UI** (the `@aio-ui/*` frontend framework). The generator that used to
-live here (the generator) is now its own repository and consumes the framework
-only through published release artefacts.
+Monorepo for **AIO UI** (the `@aio-ui/*` frontend framework) and the `demo/` host app that
+proves it.
 
-- **Version:** `0.2.1` — fixed versioning across all packages.
+- **Version:** `0.3.4` — fixed versioning across all packages.
 - **Gates by tier:** `npm run check` (~12 s: typecheck → boundaries → api → catalogue → version),
   `npm run verify` (~54 s, adds the tests) once per batch, `npm run verify:pkgs` (+ build 40 packages
-  and the example builds) before a release. Every tier reads source, so none needs a prior build.
+  and the demo build) before a release. Every tier reads source, so none needs a prior build.
 - **Distribution:** GitHub releases only. No npm registry.
 
 ## Why this exists
@@ -161,8 +160,6 @@ npm run verify         # the full gate — run before claiming anything works
 ├── demo/                   host application that proves the framework
 │                           (component kitchen, form, product, article)
 │
-│   (the gallery/profile model lives in its own `ymgh` repository)
-│
 ├── scripts/                build & release tooling (node, dry-run by default)
 │   ├── build-pack.mjs      per-package dist build in dependency order
 │   ├── bounds.mjs          dependency-edge enforcement
@@ -177,14 +174,12 @@ npm run verify         # the full gate — run before claiming anything works
 │
 └── .guidance/              how to work here — rules, plan, architecture guide
     ├── AGENT_RULES.md      hard rules: session start/finish, language, tracking (§9)
-    ├── plan.md             index: shared objective + final gate
-    ├── plan-framework.md   §1 framework long-term plan
+    ├── plan.md             why: objective, constraints, decisions, gate
     ├── rules.md            house conventions (markup, CSS, tokens)
     ├── mandatory/          architecture, coding principles, design, docs, style
     └── project/            per-project decisions + one status file per project
         ├── STATUS.md       logbook: top 3 cards, each with the link to its detail
-        ├── framework.md    active / next / landed — packages + demo
-        └── (the gallery and the generator keep their own logbooks in their own repositories)
+        └── framework.md    active / next / landed — packages + demo
 ```
 
 Work tracking has two layers, and **one item lives in exactly one file**:
@@ -207,8 +202,6 @@ Working areas — `.draft/` and `.archives/` are local-only:
 
 | I need…                                           | Read                                                                                                      |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Product vision, market framing                    | `docs/generator/presentation0.md`                                                                         |
-| How generated sites are produced (generator repo) | `.guidance/project/docs/` there                                                                           |
 | Why / long-term order                             | `.guidance/plan.md`                                                                                       |
 | What is next + what is running (per band)         | `.guidance/project/STATUS.md` (logbook) → `framework.md`                                                  |
 | Rules an agent must follow                        | `.guidance/AGENT_RULES.md`, `.guidance/mandatory/`                                                        |
@@ -222,10 +215,6 @@ Working areas — `.draft/` and `.archives/` are local-only:
 | Import path policy (root barrel vs subpath)       | `docs/framework/PUBLIC-API.md`                                                                            |
 | Events bus                                        | `docs/framework/eventbus.MD`                                                                              |
 | Address picker                                    | `docs/framework/idAddress.MD`, `packages/components/id-address/README.MD`                                 |
-| Sheets CMS / REST API / deployment                | `docs/generator/GoogleSheets CMS/`                                                                        |
-| Apps Script orchestrator flow                     | `AIO-ORCHESTRATOR-RAJUTAN/.guidance/project/docs/apps-script-integration.md`                              |
-| Generator engine internals                        | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/`                                                                    |
-| The AI prompt that writes content                 | `AIO-ORCHESTRATOR-RAJUTAN/src-engine/src/prompt.content.md`                                               |
 
 ## Conventions in one screen
 
@@ -241,17 +230,3 @@ Working areas — `.draft/` and `.archives/` are local-only:
 - **Fixed versioning** — one number for every package; peers are rewritten together.
 - **Reversible tooling** — scripts are dry-run by default; `--apply` writes only
   git-tracked files. Undo with `git restore packages package.json`.
-
-## Status snapshot
-
-Working: **37 packages** build and are tested (928 tests, 108 of them the orchestrator generator
-suite), the form family (module registry, messages, animations, address adapters) runs, the
-generator produces real files (`.draft/results/`), and versioning is fixed at `0.2.4`. The CDN
-surface is **76 rows over 37 packages** — one door per package, so input sub-modules ship from
-`@aio-ui/input/<sub>` and never from a `/module` entry.
-
-Open: `v0.2.4` is published (39 packages, mode B, jsDelivr `200`), but the **post-refactor**
-artefacts (37 packages / 76 rows) are regenerated locally in the `releases` worktree and not yet
-republished. The **official** release also waits until all four webapp models exist as manual
-references — `gallery` lives in the separate `ymgh` repository, `store` / `profile` / `blog` do not
-exist yet. Details live in `.guidance/project/STATUS.md` and `docs/live-cdn-repo.md` §9.
